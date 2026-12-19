@@ -22,7 +22,8 @@ jobs:
       - name: Build Simulator Zip (for free browser testing on Appetize.io)
         run: |
           xcodebuild -project DheenPublic.xcodeproj -scheme DheenPublic -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          zip -r Dheen_Public_Simulator.zip build/Build/Products/Debug-iphonesimulator/DheenPublic.app
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r "$GITHUB_WORKSPACE/Dheen_Public_Simulator.zip" DheenPublic.app
       - uses: actions/upload-artifact@v4
         with:
           name: Dheen_Public_iOS
