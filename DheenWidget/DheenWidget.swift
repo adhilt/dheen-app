@@ -120,15 +120,17 @@ struct DheenWidgetEntryView: View {
     }
 
     var body: some View {
-        switch family {
-        case .accessoryRectangular:
+        if #available(iOS 16.0, *), family == .accessoryRectangular {
             lockScreenView
-        case .systemSmall:
-            smallWidgetView
-        case .systemLarge:
-            largeWidgetView
-        default:
-            mediumWidgetView
+        } else {
+            switch family {
+            case .systemSmall:
+                smallWidgetView
+            case .systemLarge:
+                largeWidgetView
+            default:
+                mediumWidgetView
+            }
         }
     }
 
@@ -319,12 +321,20 @@ struct DheenWidgetEntryView: View {
 struct DheenWidget: Widget {
     let kind: String = "DheenWidget"
 
+    private var supportedWidgetFamilies: [WidgetFamily] {
+        if #available(iOS 16.0, *) {
+            return [.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular]
+        } else {
+            return [.systemSmall, .systemMedium, .systemLarge]
+        }
+    }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DheenProvider()) { entry in
             DheenWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Dheen Sanctuary")
         .description("Curved, live-rotating prayer windows and Hijri reminders.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+        .supportedFamilies(supportedWidgetFamilies)
     }
 }
