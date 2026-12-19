@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="lib/lucide.min.js"></script>
+  <script src="js/notebook_adapt.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      width: 100%;
+      height: 52px;
+    }
+    body.dark {
+      background-color: #0b1512 !important;
+      color: #e8f5ef !important;
+    }
+    body.light {
+      background-color: #f7f4ec !important;
+      color: #143d2e !important;
+    }
+    .reader-header {
+      height: 52px !important;
+      width: 100% !important;
+      padding: 0 0.65rem !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.dark .reader-header {
+      background: linear-gradient(180deg, #0e1d18 0%, #0a1511 100%) !important;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35) !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+    }
+    body.light .reader-header {
+      background: linear-gradient(180deg, #faf8f2 0%, #f3efe4 100%) !important;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.48) !important;
+      box-shadow: 0 2px 10px rgba(20, 61, 46, 0.06) !important;
+    }
+
+    /* Segmented Capsule Pill [ Chat | Studio ] */
+    .header-tab-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      padding: 2.5px;
+      gap: 2px;
+      flex-shrink: 0;
+      transition: all var(--transition-fast, 0.18s ease);
+    }
+    body.light .header-tab-pill {
+      background-color: #E2E8F0;
+      border: 1px solid #CBD5E1;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    body.dark .header-tab-pill {
+      background-color: #1C1C1E;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      line-height: 1.25;
+      font-family: inherit;
+    }
+    body.light .header-tab-btn {
+      color: #64748B;
+    }
+    body.dark .header-tab-btn {
+      color: #8E8E93;
+    }
+
+    .header-tab-btn.active {
+      font-weight: 800 !important;
+    }
+    body.light .header-tab-btn.active {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+    }
+    body.dark .header-tab-btn.active {
+      background-color: #2C2C2E !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      flex-shrink: 0;
+    }
+    body.light .icon-btn {
+      background: linear-gradient(145deg, #ffffff, #f2ede0) !important;
+      border: 1px solid rgba(212, 175, 55, 0.55) !important;
+      color: #143d2e !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    body.dark .icon-btn {
+      background: linear-gradient(145deg, #162b23, #0e1c17) !important;
+      border: 1px solid rgba(212, 175, 55, 0.42) !important;
+      color: #e8f5ef !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+    }
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+    #reader-autoscroll-btn.active {
+      background: linear-gradient(145deg, #10b981, #059669) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 12px rgba(5, 150, 105, 0.42) !important;
+      border: 1px solid rgba(255, 224, 130, 0.65) !important;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spinning {
+      animation: spin 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  
+    /* Dropdown and Modal Styling */
+    body.dark .options-dropdown {
+      background: rgba(28, 28, 30, 0.96) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      color: #FFFFFF !important;
+    }
+    body.light .options-dropdown {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid rgba(0, 0, 0, 0.12) !important;
+      color: #0F172A !important;
+    }
+    .menu-item:active {
+      background: rgba(16, 185, 129, 0.18) !important;
+      color: #10B981 !important;
+    }
+    body.dark .settings-card {
+      background: #1C1C1E !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+      color: #FFFFFF !important;
+    }
+    body.light .settings-card {
+      background: #FFFFFF !important;
+      border: 1.5px solid #CBD5E1 !important;
+      color: #0F172A !important;
+    }
+    body.dark #nb-url-input {
+      background: #2C2C2E !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      color: #FFFFFF !important;
+    }
+    body.light #nb-url-input {
+      background: #F1F5F9 !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #0F172A !important;
+    }
+
+  </style>
+</head>
+<body class="light">
+  <header class="reader-header">
+    <button class="icon-btn" onclick="onBackClick()" title="Back">
+      <i data-lucide="chevron-left" style="width: 1.25rem; height: 1.25rem;"></i>
+    </button>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="reload-btn" onclick="onReloadClick()" title="Reload page">
+        <i data-lucide="rotate-cw" style="width: 1.05rem; height: 1.05rem;"></i>
+      </button>
+      <button class="icon-btn" onclick="onExportClick()" title="Word Export">
+        <i data-lucide="file-text" style="width: 1.05rem; height: 1.05rem;"></i>
+      </button>
+      <button class="icon-btn" id="reader-autoscroll-btn" onclick="onAutoscrollClick()" title="Autoscroll">
+        <i data-lucide="chevrons-down" style="width: 1.05rem; height: 1.05rem;"></i>
+      </button>
+      <button class="icon-btn" id="settings-btn" onclick="onSettingsClick()" title="Settings">
+        <i data-lucide="settings" style="width: 1.05rem; height: 1.05rem;"></i>
+      </button>
+      <button class="icon-btn" id="more-btn" onclick="onMoreClick()" title="More options">
+        <i data-lucide="more-vertical" style="width: 1.05rem; height: 1.05rem;"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Options Menu Dropdown Popup -->
+  <div id="options-dropdown" class="options-dropdown" style="display:none; position: fixed; top: 48px; right: 8px; width: 220px; border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); z-index: 9999; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
+    <div class="menu-item" onclick="onReloadClick(); closeOptionsDropdown();" style="display:flex; align-items:center; gap:10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600;">
+      <i data-lucide="rotate-cw" style="width: 1rem; height: 1rem;"></i>
+      <span>Reload Page</span>
+    </div>
+    <div class="menu-item" onclick="onExportClick(); closeOptionsDropdown();" style="display:flex; align-items:center; gap:10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600;">
+      <i data-lucide="file-text" style="width: 1rem; height: 1rem;"></i>
+      <span>Export to Word</span>
+    </div>
+    <div class="menu-item" onclick="openNotebookSettingsModal(); closeOptionsDropdown();" style="display:flex; align-items:center; gap:10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600;">
+      <i data-lucide="settings" style="width: 1rem; height: 1rem;"></i>
+      <span>Settings</span>
+    </div>
+  </div>
+
+  <!-- Notebook In-Header Settings Dialog Modal -->
+  <div id="notebook-settings-modal" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 10000; align-items: center; justify-content: center; background: rgba(0,0,0,0.65); padding: 16px;">
+    <div class="settings-card" style="width: 100%; max-width: 360px; border-radius: 20px; padding: 18px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 14px;">
+        <div style="display:flex; align-items:center; gap: 8px;">
+          <i data-lucide="settings" style="width: 1.25rem; height: 1.25rem; color: #10B981;"></i>
+          <span style="font-weight: 800; font-size: 1.05rem;">Settings</span>
+        </div>
+        <button onclick="closeNotebookSettingsModal()" style="border:none; background:rgba(125,125,125,0.2); border-radius:50%; width: 28px; height: 28px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:inherit;">
+          ✕
+        </button>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label style="display:block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px;">NotebookLM Link (URL):</label>
+        <input type="text" id="nb-url-input" style="width:100%; box-sizing:border-box; padding: 8px 12px; border-radius: 10px; font-size: 0.84rem; outline:none;" placeholder="https://notebook.google.com/..." />
+        <div style="display:flex; justify-content:flex-end; gap: 8px; margin-top: 8px;">
+          <button onclick="resetNotebookUrl()" style="padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 8px; border:none; background: rgba(125,125,125,0.2); color:inherit; cursor:pointer;">
+            Reset Default
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap: 8px; margin-top: 18px;">
+        <button onclick="saveNotebookUrl()" style="flex:1; padding: 10px; border-radius: 12px; border:none; background: #10B981; color:#FFFFFF; font-weight: 800; font-size: 0.9rem; cursor:pointer;">
+          Save & Reload
+        </button>
+        <button onclick="closeNotebookSettingsModal()" style="padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(125,125,125,0.3); background:transparent; color:inherit; font-weight: 700; font-size: 0.9rem; cursor:pointer;">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+  <script>
+    if (window.lucide && typeof lucide.createIcons === 'function') {
+      lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      var chatBtn = document.getElementById('tab-btn-chat');
+      var studioBtn = document.getElementById('tab-btn-studio');
+      if (tabName === 'chat') {
+        if (chatBtn) chatBtn.classList.add('active');
+        if (studioBtn) studioBtn.classList.remove('active');
+      } else {
+        if (studioBtn) studioBtn.classList.add('active');
+        if (chatBtn) chatBtn.classList.remove('active');
+      }
+      if (window.NativeBridge && typeof window.NativeBridge.selectTab === 'function') {
+        window.NativeBridge.selectTab(tabName);
+      }
+    }
+
+    window.setActiveTabFromApp = function(tabName) {
+      var chatBtn = document.getElementById('tab-btn-chat');
+      var studioBtn = document.getElementById('tab-btn-studio');
+      if (tabName === 'chat') {
+        if (chatBtn) chatBtn.classList.add('active');
+        if (studioBtn) studioBtn.classList.remove('active');
+      } else if (tabName === 'studio') {
+        if (studioBtn) studioBtn.classList.add('active');
+        if (chatBtn) chatBtn.classList.remove('active');
+      }
+    };
+
+    function onBackClick() {
+      if (window.NativeBridge && typeof window.NativeBridge.goBack === 'function') {
+        window.NativeBridge.goBack();
+      }
+    }
+    function onReloadClick() {
+      var icon = document.querySelector('#reload-btn i') || document.querySelector('#reload-btn svg');
+      if (icon) {
+        icon.classList.remove('spinning');
+        void icon.offsetWidth;
+        icon.classList.add('spinning');
+      }
+      if (window.NativeBridge && typeof window.NativeBridge.reloadPage === 'function') {
+        window.NativeBridge.reloadPage();
+      }
+    }
+    function onExportClick() {
+      if (window.NativeBridge && typeof window.NativeBridge.exportWord === 'function') {
+        window.NativeBridge.exportWord();
+      }
+    }
+    function onAutoscrollClick() {
+      if (window.NativeBridge && typeof window.NativeBridge.toggleAutoscroll === 'function') {
+        window.NativeBridge.toggleAutoscroll();
+      }
+    }
+    function onSettingsClick() {
+      if (window.NativeBridge && typeof window.NativeBridge.openSettings === 'function') {
+        window.NativeBridge.openSettings();
+      }
+    }
+
+    function onMoreClick() {
+      if (window.NativeBridge && typeof window.NativeBridge.openMore === 'function') {
+        window.NativeBridge.openMore();
+      }
+    }
+
+    function toggleOptionsDropdown() {
+      var dd = document.getElementById('options-dropdown');
+      if (dd) {
+        dd.style.display = (dd.style.display === 'none' || !dd.style.display) ? 'block' : 'none';
+        if (window.lucide && typeof lucide.createIcons === 'function') {
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function closeOptionsDropdown() {
+      var dd = document.getElementById('options-dropdown');
+      if (dd) dd.style.display = 'none';
+    }
+
+    function openNotebookSettingsModal() {
+      closeOptionsDropdown();
+      var modal = document.getElementById('notebook-settings-modal');
+      var input = document.getElementById('nb-url-input');
+      if (input) {
+        var currentUrl = '';
+        try {
+          currentUrl = localStorage.getItem('sunnah_custom_notebooklm_url') || '';
+        } catch(e) {}
+        input.value = currentUrl;
+      }
+      if (modal) {
+        modal.style.display = 'flex';
+        if (window.lucide && typeof lucide.createIcons === 'function') {
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function closeNotebookSettingsModal() {
+      var modal = document.getElementById('notebook-settings-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function saveNotebookUrl() {
+      var input = document.getElementById('nb-url-input');
+      var val = (input && input.value) ? input.value.trim() : '';
+      try {
+        if (val && (val.startsWith('http://') || val.startsWith('https://'))) {
+          localStorage.setItem('sunnah_custom_notebooklm_url', val);
+        } else {
+          localStorage.removeItem('sunnah_custom_notebooklm_url');
+          localStorage.removeItem('sunnah_notebooklm_url');
+        }
+      } catch(e) {}
+      closeNotebookSettingsModal();
+      if (window.NativeBridge && typeof window.NativeBridge.reloadPage === 'function') {
+        window.NativeBridge.reloadPage();
+      }
+    }
+
+    function resetNotebookUrl() {
+      try {
+        localStorage.removeItem('sunnah_custom_notebooklm_url');
+        localStorage.removeItem('sunnah_notebooklm_url');
+      } catch(e) {}
+      var input = document.getElementById('nb-url-input');
+      if (input) input.value = '';
+    }
+
+    window.setAutoscrollActive = function(active) {
+      var btn = document.getElementById('reader-autoscroll-btn');
+      if (btn) {
+        if (active) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      }
+    };
+
+    window.setTheme = function(theme) {
+      var isDark = (theme !== 'light');
+      document.documentElement.className = isDark ? 'dark' : 'light';
+      document.body.className = isDark ? 'dark' : 'light';
+    };
+  </script>
+</body>
+</html>

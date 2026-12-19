@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="lib/lucide.min.js"></script>
+  <script src="js/notebook_adapt.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent !important;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .autoscroll-bar {
+      position: static !important;
+      transform: none !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+  </style>
+</head>
+<body class="light">
+  <div id="autoscroll-bar" class="autoscroll-bar">
+    <button class="autoscroll-play-btn" id="autoscroll-play-btn" onclick="togglePlay()" title="Play / Pause">
+      <i data-lucide="pause" style="width: 1.15rem; height: 1.15rem;"></i>
+    </button>
+    <div class="speed-slider-wrap">
+      <input type="range" class="speed-slider" id="autoscroll-speed-slider" min="0" max="250" step="2" value="40" oninput="onSpeedChange(this.value)">
+      <span class="speed-label" id="speed-label">40 px/s</span>
+    </div>
+    <button class="autoscroll-close-btn" onclick="onCloseClick()" title="Close">
+      <i data-lucide="x" style="width: 1rem; height: 1rem;"></i>
+    </button>
+  </div>
+  <script>
+    if (window.lucide && typeof lucide.createIcons === 'function') {
+      lucide.createIcons();
+    }
+
+    var isRunning = true;
+
+    function getBridge() {
+      return window.NativeBridge || window.BarBridge;
+    }
+
+    function togglePlay() {
+      isRunning = !isRunning;
+      updatePlayIcon(isRunning);
+      var b = getBridge();
+      if (b && typeof b.togglePlay === 'function') {
+        b.togglePlay(isRunning);
+      }
+    }
+
+    function updatePlayIcon(running) {
+      var btn = document.getElementById('autoscroll-play-btn');
+      if (btn) {
+        btn.innerHTML = '<i data-lucide="' + (running ? 'pause' : 'play') + '" style="width: 1.15rem; height: 1.15rem;"></i>';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function onSpeedChange(val) {
+      var speed = Math.round(parseFloat(val) || 0);
+      var lbl = document.getElementById('speed-label');
+      if (lbl) lbl.textContent = speed + ' px/s';
+      var b = getBridge();
+      if (b && typeof b.onSpeedChange === 'function') {
+        b.onSpeedChange(speed);
+      }
+    }
+
+    function onCloseClick() {
+      var b = getBridge();
+      if (b && typeof b.closeBar === 'function') {
+        b.closeBar();
+      }
+    }
+
+    window.setPlayState = function(running) {
+      isRunning = running;
+      updatePlayIcon(running);
+    };
+
+    window.setSpeed = function(speed) {
+      var s = document.getElementById('autoscroll-speed-slider');
+      if (s) s.value = speed;
+      var lbl = document.getElementById('speed-label');
+      if (lbl) lbl.textContent = Math.round(speed) + ' px/s';
+    };
+
+    window.setTheme = function(theme) {
+      var isDark = (theme !== 'light');
+      document.documentElement.className = isDark ? 'dark' : 'light';
+      document.body.className = isDark ? 'dark' : 'light';
+    };
+  </script>
+</body>
+</html>

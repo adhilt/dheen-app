@@ -1,0 +1,35 @@
+name: DheenPublic
+options:
+  bundleIdPrefix: org.sunnah.dheen
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  DheenPublic:
+    type: application
+    platform: iOS
+    sources:
+      - path: DheenPublic/Sources
+      - path: DheenPublic/Resources
+      - path: DheenPublic/Assets
+        type: folder
+    info:
+      path: DheenPublic/Info.plist
+    entitlements:
+      path: DheenPublic/DheenPublic.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.sunnah.dheen.public
+        SWIFT_VERSION: "5.9"
+    dependencies:
+      - target: DheenWidget
+  DheenWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: DheenWidget/DheenWidget.swift
+    info:
+      path: DheenWidget/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.sunnah.dheen.public.widget
+        SWIFT_VERSION: "5.9"

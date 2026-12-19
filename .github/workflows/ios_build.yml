@@ -1,0 +1,33 @@
+name: Build Dheen Public iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode Project
+        run: xcodegen generate --spec project.yml
+      - name: Build Unsigned IPA (for real iPhone)
+        run: |
+          xcodebuild -project DheenPublic.xcodeproj -scheme DheenPublic -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/DheenPublic.app Payload/
+          zip -r Dheen_Public_unsigned.ipa Payload
+      - name: Build Simulator Zip (for free browser testing on Appetize.io)
+        run: |
+          xcodebuild -project DheenPublic.xcodeproj -scheme DheenPublic -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+          zip -r Dheen_Public_Simulator.zip build/Debug-iphonesimulator/DheenPublic.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dheen_Public_iOS
+          path: Dheen_Public_unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dheen_Public_Simulator
+          path: Dheen_Public_Simulator.zip
