@@ -56,7 +56,7 @@ final class DheenBridgeCoordinator: NSObject, WKScriptMessageHandler, WKNavigati
               let target = body["target"] as? String,
               let method = body["method"] as? String else { return }
         let args = body["args"] as? [Any] ?? []
-        let callbackId = body["callbackId"] as? String
+        let _ = body["callbackId"] as? String
 
         switch target {
         case "NativeNotif":
@@ -198,26 +198,21 @@ final class DheenBridgeCoordinator: NSObject, WKScriptMessageHandler, WKNavigati
             var result: Any = NSNull()
             switch method {
             case "openPdf":
-                let id = (args.first as? String) ?? "default"
-                let src = (args.dropFirst().first as? String) ?? ""
-                result = self.pdfManager.openPdf(id: id, base64OrPath: src)
+                let src = (args.dropFirst().first as? String) ?? (args.first as? String) ?? ""
+                result = self.pdfManager.openPdf(base64OrPath: src)
             case "writePdfChunk":
-                let id = (args.first as? String) ?? "default"
                 let idx = (args.dropFirst().first as? Int) ?? 0
-                let chunk = (args.dropFirst(2).first as? String) ?? ""
-                result = self.pdfManager.writeChunk(id: id, index: idx, chunk: chunk)
+                let chunk = (args.dropFirst(2).first as? String) ?? (args.first as? String) ?? ""
+                self.pdfManager.writeChunk(chunk, isFirst: idx == 0)
+                result = true
             case "finishPdfChunks":
-                let id = (args.first as? String) ?? "default"
-                let total = (args.dropFirst().first as? Int) ?? 0
-                result = self.pdfManager.finishChunks(id: id, total: total)
+                result = self.pdfManager.finishChunks()
             case "renderPageBase64":
-                let id = (args.first as? String) ?? "default"
                 let page = (args.dropFirst().first as? Int) ?? 0
                 let scale = (args.dropFirst(2).first as? Double) ?? 2.0
-                result = self.pdfManager.renderPageBase64(id: id, pageIndex: page, scale: scale)
+                result = self.pdfManager.renderPageDataUri(pageNumber1Based: page + 1, targetWidthPx: Int(scale * 600))
             case "closePdf":
-                let id = (args.first as? String) ?? "default"
-                self.pdfManager.closePdf(id: id)
+                result = true
             default:
                 break
             }
