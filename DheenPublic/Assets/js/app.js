@@ -18956,12 +18956,11 @@ function syncLocationAndPrayerTimes(forceRefresh) {
   function isMoonSightingCheckWindow(dt, lat, lon) {
     try {
       const h = getHijriForGregDate(dt);
+      if (h.hd !== 29 && h.hd !== 30) return false;
       const pt = computeDailyPrayerTimes(dt);
       const nowMin = dt.getHours() * 60 + dt.getMinutes();
-      // Day before (28th after Maghrib), that day (29th/30th after Maghrib), and day after (1st all day + 2nd before Dhuhr)
-      if ((h.hd === 28 || h.hd === 29 || h.hd === 30) && nowMin >= pt.maghrib) return true;
-      if (h.hd === 1) return true;
-      if (h.hd === 2 && nowMin <= pt.dhuhr) return true;
+      // Strict sighting window: ONLY Day 29 and Day 30, from Maghrib Adhan to 1.5 hours (90 min) after Maghrib
+      return nowMin >= pt.maghrib && nowMin <= (pt.maghrib + 90);
     } catch (e) {}
     return false;
   }
@@ -18998,12 +18997,14 @@ function syncLocationAndPrayerTimes(forceRefresh) {
           }
         }
       } catch (e) {}
-      // Lock confirmed regional month start anchor (Kerala & Worldwide) if not manually overridden
+      // Lock confirmed regional month start anchor; only mark evening sync done once Day 1 is confirmed
       if (lockAnchor && hd >= 1 && hd <= 30) {
         const impliedStart = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) - (hd - 1) * 86400000);
         const startIso = impliedStart.toISOString().slice(0, 10);
         saveHijriMonthAnchor(regionKey, hy, hm, startIso, false);
-        try { localStorage.setItem('dheen_moon_sync_done', moonSyncKey); } catch (e) {}
+        if (hd === 1) {
+          try { localStorage.setItem('dheen_moon_sync_done', moonSyncKey); } catch (e) {}
+        }
       }
       if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
       const modal = document.getElementById('notifications-modal');
@@ -19033,9 +19034,9 @@ function syncLocationAndPrayerTimes(forceRefresh) {
       } catch (e) {}
     };
 
-    // 1. Live Regional Moon-Sighting Sync — runs during Maghrib of day 28/29/30 or day 1 / day 2 morning, OR once if current month lacks a confirmed anchor
+    // 1. Live Regional Moon-Sighting Sync — strictly ONLY on Day 29 & Day 30 from Maghrib Adhan to 1.5h after Maghrib (or manual/matla' cross)
     // Uses only neutral astronomical / official Sunni calculation endpoints (never Mujahid, Tabligh, KNM, Shia, or Salafi sources).
-    if ((moonWindow && !alreadyMoonSynced) || !hasCurMonthAnchor || forceMoonSync) {
+    if ((moonWindow && !alreadyMoonSynced) || forceMoonSync) {
       const isSaudi = (lat >= 16 && lat <= 32.5 && lon >= 34 && lon <= 55.7);
       const isTurkey = (lat >= 35.8 && lat <= 42.2 && lon >= 25.8 && lon <= 44.9);
 
@@ -22225,7 +22226,7 @@ function openAzanMoonAlarmModal() {
               </label>
             </div>
             <div style="font-size:0.72rem;line-height:1.38;color:var(--text-secondary);">${tx('പുതിയ മാസപ്പിറവി വിവരം ലഭിക്കുമ്പോൾ (ആപ്പ് അടച്ചാലും) കോൾ പോലുള്ള അലാറം മുഴക്കുക', 'Ring a call-like alarm when new month sighting data arrives (even if app is closed)', 'moonSightDesc')}</div>
-            <div style="font-size:0.66rem;line-height:1.35;color:var(--text-tertiary);">${tx('പരിശോധനാ സമയം: 28–30 മഗ്‌രിബ് → 2 ളുഹ്ർ വരെ ഓരോ 15 മിനിറ്റിലും; മറ്റു ദിവസങ്ങളിൽ 12 മണിക്കൂറിൽ ഒരിക്കൽ.', 'Check schedule: every 15 min from 28–30 Maghrib to Day 2 Dhuhr; every 12 h on other days.', 'moonCheckRuleNote')}</div>
+            <div style="font-size:0.66rem;line-height:1.35;color:var(--text-tertiary);">${tx('പരിശോധന: 29, 30 ദിവസങ്ങളിൽ മഗ്‌രിബ് ബാങ്ക് മുതൽ 1.5 മണിക്കൂർ വരെ മാത്രം (ഓരോ 10 മിനിറ്റിലും); മറ്റു സമയങ്ങളിൽ ഇല്ല.', 'Checks strictly on Day 29 & 30 from Maghrib Adhan to 1.5 hours after (every 10 min); no checks at other times.', 'moonCheckRuleNote')}</div>
           </div>
 
           <button type="button" id="am-done-btn" class="btn-primary" style="width:100%;height:2.65rem;border-radius:12px;font-weight:800;margin-top:2px;">${typeof txExt === 'function' ? txExt('doneBtn') : 'Done'}</button>
