@@ -7635,3 +7635,242 @@ body.dark .doc-repeat-line {
   overflow-y: auto !important;
   padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
 }
+/* === PRAYER & QURAN TRACKER SESSION === */
+.tracker-page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0.25rem 0 5.5rem 0;
+  box-sizing: border-box;
+}
+.tracker-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(6px, calc(8px * var(--ui-scale, 1)), 14px);
+  align-items: start;
+  margin-top: 0.72rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+.tracker-col-card {
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 15px;
+  padding: clamp(7px, calc(9px * var(--ui-scale, 1)), 14px);
+  background: var(--card-bg, #ffffff);
+  border: 1.25px solid rgba(212, 175, 55, 0.48);
+  box-shadow: 0 4px 14px rgba(15, 23, 20, 0.06);
+  overflow: hidden;
+}
+body.dark .tracker-col-card {
+  background: rgba(14, 34, 28, 0.88);
+  border-color: rgba(212, 175, 55, 0.42);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+.tracker-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+}
+.tracker-col-head-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.tracker-col-title {
+  font-weight: 800;
+  font-size: clamp(0.76rem, calc(0.86rem * var(--ui-text-scale, 1)), 1.08rem);
+  color: var(--text-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tracker-col-hint {
+  font-size: clamp(0.64rem, calc(0.72rem * var(--ui-text-scale, 1)), 0.90rem);
+  line-height: 1.38;
+  color: var(--text-secondary);
+  margin: 0.42rem 0 0.58rem 0;
+  overflow-wrap: anywhere;
+}
+.tracker-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.tracker-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.tracker-switch-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: rgba(148, 163, 184, 0.42);
+  transition: 0.2s;
+  border-radius: 24px;
+}
+body.dark .tracker-switch-slider {
+  background-color: rgba(148, 163, 184, 0.28);
+}
+.tracker-switch-slider::before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  transition: 0.2s;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+.tracker-switch input:checked + .tracker-switch-slider {
+  background-color: #059669;
+}
+.tracker-switch input:checked + .tracker-switch-slider::before {
+  transform: translateX(16px);
+}
+.tracker-gear-btn {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.50);
+  background: rgba(5, 150, 105, 0.10);
+  color: #047857;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+}
+body.dark .tracker-gear-btn {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+.tracker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.tracker-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0.48rem 0.5rem;
+  border-radius: 11px;
+  background: rgba(5, 150, 105, 0.06);
+  border: 1px solid rgba(5, 150, 105, 0.22);
+  min-width: 0;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.tracker-item-row:active {
+  transform: scale(0.98);
+}
+body.dark .tracker-item-row {
+  background: rgba(16, 185, 129, 0.11);
+  border-color: rgba(212, 175, 55, 0.28);
+}
+.tracker-item-row.is-prayer-row {
+  cursor: default;
+}
+.tracker-item-row.is-qaza {
+  background: rgba(245, 158, 11, 0.10);
+  border-color: rgba(217, 119, 6, 0.42);
+}
+body.dark .tracker-item-row.is-qaza {
+  background: rgba(217, 119, 6, 0.16);
+  border-color: rgba(245, 158, 11, 0.44);
+}
+.tracker-item-meta {
+  min-width: 0;
+  flex: 1;
+}
+.tracker-item-title {
+  font-weight: 800;
+  font-size: clamp(0.71rem, calc(0.81rem * var(--ui-text-scale, 1)), 1.02rem);
+  line-height: 1.25;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.tracker-item-sub {
+  font-size: clamp(0.61rem, calc(0.69rem * var(--ui-text-scale, 1)), 0.85rem);
+  line-height: 1.25;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.tracker-qaza-pill {
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 0.60rem;
+  font-weight: 800;
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  white-space: nowrap;
+}
+body.dark .tracker-qaza-pill {
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.40);
+}
+.tracker-check-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  border: 1.8px solid #059669;
+  background: rgba(16, 185, 129, 0.10);
+  color: #059669;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+  line-height: 1;
+}
+body.dark .tracker-check-btn {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+.tracker-check-btn:active {
+  transform: scale(0.9);
+  background: #059669;
+  color: #ffffff;
+}
+.tracker-empty-box {
+  padding: 0.72rem 0.48rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(148, 163, 184, 0.40);
+  text-align: center;
+  font-size: clamp(0.64rem, calc(0.72rem * var(--ui-text-scale, 1)), 0.88rem);
+  line-height: 1.38;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 300px) {
+  .tracker-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
