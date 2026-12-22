@@ -93,9 +93,12 @@ final class DheenBridgeCoordinator: NSObject, WKScriptMessageHandler, WKNavigati
         case "requestPinWidget":
             presentWidgetGuideAlert()
         case "updateSanctuaryNotification":
-            if let title = args.first as? String {
-                notifManager.saveSharedValue(title, forKey: "dheen_sanctuary_title")
-            }
+            let hijri = (args.first as? String) ?? ""
+            let title = (args.dropFirst().first as? String) ?? ""
+            let sub = (args.dropFirst(2).first as? String) ?? ""
+            let adhanLabel = (args.dropFirst(3).first as? String) ?? ""
+            let adhanTime = (args.dropFirst(4).first as? String) ?? ""
+            notifManager.updateSingleSlide(hijri: hijri, title: title, sub: sub, adhanLabel: adhanLabel, adhanTime: adhanTime)
         case "cancelNotification":
             notifManager.cancelAllNotifications()
         case "setAzanAlarmConfig":

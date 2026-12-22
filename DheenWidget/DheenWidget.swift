@@ -47,7 +47,7 @@ struct DheenProvider: TimelineProvider {
         let now = Date()
         var entries: [DheenPrayerEntry] = []
         let count = 60
-        let stepSeconds: TimeInterval = 120
+        let stepSeconds: TimeInterval = 60
 
         for idx in 0..<count {
             let entryDate = now.addingTimeInterval(Double(idx) * stepSeconds)
@@ -105,14 +105,19 @@ struct DheenWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
     var entry: DheenProvider.Entry
 
-    private var gold: Color { Color(red: 0.96, green: 0.82, blue: 0.44) }
-    private var goldBorder: Color { Color.white.opacity(0.65) }
+    private var darkEmerald: Color { Color(red: 0.024, green: 0.196, blue: 0.145) }
+    private var deepEmerald: Color { Color(red: 0.024, green: 0.306, blue: 0.231) }
+    private var subEmerald: Color { Color(red: 0.051, green: 0.231, blue: 0.180).opacity(0.85) }
+    private var labelEmerald: Color { Color(red: 0.016, green: 0.471, blue: 0.341) }
+    private var amberChevron: Color { Color(red: 0.722, green: 0.525, blue: 0.043) }
+    private var goldBorder: Color { Color.white.opacity(0.75) }
+    private var pillSurface: Color { Color.white.opacity(0.45) }
     private var emeraldGradient: LinearGradient {
         LinearGradient(
             colors: [
-                Color(red: 0.85, green: 0.88, blue: 0.86).opacity(0.92),
-                Color(red: 0.73, green: 0.78, blue: 0.76).opacity(0.88),
-                Color(red: 0.65, green: 0.70, blue: 0.68).opacity(0.92)
+                Color(red: 0.87, green: 0.90, blue: 0.88).opacity(0.95),
+                Color(red: 0.76, green: 0.81, blue: 0.79).opacity(0.92),
+                Color(red: 0.68, green: 0.73, blue: 0.71).opacity(0.95)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
@@ -158,13 +163,13 @@ struct DheenWidgetEntryView: View {
         VStack(spacing: 4) {
             Text(entry.adhanLabel)
                 .font(.system(size: 12.5, weight: .bold))
-                .foregroundColor(gold)
+                .foregroundColor(labelEmerald)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
             Text(entry.adhanTime)
                 .font(.system(size: 28, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundColor(darkEmerald)
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
         }
@@ -183,32 +188,32 @@ struct DheenWidgetEntryView: View {
             HStack {
                 Text(entry.hijri)
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(gold)
+                    .foregroundColor(deepEmerald)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3.5)
-                    .background(Color(red: 0.83, green: 0.69, blue: 0.22).opacity(0.18))
+                    .background(pillSurface)
                     .clipShape(Capsule())
                     .overlay(Capsule().stroke(goldBorder, lineWidth: 0.9))
                 Spacer()
                 Text("›")
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundColor(gold.opacity(0.9))
+                    .foregroundColor(amberChevron)
             }
 
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(entry.title)
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(darkEmerald)
                         .lineLimit(2)
                         .minimumScaleFactor(0.68)
 
                     if !entry.subtitle.isEmpty {
                         Text(entry.subtitle)
                             .font(.system(size: 11.5))
-                            .foregroundColor(Color.white.opacity(0.84))
+                            .foregroundColor(subEmerald)
                             .lineLimit(2)
                             .minimumScaleFactor(0.7)
                     }
@@ -219,18 +224,18 @@ struct DheenWidgetEntryView: View {
                     VStack(spacing: 2) {
                         Text(entry.adhanLabel)
                             .font(.system(size: 9.5, weight: .bold))
-                            .foregroundColor(gold)
+                            .foregroundColor(labelEmerald)
                             .lineLimit(1)
                             .minimumScaleFactor(0.68)
                         Text(entry.adhanTime)
                             .font(.system(size: 14, weight: .heavy, design: .rounded))
-                            .foregroundColor(.white)
+                            .foregroundColor(darkEmerald)
                             .lineLimit(1)
                             .minimumScaleFactor(0.68)
                     }
                     .padding(.horizontal, 11)
                     .padding(.vertical, 8)
-                    .background(Color.white.opacity(0.12))
+                    .background(pillSurface)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(goldBorder, lineWidth: 0.9))
                 }
@@ -251,18 +256,18 @@ struct DheenWidgetEntryView: View {
             HStack {
                 Text(entry.hijri)
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(gold)
+                    .foregroundColor(deepEmerald)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
-                    .background(Color(red: 0.83, green: 0.69, blue: 0.22).opacity(0.18))
+                    .background(pillSurface)
                     .clipShape(Capsule())
                     .overlay(Capsule().stroke(goldBorder, lineWidth: 1.0))
                 Spacer()
                 Text("Dheen")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(gold.opacity(0.85))
+                    .foregroundColor(amberChevron)
             }
 
             Spacer(minLength: 4)
@@ -270,14 +275,14 @@ struct DheenWidgetEntryView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.title)
                     .font(.system(size: 23, weight: .heavy))
-                    .foregroundColor(.white)
+                    .foregroundColor(darkEmerald)
                     .lineLimit(4)
                     .minimumScaleFactor(0.65)
 
                 if !entry.subtitle.isEmpty {
                     Text(entry.subtitle)
                         .font(.system(size: 14.5))
-                        .foregroundColor(Color.white.opacity(0.86))
+                        .foregroundColor(subEmerald)
                         .lineLimit(4)
                         .minimumScaleFactor(0.7)
                 }
@@ -289,19 +294,19 @@ struct DheenWidgetEntryView: View {
                 HStack {
                     Text(entry.adhanLabel)
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(gold)
+                        .foregroundColor(labelEmerald)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Spacer()
                     Text(entry.adhanTime)
                         .font(.system(size: 19, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(darkEmerald)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(Color.white.opacity(0.12))
+                .background(pillSurface)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(goldBorder, lineWidth: 1.0))
             }

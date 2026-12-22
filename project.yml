@@ -29,6 +29,8 @@ targets:
       - path: DheenWidget/DheenWidget.swift
     info:
       path: DheenWidget/Info.plist
+    entitlements:
+      path: DheenWidget/DheenWidget.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.sunnah.dheen.public.widget
