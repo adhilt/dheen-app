@@ -8318,11 +8318,12 @@ body.dark .access-popup-card {
   padding: 0.45rem 0.65rem;
 }
 
-/* === NON-TAFSIR DOCUMENT TABLES (Unified Sanctuary Emerald Theme + Guaranteed Contrast) === */
-.text-document-reader:not(.tafsir-container) .doc-table-wrapper {
+/* === ALL DOCUMENT TABLES (Non-Tafsir + Tafsir + HTML: Unified Sanctuary Emerald Theme + Guaranteed Contrast) === */
+.doc-table-wrapper {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+  direction: ltr !important;
   overflow-x: auto !important;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -8332,102 +8333,163 @@ body.dark .access-popup-card {
   background: #FFFFFF;
   border: 1.2px solid rgba(6, 95, 70, 0.28);
   box-shadow: 0 4px 14px rgba(13, 59, 46, 0.08);
+  font-family: var(--ml-font-family, sans-serif);
+  text-align: left;
 }
-body.dark .text-document-reader:not(.tafsir-container) .doc-table-wrapper {
+body.dark .doc-table-wrapper {
   background: #0C1F1A;
   border-color: rgba(212, 175, 55, 0.36);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
 }
-.text-document-reader:not(.tafsir-container) .doc-table {
+.doc-table-wrapper .doc-table,
+.text-document-reader .doc-table,
+.tafsir-container .doc-table,
+.tafsir-body-content .doc-table,
+.reader-html-content .doc-table {
   width: max-content !important;
   min-width: 100% !important;
   border-collapse: collapse !important;
   table-layout: auto !important;
   margin: 0 !important;
 }
-.text-document-reader:not(.tafsir-container) .doc-table th,
-.text-document-reader:not(.tafsir-container) .doc-table td {
+.doc-table-wrapper .doc-table th,
+.doc-table-wrapper .doc-table td,
+.text-document-reader .doc-table th,
+.text-document-reader .doc-table td,
+.tafsir-container .doc-table th,
+.tafsir-container .doc-table td,
+.tafsir-body-content .doc-table th,
+.tafsir-body-content .doc-table td,
+.reader-html-content .doc-table th,
+.reader-html-content .doc-table td {
   min-width: 0 !important;
-  max-width: 230px !important;
+  max-width: 240px !important;
   padding: 0.5rem 0.62rem !important;
   vertical-align: top !important;
   text-align: left !important;
+  font-family: var(--ml-font-family, sans-serif) !important;
   font-size: clamp(12px, calc(var(--doc-font-size, 18px) * 0.80), 20px) !important;
   line-height: 1.48 !important;
   white-space: normal !important;
   word-break: normal !important;
   overflow-wrap: break-word !important;
 }
-body.light .text-document-reader:not(.tafsir-container) .doc-table th,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table th,
-.text-document-reader:not(.tafsir-container) .doc-table th {
+.doc-table-wrapper .doc-table th.doc-table-ar,
+.doc-table-wrapper .doc-table td.doc-table-ar,
+.tafsir-container .doc-table th.doc-table-ar,
+.tafsir-container .doc-table td.doc-table-ar {
+  font-family: 'Amiri', 'Traditional Arabic', serif !important;
+  font-size: clamp(15px, calc(var(--doc-font-size, 18px) * 1.05), 26px) !important;
+  line-height: 1.85 !important;
+  direction: rtl !important;
+  text-align: right !important;
+  min-width: 140px !important;
+}
+body.light .doc-table-wrapper .doc-table th,
+body:not(.dark) .doc-table-wrapper .doc-table th,
+body.light .text-document-reader .doc-table th,
+body:not(.dark) .text-document-reader .doc-table th,
+body.light .tafsir-container .doc-table th,
+body:not(.dark) .tafsir-container .doc-table th,
+.doc-table-wrapper .doc-table th {
   background: #065F46 !important;
   color: #FFFFFF !important;
   font-weight: 800 !important;
   border: 1px solid rgba(255, 255, 255, 0.24) !important;
 }
-body.light .text-document-reader:not(.tafsir-container) .doc-table th *,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table th *,
-body.light .text-document-reader:not(.tafsir-container) .doc-table th .doc-num-highlight,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table th .doc-num-highlight {
+body.light .doc-table-wrapper .doc-table th *,
+body:not(.dark) .doc-table-wrapper .doc-table th *,
+body.light .text-document-reader .doc-table th *,
+body:not(.dark) .text-document-reader .doc-table th *,
+body.light .tafsir-container .doc-table th *,
+body:not(.dark) .tafsir-container .doc-table th *,
+body.light .doc-table-wrapper .doc-table th .doc-num-highlight,
+body:not(.dark) .doc-table-wrapper .doc-table th .doc-num-highlight {
   color: #FFFFFF !important;
 }
-body.dark .text-document-reader:not(.tafsir-container) .doc-table th {
+body.dark .doc-table-wrapper .doc-table th,
+body.dark .text-document-reader .doc-table th,
+body.dark .tafsir-container .doc-table th {
   background: #0D4A36 !important;
   color: #FEF3C7 !important;
   font-weight: 800 !important;
   border: 1px solid rgba(245, 208, 97, 0.28) !important;
 }
-body.dark .text-document-reader:not(.tafsir-container) .doc-table th *,
-body.dark .text-document-reader:not(.tafsir-container) .doc-table th .doc-num-highlight {
+body.dark .doc-table-wrapper .doc-table th *,
+body.dark .text-document-reader .doc-table th *,
+body.dark .tafsir-container .doc-table th *,
+body.dark .doc-table-wrapper .doc-table th .doc-num-highlight {
   color: #FEF3C7 !important;
 }
-body.light .text-document-reader:not(.tafsir-container) .doc-table td,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table td,
-.text-document-reader:not(.tafsir-container) .doc-table td {
+body.light .doc-table-wrapper .doc-table td,
+body:not(.dark) .doc-table-wrapper .doc-table td,
+body.light .text-document-reader .doc-table td,
+body:not(.dark) .text-document-reader .doc-table td,
+body.light .tafsir-container .doc-table td,
+body:not(.dark) .tafsir-container .doc-table td,
+.doc-table-wrapper .doc-table td {
   background: #FFFFFF !important;
   color: #0F172A !important;
   font-weight: 500 !important;
   border: 1px solid rgba(6, 95, 70, 0.16) !important;
 }
-body.light .text-document-reader:not(.tafsir-container) .doc-table tbody tr:nth-child(even) td,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table tbody tr:nth-child(even) td {
+body.light .doc-table-wrapper .doc-table tbody tr:nth-child(even) td,
+body:not(.dark) .doc-table-wrapper .doc-table tbody tr:nth-child(even) td,
+body.light .tafsir-container .doc-table tbody tr:nth-child(even) td,
+body:not(.dark) .tafsir-container .doc-table tbody tr:nth-child(even) td {
   background: #F2F7F4 !important;
 }
-body.light .text-document-reader:not(.tafsir-container) .doc-table td *,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table td *,
-body.light .text-document-reader:not(.tafsir-container) .doc-table td .doc-num-highlight,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table td .doc-num-highlight {
+body.light .doc-table-wrapper .doc-table td *,
+body:not(.dark) .doc-table-wrapper .doc-table td *,
+body.light .text-document-reader .doc-table td *,
+body:not(.dark) .text-document-reader .doc-table td *,
+body.light .tafsir-container .doc-table td *,
+body:not(.dark) .tafsir-container .doc-table td *,
+body.light .doc-table-wrapper .doc-table td .doc-num-highlight,
+body:not(.dark) .doc-table-wrapper .doc-table td .doc-num-highlight {
   color: #0F172A !important;
 }
-body.light .text-document-reader:not(.tafsir-container) .doc-table td:first-child,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table td:first-child {
+body.light .doc-table-wrapper .doc-table td:first-child,
+body:not(.dark) .doc-table-wrapper .doc-table td:first-child,
+body.light .tafsir-container .doc-table td:first-child,
+body:not(.dark) .tafsir-container .doc-table td:first-child {
   font-weight: 700 !important;
   color: #065F46 !important;
 }
-body.light .text-document-reader:not(.tafsir-container) .doc-table td:first-child *,
-body:not(.dark) .text-document-reader:not(.tafsir-container) .doc-table td:first-child * {
+body.light .doc-table-wrapper .doc-table td:first-child *,
+body:not(.dark) .doc-table-wrapper .doc-table td:first-child *,
+body.light .tafsir-container .doc-table td:first-child *,
+body:not(.dark) .tafsir-container .doc-table td:first-child * {
   color: #065F46 !important;
 }
-body.dark .text-document-reader:not(.tafsir-container) .doc-table td {
+body.dark .doc-table-wrapper .doc-table td,
+body.dark .text-document-reader .doc-table td,
+body.dark .tafsir-container .doc-table td {
   background: #0F241E !important;
   color: #F1F5F9 !important;
   font-weight: 500 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
-body.dark .text-document-reader:not(.tafsir-container) .doc-table tbody tr:nth-child(even) td {
+body.dark .doc-table-wrapper .doc-table tbody tr:nth-child(even) td,
+body.dark .tafsir-container .doc-table tbody tr:nth-child(even) td {
   background: #0B1B17 !important;
 }
-body.dark .text-document-reader:not(.tafsir-container) .doc-table td *,
-body.dark .text-document-reader:not(.tafsir-container) .doc-table td .doc-num-highlight {
+body.dark .doc-table-wrapper .doc-table td *,
+body.dark .text-document-reader .doc-table td *,
+body.dark .tafsir-container .doc-table td *,
+body.dark .doc-table-wrapper .doc-table td .doc-num-highlight {
   color: #F1F5F9 !important;
 }
-body.dark .text-document-reader:not(.tafsir-container) .doc-table td:first-child,
-body.dark .text-document-reader:not(.tafsir-container) .doc-table td:first-child * {
+body.dark .doc-table-wrapper .doc-table td:first-child,
+body.dark .doc-table-wrapper .doc-table td:first-child *,
+body.dark .tafsir-container .doc-table td:first-child,
+body.dark .tafsir-container .doc-table td:first-child * {
   font-weight: 700 !important;
   color: #6EE7B7 !important;
 }
-.text-document-reader:not(.tafsir-container) .doc-table .doc-num-highlight {
+.doc-table-wrapper .doc-table .doc-num-highlight,
+.text-document-reader .doc-table .doc-num-highlight,
+.tafsir-container .doc-table .doc-num-highlight {
   font-size: 1.05em !important;
   font-weight: 800 !important;
   line-height: 1.2 !important;

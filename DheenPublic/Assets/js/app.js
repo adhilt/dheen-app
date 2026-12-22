@@ -150,6 +150,7 @@ function convertMarkdownTablesToHtml(html) {
       if (!/\|\s*:?-{2,}:?\s*\|/.test(tableStr)) return block;
 
       let rows = [];
+      let trailingSepOnly = false;
       if (tableStr.indexOf('\n') !== -1) {
         const lines = tableStr.split('\n');
         for (const line of lines) {
@@ -183,11 +184,16 @@ function convertMarkdownTablesToHtml(html) {
           }
         }
         if (currRow.length > 0) rows.push(currRow);
+        if (rows.length === 1 && headerCells.length >= 2 && bodyStr.replace(/[\|\s]/g, '') === '') {
+          trailingSepOnly = true;
+          const hdrs = headerCells.length === 2 ? ['മലയാളം', 'عربي'] : headerCells.map((_, idx) => `#${idx + 1}`);
+          rows = [hdrs, headerCells];
+        }
       }
 
       if (rows.length < 2) return block;
 
-      let headerCells = rows[0];
+      let headerCells = rows[0].map(c => String(c || '').replace(/^(?:\s*<br\s*\/?>\s*)+|(?:\s*<br\s*\/?>\s*)+$/gi, '').trim());
       const bodyRows = rows.slice(1);
 
       let maxCols = headerCells.length;
@@ -198,15 +204,17 @@ function convertMarkdownTablesToHtml(html) {
       if (headerCells.length < maxCols) {
         const diff = maxCols - headerCells.length;
         if (diff === 1) {
-          headerCells = ['വിഭാഗം', ...headerCells];
+          headerCells = [/^\d+$/.test((bodyRows[0] && bodyRows[0][0] || '').trim()) ? 'ക്രമം' : 'വിഭാഗം', ...headerCells];
         } else {
           for (let k = 0; k < diff; k++) headerCells.unshift('');
         }
       }
 
-      let tableHtml = '<div class="doc-table-wrapper"><table class="doc-table"><thead><tr>';
+      let tableHtml = '<div class="doc-table-wrapper" dir="ltr"><table class="doc-table"><thead><tr>';
       for (const h of headerCells) {
-        tableHtml += `<th>${h}</th>`;
+        const isArH = /[\u0600-\u06FF]/.test(h) && !/[\u0D00-\u0D7F]/.test(h);
+        const hDir = isArH ? ' dir="rtl" class="doc-table-ar"' : '';
+        tableHtml += `<th${hDir}>${h}</th>`;
       }
       tableHtml += '</tr></thead><tbody>';
       for (let r of bodyRows) {
@@ -229,8 +237,9 @@ function convertMarkdownTablesToHtml(html) {
           val = val.replace(/<\s*iv\b/gi, '');
           val = val.replace(/\bdiv\s*\/\s*\}[\.\s\d\-]*/gi, '');
           val = val.replace(/^\s*>\s*(?=[\u0600-\u06FF])/, '');
+          val = val.replace(/^(?:\s*<br\s*\/?>\s*)+|(?:\s*<br\s*\/?>\s*)+$/gi, '');
           val = val.trim();
-          const isArabic = /[\u0600-\u06FF]/.test(val);
+          const isArabic = /[\u0600-\u06FF]/.test(val) && !/[\u0D00-\u0D7F]/.test(val);
           const dirAttr = isArabic ? ' dir="rtl" class="doc-table-ar"' : '';
           tableHtml += `<td${dirAttr}>${val}</td>`;
         }
@@ -291,7 +300,7 @@ function convertMarkdownTablesToHtml(html) {
     if (entries.length === 0) return pTag;
 
     const headers = ["വിഭാഗം", "അദ്ധ്യായം", "മുസ്ഹഫിലെ ക്രമം", "മക്കീ/മദനീ", "അക്ഷരങ്ങൾ"];
-    let out = '<div class="doc-table-wrapper"><table class="doc-table"><thead><tr>';
+    let out = '<div class="doc-table-wrapper" dir="ltr"><table class="doc-table"><thead><tr>';
     for (const h of headers) out += `<th>${h}</th>`;
     out += '</tr></thead><tbody>';
 
@@ -578,6 +587,8 @@ function isRealTableLine(line) {
   const raw = line.trim();
   if (/^!?\[[^\]]*\|[^\]]*\]\(/.test(raw) && !raw.startsWith('|')) return false;
   if (/^\\?\|?[\s\-\:]+\|[\s\-\:\|]+$/.test(raw)) return true;
+  // Never treat Arabic/Malayalam Qaseeda poetry markers ("|| verse ○") as tables
+  if (raw.startsWith('||') || (raw.includes('||') && !/\|\s*:?-{2,}:?\s*\|/.test(raw))) return false;
 
   // Protect all math spans before checking table structure
   let noMath = raw.replace(/\$\$[\s\S]*?\$\$/g, ' MATHDISPLAY ');
@@ -917,7 +928,7 @@ function formatSunnahTextDocumentBlocks(rawText) {
     flushParagraph();
     if (!inTable || tableRows.length === 0) return;
     const hasSep = tableRows.some(r => /^\s*\|?\s*:?-+:?\s*(\|?\s*:?-+:?\s*)+\|?\s*$/.test(r));
-    const res = ['<div class="doc-table-wrapper"><table class="doc-table">'];
+    const res = ['<div class="doc-table-wrapper" dir="ltr"><table class="doc-table">'];
     if (hasSep) {
       let inHead = true;
       let headOpened = false;
