@@ -3678,7 +3678,7 @@ async function initApp() {
   applyAppStyles();
   try {
     document.documentElement.lang = state.lang || 'ml';
-    document.documentElement.dir = (typeof isRtlLang === 'function' && isRtlLang(state.lang)) ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   } catch (e) {}
   if (typeof ensureLanguageLoaded === 'function' && state.lang && !['ml', 'en', 'ar'].includes(state.lang)) {
     await ensureLanguageLoaded(state.lang);
@@ -22381,7 +22381,7 @@ function toggleTheme() {
   applyAppStyles();
   try {
     document.documentElement.lang = state.lang || 'ml';
-    document.documentElement.dir = (typeof isRtlLang === 'function' && isRtlLang(state.lang)) ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   } catch (e) {}
   if (typeof loadLangKeywordsAsync === 'function') loadLangKeywordsAsync(state.lang);
   applyDocTypography();
@@ -22451,7 +22451,7 @@ async function setLanguage(lang) {
   localStorage.setItem('sunnah_lang', lang);
   try {
     document.documentElement.lang = lang;
-    document.documentElement.dir = (typeof isRtlLang === 'function' && isRtlLang(lang)) ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   } catch (e) {}
   try {
     if (typeof ensureLanguageLoaded === 'function' && lang && !['ml', 'en', 'ar'].includes(lang)) {
@@ -22484,7 +22484,7 @@ function changeUiScale(val) {
   applyAppStyles();
   try {
     document.documentElement.lang = state.lang || 'ml';
-    document.documentElement.dir = (typeof isRtlLang === 'function' && isRtlLang(state.lang)) ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   } catch (e) {}
   if (typeof loadLangKeywordsAsync === 'function') loadLangKeywordsAsync(state.lang);
   const descEl = document.getElementById('ui-scale-desc');
@@ -22500,7 +22500,7 @@ function changeContentFontSize(val) {
   applyAppStyles();
   try {
     document.documentElement.lang = state.lang || 'ml';
-    document.documentElement.dir = (typeof isRtlLang === 'function' && isRtlLang(state.lang)) ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   } catch (e) {}
   if (typeof loadLangKeywordsAsync === 'function') loadLangKeywordsAsync(state.lang);
   applyDocTypography();
@@ -22517,7 +22517,7 @@ function changeArabicFontSize(val) {
   applyAppStyles();
   try {
     document.documentElement.lang = state.lang || 'ml';
-    document.documentElement.dir = (typeof isRtlLang === 'function' && isRtlLang(state.lang)) ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   } catch (e) {}
   if (typeof loadLangKeywordsAsync === 'function') loadLangKeywordsAsync(state.lang);
   applyDocTypography();
@@ -22530,7 +22530,7 @@ function changeArabicFont(val) {
   applyAppStyles();
   try {
     document.documentElement.lang = state.lang || 'ml';
-    document.documentElement.dir = (typeof isRtlLang === 'function' && isRtlLang(state.lang)) ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   } catch (e) {}
   if (typeof loadLangKeywordsAsync === 'function') loadLangKeywordsAsync(state.lang);
 }
@@ -25476,7 +25476,7 @@ function openExitAlhamdulillahPage() {
   }
   const d = getDuaClosingCardData();
   const isRtl = typeof state !== 'undefined' && (state.lang === 'ar' || state.lang === 'fa');
-  overlay.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+  overlay.setAttribute('dir', 'ltr');
   overlay.innerHTML = `
     <div class="exit-alhamd-card">
       <div class="exit-alhamd-ar">ٱلْحَمْدُ لِلَّٰهِ</div>

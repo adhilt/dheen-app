@@ -7735,6 +7735,7 @@ body.dark .tracker-col-card.is-prayer-col .tracker-col-head {
 .tracker-col-hint {
   font-size: clamp(0.64rem, calc(0.71rem * var(--ui-text-scale, 1)), 0.88rem);
   line-height: 1.4;
+  min-height: 4.2em;
   color: var(--text-secondary);
   margin: 0;
   overflow-wrap: anywhere;
@@ -7810,24 +7811,30 @@ body.dark .tracker-gear-btn {
   gap: 7px;
   min-width: 0;
 }
-/* Premium Quran Reminder Target Card (Deep Sanctuary Emerald + Brushed Gold) */
-.tracker-item-row.is-quran-row {
+/* Shared exact card dimensions for side-by-side Quran (emerald) & Prayer (sapphire) rows */
+.tracker-item-row.is-quran-row,
+.tracker-item-row.is-prayer-row {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 0.62rem 0.62rem;
+  min-height: clamp(62px, calc(66px * var(--ui-scale, 1)), 88px);
+  padding: 0.58rem 0.62rem;
   border-radius: 13px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+/* Premium Quran Reminder Target Card (Deep Sanctuary Emerald + Brushed Gold) */
+.tracker-item-row.is-quran-row {
   background: linear-gradient(140deg, #0D3B2E 0%, #114B39 62%, #0B3126 100%);
   border: 1px solid rgba(245, 208, 97, 0.48);
   box-shadow:
     0 5px 12px -4px rgba(13, 59, 46, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  min-width: 0;
-  box-sizing: border-box;
   cursor: pointer;
-  overflow: hidden;
   transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
 }
 .tracker-item-row.is-quran-row:active {
@@ -7867,22 +7874,12 @@ body.dark .tracker-gear-btn {
 }
 /* Premium Niskaram / Prayer Row Card (Deep Sanctuary Sapphire Blue + Brushed Gold) */
 .tracker-item-row.is-prayer-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-  padding: 0.60rem 0.56rem 0.60rem 0.62rem;
-  border-radius: 13px;
   background: linear-gradient(140deg, #0F294A 0%, #173F6E 62%, #0C213D 100%);
   border: 1px solid rgba(245, 208, 97, 0.48);
   box-shadow:
     0 5px 12px -4px rgba(15, 41, 74, 0.40),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  min-width: 0;
-  box-sizing: border-box;
   cursor: default;
-  overflow: hidden;
   transition: transform 0.14s ease;
 }
 body.dark .tracker-item-row.is-prayer-row {
