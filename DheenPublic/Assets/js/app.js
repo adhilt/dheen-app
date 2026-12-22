@@ -916,25 +916,48 @@ function formatSunnahTextDocumentBlocks(rawText) {
   function flushTable() {
     flushParagraph();
     if (!inTable || tableRows.length === 0) return;
+    const hasSep = tableRows.some(r => /^\s*\|?\s*:?-+:?\s*(\|?\s*:?-+:?\s*)+\|?\s*$/.test(r));
     const res = ['<div class="doc-table-wrapper"><table class="doc-table">'];
-    let isHeader = true;
-    for (const row of tableRows) {
-      if (/^\s*\|?\s*:?-+:?\s*(\|?\s*:?-+:?\s*)+\|?\s*$/.test(row)) {
-        isHeader = false;
-        continue;
+    if (hasSep) {
+      let inHead = true;
+      let headOpened = false;
+      let bodyOpened = false;
+      for (const row of tableRows) {
+        if (/^\s*\|?\s*:?-+:?\s*(\|?\s*:?-+:?\s*)+\|?\s*$/.test(row)) {
+          if (headOpened) { res.push('</thead>'); headOpened = false; }
+          if (!bodyOpened) { res.push('<tbody>'); bodyOpened = true; }
+          inHead = false;
+          continue;
+        }
+        const trimmed = row.trim().replace(/^\||\|$/g, '');
+        const cells = trimmed.split('|').map(c => c.trim());
+        if (inHead) {
+          if (!headOpened) { res.push('<thead>'); headOpened = true; }
+          res.push('<tr>' + cells.map(c => `<th>${formatInlineSymbols(c)}</th>`).join('') + '</tr>');
+        } else {
+          if (!bodyOpened) { res.push('<tbody>'); bodyOpened = true; }
+          res.push('<tr>' + cells.map(c => `<td>${formatInlineSymbols(c)}</td>`).join('') + '</tr>');
+        }
       }
-      const trimmed = row.trim().replace(/^\||\|$/g, '');
-      const cells = trimmed.split('|').map(c => c.trim());
-      const tag = isHeader ? 'th' : 'td';
-      const rowHtml = '<tr>' + cells.map(c => `<${tag}>${formatInlineSymbols(c)}</${tag}>`).join('') + '</tr>';
-      if (isHeader) {
-        res.push(`<thead>${rowHtml}</thead><tbody>`);
-        isHeader = false;
-      } else {
-        res.push(rowHtml);
+      if (headOpened) res.push('</thead>');
+      if (bodyOpened) res.push('</tbody>');
+    } else {
+      const firstCells = tableRows[0].trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const firstIsHeader = tableRows.length >= 2 && firstCells.every(c => !/^\d+(\s*\/\s*\d+)?$/.test(c));
+      let startIdx = 0;
+      if (firstIsHeader) {
+        res.push('<thead><tr>' + firstCells.map(c => `<th>${formatInlineSymbols(c)}</th>`).join('') + '</tr></thead>');
+        startIdx = 1;
       }
+      res.push('<tbody>');
+      for (let ti = startIdx; ti < tableRows.length; ti++) {
+        const trimmed = tableRows[ti].trim().replace(/^\||\|$/g, '');
+        const cells = trimmed.split('|').map(c => c.trim());
+        res.push('<tr>' + cells.map(c => `<td>${formatInlineSymbols(c)}</td>`).join('') + '</tr>');
+      }
+      res.push('</tbody>');
     }
-    res.push('</tbody></table></div>');
+    res.push('</table></div>');
     formatted.push(res.join('\n'));
     tableRows = [];
     inTable = false;
@@ -1340,8 +1363,8 @@ function formatSunnahTextDocumentBlocks(rawText) {
       continue;
     }
 
-    // 3. Tables |
-    if (isRealTableLine(l) && l.startsWith('|')) {
+    // 3. Tables (both leading-pipe and bare pipe-delimited rows grouped into one unified table)
+    if (isRealTableLine(l)) {
       flushList();
       inTable = true;
       tableRows.push(l);
@@ -1521,16 +1544,7 @@ function formatSunnahTextDocumentBlocks(rawText) {
       continue;
     }
 
-    // 14c. Table lines without leading pipe: SL No. | DE (mm) | BC (mm) | ...
-    if (isRealTableLine(l)) {
-      flushList();
-      const cells = l.split('|').map(c => c.trim()).filter(Boolean);
-      const isHeader = !l.includes('---');
-      const tag = isHeader ? 'th' : 'td';
-      const rowHtml = '<tr>' + cells.map(c => `<${tag}>${formatInlineSymbols(c)}</${tag}>`).join('') + '</tr>';
-      formatted.push(`<div class="doc-table-wrapper"><table class="doc-table"><tbody>${rowHtml}</tbody></table></div>`);
-      continue;
-    }
+    // 14c. (Handled above in Rule 3 so consecutive pipe-delimited rows stay in one unified table)
 
     // 14d. Continuation line of an active list item (indented by 2+ spaces)
     if (inList && /^\s{2,}\S/.test(rawLine)) {
