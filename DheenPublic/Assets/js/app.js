@@ -21870,14 +21870,16 @@ function syncNativeSanctuaryNotification(slideIdx, forceImmediate) {
       .map(s => ({ title: s.title || '', sub: s.sub || '' }));
     const slidesJson = JSON.stringify(slidesPayload);
     const sig = `${slidesJson}|${meta.hijri || ''}|${meta.adhanLabel || ''}|${meta.adhanTime || ''}`;
-    if (typeof window.NativeNotif.setSanctuarySlides === 'function' && (forceImmediate || window._lastNativeNotifSlidesSig !== sig)) {
-      window._lastNativeNotifSlidesSig = sig;
-      window.NativeNotif.setSanctuarySlides(
-        slidesJson,
-        meta.hijri || '',
-        meta.adhanLabel || '',
-        meta.adhanTime || ''
-      );
+    if (typeof window.NativeNotif.setSanctuarySlides === 'function') {
+      if (forceImmediate || window._lastNativeNotifSlidesSig !== sig) {
+        window._lastNativeNotifSlidesSig = sig;
+        window.NativeNotif.setSanctuarySlides(
+          slidesJson,
+          meta.hijri || '',
+          meta.adhanLabel || '',
+          meta.adhanTime || ''
+        );
+      }
     } else if (activeSlide && typeof window.NativeNotif.updateSanctuaryNotification === 'function') {
       const curSig = `${activeSlide.title || ''}|${activeSlide.sub || ''}|${meta.hijri || ''}|${meta.adhanLabel || ''}|${meta.adhanTime || ''}`;
       if (forceImmediate || window._lastNativeNotifSig !== curSig) {
