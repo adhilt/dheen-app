@@ -20589,8 +20589,8 @@ function getActiveIslamicOccasions(nowDate) {
   );
   pushOccasion({
     key: 'rawatib_sunnah_now',
-    type: 'info',
-    itemId: null,
+    type: 'item',
+    itemId: 'sunnah_rawatib_prayer',
     badgeMl: `റവാത്തിബ് സുന്നത്ത് • ${rw.prayerMl}`,
     badgeEn: `${tx('റവാത്തിബ് സുന്നത്ത്', 'Rawatib Sunnah', 'rawatibBadge')} • ${tx(rw.prayerMl, rw.prayerEn, 'prayer' + activePrayerKey.charAt(0).toUpperCase() + activePrayerKey.slice(1))}`,
     beforeMl: rw.beforeMl,
@@ -20611,6 +20611,10 @@ function getActiveIslamicOccasions(nowDate) {
   const isIshraqWindow = (nowMin >= pt.sunrise + 20 && nowMin < pt.sunrise + 80);
   const isAwwabeenWindow = (nowMin >= pt.maghrib + 5 && nowMin < pt.isha);
   const isAdhanWindow = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].some(k => nowMin >= pt[k] && nowMin <= pt[k] + 15);
+
+  const _ni = (window._NIYYAT_AND_OCC_I18N && (window._NIYYAT_AND_OCC_I18N[state.lang] || window._NIYYAT_AND_OCC_I18N.en)) || null;
+  const _niU = (k, fb) => (_ni && _ni.ui && _ni.ui[k]) || fb;
+  const _niT = (k, fb) => (_ni && _ni.niyyat && _ni.niyyat[k]) || fb;
 
   if (hijriDay.hm === 9 || hijriNight.hm === 9 || hijriDay.hm === 10) {
     const ramTravel = updateAndGetRamadanTravelStatus(now, hijriDay, isAfterMaghrib);
@@ -20689,14 +20693,17 @@ function getActiveIslamicOccasions(nowDate) {
       }
     };
     const aInfo = ashrMap[ashrNum];
+    const _ashrItemId = `ramadan_ashr_${ashrNum}`;
+    const _ashrBadgeLoc = _niU(`ashr${ashrNum}Badge`, aInfo.badgeEn);
+    const _ashrTitleLoc = (window._ITEM_TITLES_I18N && window._ITEM_TITLES_I18N[state.lang] && window._ITEM_TITLES_I18N[state.lang][_ashrItemId]) || `Post-${rw.prayerEn} Ramadan Dikr (Ashr ${ashrNum})`;
     pushOccasion({
       key: `ramadan_ashr_dikr_${ashrNum}_${activePrayerKey}`,
       type: 'item',
-      itemId: 'sunni_pdf_289',
+      itemId: _ashrItemId,
       badgeMl: `${aInfo.badgeMl} • ${rw.prayerMl}`,
-      badgeEn: `${aInfo.badgeEn} • ${rw.prayerEn}`,
+      badgeEn: `${_ashrBadgeLoc} • ${tx(rw.prayerMl, rw.prayerEn, 'prayer' + activePrayerKey.charAt(0).toUpperCase() + activePrayerKey.slice(1))}`,
       titleMl: `${rw.prayerMl} ശേഷമുള്ള റമളാൻ ദിക്ർ (പത്ത് ${ashrNum})`,
-      titleEn: `Post-${rw.prayerEn} Ramadan Dikr (Ashr ${ashrNum})`,
+      titleEn: state.lang === 'en' ? `Post-${rw.prayerEn} Ramadan Dikr (Ashr ${ashrNum})` : _ashrTitleLoc,
       arabic: aInfo.arabic,
       detailMl: aInfo.detailMl,
       detailEn: aInfo.detailEn,
@@ -20706,19 +20713,21 @@ function getActiveIslamicOccasions(nowDate) {
     });
 
     if (hijriNight.hm === 9 && isNightBeforeSubh) {
+      const _rnText = _niT('ramadan', 'I intend to fast tomorrow to fulfill the obligatory fast of Ramadan this year for Allah.');
+      const _rnWin = _niU('niyyahValidRamadan', `Until Subh Adhan (${formatMinutesTime(pt.fajr)})`);
       pushOccasion({
         key: 'ramadan_fast_niyyah',
-        type: 'item',
-        itemId: 'sunni_pdf_289',
-        badgeMl: 'റമളാൻ നോമ്പ് നിയ്യത്ത്',
-        badgeEn: 'Ramadan Niyyah',
-        titleMl: 'നാളത്തെ റമളാൻ നോമ്പിന്റെ നിയ്യത്ത്',
-        titleEn: 'Ramadan Fasting Niyyah (Before Subh)',
+        type: 'info',
+        itemId: null,
+        badgeMl: _niU('niyyahRamadanBadge', 'റമളാൻ നോമ്പ് നിയ്യത്ത്'),
+        badgeEn: _niU('niyyahRamadanBadge', 'Ramadan Niyyah'),
+        titleMl: _niU('niyyahRamadanTitle', 'നാളത്തെ റമളാൻ നോമ്പിന്റെ നിയ്യത്ത്'),
+        titleEn: _niU('niyyahRamadanTitle', 'Ramadan Fasting Niyyah (Before Subh)'),
         arabic: 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ فَرْضِ رَمَضَانَ هَذِهِ السَّنَةِ لِلَّهِ تَعَالَى',
-        detailMl: 'നാളത്തെ റമളാൻ മാസത്തിലെ ഫർളായ നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.',
-        detailEn: 'I intend to fast tomorrow to fulfill the obligatory fast of Ramadan this year for Allah.',
+        detailMl: `${_rnText}`,
+        detailEn: `${_rnText}`,
         windowMl: `സുബ്ഹ് ബാങ്ക് (${formatMinutesTime(pt.fajr)}) വരെ`,
-        windowEn: `Until Subh Adhan (${formatMinutesTime(pt.fajr)})`,
+        windowEn: `${_rnWin} (${formatMinutesTime(pt.fajr)})`,
         priority: 1
       });
     }
@@ -20739,25 +20748,29 @@ function getActiveIslamicOccasions(nowDate) {
       priority: 1
     });
     pushOccasion({
-      key: 'sunni_pdf_291',
+      key: 'ramadan_dua',
       type: 'item',
-      itemId: 'sunni_pdf_291',
-      badgeMl: 'റമളാൻ ദുആ',
-      badgeEn: 'Ramadan Dua',
-      titleMl: `റമദാൻ 30 ദിവസങ്ങളിലെ ദുആകൾ (ദിനം ${rDay})`,
-      titleEn: `Ramadan 30 Days Duas (Day ${rDay})`,
+      itemId: 'ramadan_dua',
+      badgeMl: _niU('ramDuaBadge', 'റമളാൻ ദുആ'),
+      badgeEn: _niU('ramDuaBadge', 'Ramadan Dua'),
+      titleMl: 'റമളാനിലെ ദുആ',
+      titleEn: 'Dua in Ramadan',
+      detailMl: _niU('ramDuaDetail', 'റമളാനിൽ നിസ്കാര ശേഷവും പൊതുവായും ചൊല്ലേണ്ട റമളാൻ ദുആ.'),
+      detailEn: _niU('ramDuaDetail', 'General Ramadan supplication recited after prayers and throughout Ramadan.'),
       windowMl: 'ഇന്ന് മുഴുവൻ സമയം',
       windowEn: 'Active all day',
       priority: 2
     });
     pushOccasion({
-      key: 'sunni_pdf_289',
+      key: 'sunni_pdf_292',
       type: 'item',
-      itemId: 'sunni_pdf_289',
-      badgeMl: 'റമളാൻ',
-      badgeEn: 'Ramadan',
-      titleMl: 'റമദാൻ പൊതു ദുആകൾ',
-      titleEn: 'Ramadan General Duas',
+      itemId: 'sunni_pdf_292',
+      badgeMl: _niU('ramGuideBadge', 'റമളാൻ കൈപ്പുസ്തകം'),
+      badgeEn: _niU('ramGuideBadge', 'Ramadan Guide'),
+      titleMl: _niU('ramGuideTitle', 'റമദാൻ കൈപ്പുസ്തകം'),
+      titleEn: _niU('ramGuideTitle', 'Ramadan Guide Book'),
+      detailMl: _niU('ramGuideDetail', 'നോമ്പ് ഫർളുകൾ, ശർത്തുകൾ, സുന്നത്തുകൾ, തറാവീഹ്, വിത്ർ & ദുആകൾ.'),
+      detailEn: _niU('ramGuideDetail', 'Rules, Sunnahs, Tarawih, Witr, and supplications for Ramadan.'),
       windowMl: 'റമളാൻ മാസം മുഴുവൻ',
       windowEn: 'Active during Ramadan',
       priority: 3
@@ -20840,23 +20853,43 @@ function getActiveIslamicOccasions(nowDate) {
         priority: 2
       });
     }
-    if (activePrayerKey === 'isha') {
-      pushOccasion({
-        key: 'sunni_pdf_290',
-        type: 'item',
-        itemId: 'sunni_pdf_290',
-        badgeMl: 'തറാവീഹ്',
-        badgeEn: 'Tarawih',
-        titleMl: 'തറാവീഹ് നിസ്കാരവും ദുആയും',
-        titleEn: 'Tarawih Prayer & Duas',
-        arabic: 'سُبْحَانَ ذِي الْمُلْكِ وَالْمَلَكُوتِ، سُبْحَانَ ذِي الْعِزَّةِ وَالْعَظَمَةِ وَالْقُدْرَةِ وَالْكِبْرِيَاءِ وَالْجَبَرُوتِ',
-        detailMl: 'തറാവീഹിൽ 4 റക്അത്തിന് ശേഷം തസ്ബീഹും, ശേഷം തറാവീഹ് ദുആയും നിർവഹിക്കുക.',
-        detailEn: 'Recite the Tarawih Tasbih after every 4 rak\'ahs and the Tarawih Dua upon completion.',
-        windowMl: untilLabelMl,
-        windowEn: untilLabelEn,
-        priority: 1
-      });
-    }
+  }
+
+  // Ramadan Guide eve reminder in final days of Sha'ban (28-30)
+  if (hijriDay.hm === 8 && hijriDay.hd >= 28) {
+    pushOccasion({
+      key: 'sunni_pdf_292_eve',
+      type: 'item',
+      itemId: 'sunni_pdf_292',
+      badgeMl: _niU('ramLastEveBadge', 'റമളാൻ മുന്നൊരുക്കം'),
+      badgeEn: _niU('ramLastEveBadge', 'Eve of Ramadan'),
+      titleMl: _niU('ramGuideTitle', 'റമദാൻ കൈപ്പുസ്തകം'),
+      titleEn: _niU('ramGuideTitle', 'Ramadan Guide Book'),
+      detailMl: _niU('ramGuideDetail', 'നോമ്പ് ഫർളുകൾ, ശർത്തുകൾ, സുന്നത്തുകൾ, തറാവീഹ്, വിത്ർ & ദുആകൾ.'),
+      detailEn: _niU('ramGuideDetail', 'Rules, Sunnahs, Tarawih, Witr, and supplications for Ramadan.'),
+      windowMl: _niU('shaabanEndWin', "Final days of Sha'ban"),
+      windowEn: _niU('shaabanEndWin', "Final days of Sha'ban"),
+      priority: 3
+    });
+  }
+
+  // Tarawih Prayer & Zikr every night of Ramadan (including 1st night after Maghrib/Isha through Fajr!)
+  if (hijriNight.hm === 9 && (activePrayerKey === 'isha' || (isNightBeforeSubh && nowMin < pt.fajr))) {
+    pushOccasion({
+      key: 'sunnah_tarawih_prayer',
+      type: 'item',
+      itemId: 'sunnah_tarawih_prayer',
+      badgeMl: 'തറാവീഹ്',
+      badgeEn: 'Tarawih',
+      titleMl: _niU('tarawihGuideTitle', 'തറാവീഹ് നിസ്കാരം, തസ്ബീഹ് & ദുആ'),
+      titleEn: _niU('tarawihGuideTitle', 'Tarawih Prayer, Tasbih & Dua'),
+      arabic: 'سُبْحَانَ ذِي الْمُلْكِ وَالْمَلَكُوتِ، سُبْحَانَ ذِي الْعِزَّةِ وَالْعَظَمَةِ وَالْقُدْرَةِ وَالْكِبْرِيَاءِ وَالْجَبَرُوتِ',
+      detailMl: 'തറാവീഹിൽ 4 റക്അത്തിന് ശേഷം തസ്ബീഹും, ശേഷം തറാവീഹ് ദുആയും നിർവഹിക്കുക.',
+      detailEn: 'Recite the Tarawih Tasbih after every 4 rak\'ahs and the Tarawih Dua upon completion.',
+      windowMl: `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) വരെ`,
+      windowEn: `Until Subh (${formatMinutesTime(pt.fajr)})`,
+      priority: 1
+    });
   }
 
   if (hijriNight.hm === 9 && hijriNight.hd >= 16 && activePrayerKey === 'isha') {
@@ -21127,6 +21160,16 @@ function getActiveIslamicOccasions(nowDate) {
       detailEn: 'Eid Ghusl, best clothes, perfume, eat odd number of dates before prayer, ensure Zakat al-Fitr, and recite Takbeer.',
       windowMl: `പെരുന്നാൾ നിസ്കാരം / ളുഹ്ർ വരെ`, windowEn: 'Until Eid Prayer / Dhuhr', priority: 1
     });
+    if (hijriDay.hm === 10 && hijriDay.hd === 1 && nowMin < pt.dhuhr) {
+      pushOccasion({
+        key: 'sunnah_eid_prayer_fitr', type: 'item', itemId: 'sunnah_eid_prayer',
+        badgeMl: _niU('eidPrayerBadge', 'പെരുന്നാൾ നിസ്കാരം'), badgeEn: _niU('eidPrayerBadge', 'Eid Prayer'),
+        titleMl: 'പെരുന്നാൾ നിസ്കാരം (ഈദുൽ ഫിത്ർ)', titleEn: 'Eid Prayer Guide (Eid al-Fitr)',
+        detailMl: _niU('eidPrayerDetail', '2 Rak\'ahs (7 & 5 extra Takbeers) from ~20 min after sunrise until Dhuhr.'),
+        detailEn: _niU('eidPrayerDetail', '2 Rak\'ahs (7 & 5 extra Takbeers) from ~20 min after sunrise until Dhuhr.'),
+        windowMl: `ളുഹ്ർ (${formatMinutesTime(pt.dhuhr)}) വരെ`, windowEn: `Until Dhuhr (${formatMinutesTime(pt.dhuhr)})`, priority: 1
+      });
+    }
   }
   // Dhul Hijjah 1-10 + Qurbani Sunnah + Arafah 9 + Eid al-Adha + Year-End
   if (hijriDay.hm === 12 && hijriDay.hd >= 1 && hijriDay.hd <= 10) {
@@ -21150,10 +21193,28 @@ function getActiveIslamicOccasions(nowDate) {
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
     });
     pushOccasion({
+      key: 'sunni_pdf_172', type: 'item', itemId: 'sunni_pdf_172',
+      badgeMl: _niU('hajjArafaDikrBadge', 'അറഫാ ദിക്ർ'), badgeEn: _niU('hajjArafaDikrBadge', 'Arafa Dikr'),
+      titleMl: _niU('hajjArafaDikrTitle', 'ഹജ്ജ് അറഫാ ദിക്ർ'), titleEn: _niU('hajjArafaDikrTitle', 'Hajj Arafa Dikr'),
+      detailMl: _niU('hajjArafaDikrDetail', 'Special Tahlil and Adhkar for the Day of Arafah.'),
+      detailEn: _niU('hajjArafaDikrDetail', 'Special Tahlil and Adhkar for the Day of Arafah.'),
+      windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
+    });
+    pushOccasion({
       key: 'sunni_pdf_173', type: 'item', itemId: 'sunni_pdf_173',
       badgeMl: 'അറഫാ ദുആ', badgeEn: 'Arafah Dua',
       titleMl: 'ഹജ്ജ് അറഫാ ദുആ', titleEn: 'Hajj Arafa Dua',
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
+    });
+  }
+  if (hijriDay.hm === 12 && hijriDay.hd === 10 && nowMin < pt.dhuhr) {
+    pushOccasion({
+      key: 'sunnah_eid_prayer_adha', type: 'item', itemId: 'sunnah_eid_prayer',
+      badgeMl: _niU('eidPrayerBadge', 'പെരുന്നാൾ നിസ്കാരം'), badgeEn: _niU('eidPrayerBadge', 'Eid Prayer'),
+      titleMl: 'പെരുന്നാൾ നിസ്കാരം (ഈദുൽ അദ്ഹ)', titleEn: 'Eid Prayer Guide (Eid al-Adha)',
+      detailMl: _niU('eidPrayerDetail', '2 Rak\'ahs (7 & 5 extra Takbeers) from ~20 min after sunrise until Dhuhr.'),
+      detailEn: _niU('eidPrayerDetail', '2 Rak\'ahs (7 & 5 extra Takbeers) from ~20 min after sunrise until Dhuhr.'),
+      windowMl: `ളുഹ്ർ (${formatMinutesTime(pt.dhuhr)}) വരെ`, windowEn: `Until Dhuhr (${formatMinutesTime(pt.dhuhr)})`, priority: 1
     });
   }
   if (hijriDay.hm === 12 && hijriDay.hd >= 9 && hijriDay.hd <= 13 && !(hijriDay.hd === 13 && nowMin > pt.asr)) {
@@ -21194,93 +21255,105 @@ function getActiveIslamicOccasions(nowDate) {
     const reasonsMl = [];
     const reasonsEn = [];
     let linkedItem = null;
+    let niyyahKey = 'sunnah_general';
     let niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ سُنَّةً لِلَّهِ تَعَالَى';
-    let niyyahMl = 'നാളത്തെ സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
-    let niyyahEn = 'I intend to fast tomorrow as a voluntary Sunnah fast for Allah.';
 
     if (h.hm === 12 && h.hd === 9) {
       reasonsMl.push('അറഫാ സുന്നത്ത് നോമ്പ് (ദുൽഹിജ്ജ 9)'); reasonsEn.push('Arafah Sunnah Fast (Dhul Hijjah 9)'); linkedItem = 'sunni_pdf_164';
+      niyyahKey = 'arafah';
       niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ يَوْمِ عَرَفَةَ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ അറഫാ ദിനത്തിലെ സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
     } else if (h.hm === 12 && h.hd >= 1 && h.hd <= 8) {
       reasonsMl.push(`ദുൽഹിജ്ജ ${h.hd} സുന്നത്ത് നോമ്പ്`); reasonsEn.push(`Dhul Hijjah ${h.hd} Sunnah Fast`); linkedItem = 'sunni_pdf_231';
+      niyyahKey = 'dhulhijjah';
       niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ ذِي الْحِجَّةِ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ ദുൽഹിജ്ജ സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
     }
     if (h.hm === 1 && h.hd === 9) {
       reasonsMl.push('താസൂആഅ് സുന്നത്ത് നോമ്പ് (മുഹർറം 9)'); reasonsEn.push('Tasu\'a Sunnah Fast (Muharram 9)'); linkedItem = 'sunni_pdf_177';
+      niyyahKey = 'tasua';
       niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ تَاسُوعَاءَ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ താസൂആഅ് സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
     } else if (h.hm === 1 && h.hd === 10) {
       reasonsMl.push('ആശൂറാ സുന്നത്ത് നോമ്പ് (മുഹർറം 10)'); reasonsEn.push('Ashura Sunnah Fast (Muharram 10)'); linkedItem = 'sunni_pdf_177';
+      niyyahKey = 'ashura';
       niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ عَاشُورَاءَ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ ആശൂറാഅ് സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
     } else if (h.hm === 1) {
       reasonsMl.push(`മുഹർറം ${h.hd} സുന്നത്ത് നോമ്പ്`); reasonsEn.push(`Muharram ${h.hd} Sunnah Fast`); linkedItem = 'sunni_pdf_257';
+      if (niyyahKey === 'sunnah_general') {
+        niyyahKey = 'muharram';
+        niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ الْمُحَرَّمِ لِلَّهِ تَعَالَى';
+      }
     }
     if (h.hm === 7 && h.hd === 27) {
       reasonsMl.push('റജബ് 27 മിഅ്റാജ് സുന്നത്ത് നോമ്പ്'); reasonsEn.push('Rajab 27 (Isra & Miraj) Sunnah Fast'); linkedItem = 'sunni_pdf_256';
+      niyyahKey = 'rajab';
       niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ رَجَبَ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ റജബ് സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
     } else if (h.hm === 7) {
       reasonsMl.push(`റജബ് ${h.hd} സുന്നത്ത് നോമ്പ്`); reasonsEn.push(`Rajab ${h.hd} Sunnah Fast`);
-      niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ رَجَبَ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ റജബ് സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
+      if (niyyahKey === 'sunnah_general') {
+        niyyahKey = 'rajab';
+        niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ رَجَبَ لِلَّهِ تَعَالَى';
+      }
     }
     if (h.hm === 8 && h.hd === 15) {
       reasonsMl.push('ബറാഅത്ത് ദിന സുന്നത്ത് നോമ്പ് (ശഅ്ബാൻ 15)'); reasonsEn.push('Bara\'ath Sunnah Fast (Sha\'ban 15)'); linkedItem = 'sunni_pdf_225';
+      niyyahKey = 'shaban';
       niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ شَعْبَانَ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ ശഅ്ബാൻ സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
     } else if (h.hm === 8 && h.hd <= 15) {
       reasonsMl.push(`ശഅ്ബാൻ ${h.hd} സുന്നത്ത് നോമ്പ്`); reasonsEn.push(`Sha\'ban ${h.hd} Sunnah Fast`);
-      niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ شَعْبَانَ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ ശഅ്ബാൻ സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
+      if (niyyahKey === 'sunnah_general') {
+        niyyahKey = 'shaban';
+        niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ شَعْبَانَ لِلَّهِ تَعَالَى';
+      }
     }
     if (h.hm === 10 && h.hd >= 2) {
       reasonsMl.push('ശവ്വാൽ 6 സുന്നത്ത് നോമ്പ്'); reasonsEn.push('Shawwal 6 Sunnah Fast');
-      niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ الشَّوَّالِ لِلَّهِ تَعَالَى';
-      niyyahMl = 'നാളത്തെ ശവ്വാൽ 6 സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
+      if (niyyahKey === 'sunnah_general') {
+        niyyahKey = 'shawwal';
+        niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ الشَّوَّالِ لِلَّهِ تَعَالَى';
+      }
     }
     if (h.hd >= 13 && h.hd <= 15) {
       reasonsMl.push(`അയ്യാമുൽ ബീള് (${h.hd}) സുന്നത്ത് നോമ്പ്`); reasonsEn.push(`Ayyam al-Beedh (${h.hd}) Sunnah Fast`);
-      if (niyyahAr === 'نَوَيْتُ صَوْمَ غَدٍ سُنَّةً لِلَّهِ تَعَالَى') {
+      if (niyyahKey === 'sunnah_general') {
+        niyyahKey = 'ayyam_beed';
         niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ أَيَّامِ الْبِيضِ لِلَّهِ تَعَالَى';
-        niyyahMl = 'നാളത്തെ അയ്യാമുൽ ബീള് സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
       }
     }
     if (d === 1) {
       reasonsMl.push('തിങ്കളാഴ്ച സുന്നത്ത് നോമ്പ്'); reasonsEn.push('Monday Sunnah Fast');
-      if (niyyahAr === 'نَوَيْتُ صَوْمَ غَدٍ سُنَّةً لِلَّهِ تَعَالَى') {
+      if (niyyahKey === 'sunnah_general') {
+        niyyahKey = 'monday';
         niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ يَوْمِ الْإِثْنَيْنِ لِلَّهِ تَعَالَى';
-        niyyahMl = 'നാളത്തെ തിങ്കളാഴ്ച സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
       }
     }
     if (d === 4) {
       reasonsMl.push('വ്യാഴാഴ്ച സുന്നത്ത് നോമ്പ്'); reasonsEn.push('Thursday Sunnah Fast');
-      if (niyyahAr === 'نَوَيْتُ صَوْمَ غَدٍ سُنَّةً لِلَّهِ تَعَالَى') {
+      if (niyyahKey === 'sunnah_general') {
+        niyyahKey = 'thursday';
         niyyahAr = 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ سُنَّةِ يَوْمِ الْخَمِيسِ لِلَّهِ تَعَالَى';
-        niyyahMl = 'നാളത്തെ വ്യാഴാഴ്ച സുന്നത്ത് നോമ്പ് അല്ലാഹുവിന് വേണ്ടി അനുഷ്ഠിക്കാൻ ഞാൻ നിയ്യത്ത് ചെയ്തു.';
       }
     }
 
     if (reasonsMl.length > 0) {
       if (isAfterMaghrib) hasFastTomorrow = true;
       else hasFastToday = true;
+      // Show Niyyah inline from Maghrib through Subh, and before midday (Dhuhr) for Sunnah fasts (Shafi'i ruling)
+      const showNiyyahNow = isNightBeforeSubh || nowMin < pt.dhuhr;
+      const niyyahLocText = _niT(niyyahKey, _niT('sunnah_general', 'I intend to fast tomorrow as a voluntary Sunnah fast for Allah.'));
       const prefixMl = isAfterMaghrib ? 'നാളെ: ' : 'ഇന്ന്: ';
       const prefixEn = isAfterMaghrib ? 'Tomorrow: ' : 'Today: ';
-      const winMl = isNightBeforeSubh ? `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) മുമ്പ് നിയ്യത്ത്` : `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`;
-      const winEn = isNightBeforeSubh ? `Niyyah before Subh (${formatMinutesTime(pt.fajr)})` : `Until Maghrib (${formatMinutesTime(pt.maghrib)})`;
+      const winMl = isNightBeforeSubh ? `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) മുമ്പ് നിയ്യത്ത്` : (nowMin < pt.dhuhr ? `ഉച്ച (${formatMinutesTime(pt.dhuhr)}) മുമ്പ് നിയ്യത്ത്` : `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`);
+      const winEn = showNiyyahNow ? _niU('niyyahValidSunnah', `Until Subh (${formatMinutesTime(pt.fajr)})`) : `Until Maghrib (${formatMinutesTime(pt.maghrib)})`;
       pushOccasion({
         key: 'sunnah_nomb_today',
         type: linkedItem ? 'item' : 'info',
         itemId: linkedItem,
-        badgeMl: isNightBeforeSubh ? 'സുന്നത്ത് നോമ്പ് & നിയ്യത്ത്' : 'സുന്നത്ത് നോമ്പ്',
-        badgeEn: isNightBeforeSubh ? 'Sunnah Fast & Niyyah' : 'Sunnah Fast',
+        badgeMl: showNiyyahNow ? 'സുന്നത്ത് നോമ്പ് & നിയ്യത്ത്' : 'സുന്നത്ത് നോമ്പ്',
+        badgeEn: showNiyyahNow ? 'Sunnah Fast & Niyyah' : 'Sunnah Fast',
         titleMl: prefixMl + reasonsMl.join(' • '),
         titleEn: prefixEn + reasonsEn.join(' • '),
-        arabic: isNightBeforeSubh ? niyyahAr : '',
-        detailMl: isNightBeforeSubh ? niyyahMl : '',
-        detailEn: isNightBeforeSubh ? niyyahEn : '',
+        arabic: showNiyyahNow ? niyyahAr : '',
+        detailMl: showNiyyahNow ? `${niyyahLocText}` : '',
+        detailEn: showNiyyahNow ? `${niyyahLocText}` : '',
         windowMl: winMl,
         windowEn: winEn,
         priority: 1
@@ -21312,13 +21385,13 @@ function getActiveIslamicOccasions(nowDate) {
       itemId: hijriDay.hm === 9 ? 'sunni_pdf_289' : null,
       badgeMl: 'ഇഫ്താർ ദുആ',
       badgeEn: 'Iftar Dua',
-      titleMl: 'നോമ്പ് തുറക്കുമ്പോൾ ചൊല്ലേണ്ട ദുആ',
-      titleEn: 'Dua at Breaking the Fast (Iftar)',
+      titleMl: _niU('iftarCallLine', 'നോമ്പ് തുറക്കുമ്പോൾ ചൊല്ലേണ്ട ദുആ (മഗ്‌രിബ്)'),
+      titleEn: _niU('iftarCallLine', 'Iftar Dua — Break Fast Now'),
       arabic: 'اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ، ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ',
       detailMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) സമയത്ത് നോമ്പ് തുറക്കുമ്പോൾ ഈ ദുആയും ഇഷ്ടമുള്ള ദുആകളും ചോദിക്കുക.`,
       detailEn: `Recite when breaking fast at Maghrib (${formatMinutesTime(pt.maghrib)}); Dua at Iftar is accepted.`,
-      windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)})`,
-      windowEn: `Maghrib (${formatMinutesTime(pt.maghrib)})`,
+      windowMl: _niU('iftarWin', `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)})`),
+      windowEn: `${_niU('iftarWin', 'Maghrib')} (${formatMinutesTime(pt.maghrib)})`,
       priority: 1
     });
   }
@@ -21342,7 +21415,7 @@ function getActiveIslamicOccasions(nowDate) {
   } else if (activePrayerKey === 'isha') {
     pushOccasion({ key: 'sunni_pdf_272', type: 'item', itemId: 'sunni_pdf_272', badgeMl: 'ഇശാഅ് ദിക്ർ', badgeEn: 'Isha Adhkar', titleMl: 'ഇശാഅ് നിസ്കാര ശേഷമുള്ള ദിക്ർ', titleEn: 'Adhkar After Isha', windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 2 });
     pushOccasion({ key: 'aurad_pdf_28', type: 'item', itemId: 'aurad_pdf_28', badgeMl: 'ഇശാഅ് ദുആ', badgeEn: 'Isha Dua', titleMl: 'ഇശാഇന് ശേഷമുള്ള ദുആ', titleEn: 'Dua after Isha', windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 2 });
-    pushOccasion({ key: 'sunni_pdf_277', type: 'item', itemId: 'sunni_pdf_277', badgeMl: 'വിത്ർ', badgeEn: 'Witr', titleMl: 'വിത്ർ നിസ്കാരവും ദുആയും', titleEn: 'Witr Prayer & Duas', windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 3 });
+    pushOccasion({ key: 'sunnah_witr_prayer', type: 'item', itemId: 'sunnah_witr_prayer', badgeMl: 'വിത്ർ', badgeEn: 'Witr', titleMl: _niU('witrGuideTitle', 'വിത്ർ നിസ്കാരവും ദുആയും'), titleEn: _niU('witrGuideTitle', 'Witr Prayer Guide & Dua'), windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 3 });
     pushOccasion({ key: 'surah_67_night', type: 'surah', target: 67, badgeMl: 'രാത്രി സൂറത്ത്', badgeEn: 'Night Surah', titleMl: 'സൂറത്തുൽ മുൽക് (ഉറങ്ങും മുമ്പ്)', titleEn: 'Surah Al-Mulk (Before Sleep)', windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 3 });
     pushOccasion({
       key: 'before_sleep_sunnahs', type: 'info', itemId: null,
@@ -21354,14 +21427,14 @@ function getActiveIslamicOccasions(nowDate) {
       windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 3
     });
     if (nowMin >= 120 && nowMin < pt.fajr) {
-      pushOccasion({ key: 'sunni_pdf_314', type: 'item', itemId: 'sunni_pdf_314', badgeMl: 'തഹജ്ജുദ്', badgeEn: 'Tahajjud', titleMl: 'തഹജ്ജുദ് നിസ്കാരവും ദുആയും', titleEn: 'Tahajjud Prayer & Dua', windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 1 });
+      pushOccasion({ key: 'sunnah_tahajjud_prayer', type: 'item', itemId: 'sunnah_tahajjud_prayer', badgeMl: 'തഹജ്ജുദ്', badgeEn: 'Tahajjud', titleMl: _niU('tahajjudGuideTitle', 'തഹജ്ജുദ് നിസ്കാരവും ദുആയും'), titleEn: _niU('tahajjudGuideTitle', 'Tahajjud Prayer Guide & Dua'), windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 1 });
     }
   }
 
-  // Daily Ishraq, Awwabeen, Surah Al-Waqi'ah & Adhan-Iqamah Window
+  // Daily Ishraq, Duha, Awwabeen, Sayyidul Istighfar, Surah Al-Waqi'ah & Adhan-Iqamah Window
   if (isIshraqWindow) {
     pushOccasion({
-      key: 'ishraq_prayer_window', type: 'info', itemId: null,
+      key: 'ishraq_prayer_window', type: 'item', itemId: 'sunni_pdf_300',
       badgeMl: 'ഇശ്റാഖ് നിസ്കാരം', badgeEn: 'Ishraq Prayer',
       titleMl: 'ഇശ്റാഖ് (2 റക്അത്ത്) നിസ്കാര സമയം', titleEn: 'Ishraq Sunnah Prayer (2 Rak\'ahs)',
       detailMl: `സൂര്യോദയത്തിന് (${formatMinutesTime(pt.sunrise)}) 15–20 മിനിറ്റ് കഴിഞ്ഞ് ഇശ്റാഖ് നിസ്കാരം നിർവഹിക്കുക.`,
@@ -21369,14 +21442,34 @@ function getActiveIslamicOccasions(nowDate) {
       windowMl: `ളുഹാ (${formatMinutesTime(pt.sunrise + 75)}) വരെ`, windowEn: `Until ${formatMinutesTime(pt.sunrise + 75)}`, priority: 2
     });
   }
+  if (nowMin >= pt.sunrise + 20 && nowMin < pt.dhuhr - 10) {
+    pushOccasion({
+      key: 'sunnah_duha_prayer', type: 'item', itemId: 'sunnah_duha_prayer',
+      badgeMl: _niU('duhaBadge', 'ളുഹാ നിസ്കാരം'), badgeEn: _niU('duhaBadge', 'Duha Prayer'),
+      titleMl: _niU('duhaTitle', 'ളുഹാ സുന്നത്ത് നിസ്കാരം (2–12 റക്അത്ത്)'), titleEn: _niU('duhaTitle', 'Duha Sunnah Prayer (2–12 Rak\'ahs)'),
+      detailMl: _niU('duhaDetail', 'Minimum 2, best 8, max 12 Rak\'ahs (Surah Shams/Duha or Kafirun/Ikhlas).'),
+      detailEn: _niU('duhaDetail', 'Minimum 2, best 8, max 12 Rak\'ahs (Surah Shams/Duha or Kafirun/Ikhlas).'),
+      windowMl: `ളുഹ്ർ (${formatMinutesTime(pt.dhuhr)}) വരെ`, windowEn: `Until Dhuhr (${formatMinutesTime(pt.dhuhr)})`, priority: 2
+    });
+  }
   if (isAwwabeenWindow) {
     pushOccasion({
-      key: 'awwabeen_prayer_window', type: 'info', itemId: null,
+      key: 'awwabeen_prayer_window', type: 'item', itemId: 'sunnah_awwabeen_prayer',
       badgeMl: 'അവ്വാബീൻ നിസ്കാരം', badgeEn: 'Awwabeen Prayer',
-      titleMl: 'അവ്വാബീൻ സുന്നത്ത് നിസ്കാരം (6 റക്അത്ത്)', titleEn: 'Awwabeen Sunnah Prayer (6 Rak\'ahs)',
+      titleMl: _niU('awwabeenGuideTitle', 'അവ്വാബീൻ സുന്നത്ത് നിസ്കാരം (6 റക്അത്ത്)'), titleEn: _niU('awwabeenGuideTitle', 'Awwabeen Sunnah Prayer (6 Rak\'ahs)'),
       detailMl: `മഗ്‌രിബിനും ഇശാഇനും ഇടയിൽ 6 റക്അത്ത് (2 വീതം) അവ്വാബീൻ നിസ്കാരം നിർവഹിക്കുക.`,
       detailEn: `Pray 6 Rak'ahs of Awwabeen between Maghrib and Isha (${formatMinutesTime(pt.isha)}).`,
       windowMl: `ഇശാഅ് (${formatMinutesTime(pt.isha)}) വരെ`, windowEn: `Until Isha (${formatMinutesTime(pt.isha)})`, priority: 2
+    });
+  }
+  if (activePrayerKey === 'fajr' || activePrayerKey === 'asr') {
+    pushOccasion({
+      key: `sayyidul_istighfar_${activePrayerKey}`, type: 'item', itemId: 'aurad_pdf_68',
+      badgeMl: _niU('sayyidBadge', 'സയ്യിദുൽ ഇസ്തിഗ്ഫാർ'), badgeEn: _niU('sayyidBadge', 'Sayyidul Istighfar'),
+      titleMl: _niU('sayyidTitle', 'സയ്യിദുൽ ഇസ്തിഗ്ഫാർ (രാവിലെ / വൈകുന്നേരം)'), titleEn: _niU('sayyidTitle', 'Sayyidul Istighfar (Morning & Evening)'),
+      detailMl: _niU('sayyidDetail', 'The master supplication for forgiveness, recited every morning and evening with conviction.'),
+      detailEn: _niU('sayyidDetail', 'The master supplication for forgiveness, recited every morning and evening with conviction.'),
+      windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 3
     });
   }
   if (activePrayerKey === 'maghrib' || activePrayerKey === 'isha') {
@@ -21396,6 +21489,24 @@ function getActiveIslamicOccasions(nowDate) {
       detailMl: 'ബാങ്കിന് ഉത്തരം നൽകിയ ശേഷം ഈ ദുആയും സ്വലാത്തും ചൊല്ലുക. ബാങ്കിനും ഇഖാമത്തിനും ഇടയിലുള്ള ദുആ നിരസിക്കപ്പെടുകയില്ല.',
       detailEn: 'Recite after Adhan. Supplications between Adhan and Iqamah are not rejected.',
       windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 2
+    });
+  }
+
+  // Salat al-Tasbih (aurad_pdf_82) on blessed nights: Laylatul Qadr odd nights, Bara'at, Mi'raj, Eve of Jumu'ah
+  const _isTasbihNight = isNightBeforeSubh && (
+    (hijriNight.hm === 9 && [21, 23, 25, 27, 29].includes(hijriNight.hd)) ||
+    (hijriNight.hm === 8 && hijriNight.hd === 15) ||
+    (hijriNight.hm === 7 && hijriNight.hd === 27) ||
+    ((now.getDay() === 4 && isAfterMaghrib) || (now.getDay() === 5 && nowMin < pt.fajr))
+  );
+  if (_isTasbihNight) {
+    pushOccasion({
+      key: 'salat_al_tasbih_blessed_night', type: 'item', itemId: 'aurad_pdf_82',
+      badgeMl: _niU('tasbihBadge', 'തസ്ബീഹ് നിസ്കാരം'), badgeEn: _niU('tasbihBadge', 'Salat al-Tasbih'),
+      titleMl: _niU('tasbihTitle', 'തസ്ബീഹ് നിസ്കാരം (4 റക്അത്ത്)'), titleEn: _niU('tasbihTitle', 'Salat al-Tasbih (4 Rak\'ahs)'),
+      detailMl: _niU('tasbihDetail', 'Virtuous 4-Rak\'ah prayer with 300 tasbihs, encouraged on blessed nights.'),
+      detailEn: _niU('tasbihDetail', 'Virtuous 4-Rak\'ah prayer with 300 tasbihs, encouraged on blessed nights.'),
+      windowMl: `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) വരെ`, windowEn: `Until Subh (${formatMinutesTime(pt.fajr)})`, priority: (hijriNight.hm === 9 ? 1 : 2)
     });
   }
 
@@ -21464,7 +21575,25 @@ function getActiveIslamicOccasions(nowDate) {
         });
       }
     }
+    pushOccasion({
+      key: 'sunni_pdf_210', type: 'item', itemId: 'sunni_pdf_210',
+      badgeMl: _niU('zumraBadge', 'ജുമുഅ • സുംറ'), badgeEn: _niU('zumraBadge', 'Jumu\'ah • Zumra'),
+      titleMl: _niU('zumraTitle', 'സുംറ (മുൽക്, യാ അക്റമ ബൈത്ത്, സ്വലാത്ത് & ദുആ)'), titleEn: _niU('zumraTitle', 'Zumra (Mulk, Ya Akrama, Salawat & Dua)'),
+      detailMl: _niU('zumraDetail', 'Surah Al-Mulk, Ya Akrama Baith, Salawat, and Dua recited on Jumu\'ah night & day.'),
+      detailEn: _niU('zumraDetail', 'Surah Al-Mulk, Ya Akrama Baith, Salawat, and Dua recited on Jumu\'ah night & day.'),
+      windowMl: kahfWinMl, windowEn: kahfWinEn, priority: 3
+    });
     if (dow === 5) {
+      if (nowMin >= pt.fajr && nowMin <= pt.dhuhr + 45) {
+        pushOccasion({
+          key: 'aurad_pdf_46', type: 'item', itemId: 'aurad_pdf_46',
+          badgeMl: _niU('maashiraBadge', 'ജുമുഅ • മആശറ'), badgeEn: _niU('maashiraBadge', 'Jumu\'ah • Ma\'ashira'),
+          titleMl: _niU('maashiraTitle', 'മആശറ (ഖുത്ബക്ക് മുമ്പുള്ള നിർദ്ദേശം)'), titleEn: _niU('maashiraTitle', 'Ma\'ashira (Pre-Khutbah Call)'),
+          detailMl: _niU('maashiraDetail', 'Traditional Jumu\'ah reminder recited before the khutbah begins.'),
+          detailEn: _niU('maashiraDetail', 'Traditional Jumu\'ah reminder recited before the khutbah begins.'),
+          windowMl: `ജുമുഅ (${formatMinutesTime(pt.dhuhr)})`, windowEn: `Jumu'ah (${formatMinutesTime(pt.dhuhr)})`, priority: 2
+        });
+      }
       pushOccasion({ key: 'sunni_pdf_240', type: 'item', itemId: 'sunni_pdf_240', badgeMl: 'ജുമുഅ', badgeEn: 'Jumu\'ah', titleMl: 'ജുമുഅ ദിക്റുകളും സുന്നത്തുകളും', titleEn: 'Jumua Adhkar & Sunnahs', windowMl: kahfWinMl, windowEn: kahfWinEn, priority: 2 });
       pushOccasion({ key: 'aurad_pdf_34', type: 'item', itemId: 'aurad_pdf_34', badgeMl: 'ജുമുഅ സ്വലാത്ത്', badgeEn: 'Friday Swalath', titleMl: 'ജുമുഅ സ്വലാത്ത്', titleEn: 'Friday Swalath', windowMl: kahfWinMl, windowEn: kahfWinEn, priority: 3 });
       pushOccasion({ key: 'sunni_pdf_150', type: 'item', itemId: 'sunni_pdf_150', badgeMl: 'വെള്ളിയാഴ്ച ദുആ', badgeEn: 'Friday Dua', titleMl: 'വെള്ളിയാഴ്ചയിലെ ദുആ', titleEn: 'Dua on Friday', windowMl: kahfWinMl, windowEn: kahfWinEn, priority: 3 });
@@ -21620,13 +21749,15 @@ function getActiveIslamicOccasions(nowDate) {
     });
   }
 
-  // Al-Hizb al-A'zam daily split portions (Saturday=6, Monday=1, Tuesday=2, Thursday=4, Friday=5)
+  // Al-Hizb al-A'zam daily split portions (ALL 7 days: Sun=0..Sat=6)
   const _hizbDowMap = {
-    6: { id: 'hizb_al_azam_sat', ml: 'ശനി : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Saturday" },
+    0: { id: 'hizb_al_azam_sun', ml: 'ഞായർ : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Sunday" },
     1: { id: 'hizb_al_azam_mon', ml: 'തിങ്കൾ : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Monday" },
     2: { id: 'hizb_al_azam_tue', ml: 'ചൊവ്വ : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Tuesday" },
+    3: { id: 'hizb_al_azam_wed', ml: 'ബുധൻ : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Wednesday" },
     4: { id: 'hizb_al_azam_thu', ml: 'വ്യാഴം : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Thursday" },
-    5: { id: 'hizb_al_azam_fri', ml: 'വെള്ളി : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Friday" }
+    5: { id: 'hizb_al_azam_fri', ml: 'വെള്ളി : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Friday" },
+    6: { id: 'hizb_al_azam_sat', ml: 'ശനി : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Saturday" }
   };
   if (_n7 && _hizbDowMap[dow]) {
     const _hz = _hizbDowMap[dow];
@@ -21992,7 +22123,7 @@ function renderNotificationsModalContent() {
       const bVal = isMl ? it.beforeMl : loc(it.beforeEn);
       const aVal = isMl ? it.afterMl : loc(it.afterEn);
       return `
-        <div class="notif-card" style="margin-bottom:0.72rem; border-radius: 14px; background: var(--card-bg, #ffffff); border: 1.2px solid rgba(212, 175, 55, 0.48); box-shadow: 0 4px 14px rgba(15, 23, 20, 0.06); overflow: hidden;">
+        <div class="notif-card" onclick="openOccasionEntry('item', 'sunnah_rawatib_prayer')" style="cursor:pointer; margin-bottom:0.72rem; border-radius: 14px; background: var(--card-bg, #ffffff); border: 1.2px solid rgba(212, 175, 55, 0.48); box-shadow: 0 4px 14px rgba(15, 23, 20, 0.06); overflow: hidden;">
           <div style="display:flex; align-items:center; justify-content:flex-start; gap:8px; padding: 0.68rem 0.95rem 0.55rem 0.95rem; border-bottom: 1px solid rgba(212, 175, 55, 0.22); flex-wrap:wrap;">
             <span class="notif-cat-badge">${badge}</span>
           </div>
@@ -22353,6 +22484,20 @@ function syncAzanAlarmSchedule() {
       const isFri = d.getDay() === 5;
       const dayHijri = fmtHijriFor(d);
       const nightHijri = fmtHijriFor(nextD);
+      const _hdObj = (typeof getHijriForGregDate === 'function') ? getHijriForGregDate(d) : null;
+      const _isForbiddenDay = !!(_hdObj && ((_hdObj.hm === 10 && _hdObj.hd === 1) || (_hdObj.hm === 12 && _hdObj.hd >= 10 && _hdObj.hd <= 13)));
+      const _isFastingDay = !!(_hdObj && !_isForbiddenDay && (
+        _hdObj.hm === 9 ||
+        (_hdObj.hm === 12 && _hdObj.hd >= 1 && _hdObj.hd <= 9) ||
+        (_hdObj.hm === 1) ||
+        (_hdObj.hm === 7) ||
+        (_hdObj.hm === 8 && _hdObj.hd <= 15) ||
+        (_hdObj.hm === 10 && _hdObj.hd >= 2) ||
+        (_hdObj.hd >= 13 && _hdObj.hd <= 15) ||
+        d.getDay() === 1 || d.getDay() === 4
+      ));
+      const _niObjCall = (window._NIYYAT_AND_OCC_I18N && (window._NIYYAT_AND_OCC_I18N[lang] || window._NIYYAT_AND_OCC_I18N.en)) || null;
+      const _iftarCallTitle = (_niObjCall && _niObjCall.ui && _niObjCall.ui.iftarCallLine) || 'Iftar Dua — Break Fast Now';
       const entries = [
         { min: pt.fajr, afterMaghrib: false, ml: 'സുബ്ഹ് ബാങ്ക്', en: 'Subh Adhan', k: 'adhanSubh', sk: 'fajr' },
         { min: pt.dhuhr, afterMaghrib: false, ml: isFri ? 'ജുമുഅ ബാങ്ക്' : 'ളുഹ്ർ ബാങ്ക്', en: isFri ? "Jumu'ah Adhan" : 'Dhuhr Adhan', k: isFri ? 'adhanJumua' : 'adhanDhuhr', sk: isFri ? 'jumua' : 'dhuhr' },
@@ -22366,13 +22511,17 @@ function syncAzanAlarmSchedule() {
         const epochMs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(e.min / 60), e.min % 60, 0, 0).getTime();
         const lbl = isMl ? e.ml : (typeof tx === 'function' ? tx(e.ml, e.en, e.k) : e.en);
         const tm = typeof formatMinutesTime === 'function' ? formatMinutesTime(e.min) : '';
+        let _subTxt = (uiLoc.sub && uiLoc.sub[e.sk]) || '';
+        if (e.sk === 'maghrib' && _isFastingDay) {
+          _subTxt = `${_subTxt}\n${_iftarCallTitle}\nاللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ، ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ`;
+        }
         sched.push({
           t: epochMs,
           l: lbl,
           v: tm,
           h: e.afterMaghrib ? nightHijri : dayHijri,
           b: uiLoc.b,
-          s: (uiLoc.sub && uiLoc.sub[e.sk]) || '',
+          s: _subTxt,
           ht: uiLoc.ht,
           c: uiLoc.c
         });
