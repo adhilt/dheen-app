@@ -6516,7 +6516,7 @@ function renderHomeMainContent(isMl, sectionsList) {
             <div class="section-hub-icon-box">
               ${sec.logo ? `<img src="${sec.logo}" alt="" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">` : (CATEGORY_SVGS[sec.key] || CATEGORY_SVGS.others)}
             </div>
-            <div class="section-hub-badge">${sec.count}</div>
+            <div class="section-hub-badge" ${sec.key === 'tracker' ? 'id="home-tracker-badge"' : ''}>${sec.count}</div>
           </div>
           <div class="section-hub-sub" dir="${state.lang === 'ar' ? 'ltr' : 'rtl'}" lang="${state.lang === 'ar' ? 'en' : 'ar'}">${state.lang === 'ar' ? (sec.key === 'qibla' ? 'Qibla' : (sec.key === 'tracker' ? 'Reminder' : (I18N.en[sec.key] || sec.en))) : (sec.ar || sec.en)}</div>
         </div>
@@ -21679,9 +21679,57 @@ function requestAddHomeWidget() {
   }
 }
 
+function runPowerOnAndDateRolloverSync() {
+  try {
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const dateChanged = (window._lastActiveDateKey && window._lastActiveDateKey !== todayKey);
+    window._lastActiveDateKey = todayKey;
+
+    // 1. Purge stale Gregorian-keyed caches from previous days so date/times never stick after power-off
+    try {
+      const rem = JSON.parse(localStorage.getItem('dheen_remote_hijri') || 'null');
+      if (rem && rem.dateKey && rem.dateKey !== todayKey) {
+        localStorage.removeItem('dheen_remote_hijri');
+      }
+    } catch (e) {}
+    try {
+      const ptCache = JSON.parse(localStorage.getItem('dheen_cached_pt') || 'null');
+      if (ptCache && ptCache.dateKey && ptCache.dateKey !== todayKey) {
+        localStorage.removeItem('dheen_cached_pt');
+      }
+    } catch (e) {}
+
+    // 2. Sync Quran targets & Prayer/Qaza pending list lazily whenever enabled (even before opening Reminder!)
+    const qCfg = typeof getQuranAlarmConfig === 'function' ? getQuranAlarmConfig() : null;
+    if (qCfg && qCfg.enabled && typeof syncQuranRecitationTargets === 'function') {
+      syncQuranRecitationTargets(false);
+    }
+    const pCfg = typeof getPrayerTrackerCfg === 'function' ? getPrayerTrackerCfg() : null;
+    if (pCfg && pCfg.e && typeof syncPrayerTrackerPending === 'function') {
+      syncPrayerTrackerPending();
+    }
+
+    // 3. Refresh Home Reminder badge count in place (no flicker!)
+    const badgeEl = document.getElementById('home-tracker-badge');
+    if (badgeEl && typeof getTrackerHomeBadge === 'function') {
+      badgeEl.textContent = getTrackerHomeBadge(state.lang === 'ml');
+    }
+
+    // 4. On date rollover (e.g. midnight or phone powered back on next day), re-arm 14-day Azan & Moon Sight alarms
+    if (dateChanged) {
+      window._lastAzanAlarmSig = '';
+      if (typeof syncAzanAlarmSchedule === 'function') syncAzanAlarmSchedule();
+      if (typeof syncMoonSightAlarmConfig === 'function') syncMoonSightAlarmConfig();
+      if (typeof syncLocationAndPrayerTimes === 'function') syncLocationAndPrayerTimes(false);
+    }
+  } catch (e) {}
+}
+
 function startOccasionNotificationTicker() {
   try {
     if (typeof consumePendingMoonSightResult === 'function') consumePendingMoonSightResult();
+    runPowerOnAndDateRolloverSync();
     if (typeof syncMoonSightAlarmConfig === 'function') syncMoonSightAlarmConfig();
   } catch (e) {}
   syncLocationAndPrayerTimes(false);
@@ -21689,6 +21737,7 @@ function startOccasionNotificationTicker() {
   schedulePreAdhanLocationCheck();
   if (!window._dheenOccasionTicker) {
     window._dheenOccasionTicker = setInterval(() => {
+      runPowerOnAndDateRolloverSync();
       updateNotificationBellBadge();
       const modal = document.getElementById('notifications-modal');
       if (modal && modal.classList.contains('active')) {
@@ -21700,6 +21749,8 @@ function startOccasionNotificationTicker() {
     }, 60000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
+        try { if (typeof consumePendingMoonSightResult === 'function') consumePendingMoonSightResult(); } catch (e) {}
+        runPowerOnAndDateRolloverSync();
         schedulePreAdhanLocationCheck();
         updateNotificationBellBadge();
         const modal = document.getElementById('notifications-modal');
@@ -21820,7 +21871,7 @@ function syncAzanAlarmSchedule() {
     const uiLoc = AZAN_UI_I18N[lang] || AZAN_UI_I18N.en;
     const enabledPrayers = typeof getAzanAlarmPrayers === 'function' ? getAzanAlarmPrayers() : { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true };
     const sched = [];
-    for (let dayOff = 0; dayOff <= 6; dayOff++) {
+    for (let dayOff = 0; dayOff <= 13; dayOff++) {
       const d = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + dayOff);
       const nextD = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
       const pt = computeDailyPrayerTimes(d);
@@ -22065,13 +22116,26 @@ function consumePendingMoonSightResult() {
     if (newYm >= curYm) {
       const { lat, lon } = getPrayerCoords();
       const regionKey = (typeof getMoonSightRegionKey === 'function') ? getMoonSightRegionKey(lat, lon) : 'global';
-      localStorage.setItem('dheen_remote_hijri', JSON.stringify({
-        dateKey: res.dateKey || new Date().toISOString().slice(0, 10),
-        regionKey,
-        hy: res.hy,
-        hm: res.hm,
-        hd: res.hd
-      }));
+      const _td = new Date();
+      const todayKey = `${_td.getFullYear()}-${String(_td.getMonth() + 1).padStart(2, '0')}-${String(_td.getDate()).padStart(2, '0')}`;
+      const resDateKey = res.dateKey || todayKey;
+      // Lock confirmed month start anchor so all subsequent days (after phone was off) compute accurate Hijri dates
+      if (res.hd >= 1 && res.hd <= 30 && typeof saveHijriMonthAnchor === 'function') {
+        const dp = resDateKey.split('-');
+        if (dp.length === 3) {
+          const impliedStart = new Date(Date.UTC(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10)) - (res.hd - 1) * 86400000);
+          saveHijriMonthAnchor(regionKey, res.hy, res.hm, impliedStart.toISOString().slice(0, 10), false);
+        }
+      }
+      if (resDateKey === todayKey) {
+        localStorage.setItem('dheen_remote_hijri', JSON.stringify({
+          dateKey: resDateKey,
+          regionKey,
+          hy: res.hy,
+          hm: res.hm,
+          hd: res.hd
+        }));
+      }
     }
   } catch (e) {}
 }
@@ -26109,7 +26173,8 @@ function getQuranTargets() {
 
 function saveQuranTargets(list) {
   try {
-    const trimmed = (Array.isArray(list) ? list : []).slice(0, 30);
+    // Keep the 30 MOST RECENT targets (never drop today's newly arrived waqt/day targets!)
+    const trimmed = (Array.isArray(list) ? list : []).slice(-30);
     localStorage.setItem('dheen_quran_targets', JSON.stringify(trimmed));
   } catch (e) {}
 }
@@ -26303,10 +26368,13 @@ function syncQuranRecitationTargets(forceNew) {
   if (forceNew || !lastKey) {
     _appendOneQuranTarget(targets, cfg, curKey);
   } else if (mode === 'day') {
-    const startDt = _parseYmd(lastKey);
+    let startDt = _parseYmd(lastKey);
     const curDt = _parseYmd(curKey);
+    // Clamp catch-up lookback to 14 days max after long power-off so it stays instant & compact
+    const minDt = new Date(curDt.getFullYear(), curDt.getMonth(), curDt.getDate() - 14);
+    if (startDt < minDt) startDt = minDt;
     let added = 0;
-    for (let d = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + 1); d <= curDt && added < 7; d.setDate(d.getDate() + 1)) {
+    for (let d = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + 1); d <= curDt && added < 14; d.setDate(d.getDate() + 1)) {
       _appendOneQuranTarget(targets, cfg, _toYmd(d));
       added++;
     }
@@ -26316,10 +26384,13 @@ function syncQuranRecitationTargets(forceNew) {
     const lastRank = _prayerCodeRank(lastKey);
     const curRank = _prayerCodeRank(curKey);
     if (curRank <= lastRank) return;
-    const startDt = _parseYmd(lastKey.split(':')[0]);
+    let startDt = _parseYmd(lastKey.split(':')[0]);
     const endDt = _parseYmd(curKey.split(':')[0]);
+    // Clamp catch-up lookback to 10 days max (50 waqts -> capped to 30 newest) after long power-off
+    const minDt = new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate() - 10);
+    if (startDt < minDt) startDt = minDt;
     const slots = [];
-    for (let d = new Date(startDt.getTime()); d <= endDt; d.setDate(d.getDate() + 1)) {
+    for (let d = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate()); d <= endDt; d.setDate(d.getDate() + 1)) {
       const ymd = _toYmd(d);
       for (const k of _PRAYER_ORDER) {
         const code = `${ymd}:${k}`;
@@ -26327,7 +26398,7 @@ function syncQuranRecitationTargets(forceNew) {
         if (r > lastRank && r <= curRank) slots.push(code);
       }
     }
-    const capped = slots.slice(-20);
+    const capped = slots.slice(-30);
     if (capped.length === 0) return;
     for (const s of capped) _appendOneQuranTarget(targets, cfg, s);
     cfg.lastPeriodKey = curKey;
