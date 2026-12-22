@@ -5999,11 +5999,12 @@ body.dark .home-half-divider {
   font-size: var(--main-title-size);
   font-weight: 700;
   color: var(--text-primary);
-  line-height: 1.20;
+  line-height: 1.44;
+  padding-bottom: 0.14em;
   white-space: normal;
   word-break: break-word;
   overflow-wrap: anywhere;
-  overflow: hidden;
+  overflow: visible;
   flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;

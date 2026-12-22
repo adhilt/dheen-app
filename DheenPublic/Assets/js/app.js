@@ -4734,30 +4734,6 @@ function renderApp() {
           </label>
         </div>
 
-        <!-- Azan Alarm Toggle -->
-        <div class="settings-row">
-          <div class="settings-label-box">
-            <span class="settings-label">${typeof txExt === 'function' ? txExt('azanAlarm') : t('azanAlarm')}</span>
-            <span class="settings-desc">${typeof txExt === 'function' ? txExt('azanAlarmDesc') : t('azanAlarmDesc')}</span>
-          </div>
-          <label class="ios-switch">
-            <input type="checkbox" id="settings-azan-alarm" ${localStorage.getItem('dheen_azan_alarm') !== 'false' ? 'checked' : ''} onchange="toggleAzanAlarm()">
-            <span class="ios-slider"></span>
-          </label>
-        </div>
-
-        <!-- Azan Alarm Prayers Picker (Same style as Arabic Font picker) -->
-        <div class="settings-row" id="settings-azan-prayers-row" style="${localStorage.getItem('dheen_azan_alarm') === 'false' ? 'opacity:0.42;pointer-events:none;' : ''}">
-          <div class="settings-label-box">
-            <span class="settings-label">${typeof txExt === 'function' ? txExt('azanAlarmPrayers') : 'Alarm Adhans'}</span>
-            <span class="settings-desc">${typeof txExt === 'function' ? txExt('azanAlarmPrayersDesc') : 'Select which Adhans should ring the alarm'}</span>
-          </div>
-          <button type="button" class="ios-select-pill" id="settings-azan-prayers-pill" ${localStorage.getItem('dheen_azan_alarm') === 'false' ? 'disabled' : ''} style="min-width: 148px;" onclick="openAzanPrayersPicker()">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${typeof getAzanAlarmPrayersSummary === 'function' ? getAzanAlarmPrayersSummary() : 'All 5'}</span>
-            <i data-lucide="chevron-down" style="width:14px;height:14px;flex-shrink:0;opacity:0.7;"></i>
-          </button>
-        </div>
-
         <!-- Azan Timing Mode (Normal Masjid vs Precise GPS) -->
         <div class="settings-row">
           <div class="settings-label-box">
@@ -22233,28 +22209,43 @@ function openAzanMoonAlarmModal() {
         </div>
       </div>
     `;
+    const updateAlarmSubInPlace = () => {
+      const subEl = document.querySelector('.tracker-alarm-sub');
+      if (subEl && typeof getAzanMoonAlarmSummary === 'function') {
+        subEl.textContent = getAzanMoonAlarmSummary();
+      }
+    };
     const mCb = document.getElementById('am-master-azan');
     if (mCb) mCb.onchange = () => {
-      localStorage.setItem('dheen_azan_alarm', mCb.checked ? 'true' : 'false');
+      const on = !!mCb.checked;
+      localStorage.setItem('dheen_azan_alarm', on ? 'true' : 'false');
+      modal.querySelectorAll('.azan-modal-check-row').forEach(r => {
+        r.style.opacity = on ? '' : '0.45';
+        r.style.pointerEvents = on ? '' : 'none';
+      });
       window._lastAzanAlarmSig = '';
       syncAzanAlarmSchedule();
-      if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
-      renderModal();
+      updateAlarmSubInPlace();
     };
     const moonCb = document.getElementById('am-moon-toggle');
     if (moonCb) moonCb.onchange = () => {
-      toggleMoonSightAlarm(!!moonCb.checked);
+      localStorage.setItem('dheen_moon_sight_alarm', moonCb.checked ? 'true' : 'false');
+      syncMoonSightAlarmConfig();
+      updateAlarmSubInPlace();
     };
     modal.querySelectorAll('.azan-modal-check-row').forEach(row => {
-      row.onclick = () => {
+      row.onclick = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
         const k = row.dataset.amkey;
         const cur = getAzanAlarmPrayers();
-        cur[k] = !(cur[k] !== false);
+        const nextVal = !(cur[k] !== false);
+        cur[k] = nextVal;
         localStorage.setItem('dheen_azan_alarm_prayers', JSON.stringify(cur));
+        row.classList.toggle('is-checked', nextVal);
         window._lastAzanAlarmSig = '';
         syncAzanAlarmSchedule();
-        if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
-        renderModal();
+        updateAlarmSubInPlace();
       };
     });
     const dBtn = document.getElementById('am-done-btn');
