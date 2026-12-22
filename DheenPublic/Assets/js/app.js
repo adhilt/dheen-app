@@ -22266,7 +22266,6 @@ function openAzanMoonAlarmModal() {
               </label>
             </div>
             <div style="font-size:0.72rem;line-height:1.38;color:var(--text-secondary);">${tx('പുതിയ മാസപ്പിറവി വിവരം ലഭിക്കുമ്പോൾ (ആപ്പ് അടച്ചാലും) കോൾ പോലുള്ള അലാറം മുഴക്കുക', 'Ring a call-like alarm when new month sighting data arrives (even if app is closed)', 'moonSightDesc')}</div>
-            <div style="font-size:0.66rem;line-height:1.35;color:var(--text-tertiary);">${tx('പരിശോധന: 29, 30 ദിവസങ്ങളിൽ മഗ്‌രിബ് ബാങ്ക് മുതൽ 1.5 മണിക്കൂർ വരെ മാത്രം (ഓരോ 10 മിനിറ്റിലും); മറ്റു സമയങ്ങളിൽ ഇല്ല.', 'Checks strictly on Day 29 & 30 from Maghrib Adhan to 1.5 hours after (every 10 min); no checks at other times.', 'moonCheckRuleNote')}</div>
           </div>
 
           <button type="button" id="am-done-btn" class="btn-primary" style="width:100%;height:2.65rem;border-radius:12px;font-weight:800;margin-top:2px;">${typeof txExt === 'function' ? txExt('doneBtn') : 'Done'}</button>
