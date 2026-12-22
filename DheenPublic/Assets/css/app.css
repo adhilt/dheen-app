@@ -2074,6 +2074,8 @@ body.dark .autoscroll-close-btn {
   display: none;
   align-items: flex-end;
   justify-content: center;
+  padding-top: env(safe-area-inset-top, 0px);
+  box-sizing: border-box;
 }
 
 .modal-overlay.active {
@@ -2084,13 +2086,16 @@ body.dark .autoscroll-close-btn {
   width: 100%;
   max-width: 600px;
   max-height: 85vh;
+  max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 0.75rem));
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+  box-sizing: border-box;
   background-color: var(--bg-secondary);
   border-radius: 20px 20px 0 0;
   border: 1px solid var(--card-border);
-  padding: 1.25rem 1.25rem 2rem 1.25rem;
+  padding: 1.25rem 1.25rem max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem)) 1.25rem;
   animation: slideUp 0.22s ease-out;
 }
 
@@ -7230,6 +7235,8 @@ body.dark #fast-zip-thumb {
   padding: 1px 8px;
   margin: 0 2px;
   border-radius: 8px;
+  line-height: 1.25;
+  vertical-align: baseline;
   background: linear-gradient(135deg, #064e3b 0%, #059669 55%, #065f46 100%);
   color: #fde68a !important;
   border: 1px solid #d4af37;
@@ -7249,22 +7256,24 @@ body.dark .dua-contact-link {
   color: #f5d061;
 }
 .dua-github-row {
-  margin-top: 0.72rem;
+  margin-top: clamp(0.45rem, 1.3vh, 0.72rem);
+  margin-top: clamp(0.45rem, 1.3dvh, 0.72rem);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.42rem 0.5rem;
+  gap: 0.36rem 0.5rem;
   font-size: 0.88em;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--text-secondary);
 }
 .dua-github-pills {
   display: inline-flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
+  max-width: 100%;
 }
 .dua-github-label {
   font-weight: 700;
@@ -7275,14 +7284,18 @@ body.dark .dua-contact-link {
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  padding: 4px 12px;
+  padding: clamp(3px, 0.55vh, 5px) clamp(10px, 3vw, 13px);
+  padding: clamp(3px, 0.55dvh, 5px) clamp(10px, 3vw, 13px);
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: clamp(0.72rem, 1.75vh, 0.84rem);
+  font-size: clamp(0.72rem, 1.75dvh, 0.84rem);
   font-weight: 800;
   line-height: 1.25;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  max-width: 100%;
+  box-sizing: border-box;
   border: 1px solid rgba(212, 175, 55, 0.72);
   transition: transform 0.14s ease, opacity 0.14s ease;
   -webkit-tap-highlight-color: transparent;
@@ -7334,8 +7347,11 @@ body.dark .about-dua-card {
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 2rem 1.4rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.45rem)) max(0.95rem, calc(env(safe-area-inset-right, 0px) + 0.6rem)) max(0.85rem, calc(env(safe-area-inset-bottom, 0px) + 0.55rem)) max(0.95rem, calc(env(safe-area-inset-left, 0px) + 0.6rem));
   background: radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.16), transparent 60%),
               linear-gradient(165deg, #f8fcf9 0%, #e7f3ec 52%, #f4efe2 100%);
   opacity: 0;
@@ -7352,11 +7368,14 @@ body.dark #exit-alhamdulillah-overlay {
 }
 .exit-alhamd-card {
   width: 100%;
-  max-width: 440px;
-  padding: 2rem 1.4rem 1.6rem;
+  max-width: min(440px, 100%);
+  margin: auto 0;
+  flex-shrink: 0;
+  padding: clamp(0.95rem, 2.7vh, 1.85rem) clamp(0.95rem, 4vw, 1.4rem) clamp(0.95rem, 2.4vh, 1.5rem);
+  padding: clamp(0.95rem, 2.7dvh, 1.85rem) clamp(0.95rem, 4vw, 1.4rem) clamp(0.95rem, 2.4dvh, 1.5rem);
   border-radius: 26px;
   text-align: center;
-  overflow: hidden;
+  overflow: visible;
   box-sizing: border-box;
   background:
     linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 245, 240, 0.92) 100%) padding-box,
@@ -7372,13 +7391,16 @@ body.dark .exit-alhamd-card {
 }
 .exit-alhamd-ar {
   font-family: 'Amiri', 'Scheherazade New', serif;
-  font-size: 2.35rem;
+  font-size: clamp(1.5rem, 4.4vh, 2.25rem);
+  font-size: clamp(1.5rem, 4.4dvh, 2.25rem);
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.45;
+  padding-top: 0.08em;
   background: linear-gradient(135deg, #065f46 0%, #b48316 55%, #047857 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  margin-bottom: 0.25rem;
+  margin-bottom: clamp(0.1rem, 0.5vh, 0.25rem);
+  margin-bottom: clamp(0.1rem, 0.5dvh, 0.25rem);
 }
 body.dark .exit-alhamd-ar {
   background: linear-gradient(135deg, #fde68a 0%, #34d399 55%, #f5d061 100%);
@@ -7386,18 +7408,23 @@ body.dark .exit-alhamd-ar {
   -webkit-text-fill-color: transparent;
 }
 .exit-alhamd-title {
-  font-size: 1.25rem;
+  font-size: clamp(0.98rem, 2.4vh, 1.22rem);
+  font-size: clamp(0.98rem, 2.4dvh, 1.22rem);
   font-weight: 800;
+  line-height: 1.28;
   color: var(--text-primary);
-  margin-bottom: 0.9rem;
+  margin-bottom: clamp(0.35rem, 1.2vh, 0.85rem);
+  margin-bottom: clamp(0.35rem, 1.2dvh, 0.85rem);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 .exit-alhamd-body {
-  font-size: 0.98rem;
-  line-height: 1.75;
+  font-size: clamp(0.76rem, 1.95vh, 0.94rem);
+  font-size: clamp(0.76rem, 1.95dvh, 0.94rem);
+  line-height: 1.54;
   color: var(--text-secondary);
-  margin-bottom: 1.35rem;
+  margin-bottom: clamp(0.55rem, 1.8vh, 1.15rem);
+  margin-bottom: clamp(0.55rem, 1.8dvh, 1.15rem);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -7405,10 +7432,18 @@ body.dark .exit-alhamd-ar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.68rem 1.55rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  white-space: normal;
+  text-align: center;
+  padding: clamp(0.48rem, 1.3vh, 0.68rem) clamp(1rem, 4vw, 1.5rem);
+  padding: clamp(0.48rem, 1.3dvh, 0.68rem) clamp(1rem, 4vw, 1.5rem);
   border-radius: 999px;
-  font-size: 0.86rem;
+  font-size: clamp(0.72rem, 1.7vh, 0.85rem);
+  font-size: clamp(0.72rem, 1.7dvh, 0.85rem);
   font-weight: 700;
+  line-height: 1.3;
   letter-spacing: 0.2px;
   color: #fef3c7;
   background:
@@ -7420,7 +7455,7 @@ body.dark .exit-alhamd-ar {
     0 2px 6px rgba(158, 114, 20, 0.22),
     inset 0 1px 1.5px rgba(255, 255, 255, 0.28);
   transition: transform 0.12s ease, opacity 0.12s ease;
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
 }
 .exit-alhamd-hint:active {
   transform: scale(0.97);
@@ -8175,9 +8210,14 @@ body.dark .azan-modal-checkbox {
   inset: 0;
   z-index: 12000;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  box-sizing: border-box;
+  padding: max(0.85rem, calc(env(safe-area-inset-top, 0px) + 0.5rem)) max(0.9rem, calc(env(safe-area-inset-right, 0px) + 0.6rem)) max(0.85rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem)) max(0.9rem, calc(env(safe-area-inset-left, 0px) + 0.6rem));
   background: rgba(5, 18, 14, 0.50);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -8190,10 +8230,13 @@ body.dark .azan-modal-checkbox {
   pointer-events: auto;
 }
 .access-popup-card {
-  width: min(320px, 88vw);
+  width: min(330px, 100%);
+  margin: auto 0;
+  flex-shrink: 0;
   box-sizing: border-box;
   border-radius: 18px;
   padding: 1rem;
+  overflow: visible;
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.99) 0%, rgba(244, 248, 246, 0.97) 100%) padding-box,
     linear-gradient(135deg, #9E7214 0%, #F5D061 28%, #C5941F 55%, #FFF2B2 78%, #9E7214 100%) border-box;
@@ -8243,23 +8286,34 @@ body.dark .access-popup-card {
   gap: 8px;
 }
 .access-popup-btn-ghost {
-  height: 2.35rem;
+  min-height: 2.35rem;
+  height: auto;
   border-radius: 11px;
   border: 1px solid rgba(148, 163, 184, 0.38);
   background: rgba(148, 163, 184, 0.12);
   color: var(--text-primary);
   font-weight: 700;
   font-size: 0.80rem;
+  line-height: 1.25;
+  padding: 0.45rem 0.55rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
   cursor: pointer;
 }
 .access-popup-btn-primary {
-  height: 2.35rem;
+  min-height: 2.35rem;
+  height: auto;
   border-radius: 11px;
   border: none;
   background: linear-gradient(135deg, #047857, #059669);
   color: #ffffff;
   font-weight: 800;
   font-size: 0.80rem;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
   cursor: pointer;
-  padding: 0 0.65rem;
+  padding: 0.45rem 0.65rem;
 }
