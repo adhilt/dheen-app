@@ -4336,7 +4336,7 @@ function getSessionTitle() {
     return isMl ? 'വിശുദ്ധ ഖുർആൻ' : "Qur'an";
   }
   if (state.currentView === 'tracker') {
-    return tx('നിസ്കാരം & ഖുർആൻ ലക്ഷ്യം', 'Prayer & Quran Tracker', 'trackerFull');
+    return tx('ഓർമ്മപ്പെടുത്തൽ', 'Reminder', 'trackerFull');
   }
   if (state.currentView === 'category') {
     const catNames = {
@@ -4409,7 +4409,7 @@ function renderApp() {
             <i data-lucide="arrow-left" style="width: 1.25rem; height: 1.25rem;"></i>
           </button>
           <div style="font-size: clamp(0.95rem, calc(1.06rem * var(--ui-text-scale, 1)), 1.32rem); font-weight: 800; color: var(--text-primary); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            ${tx('നിസ്കാരം & ഖുർആൻ ലക്ഷ്യം', 'Prayer & Quran Tracker', 'trackerFull')}
+            ${tx('ഓർമ്മപ്പെടുത്തൽ', 'Reminder', 'trackerFull')}
           </div>
         </div>
       ` : (state.currentView === 'doubt-guide' ? `
@@ -5670,7 +5670,7 @@ function getTrackerHomeBadge(isMl) {
 function getSectionsList(isMl) {
   const baseList = [
     { key: 'quran', en: "Qur'an", ml: 'വിശുദ്ധ ഖുർആൻ', ar: 'الْقُرْآنُ الْكَرِيمُ', count: isMl ? '114 സൂറ' : t('surahsCount') },
-    { key: 'tracker', en: 'Prayer & Quran', ml: 'നിസ്കാരം & ഖുർആൻ', ar: 'الصَّلَاةُ وَالْقُرْآنُ', count: getTrackerHomeBadge(isMl) },
+    { key: 'tracker', en: 'Reminder', ml: 'ഓർമ്മപ്പെടുത്തൽ', ar: 'التَّذْكِيرُ', count: getTrackerHomeBadge(isMl) },
     { key: 'dikr', en: 'Adhkar', ml: 'ദിക്റുകൾ', ar: 'الْأَذْكَارُ', count: getItemCount('dikr', isMl) },
     { key: 'dua', en: 'Dua', ml: 'ദുആകൾ', ar: 'الْأَدْعِيَةُ', count: getItemCount('dua', isMl) },
     { key: 'swalath', en: 'Salawat', ml: 'സ്വലാത്തുകൾ', ar: 'الصَّلَوَاتُ', count: getItemCount('swalath', isMl) },
@@ -5974,7 +5974,7 @@ function getLocalizedCategoryName(catKey, lang) {
     hajj: { en: "Hajj & Umrah", ml: "ഹജ്ജ് & ഉംറ", ar: "الْحَجُّ وَالْعُمْرَةُ" },
     others: { en: "Others", ml: "മറ്റുള്ളവ", ar: "مُتَنَوِّعَاتٌ" },
     others_general: { en: tx('പൊതുവായവ', 'General', 'generalFolder'), ml: "പൊതുവായവ", ar: "عَامٌّ" },
-    tracker: { en: tx('നിസ്കാരം & ഖുർആൻ', 'Prayer & Quran', 'tracker'), ml: "നിസ്കാരം & ഖുർആൻ", ar: "الصَّلَاةُ وَالْقُرْآنُ" },
+    tracker: { en: tx('ഓർമ്മപ്പെടുത്തൽ', 'Reminder', 'tracker'), ml: "ഓർമ്മപ്പെടുത്തൽ", ar: "التَّذْكِيرُ" },
     doubt: { en: "Doubt", ml: "സംശയം", ar: "الْعَقِيدَةُ" }
   };
   const normKey = ({ adhkar: 'dikr', salawat: 'swalath', qaseeda: 'baith' })[catKey] || catKey;
@@ -6542,7 +6542,7 @@ function renderHomeMainContent(isMl, sectionsList) {
             </div>
             <div class="section-hub-badge">${sec.count}</div>
           </div>
-          <div class="section-hub-sub" dir="${state.lang === 'ar' ? 'ltr' : 'rtl'}" lang="${state.lang === 'ar' ? 'en' : 'ar'}">${state.lang === 'ar' ? (sec.key === 'qibla' ? 'Qibla' : (I18N.en[sec.key] || sec.en)) : (sec.ar || sec.en)}</div>
+          <div class="section-hub-sub" dir="${state.lang === 'ar' ? 'ltr' : 'rtl'}" lang="${state.lang === 'ar' ? 'en' : 'ar'}">${state.lang === 'ar' ? (sec.key === 'qibla' ? 'Qibla' : (sec.key === 'tracker' ? 'Reminder' : (I18N.en[sec.key] || sec.en))) : (sec.ar || sec.en)}</div>
         </div>
       `).join('')}
     </div>
@@ -11146,7 +11146,7 @@ function _appendQuranReaderFooterButtons(container, surahNum) {
     finWrap.style.cssText = 'text-align:center; padding: clamp(4px, calc(6px * var(--ui-scale, 1)), 10px) clamp(0.6rem, 3vw, 1rem) clamp(1.2rem, calc(1.8rem * var(--ui-scale, 1)), 2.5rem) clamp(0.6rem, 3vw, 1rem); width:100%; box-sizing:border-box;';
     finWrap.innerHTML = `
       <style>@keyframes nextSurahBlink{0%,100%{opacity:1;transform:scale(1);filter:brightness(1.04);}50%{opacity:0.78;transform:scale(0.985);filter:brightness(0.94);}}</style>
-      <div onclick="finishQuranTarget('${window._activeQuranTargetId}'); window._activeQuranTargetId=null; window._activeQuranTargetRange=null; goHome();" style="display:inline-block;max-width:100%;padding:2.5px;border-radius:999px;background:#DFC05B url('img/gold_plate_bg.jpg') center/cover no-repeat;border:1.5px solid #B5922E;box-shadow:0 8px 22px rgba(120,92,18,0.32),inset 0 1.5px 2px rgba(255,252,232,0.92),inset 0 -2px 4px rgba(112,86,18,0.35);cursor:pointer;animation:nextSurahBlink 1.5s ease-in-out infinite;box-sizing:border-box;">
+      <div onclick="finishQuranTarget('${window._activeQuranTargetId}'); window._activeQuranTargetId=null; window._activeQuranTargetRange=null; closeReader(true);" style="display:inline-block;max-width:100%;padding:2.5px;border-radius:999px;background:#DFC05B url('img/gold_plate_bg.jpg') center/cover no-repeat;border:1.5px solid #B5922E;box-shadow:0 8px 22px rgba(120,92,18,0.32),inset 0 1.5px 2px rgba(255,252,232,0.92),inset 0 -2px 4px rgba(112,86,18,0.35);cursor:pointer;animation:nextSurahBlink 1.5s ease-in-out infinite;box-sizing:border-box;">
         <button type="button" style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0.45em;padding:0.65em 1.25em;max-width:100%;border:none;border-radius:999px;background:linear-gradient(145deg,#10b981,#047857);color:#ffffff;font-weight:800;font-size:var(--main-title-size);line-height:1.28;cursor:pointer;box-shadow:inset 0 1px 2px rgba(255,255,255,0.3);box-sizing:border-box;text-align:center;">
           <i data-lucide="check" style="width:1.15em;height:1.15em;flex-shrink:0;"></i>
           <span>${uiTx('പൂർത്തിയാക്കി (Finish)', 'Finish', 'finishBtn')}</span>
@@ -25691,13 +25691,12 @@ function _prayerCodeRank(code) {
 }
 
 function formatTrackerShortDate(ymdStr) {
-  const dt = _parseYmd(ymdStr);
-  const mlMonths = ['ജനു', 'ഫെബ്രു', 'മാർച്ച്', 'ഏപ്രിൽ', 'മെയ്', 'ജൂൺ', 'ജൂലൈ', 'ആഗ', 'സെപ്റ്റം', 'ഒക്ടോ', 'നവം', 'ഡിസം'];
-  const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const mRaw = tx(mlMonths.join('|'), enMonths.join('|'), 'shortMonths');
-  const mArr = String(mRaw || '').split('|');
-  const mName = (mArr.length === 12 ? mArr[dt.getMonth()] : enMonths[dt.getMonth()]) || enMonths[dt.getMonth()];
-  return `${dt.getDate()} ${mName}`;
+  const s = String(ymdStr || '');
+  if (s.length !== 8) {
+    const dt = new Date();
+    return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
+  }
+  return `${s.slice(6, 8)}-${s.slice(4, 6)}-${s.slice(0, 4)}`;
 }
 
 function getPrayerCodeLabel(pCode, ymdStr) {
@@ -26133,21 +26132,21 @@ function getQuranTargetsListHtml() {
 
 function renderTrackerQuranListHtml(qCfg, isMl) {
   if (!qCfg || !qCfg.enabled) {
-    return `<div class="tracker-empty-box">${tx('ആരംഭിക്കാൻ മുകളിലെ ബട്ടൺ ഓൺ ചെയ്യുക', 'Turn on switch to enable', 'disabledHint')}</div>`;
+    return `<div class="tracker-empty-box"><i data-lucide="book-open" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ആരംഭിക്കാൻ മുകളിലെ ബട്ടൺ ഓൺ ചെയ്യുക', 'Turn on switch to enable', 'disabledHint')}</span></div>`;
   }
   const targets = getQuranTargets();
   if (!targets.length) {
-    return `<div class="tracker-empty-box">${tx('ബാക്കി ഭാഗങ്ങളില്ല', 'No pending portions', 'noQuranTargets')}</div>`;
+    return `<div class="tracker-empty-box"><i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ബാക്കി ഭാഗങ്ങളില്ല', 'No pending portions', 'noQuranTargets')}</span></div>`;
   }
   return `<div class="tracker-list">${targets.map(t => {
     const lbl = getQuranTargetDisplayLabel(t);
     return `
-      <div class="tracker-item-row" onclick="openQuranTargetReader('${t.id}')">
+      <div class="tracker-item-row is-quran-row" onclick="openQuranTargetReader('${t.id}')">
         <div class="tracker-item-meta">
           <div class="tracker-item-title">${lbl.title}</div>
-          <div class="tracker-item-sub"><span>${lbl.tag}</span><span>•</span><span>${tx('ഓതാൻ തൊടുക', 'Tap to read', 'tapToReciteShort')}</span></div>
+          <div class="tracker-item-sub"><span class="tracker-mode-pill">${lbl.tag}</span><span>${tx('ഓതാൻ തൊടുക', 'Tap to read', 'tapToReciteShort')}</span></div>
         </div>
-        <button class="tracker-check-btn" onclick="event.stopPropagation(); finishQuranTarget('${t.id}')" aria-label="Finish" title="${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}">✓</button>
+        <span class="tracker-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
       </div>
     `;
   }).join('')}</div>`;
@@ -26155,11 +26154,11 @@ function renderTrackerQuranListHtml(qCfg, isMl) {
 
 function renderTrackerPrayerListHtml(pCfg, now, isMl) {
   if (!pCfg || !pCfg.e) {
-    return `<div class="tracker-empty-box">${tx('ആരംഭിക്കാൻ മുകളിലെ ബട്ടൺ ഓൺ ചെയ്യുക', 'Turn on switch to enable', 'disabledHint')}</div>`;
+    return `<div class="tracker-empty-box"><i data-lucide="moon" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ആരംഭിക്കാൻ മുകളിലെ ബട്ടൺ ഓൺ ചെയ്യുക', 'Turn on switch to enable', 'disabledHint')}</span></div>`;
   }
   const pending = getPrayerPending();
   if (!pending.length) {
-    return `<div class="tracker-empty-box">${tx('ബാക്കി നിസ്കാരങ്ങളില്ല', 'No pending prayers', 'allPrayersDone')}</div>`;
+    return `<div class="tracker-empty-box"><i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ബാക്കി നിസ്കാരങ്ങളില്ല', 'No pending prayers', 'allPrayersDone')}</span></div>`;
   }
   return `<div class="tracker-list">${pending.map(code => {
     const parts = code.split(':');
@@ -26173,9 +26172,11 @@ function renderTrackerPrayerListHtml(pCfg, now, isMl) {
       <div class="tracker-item-row is-prayer-row ${qaza ? 'is-qaza' : ''}">
         <div class="tracker-item-meta">
           <div class="tracker-item-title">${pName}</div>
-          <div class="tracker-item-sub"><span>${pDate}</span>${qaza ? `<span class="tracker-qaza-pill">${tx('ഖളാഅ്', 'Qaza', 'pendingQazaTag')}</span>` : ''}</div>
+          <div class="tracker-item-sub"><span class="tracker-date-num">${pDate}</span>${qaza ? `<span class="tracker-qaza-pill">${tx('ഖളാഅ്', 'Qaza', 'pendingQazaTag')}</span>` : ''}</div>
         </div>
-        <button class="tracker-check-btn" onclick="completePrayerPending('${safeCode}')" aria-label="Done" title="${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}">✓</button>
+        <button class="tracker-check-btn" onclick="completePrayerPending('${safeCode}')" aria-label="Done" title="${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
       </div>
     `;
   }).join('')}</div>`;
@@ -26211,11 +26212,13 @@ function renderTrackerView() {
               <span class="tracker-col-title">${tx('ഖുർആൻ', 'Quran', 'quranRemLabel')}</span>
             </div>
             <button class="tracker-gear-btn" onclick="openQuranRecitationAlarmModal()" title="${tx('ക്രമീകരിക്കുക', 'Set', 'trackerSetBtn')}" aria-label="Configure Quran reminder">
-              <i data-lucide="settings-2" style="width:0.9rem;height:0.9rem;"></i>
+              <i data-lucide="settings-2" style="width:0.88rem;height:0.88rem;"></i>
             </button>
           </div>
-          <div class="tracker-col-hint">${tx('ദിവസ/വഖ്ത് അടിസ്ഥാന ഖുർആൻ പാരായണ ഭാഗങ്ങൾ', 'Daily/waqt-based Quran recitation portions', 'quranRemHint')}</div>
-          ${renderTrackerQuranListHtml(qCfg, isMl)}
+          <div class="tracker-col-body">
+            <div class="tracker-col-hint">${tx('ദിവസ/വഖ്ത് അടിസ്ഥാന ഖുർആൻ പാരായണ ഭാഗങ്ങൾ', 'Daily/waqt-based Quran recitation portions', 'quranRemHint')}</div>
+            ${renderTrackerQuranListHtml(qCfg, isMl)}
+          </div>
         </div>
 
         <div class="tracker-col-card">
@@ -26226,8 +26229,10 @@ function renderTrackerView() {
               <span class="tracker-switch-slider"></span>
             </label>
           </div>
-          <div class="tracker-col-hint">${tx('നിസ്കാരം ടിക്ക് ചെയ്യാം, ഇല്ലെങ്കിൽ ഖളാഅ് ആയി പരിഗണിക്കും', 'Tick prayers done, otherwise counted as Qaza', 'prayerTrackHint')}</div>
-          ${renderTrackerPrayerListHtml(pCfg, now, isMl)}
+          <div class="tracker-col-body">
+            <div class="tracker-col-hint">${tx('നിസ്കാരം ടിക്ക് ചെയ്യാം, ഇല്ലെങ്കിൽ ഖളാഅ് ആയി പരിഗണിക്കും', 'Tick prayers done, otherwise counted as Qaza', 'prayerTrackHint')}</div>
+            ${renderTrackerPrayerListHtml(pCfg, now, isMl)}
+          </div>
         </div>
       </div>
     </div>

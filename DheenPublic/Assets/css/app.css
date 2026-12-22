@@ -7635,7 +7635,7 @@ body.dark .doc-repeat-line {
   overflow-y: auto !important;
   padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
 }
-/* === PRAYER & QURAN TRACKER SESSION === */
+/* === PRAYER & QURAN TRACKER SESSION (Sanctuary Glass Edition) === */
 .tracker-page {
   width: 100%;
   max-width: 760px;
@@ -7646,32 +7646,61 @@ body.dark .doc-repeat-line {
 .tracker-split-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(6px, calc(8px * var(--ui-scale, 1)), 14px);
+  gap: clamp(7px, calc(9px * var(--ui-scale, 1)), 14px);
   align-items: start;
-  margin-top: 0.72rem;
+  margin-top: 0.78rem;
   width: 100%;
   box-sizing: border-box;
 }
 .tracker-col-card {
+  position: relative;
   min-width: 0;
   box-sizing: border-box;
-  border-radius: 15px;
-  padding: clamp(7px, calc(9px * var(--ui-scale, 1)), 14px);
-  background: var(--card-bg, #ffffff);
-  border: 1.25px solid rgba(212, 175, 55, 0.48);
-  box-shadow: 0 4px 14px rgba(15, 23, 20, 0.06);
+  border-radius: 18px;
+  padding: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+body:not(.dark) .tracker-col-card {
+  background:
+    linear-gradient(162deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 249, 247, 0.95) 55%, rgba(236, 242, 239, 0.96) 100%) padding-box,
+    linear-gradient(135deg, #9E7214 0%, #F5D061 24%, #C5941F 48%, #FFF2B2 72%, #9E7214 100%) border-box;
+  border: 1.4px solid transparent;
+  box-shadow:
+    0 12px 26px -8px rgba(13, 59, 46, 0.16),
+    0 3px 10px -2px rgba(158, 114, 20, 0.14),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96);
 }
 body.dark .tracker-col-card {
-  background: rgba(14, 34, 28, 0.88);
-  border-color: rgba(212, 175, 55, 0.42);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  background:
+    linear-gradient(162deg, rgba(20, 44, 36, 0.94) 0%, rgba(11, 27, 22, 0.96) 60%, rgba(7, 17, 14, 0.98) 100%) padding-box,
+    linear-gradient(135deg, #9E7214 0%, #F5D061 24%, #C5941F 48%, #FFF2B2 72%, #9E7214 100%) border-box;
+  border: 1.4px solid transparent;
+  box-shadow:
+    0 14px 28px -6px rgba(0, 0, 0, 0.62),
+    0 3px 10px rgba(212, 175, 55, 0.14),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.18);
 }
 .tracker-col-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 5px;
+  min-width: 0;
+  padding: clamp(8px, calc(10px * var(--ui-scale, 1)), 13px) clamp(8px, calc(10px * var(--ui-scale, 1)), 13px);
+  background: linear-gradient(180deg, rgba(13, 59, 46, 0.075) 0%, rgba(13, 59, 46, 0.03) 100%);
+  border-bottom: 1px solid rgba(197, 148, 31, 0.28);
+}
+body.dark .tracker-col-head {
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.10) 0%, rgba(13, 59, 46, 0.18) 100%);
+  border-bottom-color: rgba(212, 175, 55, 0.28);
+}
+.tracker-col-body {
+  padding: clamp(7px, calc(9px * var(--ui-scale, 1)), 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-width: 0;
 }
 .tracker-col-head-group {
@@ -7683,25 +7712,26 @@ body.dark .tracker-col-card {
 }
 .tracker-col-title {
   font-weight: 800;
-  font-size: clamp(0.76rem, calc(0.86rem * var(--ui-text-scale, 1)), 1.08rem);
+  font-size: clamp(0.76rem, calc(0.86rem * var(--ui-text-scale, 1)), 1.06rem);
   color: var(--text-primary);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  letter-spacing: -0.01em;
 }
 .tracker-col-hint {
-  font-size: clamp(0.64rem, calc(0.72rem * var(--ui-text-scale, 1)), 0.90rem);
-  line-height: 1.38;
+  font-size: clamp(0.64rem, calc(0.71rem * var(--ui-text-scale, 1)), 0.88rem);
+  line-height: 1.4;
   color: var(--text-secondary);
-  margin: 0.42rem 0 0.58rem 0;
+  margin: 0;
   overflow-wrap: anywhere;
 }
 .tracker-switch {
   position: relative;
   display: inline-block;
-  width: 40px;
-  height: 24px;
+  width: 38px;
+  height: 22px;
   flex-shrink: 0;
 }
 .tracker-switch input {
@@ -7713,27 +7743,29 @@ body.dark .tracker-col-card {
   position: absolute;
   cursor: pointer;
   inset: 0;
-  background-color: rgba(148, 163, 184, 0.42);
-  transition: 0.2s;
-  border-radius: 24px;
+  background: rgba(100, 116, 139, 0.34);
+  transition: background 0.22s ease, box-shadow 0.22s ease;
+  border-radius: 22px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 body.dark .tracker-switch-slider {
-  background-color: rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.26);
 }
 .tracker-switch-slider::before {
   position: absolute;
   content: "";
-  height: 18px;
-  width: 18px;
+  height: 16px;
+  width: 16px;
   left: 3px;
   bottom: 3px;
-  background-color: #ffffff;
-  transition: 0.2s;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: 50%;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.28);
 }
 .tracker-switch input:checked + .tracker-switch-slider {
-  background-color: #059669;
+  background: linear-gradient(135deg, #047857 0%, #059669 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(245, 208, 97, 0.45);
 }
 .tracker-switch input:checked + .tracker-switch-slider::before {
   transform: translateX(16px);
@@ -7743,57 +7775,125 @@ body.dark .tracker-switch-slider {
   height: 26px;
   min-width: 26px;
   border-radius: 8px;
-  border: 1px solid rgba(212, 175, 55, 0.50);
-  background: rgba(5, 150, 105, 0.10);
-  color: #047857;
+  border: 1px solid rgba(197, 148, 31, 0.45);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(236, 245, 240, 0.85));
+  color: #065f46;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
   padding: 0;
+  box-shadow: 0 2px 5px rgba(13, 59, 46, 0.10);
 }
 body.dark .tracker-gear-btn {
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(245, 208, 97, 0.38);
+  color: #fde68a;
+  box-shadow: none;
 }
 .tracker-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
 }
-.tracker-item-row {
+/* Premium Quran Reminder Target Card (Deep Sanctuary Emerald + Brushed Gold) */
+.tracker-item-row.is-quran-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 0.48rem 0.5rem;
-  border-radius: 11px;
-  background: rgba(5, 150, 105, 0.06);
-  border: 1px solid rgba(5, 150, 105, 0.22);
+  padding: 0.62rem 0.62rem;
+  border-radius: 13px;
+  background: linear-gradient(140deg, #0D3B2E 0%, #114B39 62%, #0B3126 100%);
+  border: 1px solid rgba(245, 208, 97, 0.48);
+  box-shadow:
+    0 5px 12px -4px rgba(13, 59, 46, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   min-width: 0;
   box-sizing: border-box;
   cursor: pointer;
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  overflow: hidden;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
 }
-.tracker-item-row:active {
-  transform: scale(0.98);
+.tracker-item-row.is-quran-row:active {
+  transform: scale(0.975);
 }
-body.dark .tracker-item-row {
-  background: rgba(16, 185, 129, 0.11);
-  border-color: rgba(212, 175, 55, 0.28);
+.tracker-item-row.is-quran-row .tracker-item-title {
+  color: #fef3c7;
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }
+.tracker-item-row.is-quran-row .tracker-item-sub {
+  color: rgba(226, 240, 234, 0.86);
+  margin-top: 3px;
+}
+.tracker-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.59rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: rgba(245, 208, 97, 0.18);
+  color: #fde68a;
+  border: 1px solid rgba(245, 208, 97, 0.36);
+  white-space: nowrap;
+}
+.tracker-chevron {
+  width: 18px;
+  height: 18px;
+  color: #f5d061;
+  opacity: 0.88;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Premium Niskaram / Prayer Row Card (Ivory Porcelain / Obsidian Emerald + Brass/Emerald Accent Bar) */
 .tracker-item-row.is-prayer-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 0.56rem 0.56rem 0.56rem 0.66rem;
+  border-radius: 13px;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f9f7 100%);
+  border: 1px solid rgba(13, 59, 46, 0.14);
+  box-shadow:
+    inset 3.5px 0 0 #047857,
+    0 3px 10px -4px rgba(13, 59, 46, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  min-width: 0;
+  box-sizing: border-box;
   cursor: default;
+  transition: transform 0.14s ease;
 }
-.tracker-item-row.is-qaza {
-  background: rgba(245, 158, 11, 0.10);
-  border-color: rgba(217, 119, 6, 0.42);
+body.dark .tracker-item-row.is-prayer-row {
+  background: linear-gradient(155deg, rgba(22, 50, 41, 0.92) 0%, rgba(12, 30, 24, 0.96) 100%);
+  border-color: rgba(212, 175, 55, 0.24);
+  box-shadow:
+    inset 3.5px 0 0 #10b981,
+    0 4px 12px -4px rgba(0, 0, 0, 0.48);
 }
-body.dark .tracker-item-row.is-qaza {
-  background: rgba(217, 119, 6, 0.16);
-  border-color: rgba(245, 158, 11, 0.44);
+.tracker-item-row.is-prayer-row.is-qaza {
+  background: linear-gradient(155deg, #fffdf7 0%, #fbf3df 100%);
+  border-color: rgba(180, 83, 9, 0.26);
+  box-shadow:
+    inset 3.5px 0 0 #b45309,
+    0 3px 10px -4px rgba(180, 83, 9, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+body.dark .tracker-item-row.is-prayer-row.is-qaza {
+  background: linear-gradient(155deg, rgba(58, 38, 12, 0.62) 0%, rgba(34, 22, 7, 0.85) 100%);
+  border-color: rgba(245, 158, 11, 0.36);
+  box-shadow:
+    inset 3.5px 0 0 #f59e0b,
+    0 4px 12px -4px rgba(0, 0, 0, 0.48);
 }
 .tracker-item-meta {
   min-width: 0;
@@ -7801,14 +7901,14 @@ body.dark .tracker-item-row.is-qaza {
 }
 .tracker-item-title {
   font-weight: 800;
-  font-size: clamp(0.71rem, calc(0.81rem * var(--ui-text-scale, 1)), 1.02rem);
+  font-size: clamp(0.73rem, calc(0.83rem * var(--ui-text-scale, 1)), 1.02rem);
   line-height: 1.25;
   color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 .tracker-item-sub {
-  font-size: clamp(0.61rem, calc(0.69rem * var(--ui-text-scale, 1)), 0.85rem);
-  line-height: 1.25;
+  font-size: clamp(0.62rem, calc(0.70rem * var(--ui-text-scale, 1)), 0.85rem);
+  line-height: 1.28;
   color: var(--text-secondary);
   margin-top: 2px;
   display: flex;
@@ -7817,57 +7917,90 @@ body.dark .tracker-item-row.is-qaza {
   gap: 4px;
   overflow-wrap: anywhere;
 }
+.tracker-date-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
 .tracker-qaza-pill {
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 999px;
-  font-size: 0.60rem;
+  font-size: 0.58rem;
   font-weight: 800;
-  background: rgba(245, 158, 11, 0.18);
-  color: #b45309;
-  border: 1px solid rgba(217, 119, 6, 0.35);
+  letter-spacing: 0.02em;
+  background: rgba(180, 83, 9, 0.12);
+  color: #92400e;
+  border: 1px solid rgba(180, 83, 9, 0.30);
   white-space: nowrap;
 }
 body.dark .tracker-qaza-pill {
+  background: rgba(245, 158, 11, 0.16);
   color: #fcd34d;
-  border-color: rgba(251, 191, 36, 0.40);
+  border-color: rgba(251, 191, 36, 0.36);
 }
+/* Tactile Porcelain/Emerald Checkbox (Apple Reminders feel, not heavy neon) */
 .tracker-check-btn {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
   border-radius: 8px;
-  border: 1.8px solid #059669;
-  background: rgba(16, 185, 129, 0.10);
-  color: #059669;
+  border: 1.6px solid rgba(4, 120, 87, 0.52);
+  background: linear-gradient(180deg, #ffffff 0%, #eef5f2 100%);
+  color: rgba(4, 120, 87, 0.36);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
   padding: 0;
-  font-size: 0.92rem;
-  font-weight: 900;
-  line-height: 1;
+  box-shadow: inset 0 1px 2px rgba(13, 59, 46, 0.08), 0 1px 2px rgba(13, 59, 46, 0.08);
+  transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 body.dark .tracker-check-btn {
-  border-color: #34d399;
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.48);
+  background: rgba(6, 78, 59, 0.30);
+  color: rgba(110, 231, 183, 0.42);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+.tracker-item-row.is-qaza .tracker-check-btn {
+  border-color: rgba(180, 83, 9, 0.52);
+  color: rgba(180, 83, 9, 0.38);
+}
+body.dark .tracker-item-row.is-qaza .tracker-check-btn {
+  border-color: rgba(251, 191, 36, 0.48);
+  color: rgba(252, 211, 77, 0.42);
 }
 .tracker-check-btn:active {
-  transform: scale(0.9);
-  background: #059669;
+  transform: scale(0.88);
+  background: #047857;
+  border-color: #047857;
   color: #ffffff;
 }
+/* Calm Recessed Empty / Disabled Well (no dashed gray vibe-code border) */
 .tracker-empty-box {
-  padding: 0.72rem 0.48rem;
-  border-radius: 10px;
-  border: 1px dashed rgba(148, 163, 184, 0.40);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0.9rem 0.55rem;
+  border-radius: 13px;
+  background: rgba(13, 59, 46, 0.042);
+  border: 1px solid rgba(197, 148, 31, 0.22);
   text-align: center;
-  font-size: clamp(0.64rem, calc(0.72rem * var(--ui-text-scale, 1)), 0.88rem);
+  font-size: clamp(0.64rem, calc(0.71rem * var(--ui-text-scale, 1)), 0.87rem);
   line-height: 1.38;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   overflow-wrap: anywhere;
+}
+body.dark .tracker-empty-box {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(212, 175, 55, 0.20);
+  color: rgba(226, 232, 240, 0.72);
+}
+.tracker-empty-icon {
+  color: #b48a28;
+  opacity: 0.72;
 }
 @media (max-width: 300px) {
   .tracker-split-grid {
