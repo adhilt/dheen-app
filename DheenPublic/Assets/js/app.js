@@ -21794,6 +21794,7 @@ function refreshNativeNotificationsAndAlarms() {
   window._lastNativeNotifSlidesSig = '';
   window._lastNativeNotifSig = '';
   window._lastNativeTimelineSig = '';
+  window._lastPrayerScheduleJson = '';
   window._lastAzanAlarmSig = '';
   try {
     if (typeof updateHeroSlider === 'function') updateHeroSlider();
@@ -21842,7 +21843,7 @@ function syncNativeSanctuaryNotification(slideIdx, forceImmediate) {
         const isFri = d.getDay() === 5;
         const entries = [
           { min: pt.fajr, ml: 'സുബ്ഹ് ബാങ്ക്', en: 'Subh Adhan', k: 'adhanSubh' },
-          { min: pt.dhuhr, ml: isFri ? 'ജുമുഅ ബാങ്ക്' : 'ളുഹ്ർ ബാങ്ക്', en: isFri ? 'Jumu\'ah Adhan' : 'Dhuhr Adhan', k: 'adhanDhuhr' },
+          { min: pt.dhuhr, ml: isFri ? 'ജുമുഅ ബാങ്ക്' : 'ളുഹ്ർ ബാങ്ക്', en: isFri ? 'Jumu\'ah Adhan' : 'Dhuhr Adhan', k: isFri ? 'adhanJumua' : 'adhanDhuhr' },
           { min: pt.asr, ml: 'അസ്വർ ബാങ്ക്', en: 'Asr Adhan', k: 'adhanAsr' },
           { min: pt.maghrib, ml: 'മഗ്‌രിബ് ബാങ്ക്', en: 'Maghrib Adhan', k: 'adhanMaghrib' },
           { min: pt.isha, ml: 'ഇശാഅ് ബാങ്ക്', en: 'Isha Adhan', k: 'adhanIsha' }
@@ -21882,7 +21883,11 @@ function syncNativeSanctuaryNotification(slideIdx, forceImmediate) {
         );
         if (typeof window.NativeNotif.setSanctuaryTimeline === 'function') {
           clearTimeout(window._timelineSyncTimer);
-          window._timelineSyncTimer = setTimeout(() => { buildAndSyncSanctuaryTimeline(); }, 80);
+          if (forceImmediate) {
+            buildAndSyncSanctuaryTimeline();
+          } else {
+            window._timelineSyncTimer = setTimeout(() => { buildAndSyncSanctuaryTimeline(); }, 80);
+          }
         }
       }
     } else if (activeSlide && typeof window.NativeNotif.updateSanctuaryNotification === 'function') {
@@ -22175,6 +22180,8 @@ async function setLanguage(lang) {
   window._lastNativeNotifSlidesSig = '';
   window._lastNativeNotifSig = '';
   window._lastNativeTimelineSig = '';
+  window._lastPrayerScheduleJson = '';
+  window._lastAzanAlarmSig = '';
   window._heroSlideIdx = 0;
   state.lang = lang;
   localStorage.setItem('sunnah_lang', lang);
