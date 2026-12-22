@@ -1873,13 +1873,26 @@ function applyDocumentColoredLines(rootEl, item) {
   rootEl.querySelectorAll('.doc-accent-colored-line,.doc-baith-line,.doc-baith-red,.doc-baith-blue,.doc-repeat-line,.doc-section-dotted-sep').forEach(el => {
     el.classList.remove('doc-accent-colored-line', 'doc-baith-line', 'doc-baith-red', 'doc-baith-blue', 'doc-repeat-line', 'doc-section-dotted-sep');
     el.style.removeProperty('color');
-    el.querySelectorAll('*').forEach(ch => ch.style.removeProperty('color'));
+    el.style.removeProperty('font-weight');
+    el.style.removeProperty('-webkit-text-stroke-width');
+    el.style.removeProperty('-webkit-text-stroke-color');
+    el.querySelectorAll('*').forEach(ch => {
+      ch.style.removeProperty('color');
+      ch.style.removeProperty('font-weight');
+      ch.style.removeProperty('-webkit-text-stroke-width');
+      ch.style.removeProperty('-webkit-text-stroke-color');
+    });
   });
   if (!state.fixWeirdFiles) return;
 
-  const isDarkNow = document.body && document.body.classList.contains('dark');
-  const redColNow = isDarkNow ? '#f87171' : '#b91c1c';
-  const blueColNow = isDarkNow ? '#60a5fa' : '#1e3a8a';
+  const effNow = (typeof getEffectiveBaithColors === 'function')
+    ? getEffectiveBaithColors()
+    : {
+        red: (document.body && document.body.classList.contains('dark')) ? '#f87171' : '#b91c1c',
+        blue: (document.body && document.body.classList.contains('dark')) ? '#60a5fa' : '#1e3a8a',
+        weight: 700,
+        stroke: 0
+      };
   const allBlocks = Array.from(rootEl.querySelectorAll('p, .doc-ar-line, .doc-paragraph, .doc-ml-line, blockquote'));
 
   // Alternating color strictly for lines containing *** (baith verses in classical Mawlid/Qasida texts).
@@ -1895,10 +1908,15 @@ function applyDocumentColoredLines(rootEl, item) {
       if (!prevHadStars) starIdx = 0;
       const isRed = (starIdx % 2 === 0);
       const cls = isRed ? 'doc-baith-red' : 'doc-baith-blue';
-      const col = isRed ? redColNow : blueColNow;
+      const col = isRed ? effNow.red : effNow.blue;
       el.classList.add('doc-baith-line', cls);
-      el.style.setProperty('color', col, 'important');
-      el.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', col, 'important'));
+      if (typeof _applyBaithElStyle === 'function') {
+        _applyBaithElStyle(el, col, effNow);
+        el.querySelectorAll('*').forEach(ch => _applyBaithElStyle(ch, col, effNow));
+      } else {
+        el.style.setProperty('color', col, 'important');
+        el.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', col, 'important'));
+      }
       starIdx++;
       prevHadStars = true;
       hasStarLines = true;
@@ -5134,11 +5152,11 @@ function renderApp() {
           <div class="typo-control-row">
             <div class="typo-control-label">
               <span>${uiTx('കാഴ്ചാരീതി (Display Mode)', 'View Layout', 'viewLayout')}</span>
-              <span id="label-quran-mode" class="typo-value-pill">${state.quranViewMode === 'mushaf' ? 'Continuous Mushaf' : 'Ayah-by-Ayah'}</span>
+              <span id="label-quran-mode" class="typo-value-pill">${state.quranViewMode === 'mushaf' ? tx('തുടർച്ചയായ മുസ്ഹഫ്', 'Continuous Mushaf', 'viewContinuousMushaf') : tx('ആയത്ത് തോറും', 'Ayah-by-Ayah', 'viewAyahByAyah')}</span>
             </div>
             <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
-              <button type="button" class="btn-secondary view-mode-btn ${state.quranViewMode !== 'mushaf' ? 'active-font-pill' : ''}" style="flex: 1; height: 38px; font-size: 0.82rem;" onclick="setQuranViewMode('ayahs')">Ayah-by-Ayah</button>
-              <button type="button" class="btn-secondary view-mode-btn ${state.quranViewMode === 'mushaf' ? 'active-font-pill' : ''}" style="flex: 1; height: 38px; font-size: 0.82rem;" onclick="setQuranViewMode('mushaf')">Continuous Mushaf</button>
+              <button type="button" class="btn-secondary view-mode-btn ${state.quranViewMode !== 'mushaf' ? 'active-font-pill' : ''}" style="flex: 1; height: 38px; font-size: 0.82rem;" onclick="setQuranViewMode('ayahs')">${tx('ആയത്ത് തോറും', 'Ayah-by-Ayah', 'viewAyahByAyah')}</button>
+              <button type="button" class="btn-secondary view-mode-btn ${state.quranViewMode === 'mushaf' ? 'active-font-pill' : ''}" style="flex: 1; height: 38px; font-size: 0.82rem;" onclick="setQuranViewMode('mushaf')">${tx('തുടർച്ചയായ മുസ്ഹഫ്', 'Continuous Mushaf', 'viewContinuousMushaf')}</button>
             </div>
           </div>
 
@@ -5155,7 +5173,7 @@ function renderApp() {
           <div class="typo-control-row">
             <div class="typo-control-label">
               <span>${uiTx('ബോൾഡ് / കട്ടി (Bold Weight)', 'Text Boldness', 'textBold')}</span>
-              <span id="label-quran-weight" class="typo-value-pill">${state.quranFontWeight >= 700 ? 'Bold (' + state.quranFontWeight + ')' : 'Normal (' + state.quranFontWeight + ')'}</span>
+              <span id="label-quran-weight" class="typo-value-pill">${state.quranFontWeight >= 700 ? tx('ബോൾഡ്', 'Bold', 'weightBold') + ' (' + state.quranFontWeight + ')' : tx('സാധാരണം', 'Normal', 'weightNormal') + ' (' + state.quranFontWeight + ')'}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" class="btn-secondary" style="width:32px;height:32px;padding:0;font-weight:800;flex-shrink:0;" onclick="nudgeQuranFontWeight(-50)">−</button>
@@ -5168,7 +5186,7 @@ function renderApp() {
           <div class="typo-control-row">
             <div class="typo-control-label">
               <span>${uiTx('സ്ട്രോക്ക് ഔട്ട്ലൈൻ (Stroke Width)', 'Text Stroke Width', 'strokeWidth')}</span>
-              <span id="label-quran-stroke" class="typo-value-pill">${state.quranStrokeWidth > 0 ? state.quranStrokeWidth + 'px' : 'None'}</span>
+              <span id="label-quran-stroke" class="typo-value-pill">${state.quranStrokeWidth > 0 ? state.quranStrokeWidth + 'px' : tx('ഇല്ല', 'None', 'strokeNone')}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" class="btn-secondary" style="width:32px;height:32px;padding:0;font-weight:800;flex-shrink:0;" onclick="nudgeQuranStrokeWidth(-0.1)">−</button>
@@ -5229,27 +5247,27 @@ function renderApp() {
             <div class="bg-swatches-grid">
               <button class="bg-swatch-card ${state.quranBgColor.toUpperCase() === '#000000' ? 'active' : ''}" data-color="#000000" style="background-color: #000000; color: #FFFFFF;" onclick="setQuranBgColor('#000000')">
                 <span class="bg-card-dot" style="background:#FFFFFF; border: 1px solid #444;"></span>
-                <span>Pitch Black</span>
+                ${'<span>' + tx('കടുത്ത കറുപ്പ്', 'Pitch Black', 'paperPitchBlack') + '</span>'}
               </button>
               <button class="bg-swatch-card ${state.quranBgColor.toUpperCase() === '#E0F2F1' ? 'active' : ''}" data-color="#E0F2F1" style="background-color: #E0F2F1; color: #00796B;" onclick="setQuranBgColor('#E0F2F1')">
                 <span class="bg-card-dot" style="background:#009688;"></span>
-                <span>Al-Quran Mint</span>
+                ${'<span>' + tx('അൽ-ഖുർആൻ മിന്റ്', 'Al-Quran Mint', 'paperQuranMint') + '</span>'}
               </button>
               <button class="bg-swatch-card ${state.quranBgColor.toUpperCase() === '#FBF8EE' ? 'active' : ''}" data-color="#FBF8EE" style="background-color: #FBF8EE; color: #5D4037;" onclick="setQuranBgColor('#FBF8EE')">
                 <span class="bg-card-dot" style="background:#D4AF37;"></span>
-                <span>Mushaf Cream</span>
+                ${'<span>' + tx('മുസ്ഹഫ് ക്രീം', 'Mushaf Cream', 'paperMushafCream') + '</span>'}
               </button>
               <button class="bg-swatch-card ${state.quranBgColor.toUpperCase() === '#F5EEDB' ? 'active' : ''}" data-color="#F5EEDB" style="background-color: #F5EEDB; color: #4E342E;" onclick="setQuranBgColor('#F5EEDB')">
                 <span class="bg-card-dot" style="background:#8D6E63;"></span>
-                <span>Warm Sepia</span>
+                ${'<span>' + tx('ചൂടുള്ള സെപിയ', 'Warm Sepia', 'paperWarmSepia') + '</span>'}
               </button>
               <button class="bg-swatch-card ${state.quranBgColor.toUpperCase() === '#181818' ? 'active' : ''}" data-color="#181818" style="background-color: #181818; color: #E0E0E0;" onclick="setQuranBgColor('#181818')">
                 <span class="bg-card-dot" style="background:#FFC107;"></span>
-                <span>Night Dark</span>
+                ${'<span>' + tx('രാത്രി ഇരുട്ട്', 'Night Dark', 'paperNightDark') + '</span>'}
               </button>
               <button class="bg-swatch-card ${state.quranBgColor.toUpperCase() === '#FFFFFF' ? 'active' : ''}" data-color="#FFFFFF" style="background-color: #FFFFFF; color: #333333;" onclick="setQuranBgColor('#FFFFFF')">
                 <span class="bg-card-dot" style="background:#000000;"></span>
-                <span>Pure White</span>
+                ${'<span>' + tx('തനി വെള്ള', 'Pure White', 'paperPureWhite') + '</span>'}
               </button>
             </div>
           </div>
@@ -5261,27 +5279,27 @@ function renderApp() {
             <div class="typo-control-label" style="margin-bottom: 0.6rem;">
               <span style="font-weight: 800; color: #009688; display: flex; align-items: center; gap: 0.4rem;">
                 <i data-lucide="highlighter" style="width: 1rem; height: 1rem;"></i>
-                ${state.lang === 'ml' ? 'ഗൈഡഡ് റീഡിങ് ഫോളോവർ (Guided Reading)' : 'Guided Reading Follower'}
+                ${tx('ഗൈഡഡ് റീഡിങ് ഫോളോവർ', 'Guided Reading Follower', 'guidedReadingTitle')}
               </span>
             </div>
 
             <!-- Style Selector: Liquid Glass vs Color Highlight -->
             <div style="display: flex; gap: 0.5rem; margin-bottom: 0.65rem;">
               <button class="btn-secondary" id="guided-style-glass-btn-quran" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedStyle === 'glass' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedStyle('glass')">
-                ${state.lang === 'ml' ? 'ദ്രവ ഗ്ലാസ് (Liquid Glass)' : 'Liquid Glass'}
+                ${tx('ദ്രവ ഗ്ലാസ്', 'Liquid Glass', 'guidedStyleGlass')}
               </button>
               <button class="btn-secondary" id="guided-style-color-btn-quran" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedStyle === 'color' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedStyle('color')">
-                ${state.lang === 'ml' ? 'കളർ ഹൈലൈറ്റ് (Color Tint)' : 'Color Tint'}
+                ${tx('കളർ ഹൈലൈറ്റ്', 'Color Tint', 'guidedStyleColor')}
               </button>
             </div>
 
             <!-- Flow Mode Selector: Continuous Fluid vs Word by Word -->
             <div style="display: flex; gap: 0.5rem; margin-bottom: 0.85rem;">
               <button class="btn-secondary" id="guided-flow-fluid-btn-quran" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedFlowMode !== 'word' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedFlowMode('fluid')">
-                ${state.lang === 'ml' ? 'ദ്രവ പ്രവാഹം (Fluid Flow)' : 'Fluid Flow'}
+                ${tx('ദ്രവ പ്രവാഹം', 'Fluid Flow', 'guidedFlowFluid')}
               </button>
               <button class="btn-secondary" id="guided-flow-word-btn-quran" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedFlowMode === 'word' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedFlowMode('word')">
-                ${state.lang === 'ml' ? 'വാക്ക് തോറും (Word by Word)' : 'Word by Word'}
+                ${tx('വാക്ക് തോറും', 'Word by Word', 'guidedFlowWord')}
               </button>
             </div>
 
@@ -5289,7 +5307,7 @@ function renderApp() {
               <!-- Ayah Highlight Color & Opacity -->
               <div style="margin-bottom: 0.8rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.83rem;">
-                  <span>${state.lang === 'ml' ? 'ആയത്ത് ഹൈലൈറ്റ് നിറം & തെളിച്ചം' : 'Ayah Highlight & Opacity'}</span>
+                  <span>${tx('ആയത്ത് ഹൈലൈറ്റ് നിറം & തെളിച്ചം', 'Ayah Highlight & Opacity', 'guidedAyahHighlight')}</span>
                   <span id="label-guided-p-opacity-quran" class="typo-value-pill">${Math.round((state.guidedParagraphOpacity || 0.14) * 100)}%</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
@@ -5307,7 +5325,7 @@ function renderApp() {
               <!-- Word Follower Color & Opacity -->
               <div style="margin-bottom: 0.5rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.83rem;">
-                  <span>${state.lang === 'ml' ? 'വാക്ക് ഫോളോവർ നിറം & തെളിച്ചം' : 'Word Follower Color & Opacity'}</span>
+                  <span>${tx('വാക്ക് ഫോളോവർ നിറം & തെളിച്ചം', 'Word Follower Color & Opacity', 'guidedWordFollower')}</span>
                   <span id="label-guided-w-opacity-quran" class="typo-value-pill">${Math.round((state.guidedWordOpacity || 0.65) * 100)}%</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
@@ -5403,27 +5421,27 @@ function renderApp() {
           <div class="bg-swatches-grid">
             <button class="bg-swatch-card doc-bg-swatch ${(state.docBgColor || '#0A0A0A').toUpperCase() === '#0A0A0A' ? 'active' : ''}" data-color="#0A0A0A" style="background-color: #0A0A0A; color: #FFFFFF;" onclick="setDocBgColor('#0A0A0A')">
               <span class="bg-card-dot" style="background:#FFFFFF; border: 1px solid #444;"></span>
-              <span>Pitch Black</span>
+              ${'<span>' + tx('കടുത്ത കറുപ്പ്', 'Pitch Black', 'paperPitchBlack') + '</span>'}
             </button>
             <button class="bg-swatch-card doc-bg-swatch ${(state.docBgColor || '').toUpperCase() === '#141E28' ? 'active' : ''}" data-color="#141E28" style="background-color: #141E28; color: #E0E0E0;" onclick="setDocBgColor('#141E28')">
               <span class="bg-card-dot" style="background:#38BDF8;"></span>
-              <span>Dark Slate</span>
+              ${'<span>' + tx('ഇരുണ്ട സ്ലേറ്റ്', 'Dark Slate', 'paperDarkSlate') + '</span>'}
             </button>
             <button class="bg-swatch-card doc-bg-swatch ${(state.docBgColor || '').toUpperCase() === '#F5EEDB' ? 'active' : ''}" data-color="#F5EEDB" style="background-color: #F5EEDB; color: #4E342E;" onclick="setDocBgColor('#F5EEDB')">
               <span class="bg-card-dot" style="background:#8D6E63;"></span>
-              <span>Warm Sepia</span>
+              ${'<span>' + tx('ചൂടുള്ള സെപിയ', 'Warm Sepia', 'paperWarmSepia') + '</span>'}
             </button>
             <button class="bg-swatch-card doc-bg-swatch ${(state.docBgColor || '').toUpperCase() === '#FBF8EE' ? 'active' : ''}" data-color="#FBF8EE" style="background-color: #FBF8EE; color: #5D4037;" onclick="setDocBgColor('#FBF8EE')">
               <span class="bg-card-dot" style="background:#D4AF37;"></span>
-              <span>Mushaf Cream</span>
+              ${'<span>' + tx('മുസ്ഹഫ് ക്രീം', 'Mushaf Cream', 'paperMushafCream') + '</span>'}
             </button>
             <button class="bg-swatch-card doc-bg-swatch ${(state.docBgColor || '').toUpperCase() === '#E0F2F1' ? 'active' : ''}" data-color="#E0F2F1" style="background-color: #E0F2F1; color: #00796B;" onclick="setDocBgColor('#E0F2F1')">
               <span class="bg-card-dot" style="background:#009688;"></span>
-              <span>Mint Teal</span>
+              ${'<span>' + tx('മിന്റ് ടീൽ', 'Mint Teal', 'paperMintTeal') + '</span>'}
             </button>
             <button class="bg-swatch-card doc-bg-swatch ${(state.docBgColor || '').toUpperCase() === '#FFFFFF' ? 'active' : ''}" data-color="#FFFFFF" style="background-color: #FFFFFF; color: #333333;" onclick="setDocBgColor('#FFFFFF')">
               <span class="bg-card-dot" style="background:#000000;"></span>
-              <span>Pure White</span>
+              ${'<span>' + tx('തനി വെള്ള', 'Pure White', 'paperPureWhite') + '</span>'}
             </button>
           </div>
         </div>
@@ -5432,27 +5450,27 @@ function renderApp() {
           <div class="typo-control-label" style="margin-bottom: 0.6rem;">
             <span style="font-weight: 800; color: var(--accent-emerald); display: flex; align-items: center; gap: 0.4rem;">
               <i data-lucide="highlighter" style="width: 1rem; height: 1rem;"></i>
-              ${state.lang === 'ml' ? 'ഗൈഡഡ് റീഡിങ് ഫോളോവർ (Guided Reading)' : 'Guided Reading Follower'}
+              ${tx('ഗൈഡഡ് റീഡിങ് ഫോളോവർ', 'Guided Reading Follower', 'guidedReadingTitle')}
             </span>
           </div>
 
           <!-- Style Selector: Liquid Glass vs Color Highlight -->
           <div style="display: flex; gap: 0.5rem; margin-bottom: 0.65rem;">
             <button class="btn-secondary" id="guided-style-glass-btn" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedStyle === 'glass' ? 'border-color: var(--accent-emerald); color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12);' : ''}" onclick="setGuidedStyle('glass')">
-              ${state.lang === 'ml' ? 'ദ്രവ ഗ്ലാസ് (Liquid Glass)' : 'Liquid Glass'}
+              ${tx('ദ്രവ ഗ്ലാസ്', 'Liquid Glass', 'guidedStyleGlass')}
             </button>
             <button class="btn-secondary" id="guided-style-color-btn" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedStyle === 'color' ? 'border-color: var(--accent-emerald); color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12);' : ''}" onclick="setGuidedStyle('color')">
-              ${state.lang === 'ml' ? 'കളർ ഹൈലൈറ്റ് (Color Tint)' : 'Color Tint'}
+              ${tx('കളർ ഹൈലൈറ്റ്', 'Color Tint', 'guidedStyleColor')}
             </button>
           </div>
 
           <!-- Flow Mode Selector: Continuous Fluid vs Word by Word -->
           <div style="display: flex; gap: 0.5rem; margin-bottom: 0.85rem;">
             <button class="btn-secondary" id="guided-flow-fluid-btn" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedFlowMode !== 'word' ? 'border-color: var(--accent-emerald); color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12);' : ''}" onclick="setGuidedFlowMode('fluid')">
-              ${state.lang === 'ml' ? 'ദ്രവ പ്രവാഹം (Fluid Flow)' : 'Fluid Flow'}
+              ${tx('ദ്രവ പ്രവാഹം', 'Fluid Flow', 'guidedFlowFluid')}
             </button>
             <button class="btn-secondary" id="guided-flow-word-btn" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedFlowMode === 'word' ? 'border-color: var(--accent-emerald); color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12);' : ''}" onclick="setGuidedFlowMode('word')">
-              ${state.lang === 'ml' ? 'വാക്ക് തോറും (Word by Word)' : 'Word by Word'}
+              ${tx('വാക്ക് തോറും', 'Word by Word', 'guidedFlowWord')}
             </button>
           </div>
 
@@ -5460,7 +5478,7 @@ function renderApp() {
             <!-- Paragraph Highlight Color & Opacity -->
             <div style="margin-bottom: 0.8rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.83rem;">
-                <span>${state.lang === 'ml' ? 'പാരഗ്രാഫ് ഹൈലൈറ്റ് നിറം & തെളിച്ചം' : 'Paragraph Highlight & Opacity'}</span>
+                <span>${tx('പാരഗ്രാഫ് ഹൈലൈറ്റ് നിറം & തെളിച്ചം', 'Paragraph Highlight & Opacity', 'guidedParaHighlight')}</span>
                 <span id="label-guided-p-opacity" class="typo-value-pill">${Math.round((state.guidedParagraphOpacity || 0.14) * 100)}%</span>
               </div>
               <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
@@ -5478,7 +5496,7 @@ function renderApp() {
             <!-- Word Follower Color & Opacity -->
             <div style="margin-bottom: 0.5rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.83rem;">
-                <span>${state.lang === 'ml' ? 'വാക്ക് ഫോളോവർ നിറം & തെളിച്ചം' : 'Word Follower & Opacity'}</span>
+                <span>${tx('വാക്ക് ഫോളോവർ നിറം & തെളിച്ചം', 'Word Follower & Opacity', 'guidedWordFollower')}</span>
                 <span id="label-guided-w-opacity" class="typo-value-pill">${Math.round((state.guidedWordOpacity || 0.65) * 100)}%</span>
               </div>
               <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
@@ -5493,22 +5511,6 @@ function renderApp() {
               <input type="range" id="guided-w-opacity-range" min="0.20" max="0.95" step="0.01" value="${state.guidedWordOpacity || 0.65}" class="ios-range" oninput="setGuidedWordOpacity(this.value)">
             </div>
           </div>
-        </div>
-
-        <!-- 5b. PDF Colored Lines Toggle -->
-        <div class="typo-control-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
-          <div style="min-width: 0;">
-            <div style="font-size: 0.92rem; font-weight: 700; color: var(--text-primary);">
-              ${state.lang === 'ml' ? 'PDF നിറമുള്ള വരികൾ' : 'PDF Colored Lines'}
-            </div>
-            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.1rem;">
-              ${state.lang === 'ml' ? 'മൂല PDF-ൽ നിറമുള്ള വരികൾക്ക് പ്രത്യേകം നിറം നൽകുക' : 'Highlight lines that are colored in the original PDF'}
-            </div>
-          </div>
-          <label class="ios-switch" style="flex-shrink: 0;">
-            <input type="checkbox" id="toggle-doc-pdf-colors" ${state.docPdfAccentColors !== false ? 'checked' : ''} onchange="toggleDocPdfAccentColors(this.checked)">
-            <span class="ios-slider"></span>
-          </label>
         </div>
 
         <!-- 5c. Red & Blue Line Color & Boldness (Shown only when Make Weird Files Good is ON) -->
@@ -24611,9 +24613,9 @@ function toggleFixWeirdFiles() {
     }
   }
 
-  showToast(state.lang === 'ml'
-    ? (state.fixWeirdFiles ? 'വിചിത്ര ഫയലുകൾ ഭംഗിയാക്കുന്നത് പ്രവർത്തനക്ഷമമാക്കി' : 'സാധാരണ ഫയൽ രീതിയിലേക്ക് മാറ്റി')
-    : (state.fixWeirdFiles ? 'Fix weird looking files enabled' : 'Normal file display restored'));
+  showToast(state.fixWeirdFiles
+    ? tx('വിചിത്ര ഫയലുകൾ ഭംഗിയാക്കുന്നത് പ്രവർത്തനക്ഷമമാക്കി', 'Fix weird looking files enabled', 'fixWeirdOnToast')
+    : tx('സാധാരണ ഫയൽ രീതിയിലേക്ക് മാറ്റി', 'Normal file display restored', 'fixWeirdOffToast'));
 }
 
 function onCategoryLogoSelected(event) {
