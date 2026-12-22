@@ -185,6 +185,33 @@ function localizeOccasionText(str, lang) {
     return `${base} - ${dWord}`;
   }
 
+  // Al-Hizb al-A'zam - Weekday (all 13 languages)
+  const hizbM = str.match(/^Al-Hizb al-A'zam\s*-\s*(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)$/);
+  if (hizbM) {
+    const days = {
+      ar: { Sunday:'الأحد', Monday:'الإثنين', Tuesday:'الثلاثاء', Wednesday:'الأربعاء', Thursday:'الخميس', Friday:'الجمعة', Saturday:'السبت' },
+      hi: { Sunday:'रविवार', Monday:'सोमवार', Tuesday:'मंगलवार', Wednesday:'बुधवार', Thursday:'गुरुवार', Friday:'शुक्रवार', Saturday:'शनिवार' },
+      ta: { Sunday:'ஞாயிறு', Monday:'திங்கள்', Tuesday:'செவ்வாய்', Wednesday:'புதன்', Thursday:'வியாழன்', Friday:'வெள்ளி', Saturday:'சனி' },
+      kn: { Sunday:'ಭಾನುವಾರ', Monday:'ಸೋಮವಾರ', Tuesday:'ಮಂಗಳವಾರ', Wednesday:'ಬುಧವಾರ', Thursday:'ಗುರುವಾರ', Friday:'ಶುಕ್ರವಾರ', Saturday:'ಶನಿ' },
+      bn: { Sunday:'রবিবার', Monday:'সোমবার', Tuesday:'মঙ্গলবার', Wednesday:'বুধবার', Thursday:'বৃহস্পতিবার', Friday:'শুক্রবার', Saturday:'শনিবার' },
+      id: { Sunday:'Minggu', Monday:'Senin', Tuesday:'Selasa', Wednesday:'Rabu', Thursday:'Kamis', Friday:'Jumat', Saturday:'Sabtu' },
+      ms: { Sunday:'Ahad', Monday:'Isnin', Tuesday:'Selasa', Wednesday:'Rabu', Thursday:'Khamis', Friday:'Jumaat', Saturday:'Sabtu' },
+      tr: { Sunday:'Pazar', Monday:'Pazartesi', Tuesday:'Salı', Wednesday:'Çarşamba', Thursday:'Perşembe', Friday:'Cuma', Saturday:'Cumartesi' },
+      fa: { Sunday:'یکشنبه', Monday:'دوشنبه', Tuesday:'سه‌شنبه', Wednesday:'چهارشنبه', Thursday:'پنج‌شنبه', Friday:'جمعه', Saturday:'شنبه' },
+      fr: { Sunday:'Dimanche', Monday:'Lundi', Tuesday:'Mardi', Wednesday:'Mercredi', Thursday:'Jeudi', Friday:'Vendredi', Saturday:'Samedi' },
+      es: { Sunday:'Domingo', Monday:'Lunes', Tuesday:'Martes', Wednesday:'Miércoles', Thursday:'Jueves', Friday:'Viernes', Saturday:'Sábado' },
+      zh: { Sunday:'周日', Monday:'周一', Tuesday:'周二', Wednesday:'周三', Thursday:'周四', Friday:'周五', Saturday:'周六' },
+      la: { Sunday:'Dies Solis', Monday:'Dies Lunae', Tuesday:'Dies Martis', Wednesday:'Dies Mercurii', Thursday:'Dies Iovis', Friday:'Dies Veneris', Saturday:'Dies Saturni' }
+    };
+    const dWord = (days[lang] && days[lang][hizbM[1]]) || hizbM[1];
+    const base = {
+      ar:'الحزب الأعظم', hi:'अल-हिज़्बुल आज़म', ta:'அல்-ஹிஸ்புல் அஃழம்', kn:'ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್',
+      bn:"আল-হিযবুল আ'যম", id:"Al-Hizbul A'zham", ms:"Al-Hizbul A'zam", tr:"Hizbü'l-A'zam",
+      fa:'حزب اعظم', fr:"Al-Hizb al-A'zam", es:"Al-Hizb al-A'zam", zh:'至大祈祷集', la:'Al-Hizb al-Azam'
+    }[lang] || "Al-Hizb al-A'zam";
+    return `${base} - ${dWord}`;
+  }
+
   // Monday / Thursday Deeds Presented (all 13 languages)
   const deedsBadgeM = str.match(/^(Monday|Thursday)\s*•\s*Deeds$/);
   if (deedsBadgeM) {

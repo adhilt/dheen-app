@@ -21591,12 +21591,20 @@ function getActiveIslamicOccasions(nowDate) {
     });
   }
 
-  // Al-Hizb al-A'zam daily portions (Saturday=6, Monday=1, Tuesday=2, Thursday=4, Friday=5)
-  if (_n7 && [6, 1, 2, 4, 5].includes(dow)) {
+  // Al-Hizb al-A'zam daily split portions (Saturday=6, Monday=1, Tuesday=2, Thursday=4, Friday=5)
+  const _hizbDowMap = {
+    6: { id: 'hizb_al_azam_sat', ml: 'ശനി : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Saturday" },
+    1: { id: 'hizb_al_azam_mon', ml: 'തിങ്കൾ : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Monday" },
+    2: { id: 'hizb_al_azam_tue', ml: 'ചൊവ്വ : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Tuesday" },
+    4: { id: 'hizb_al_azam_thu', ml: 'വ്യാഴം : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Thursday" },
+    5: { id: 'hizb_al_azam_fri', ml: 'വെള്ളി : അൽ-ഹിസ്ബുൽ അഅ്‌ളം', en: "Al-Hizb al-A'zam - Friday" }
+  };
+  if (_n7 && _hizbDowMap[dow]) {
+    const _hz = _hizbDowMap[dow];
     pushOccasion({
-      key: `hizb_al_azam_dow_${dow}`, type: 'item', itemId: 'hizb_al_azam',
+      key: _hz.id, type: 'item', itemId: _hz.id,
       badgeMl: _n7.hizb_b, badgeEn: _n7.hizb_b,
-      titleMl: _n7.hizb_t, titleEn: _n7.hizb_t,
+      titleMl: _hz.ml, titleEn: _hz.en,
       detailMl: _n7.hizb_d, detailEn: _n7.hizb_d,
       windowMl: _xn ? _xn.allDay : 'All day today', windowEn: _xn ? _xn.allDay : 'All day today', priority: 4
     });
