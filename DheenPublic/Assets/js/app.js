@@ -1487,9 +1487,10 @@ function formatSunnahTextDocumentBlocks(rawText) {
       }
     }
 
-    // 13. Unordered Lists (*, -, +, •)
+    // 13. Unordered Lists (*, -, +, •) — skip Arabic vocalized prose lines starting with ornamental "*"
     const ulM = l.match(/^(?:[\*\-\+•])\s+(.*)$/);
-    if (ulM) {
+    const isOrnamentalArStar = !!(ulM && l.startsWith('* ') && /[\u0600-\u06FF]/.test(ulM[1]) && /[\u064B-\u065F]/.test(ulM[1]) && !/[\u0D00-\u0D7F]/.test(ulM[1]));
+    if (ulM && !isOrnamentalArStar) {
       if (!inList || listType !== 'ul') {
         flushList();
         inList = true;
@@ -1497,6 +1498,8 @@ function formatSunnahTextDocumentBlocks(rawText) {
         formatted.push('<ul class="doc-list doc-ul">');
       }
       const itemText = ulM[1].trim();
+      const itemIsArOnly = /[\u0600-\u06FF\u0660-\u0669]/.test(itemText) && !/[\u0D00-\u0D7F]/.test(itemText) && !/[A-Za-z]/.test(itemText);
+      const arLiAttrs = itemIsArOnly ? ' dir="rtl" style="font-family:var(--doc-ar-font-family);font-size:var(--doc-ar-font-size,28px);line-height:var(--doc-line-height,2.1);text-align:right;"' : '';
       if (itemText.startsWith('[ ]')) {
         formatted.push(`<li class="doc-task-item"><input type="checkbox" disabled> ${formatInlineSymbols(itemText.slice(3).trim())}</li>`);
       } else if (itemText.startsWith('[x]') || itemText.startsWith('[X]')) {
@@ -1513,7 +1516,7 @@ function formatSunnahTextDocumentBlocks(rawText) {
         const rowHtml = '<tr>' + cells.map(c => `<th>${formatInlineSymbols(c)}</th>`).join('') + '</tr>';
         formatted.push(`<li>${label}<div class="doc-table-wrapper"><table class="doc-table"><thead>${rowHtml}</thead></table></div></li>`);
       } else {
-        formatted.push(`<li>${formatInlineSymbols(itemText)}</li>`);
+        formatted.push(`<li${arLiAttrs}>${formatInlineSymbols(itemText)}</li>`);
       }
       continue;
     }
