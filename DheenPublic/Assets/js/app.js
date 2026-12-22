@@ -8181,9 +8181,7 @@ async function openItemReader(itemId) {
     window._returnToNotificationsOnBack = false;
     window._activeQuranTargetId = null;
     window._activeQuranTargetRange = null;
-    setTimeout(() => {
-      if (typeof openNotificationsModal === 'function') openNotificationsModal();
-    }, 60);
+    resumeNotificationsModalFromReader();
   }
   if (typeof _tafsirProgressiveState !== 'undefined' && _tafsirProgressiveState) {
     if (_tafsirProgressiveState.idleTimer) {
@@ -8271,9 +8269,7 @@ function closeReader(goBackHistory = true) {
     window._returnToNotificationsOnBack = false;
     window._activeQuranTargetId = null;
     window._activeQuranTargetRange = null;
-    setTimeout(() => {
-      if (typeof openNotificationsModal === 'function') openNotificationsModal();
-    }, 60);
+    resumeNotificationsModalFromReader();
   }
   if (typeof _tafsirProgressiveState !== 'undefined' && _tafsirProgressiveState) {
     if (_tafsirProgressiveState.idleTimer) {
@@ -8330,14 +8326,7 @@ function closeReader(goBackHistory = true) {
   }
   if (window._returnToNotificationsAfterReader) {
     window._returnToNotificationsAfterReader = false;
-    const savedY = window._savedNotifScrollY || 0;
-    if (typeof openNotificationsModal === 'function') {
-      openNotificationsModal();
-      requestAnimationFrame(() => {
-        const nb = document.getElementById('notifications-modal-body');
-        if (nb) nb.scrollTop = savedY;
-      });
-    }
+    resumeNotificationsModalFromReader();
   }
 }
 
@@ -21776,9 +21765,11 @@ function updateNotificationBellBadge() {
 }
 
 window.openOccasionEntry = function(type, target) {
-  const nBody = document.getElementById('notifications-modal-body');
-  window._savedNotifScrollY = nBody ? (nBody.scrollTop || 0) : 0;
-  closeNotificationsModal();
+  const wasPaused = pauseNotificationsModalForReader();
+  if (!wasPaused) {
+    const nBody = document.getElementById('notifications-modal-body');
+    window._savedNotifScrollY = nBody ? (nBody.scrollTop || 0) : 0;
+  }
   window._returnToNotificationsAfterReader = true;
   if (type === 'juz') {
     if (typeof openJuzReader === 'function') openJuzReader(parseInt(target, 10));
@@ -21942,6 +21933,7 @@ function buildHijriKeyDatesHtml(info, lat, lon, isMl) {
 }
 
 function renderNotificationsModalContent() {
+  if (window._notifPausedForReader) return;
   const body = document.getElementById('notifications-modal-body');
   if (!body) return;
   const savedNotifScroll = body.scrollTop || 0;
@@ -22153,7 +22145,52 @@ function startOccasionNotificationTicker() {
   }
 }
 
-function openNotificationsModal() {
+function pauseNotificationsModalForReader() {
+  const modal = document.getElementById('notifications-modal');
+  if (!modal || !modal.classList.contains('active')) return false;
+  const nBody = document.getElementById('notifications-modal-body');
+  window._savedNotifScrollY = nBody ? (nBody.scrollTop || 0) : 0;
+  window._notifPausedForReader = true;
+  modal.classList.add('no-slide-anim');
+  modal.style.visibility = 'hidden';
+  modal.style.pointerEvents = 'none';
+  return true;
+}
+
+function resumeNotificationsModalFromReader() {
+  const savedY = window._savedNotifScrollY || 0;
+  const modal = document.getElementById('notifications-modal');
+  window._notifPausedForReader = false;
+  if (modal) {
+    modal.classList.add('no-slide-anim');
+    modal.classList.add('active');
+    modal.style.display = '';
+    modal.style.visibility = '';
+    modal.style.pointerEvents = '';
+    const applyScroll = () => {
+      const nb = document.getElementById('notifications-modal-body');
+      if (nb) nb.scrollTop = savedY;
+    };
+    applyScroll();
+    requestAnimationFrame(applyScroll);
+    setTimeout(applyScroll, 0);
+    return;
+  }
+  if (typeof openNotificationsModal === 'function') {
+    openNotificationsModal({ noAnim: true });
+    const applyScroll = () => {
+      const nb = document.getElementById('notifications-modal-body');
+      if (nb) nb.scrollTop = savedY;
+    };
+    applyScroll();
+    requestAnimationFrame(applyScroll);
+  }
+}
+
+function openNotificationsModal(opts) {
+  const preserveScroll = !!(opts && opts.preserveScroll);
+  const noAnim = !!(opts && opts.noAnim);
+  window._notifPausedForReader = false;
   let modal = document.getElementById('notifications-modal');
   const isMl = state.lang === 'ml';
   if (!modal) {
@@ -22183,17 +22220,23 @@ function openNotificationsModal() {
     if (titleEl) titleEl.textContent = uiTx('അറിയിപ്പുകൾ', 'Notifications', 'notifBtn');
   }
   modal.style.display = '';
+  modal.style.visibility = '';
+  modal.style.pointerEvents = '';
+  if (noAnim) modal.classList.add('no-slide-anim');
+  else modal.classList.remove('no-slide-anim');
   modal.classList.add('active');
-  history.pushState({ view: 'modal', name: 'notifications' }, '');
-  try { syncLocationAndPrayerTimes(false); } catch (e) {}
-  try { renderNotificationsModalContent(); } catch (e) { console.error('Notif render err:', e); }
-  try {
-    const nb = document.getElementById('notifications-modal-body');
-    if (nb) {
-      nb.scrollTop = 0;
-      requestAnimationFrame(() => { nb.scrollTop = 0; });
-    }
-  } catch (e) {}
+  if (!preserveScroll) {
+    history.pushState({ view: 'modal', name: 'notifications' }, '');
+    try { syncLocationAndPrayerTimes(false); } catch (e) {}
+    try { renderNotificationsModalContent(); } catch (e) { console.error('Notif render err:', e); }
+    try {
+      const nb = document.getElementById('notifications-modal-body');
+      if (nb) {
+        nb.scrollTop = 0;
+        requestAnimationFrame(() => { nb.scrollTop = 0; });
+      }
+    } catch (e) {}
+  }
   try { updateNotificationBellBadge(); } catch (e) {}
 }
 setTimeout(() => {
@@ -22206,10 +22249,14 @@ setTimeout(() => {
 }, 400);
 
 function closeNotificationsModal() {
+  window._notifPausedForReader = false;
   const modal = document.getElementById('notifications-modal');
   if (modal) {
     modal.classList.remove('active');
+    modal.classList.remove('no-slide-anim');
     modal.style.display = '';
+    modal.style.visibility = '';
+    modal.style.pointerEvents = '';
   }
   if (window.history.state && window.history.state.view === 'modal' && window.history.state.name === 'notifications') {
     window._ignoreNextPopstate = true;
@@ -25786,9 +25833,16 @@ window.navigateAppBack = function() {
   // 2. If any modal dialog is active, close it
   const modals = ['dheen-access-popup', 'azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
   for (const id of modals) {
+    if (id === 'notifications-modal' && window._notifPausedForReader) continue;
     const el = document.getElementById(id);
     if (el && (el.classList.contains('active') || el.style.display === 'flex' || el.style.display === 'block')) {
       el.classList.remove('active');
+      if (id === 'notifications-modal') {
+        el.classList.remove('no-slide-anim');
+        el.style.visibility = '';
+        el.style.pointerEvents = '';
+        window._notifPausedForReader = false;
+      }
       if (!el.classList.contains('modal-overlay')) {
         el.style.display = 'none';
       } else {
@@ -27140,7 +27194,8 @@ async function openQuranTargetReader(targetId) {
   const targets = getQuranTargets();
   const target = targets.find(t => t.id === targetId);
   if (!target) return;
-  if (typeof closeNotificationsModal === 'function') closeNotificationsModal();
+  const _pausedForQt = (typeof state !== 'undefined' && state.currentView !== 'tracker') ? pauseNotificationsModalForReader() : false;
+  if (!_pausedForQt && typeof closeNotificationsModal === 'function') closeNotificationsModal();
 
   const sp = Math.max(1, Math.min(604, Number(target.sp || target.startPage) || 1));
   const ep = Math.max(sp, Math.min(604, Number(target.ep || target.endPage) || sp));
