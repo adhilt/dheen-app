@@ -5243,6 +5243,45 @@ function renderApp() {
             ${renderInfoRowHtml(CATEGORY_SVGS.doubt, '',
               aboutTx('സംശയം · പ്രോംപ്റ്റ് ഗൈഡ്', 'Doubt · Prompt Guide', 'tDoubtT'),
               aboutTx('സുന്നി, വഹാബി, നിരീശ്വരവാദം (Atheism) തുടങ്ങിയ തർക്ക വിഷയങ്ങൾ ചോദിച്ച് മനസ്സിലാക്കാൻ അവിടെ ഇമെയിൽ ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക.', 'Log in with your email there to ask about and understand disputed topics like Sunni, Wahabi, atheism, etc.', 'tDoubtD'))}
+            <div class="info-pair-box">
+              <div style="display:flex;align-items:center;justify-content:center;gap:0.42rem;padding:0.40rem 0.6rem;margin-bottom:0.35rem;border-radius:999px;background:rgba(148,163,184,0.08);border:1px solid var(--card-border);" aria-hidden="true">
+                <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="rotate-cw" style="width:14px;height:14px;"></i></span>
+                <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="file-text" style="width:14px;height:14px;"></i></span>
+                <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="chevrons-down" style="width:14px;height:14px;"></i></span>
+                <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="settings" style="width:14px;height:14px;"></i></span>
+                <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="more-vertical" style="width:14px;height:14px;"></i></span>
+              </div>
+              <div class="info-pair-list">
+                <div class="info-pair-item">
+                  <div class="info-pair-vis" style="flex:0 0 38px;"><span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="file-text" style="width:14px;height:14px;"></i></span></div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('ചാറ്റ് സേവ് ചെയ്യാൻ', 'Save Chat to Favorites', 'nb1T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('ചാറ്റ് Word (.doc) ഫയലായി ഇഷ്ടപ്പെട്ടവയിലേക്ക് സേവ് ചെയ്യാം (ചോദ്യങ്ങൾ ഉൾപ്പെടുത്തണോ എന്ന് ചോദിക്കും).', 'Saves the chat as a Word (.doc) file directly in Favorites (asks whether to include your questions).', 'nb1D')}</div>
+                  </div>
+                </div>
+                <div class="info-pair-item">
+                  <div class="info-pair-vis" style="flex:0 0 38px;"><span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="settings" style="width:14px;height:14px;"></i></span></div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('നിങ്ങളുടെ ഭാഷയിൽ ഉത്തരം', 'Get Replies in Your Language', 'nb2T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('ഈ സെറ്റിംഗ്സ് ഐക്കൺ തൊട്ട് നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുത്താൽ ആ ഭാഷയിൽ തന്നെ ഉത്തരം ലഭിക്കും.', 'Tap this Settings gear icon and choose your language (Output language) to receive answers in it.', 'nb2D')}</div>
+                  </div>
+                </div>
+                <div class="info-pair-item">
+                  <div class="info-pair-vis" style="flex:0 0 38px;"><span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="more-vertical" style="width:14px;height:14px;"></i></span></div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('ചാറ്റ് ഹിസ്റ്ററി ഡിലീറ്റ് ചെയ്യാൻ', 'Delete Chat History', 'nb3T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('⋮ മെനു തുറന്നാൽ ചാറ്റ് ഹിസ്റ്ററി നീക്കം ചെയ്യാനും മറ്റു ഓപ്ഷനുകളും കാണാം.', 'Tap ⋮ for more options, including deleting your chat history.', 'nb3D')}</div>
+                  </div>
+                </div>
+                <div class="info-pair-item">
+                  <div class="info-pair-vis" style="flex:0 0 66px;gap:4px;"><span class="icon-btn" style="pointer-events:none;width:26px;height:26px;"><i data-lucide="rotate-cw" style="width:13px;height:13px;"></i></span><span class="icon-btn" style="pointer-events:none;width:26px;height:26px;"><i data-lucide="chevrons-down" style="width:13px;height:13px;"></i></span></div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('റീലോഡ് & ഓട്ടോസ്ക്രോൾ', 'Reload & Auto-Scroll', 'nb4T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('പേജ് വീണ്ടും ലോഡ് ചെയ്യാനും ഓട്ടോസ്ക്രോൾ ഓൺ / ഓഫ് ചെയ്യാനും.', 'Reload the page or toggle auto-scrolling inside NotebookLM.', 'nb4D')}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
             ${renderInfoRowHtml('<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;width:24px;height:24px;">' + CATEGORY_SVGS.quran + CATEGORY_SVGS.dikr + CATEGORY_SVGS.dua + CATEGORY_SVGS.moulid + '</div>', 'slate',
               aboutTx('ആപ്പിലെ വിഭാഗങ്ങൾ', 'Library Sections', 'tLibT'),
               aboutTx('ഖുർആൻ, ഓർമ്മപ്പെടുത്തൽ, ദിക്ർ, ദുആ, സ്വലാത്ത്, മൗലിദ്, ബൈത്ത് & ഖസീദ, മാലപ്പാട്ട്, റാത്തീബ്, മറ്റുള്ളവ (ഹജ്ജ് & ഉംറ ഉൾപ്പെടെ), സംശയം, ഖിബ്‌ല കോമ്പസ്.', 'Quran, Reminder, Adhkar, Dua, Salawat, Mawlid, Baith & Qasidah, Malappattu, Ratheeb, Others (including Hajj & Umrah), Doubt, and Qibla Compass.', 'tLibD'))}
@@ -5251,7 +5290,7 @@ function renderApp() {
           <!-- 5. QUICK TOUCH SHORTCUTS -->
           <div class="info-section-title">${aboutTx('5. ടച്ച് ഷോർട്ട്കട്ടുകൾ', '5. Quick Touch Shortcuts', 'sGestures')}</div>
           <div class="info-card">
-            ${renderInfoGestureHtml(aboutTx('2 വിരൽ പിഞ്ച്', '2-finger pinch', 'g1K'), aboutTx('എഴുത്തും ഹോം UIയും സൂം ചെയ്യാം (150% വരെ)', 'Zoom text & Home UI (up to 150%)', 'g1V'))}
+            ${renderInfoGestureHtml(aboutTx('2 വിരൽ പിഞ്ച്', '2-finger pinch', 'g1K'), aboutTx('എല്ലായിടത്തും (ഹോം, ഖുർആൻ, ഫയലുകൾ, PDF) എഴുത്തിന്റെ വലിപ്പം കൂട്ടാനും കുറയ്ക്കാനും (150% വരെ)', 'Increase or decrease text size everywhere — Home UI, Quran, books & PDFs (up to 150%)', 'g1V'))}
             ${renderInfoGestureHtml(aboutTx('3 തവണ ടാപ്പ്', 'Tap 3 times', 'g2K'), aboutTx('ഓട്ടോസ്ക്രോൾ ബാർ തുറക്കാം / തുടങ്ങാം / നിർത്താം', 'Open bar / start or pause auto-scroll', 'g2V'))}
             ${renderInfoGestureHtml(aboutTx('3 ടാപ്പ് + 0.75s ഹോൾഡ്', '3 taps + hold 0.75s', 'g3K'), aboutTx('ബുക്ക്മാർക്ക് പില്ല് വെക്കാം / മാറ്റാം', 'Place or move bookmark pill', 'g3V'))}
             ${renderInfoGestureHtml(aboutTx('ഹൈലൈറ്റിൽ വാക്കിൽ 2s ഹോൾഡ്', 'Hold word 2s (Highlight)', 'g4K'), aboutTx('ഹൈലൈറ്റ് നേരെ ആ വാക്കിലേക്ക് ചാടിക്കും', 'Jump highlight to that word', 'g4V'))}
