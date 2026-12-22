@@ -7943,9 +7943,10 @@ function renderCategoryDetailView() {
     const customKws = Array.isArray(it.keywords) ? it.keywords.map(k => String(k).toLowerCase()) : [];
     const qCleanAr = query.replace(/[\u064B-\u065F\u0670]/g, '');
     if (locT.includes(query) || i18nAll.includes(query) || en.includes(query) || ml.includes(query) || ar.includes(qCleanAr) || kw.includes(query) || langKw.includes(query) || allLangKw.includes(query) || fn.includes(query) || customKws.some(k => k.includes(query))) return true;
+    const hay = `${locT} ${i18nAll} ${en} ${ml} ${ar} ${kw} ${langKw} ${allLangKw} ${fn} ${customKws.join(' ')}`;
+    if (typeof scoreMatch === 'function' && scoreMatch(query, [locT, en, ml], [i18nAll, ar, kw, langKw, allLangKw, fn, ...customKws]) > 0) return true;
     const words = query.split(/\s+/).filter(w => w.length >= 2);
     if (words.length >= 2) {
-      const hay = `${locT} ${i18nAll} ${en} ${ml} ${ar} ${kw} ${langKw} ${allLangKw} ${fn} ${customKws.join(' ')}`;
       return words.every(w => hay.includes(w));
     }
     return false;

@@ -58,10 +58,18 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "بَيْتُ الْبَدْءِ الْأَوَّلِ",
       "keywords": [
+        "aadi avval bait",
+        "aadi avval baith",
+        "aadi avval bayth",
+        "aadi avvbaith",
+        "aadi awwal baith",
+        "aadiavvalbaith",
+        "adi avval baith",
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت البدء الأول"
       ]
     },
     {
@@ -75,10 +83,15 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "بَيْتُ أَحْمَدَ",
       "keywords": [
+        "ahmad bait",
+        "ahmad baith",
+        "ahmad bayth",
+        "ahmadbaith",
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت أحمد"
       ]
     },
     {
@@ -92,10 +105,18 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "بَيْتُ التَّوَسُّلِ الْأَجْمِيرِيِّ",
       "keywords": [
+        "ajmeer tawassul bait",
+        "ajmeer thavassul baith",
+        "ajmeer thawassbaith",
+        "ajmeer thawassul baith",
+        "ajmeer thawassul bayth",
+        "ajmeerthawassulbaith",
+        "ajmir thawassul baith",
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت التوسل الأجميري"
       ]
     },
     {
@@ -109,10 +130,15 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "بَيْتُ أَلَّفَ",
       "keywords": [
+        "allafa bait",
+        "allafa baith",
+        "allafa bayth",
+        "allafabaith",
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت ألف"
       ]
     },
     {
@@ -126,10 +152,16 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "بَيْتُ أَلَّفَ الْأَلِفَ",
       "keywords": [
+        "allafal alif bait",
+        "allafal alif baith",
+        "allafal alif bayth",
+        "allafalalifbaith",
+        "allafalif baith",
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت ألف الألف"
       ]
     },
     {
@@ -143,11 +175,19 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "قَصِيدَةُ عَقِيدَةِ الْعَوَامِ",
       "keywords": [
+        "akeedathul awwam kaseeda",
+        "aqeedathawwam qaseeda",
+        "aqeedathul avvam qaseeda",
+        "aqeedathul awwam qaseeda",
+        "aqeedathulawwamqaseeda",
+        "aqeedatul awwam qaseeda",
+        "aqidathul awwam qasida",
         "kaseeda",
         "kasida",
         "qaseeda",
         "qaseedah",
-        "qasida"
+        "qasida",
+        "قصيدة عقيدة العوام"
       ]
     },
     {
@@ -161,10 +201,16 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "بَيْتُ الْأَقْسَامِ",
       "keywords": [
+        "aksam baith",
+        "aqsam bait",
+        "aqsam baith",
+        "aqsam bayth",
+        "aqsambaith",
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت الأقسام"
       ]
     },
     {
@@ -178,10 +224,17 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "بَيْتُ أَشْرَقَ",
       "keywords": [
+        "ashraka baith",
+        "ashraqa bait",
+        "ashraqa baith",
+        "ashraqa bayth",
+        "ashraqabaith",
+        "asraqa baith",
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت أشرق"
       ]
     },
     {
@@ -195,10 +248,16 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "بَيْتُ الْأَسْمَاءِ الْحُسْنَى",
       "keywords": [
+        "asmahusna baith",
+        "asmaul husna bait",
+        "asmaul husna baith",
+        "asmaul husna bayth",
+        "asmaulhusnabaith",
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت الأسماء الحسنى"
       ]
     },
     {
@@ -212,11 +271,18 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "قَصِيدَةُ بَانَتْ سُعَادُ",
       "keywords": [
+        "baanat suad qaseeda",
+        "baanath suad kaseeda",
+        "baanath suad qaseeda",
+        "baanath suad qasida",
+        "baanathsuadqaseeda",
+        "banath suad qaseeda",
         "kaseeda",
         "kasida",
         "qaseeda",
         "qaseedah",
-        "qasida"
+        "qasida",
+        "قصيدة بانت سعاد"
       ]
     },
     {
@@ -234,7 +300,12 @@ window.SUNNAH_CATALOG = {
         "badr",
         "badri",
         "badriya",
-        "badriyya"
+        "badriyya",
+        "badriyya hamsiyya",
+        "badriyya hamziya",
+        "badriyya hamziyya",
+        "badriyyahamziyya",
+        "الهمزية البدرية"
       ]
     },
     {
@@ -252,7 +323,11 @@ window.SUNNAH_CATALOG = {
         "badr",
         "badri",
         "badriya",
-        "badriyya"
+        "badriyya",
+        "badriyya mankousiyya",
+        "badriyya manqousiyya",
+        "badriyyamanqousiyya",
+        "المنقوسة البدرية"
       ]
     },
     {
@@ -268,8 +343,14 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "bait",
         "baith",
+        "basa baith",
+        "basha bait",
+        "basha baith",
+        "basha bayth",
+        "bashabaith",
         "bayth",
-        "beth"
+        "beth",
+        "بيت باشا"
       ]
     },
     {
@@ -288,13 +369,18 @@ window.SUNNAH_CATALOG = {
         "bayth",
         "beth",
         "burda",
+        "burda kaseeda",
+        "burda qaseeda",
+        "burda qasida",
         "burdah",
+        "burdaqaseeda",
         "burdha",
         "kaseeda",
         "kasida",
         "qaseeda",
         "qaseedah",
-        "qasida"
+        "qasida",
+        "قصيدة البردة"
       ]
     },
     {
@@ -306,7 +392,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/cm_thawassul.txt",
       "data": "books/cm_thawassul.txt",
       "source": "sunni_manzil",
-      "title_ar": "تَوَسُّلُ مَدَاوُورَ"
+      "title_ar": "تَوَسُّلُ مَدَاوُورَ",
+      "keywords": [
+        "c m madavoor tawassul",
+        "c m madavoor thavassul",
+        "c m madavoor thawassul",
+        "c m madavur thawassul",
+        "c m madawoor thawassul",
+        "c.m. madavoor thawassul",
+        "cmmadavoorthawassul",
+        "توسل مداوور"
+      ]
     },
     {
       "id": "aurad_pdf_20",
@@ -329,8 +425,13 @@ window.SUNNAH_CATALOG = {
         "dhikr",
         "dikar",
         "dikr",
+        "dikrullahi miftahun bait",
+        "dikrullahi mifthahun baith",
+        "dikrullahi mifthahun bayth",
+        "dikrullahimifthahunbaith",
         "zikar",
-        "zikr"
+        "zikr",
+        "بيت ذكر الله مفتاح"
       ]
     },
     {
@@ -347,7 +448,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua ibthidau dars",
+        "dua ibtidau dars",
+        "duaa",
+        "duaibthidaudars",
+        "دعاء بداية الدرس"
       ]
     },
     {
@@ -364,7 +469,13 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "hubbunnabi (s) baith",
+        "hubbunnabi s bait",
+        "hubbunnabi s baith",
+        "hubbunnabi s bayth",
+        "hubbunnabisbaith",
+        "بيت حب النبي"
       ]
     },
     {
@@ -381,7 +492,12 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "ilahi lastu bait",
+        "ilahi lastu baith",
+        "ilahi lastu bayth",
+        "ilahilastubaith",
+        "بيت إلهي لست"
       ]
     },
     {
@@ -398,7 +514,13 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "jaljaloot bait",
+        "jaljalooth baith",
+        "jaljalooth bayth",
+        "jaljaloothbaith",
+        "jaljaluth baith",
+        "بيت جلجلوت"
       ]
     },
     {
@@ -415,7 +537,12 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "jelani salam bait",
+        "jelani salam baith",
+        "jelani salam bayth",
+        "jelanisalambaith",
+        "بيت سلام الجيلاني"
       ]
     },
     {
@@ -432,7 +559,14 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "konnara tawassul bait",
+        "konnara thavassul baith",
+        "konnara thawassbaith",
+        "konnara thawassul baith",
+        "konnara thawassul bayth",
+        "konnarathawassulbaith",
+        "بيت توسل كونارا"
       ]
     },
     {
@@ -449,7 +583,12 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "mamburam bait",
+        "mamburam baith",
+        "mamburam bayth",
+        "mamburambaith",
+        "بيت ممبورم"
       ]
     },
     {
@@ -466,7 +605,13 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "masin nabi baith",
+        "mazin nabi bait",
+        "mazin nabi baith",
+        "mazin nabi bayth",
+        "mazinnabibaith",
+        "بيت مازن النبي"
       ]
     },
     {
@@ -483,7 +628,14 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "muthupetta thavassul baith",
+        "muthupetta thawassbaith",
+        "muthupetta thawassul baith",
+        "muthupetta thawassul bayth",
+        "muthupettathawassulbaith",
+        "mutupetta tawassul bait",
+        "بيت توسل متوبيتا"
       ]
     },
     {
@@ -495,7 +647,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nagoor_thawassul_by_Sadaqathulla_Qahiri.txt",
       "data": "books/nagoor_thawassul_by_Sadaqathulla_Qahiri.txt",
       "source": "sunni_manzil",
-      "title_ar": "تَوَسُّلُ نَاجُورَ (صَدَقَةُ اللَّهِ الْقَاهِرِيُّ)"
+      "title_ar": "تَوَسُّلُ نَاجُورَ (صَدَقَةُ اللَّهِ الْقَاهِرِيُّ)",
+      "keywords": [
+        "nagoor tawassul sadaqatulla qahiri",
+        "nagoor thavassul sadaqathulla qahiri",
+        "nagoor thawasssadaqathulla qahiri",
+        "nagoor thawassul (sadaqathulla qahiri)",
+        "nagoor thawassul sadakathulla kahiri",
+        "nagoor thawassul sadaqathulla qahiri",
+        "nagoorthawassulsadaqathullaqahiri",
+        "nagur thawassul sadaqathulla qahiri",
+        "توسل ناجور (صدقة الله القاهري)"
+      ]
     },
     {
       "id": "sunni_pdf_279",
@@ -509,10 +672,17 @@ window.SUNNAH_CATALOG = {
       "title_ar": "قَصِيدَةٌ فِي حُبِّ سَيِّدِ الْبَشَرِ",
       "keywords": [
         "kaseeda",
+        "kaseeda fee hubbi sayyidil bashar",
         "kasida",
         "qaseeda",
+        "qaseeda fee hubbi saiyidil bashar",
+        "qaseeda fee hubbi sayyidil basar",
+        "qaseeda fee hubbi sayyidil bashar",
+        "qaseedafeehubbisayyidilbashar",
         "qaseedah",
-        "qasida"
+        "qasida",
+        "qasida fi hubbi sayyidil bashar",
+        "قصيدة في حب سيد البشر"
       ]
     },
     {
@@ -527,10 +697,17 @@ window.SUNNAH_CATALOG = {
       "title_ar": "قَصِيدَةُ جَلْجَلُوتَ",
       "keywords": [
         "kaseeda",
+        "kaseeda jaljalooth",
         "kasida",
         "qaseeda",
+        "qaseeda jaljaloot",
+        "qaseeda jaljalooth",
+        "qaseeda jaljaluth",
         "qaseedah",
-        "qasida"
+        "qaseedajaljalooth",
+        "qasida",
+        "qasida jaljalooth",
+        "قصيدة جلجلوت"
       ]
     },
     {
@@ -545,10 +722,15 @@ window.SUNNAH_CATALOG = {
       "title_ar": "قَصِيدَةُ كَلَامُنْ قَدِيمٌ",
       "keywords": [
         "kaseeda",
+        "kaseeda kalamun kadeem",
         "kasida",
         "qaseeda",
+        "qaseeda kalamun qadeem",
         "qaseedah",
-        "qasida"
+        "qaseedakalamunqadeem",
+        "qasida",
+        "qasida kalamun qadim",
+        "قصيدة كلامن قديم"
       ]
     },
     {
@@ -563,10 +745,15 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْقَصِيدَةُ الْمُحَمَّدِيَّةُ",
       "keywords": [
         "kaseeda",
+        "kaseeda muhammadiyya",
         "kasida",
         "qaseeda",
+        "qaseeda muhammadiyya",
         "qaseedah",
-        "qasida"
+        "qaseedamuhammadiyya",
+        "qasida",
+        "qasida muhammadiyya",
+        "القصيدة المحمدية"
       ]
     },
     {
@@ -581,13 +768,19 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْقَصِيدَةُ الْمُنَاجَاةُ",
       "keywords": [
         "kaseeda",
+        "kaseeda munajath",
         "kasida",
         "munajaath",
         "munajat",
         "munajath",
         "qaseeda",
+        "qaseeda munajat",
+        "qaseeda munajath",
         "qaseedah",
-        "qasida"
+        "qaseedamunajath",
+        "qasida",
+        "qasida munajath",
+        "القصيدة المناجاة"
       ]
     },
     {
@@ -602,10 +795,16 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْقَصِيدَةُ النُّعْمَانِيَّةُ",
       "keywords": [
         "kaseeda",
+        "kaseeda nu maniyya",
         "kasida",
         "qaseeda",
+        "qaseeda nu maniyya",
+        "qaseeda nu'maniyya",
         "qaseedah",
-        "qasida"
+        "qaseedanumaniyya",
+        "qasida",
+        "qasida nu maniyya",
+        "القصيدة النعمانية"
       ]
     },
     {
@@ -620,10 +819,16 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْقَصِيدَةُ النُّعْمَانِيَّةُ الثَّانِيَةُ",
       "keywords": [
         "kaseeda",
+        "kaseeda nu maniyya 2",
         "kasida",
         "qaseeda",
+        "qaseeda nu maniyya 2",
+        "qaseeda nu'maniyya 2",
         "qaseedah",
-        "qasida"
+        "qaseedanumaniyya2",
+        "qasida",
+        "qasida nu maniyya 2",
+        "القصيدة النعمانية الثانية"
       ]
     },
     {
@@ -638,10 +843,17 @@ window.SUNNAH_CATALOG = {
       "title_ar": "قَصِيدَةُ سَيِّدَتِنَا فَاطِمَةَ الزَّهْرَاءِ",
       "keywords": [
         "kaseeda",
+        "kaseeda sayyidath fathima",
         "kasida",
         "qaseeda",
+        "qaseeda saiyidath fathima",
+        "qaseeda sayyidat fatima",
+        "qaseeda sayyidath fathima",
         "qaseedah",
-        "qasida"
+        "qaseedasayyidathfathima",
+        "qasida",
+        "qasida sayyidath fathima",
+        "قصيدة سيدتنا فاطمة الزهراء"
       ]
     },
     {
@@ -656,10 +868,17 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْقَصِيدَةُ الْوِتْرِيَّةُ",
       "keywords": [
         "kaseeda",
+        "kaseeda vithriyya",
         "kasida",
         "qaseeda",
+        "qaseeda vithriyya",
+        "qaseeda vitriyya",
+        "qaseeda withriyya",
         "qaseedah",
-        "qasida"
+        "qaseedavithriyya",
+        "qasida",
+        "qasida vithriyya",
+        "القصيدة الوترية"
       ]
     },
     {
@@ -671,7 +890,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/uluhiyyat.txt",
       "data": "books/uluhiyyat.txt",
       "source": "sunni_manzil",
-      "title_ar": "فِقْهُ الْأُضْحِيَّةِ"
+      "title_ar": "فِقْهُ الْأُضْحِيَّةِ",
+      "keywords": [
+        "udhiyah (qurbani) fiqh guide",
+        "udhiyah kurbani fikh guide",
+        "udhiyah qurbani fiqh guide",
+        "udhiyahqurbanifiqhguide",
+        "udiyah qurbani fiqh guide",
+        "فقه الأضحية"
+      ]
     },
     {
       "id": "aurad_pdf_66",
@@ -687,7 +914,12 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "salam bait",
+        "salam baith",
+        "salam bayth",
+        "salambaith",
+        "قصيدة السلام"
       ]
     },
     {
@@ -705,7 +937,14 @@ window.SUNNAH_CATALOG = {
         "badr",
         "badri",
         "badriya",
-        "badriyya"
+        "badriyya",
+        "sabeehuka badrul layli",
+        "shabeehuka badrlayli",
+        "shabeehuka badrul laili",
+        "shabeehuka badrul layli",
+        "shabeehukabadrullayli",
+        "shabihuka badrul layli",
+        "قصيدة شبيهك بدر الليل"
       ]
     },
     {
@@ -723,7 +962,12 @@ window.SUNNAH_CATALOG = {
         "badr",
         "badri",
         "badriya",
-        "badriyya"
+        "badriyya",
+        "saliyathi badriyath",
+        "shaliyathi badriyath",
+        "shaliyathibadriyath",
+        "shaliyati badriyat",
+        "البدرية الشالياتية"
       ]
     },
     {
@@ -740,7 +984,15 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "sallal ilah baith",
+        "svallal ilah baith",
+        "swallal ilah bait",
+        "swallal ilah baith",
+        "swallal ilah bayth",
+        "swallalilahbaith",
+        "swallilah baith",
+        "قصيدة صلى الإله"
       ]
     },
     {
@@ -752,7 +1004,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/thaffakarth.txt",
       "data": "books/thaffakarth.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ تَفَكَّرْتُ فِي ذَنْبِي"
+      "title_ar": "قَصِيدَةُ تَفَكَّرْتُ فِي ذَنْبِي",
+      "keywords": [
+        "tafakkartu fee dhanbee",
+        "thafakkarthu fee danbee",
+        "thafakkarthu fee dhanbee",
+        "thafakkarthu fi dhanbi",
+        "thafakkarthufeedhanbee",
+        "قصيدة تفكرت في ذنبي"
+      ]
     },
     {
       "id": "sunni_pdf_203",
@@ -763,7 +1023,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Thahjeelul_Fotooh.txt",
       "data": "books/Thahjeelul_Fotooh.txt",
       "source": "sunni_manzil",
-      "title_ar": "تَعْجِيلُ الْفُتُوحِ"
+      "title_ar": "تَعْجِيلُ الْفُتُوحِ",
+      "keywords": [
+        "tahjeelul futooh",
+        "thahjeelfuthooh",
+        "thahjeelul futhooh",
+        "thahjeelul futhuh",
+        "thahjeelulfuthooh",
+        "thahjilul futhooh",
+        "تعجيل الفتوح"
+      ]
     },
     {
       "id": "sunni_pdf_316",
@@ -784,7 +1053,15 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "tala al badru alayna bait",
+        "thala al badru alaina baith",
+        "thala al badru alayna baith",
+        "thala al badru alayna bayth",
+        "thala badru alayna baith",
+        "thala'al badru alayna baith",
+        "thalaalbadrualaynabaith",
+        "قصيدة طلع البدر علينا"
       ]
     },
     {
@@ -800,7 +1077,13 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "munajaath",
         "munajat",
-        "munajath"
+        "munajath",
+        "taqmees munajat",
+        "thakmees munajath",
+        "thaqmees munajath",
+        "thaqmeesmunajath",
+        "thaqmis munajath",
+        "التخميس المناجاة"
       ]
     },
     {
@@ -814,11 +1097,17 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "التَّوَسُّلُ بِشَمْسِ الْعُلَمَاءِ",
       "keywords": [
+        "samsu ulema thavassul",
+        "shamsu ulema tavassul",
+        "shamsu ulema thavassul",
+        "shamsu ulema thawassul",
+        "shamsuulemathavassul",
         "tavassul",
         "tawassul",
         "thavassul",
         "thawasul",
-        "thwassul"
+        "thwassul",
+        "التوسل بشمس العلماء"
       ]
     },
     {
@@ -835,7 +1124,13 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "tawassalna bait",
+        "thavassalna baith",
+        "thawassalna baith",
+        "thawassalna bayth",
+        "thawassalnabaith",
+        "قصيدة توسلنا"
       ]
     },
     {
@@ -849,11 +1144,19 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "التَّوَسُّلُ بِدَاوُودَ الْحَكِيمِ",
       "keywords": [
+        "davoodhakeem thavassul",
+        "davoodul hakeem tavassul",
+        "davoodul hakeem thavassul",
+        "davoodul hakim thavassul",
+        "davoodulhakeemthavassul",
+        "davudul hakeem thavassul",
+        "dawoodul hakeem thawassul",
         "tavassul",
         "tawassul",
         "thavassul",
         "thawasul",
-        "thwassul"
+        "thwassul",
+        "التوسل بداوود الحكيم"
       ]
     },
     {
@@ -869,9 +1172,16 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "tavassul",
         "tawassul",
+        "tawassul nabi s",
         "thavassul",
+        "thavassul nabi s",
+        "thawassnabi s",
+        "thawassul nabi (s)",
+        "thawassul nabi s",
+        "thawassulnabis",
         "thawasul",
-        "thwassul"
+        "thwassul",
+        "التوسل بالنبي"
       ]
     },
     {
@@ -893,7 +1203,15 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "tvala al badru baith",
+        "twala al badru bait",
+        "twala al badru baith",
+        "twala al badru bayth",
+        "twala badru baith",
+        "twala'al badru baith",
+        "twalaalbadrubaith",
+        "قصيدة طلع البدر"
       ]
     },
     {
@@ -910,7 +1228,15 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "umar kazi r baith",
+        "umar qasi r baith",
+        "umar qazi (r) baith",
+        "umar qazi r bait",
+        "umar qazi r baith",
+        "umar qazi r bayth",
+        "umarqazirbaith",
+        "قصيدة عمر القاضي"
       ]
     },
     {
@@ -927,7 +1253,12 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "ya akrama bait",
+        "ya akrama baith",
+        "ya akrama bayth",
+        "yaakramabaith",
+        "قصيدة يا أكرم"
       ]
     },
     {
@@ -944,7 +1275,14 @@ window.SUNNAH_CATALOG = {
         "bait",
         "baith",
         "bayth",
-        "beth"
+        "beth",
+        "ya saiyidee baith",
+        "ya sayyidee bait",
+        "ya sayyidee baith",
+        "ya sayyidee bayth",
+        "ya sayyidi baith",
+        "yasayyideebaith",
+        "قصيدة يا سيدي"
       ]
     },
     {
@@ -956,7 +1294,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/aamana_rasoolu.txt",
       "data": "books/aamana_rasoolu.txt",
       "source": "sunni_manzil",
-      "title_ar": "آمَنَ الرَّسُولُ"
+      "title_ar": "آمَنَ الرَّسُولُ",
+      "keywords": [
+        "aamana rasoolu (baqarah)",
+        "aamana rasoolu bakarah",
+        "aamana rasoolu baqarah",
+        "aamana rasulu baqarah",
+        "aamanarasoolubaqarah",
+        "amana rasoolu baqarah",
+        "آمن الرسول"
+      ]
     },
     {
       "id": "sunni_pdf_270",
@@ -970,13 +1317,18 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْأَذْكَارُ بَعْدَ كُلِّ صَلَاةٍ",
       "keywords": [
         "adhkar",
+        "adhkar after all praiers",
+        "adhkar after all prayers",
+        "adhkarafterallprayers",
+        "adkar after all prayers",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "الأذكار بعد كل صلاة"
       ]
     },
     {
@@ -991,13 +1343,17 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْعَصْرِ",
       "keywords": [
         "adhkar",
+        "adhkar after asr",
+        "adhkarafterasr",
+        "adkar after asr",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "الأذكار بعد صلاة العصر"
       ]
     },
     {
@@ -1012,13 +1368,17 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الظُّهْرِ",
       "keywords": [
         "adhkar",
+        "adhkar after dhuhr",
+        "adhkarafterdhuhr",
+        "adkar after duhr",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "الأذكار بعد صلاة الظهر"
       ]
     },
     {
@@ -1033,13 +1393,18 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْعِشَاءِ",
       "keywords": [
         "adhkar",
+        "adhkar after isa",
+        "adhkar after isha",
+        "adhkarafterisha",
+        "adkar after isha",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "الأذكار بعد صلاة العشاء"
       ]
     },
     {
@@ -1054,13 +1419,18 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْمَغْرِبِ",
       "keywords": [
         "adhkar",
+        "adhkar after maghrib",
+        "adhkar after magrib",
+        "adhkaraftermaghrib",
+        "adkar after maghrib",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "الأذكار بعد صلاة المغرب"
       ]
     },
     {
@@ -1075,13 +1445,18 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الصُّبْحِ",
       "keywords": [
         "adhkar",
+        "adhkar after subh (fajr)",
+        "adhkar after subh fajr",
+        "adhkaraftersubhfajr",
+        "adkar after subh fajr",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "الأذكار بعد صلاة الصبح"
       ]
     },
     {
@@ -1096,6 +1471,9 @@ window.SUNNAH_CATALOG = {
       "title_ar": "أَذْكَارُ الصَّلَاةِ",
       "keywords": [
         "adhkar",
+        "adhkar in salah",
+        "adhkarinsalah",
+        "adkar in salah",
         "azkar",
         "dhikar",
         "dhikr",
@@ -1111,7 +1489,8 @@ window.SUNNAH_CATALOG = {
         "swalat",
         "swalath",
         "zikar",
-        "zikr"
+        "zikr",
+        "أذكار الصلاة"
       ]
     },
     {
@@ -1126,13 +1505,18 @@ window.SUNNAH_CATALOG = {
       "title_ar": "أَذْكَارُ الْوُضُوءِ",
       "keywords": [
         "adhkar",
+        "adhkar in vudu",
+        "adhkar in wudu",
+        "adhkarinwudu",
+        "adkar in wudu",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "أذكار الوضوء"
       ]
     },
     {
@@ -1144,7 +1528,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Adkar_Masa.txt",
       "data": "books/Adkar_Masa.txt",
       "source": "aurad",
-      "title_ar": "الْأَذْكَارُ الْمَسَائِيَّةُ"
+      "title_ar": "الْأَذْكَارُ الْمَسَائِيَّةُ",
+      "keywords": [
+        "adkar masa",
+        "adkarmasa",
+        "الأذكار المسائية"
+      ]
     },
     {
       "id": "aurad_pdf_2",
@@ -1155,7 +1544,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Adkar_Sabah.txt",
       "data": "books/Adkar_Sabah.txt",
       "source": "aurad",
-      "title_ar": "الْأَذْكَارُ الصَّبَاحِيَّةُ"
+      "title_ar": "الْأَذْكَارُ الصَّبَاحِيَّةُ",
+      "keywords": [
+        "adkar sabah",
+        "adkarsabah",
+        "الأذكار الصباحية"
+      ]
     },
     {
       "id": "aurad_txt_98",
@@ -1166,7 +1560,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/After_cleaning.txt",
       "data": "books/After_cleaning.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بَعْدَ التَّطَهُّرِ"
+      "title_ar": "دُعَاءُ بَعْدَ التَّطَهُّرِ",
+      "keywords": [
+        "after cleaning",
+        "aftercleaning",
+        "دعاء بعد التطهر"
+      ]
     },
     {
       "id": "sunni_pdf_217",
@@ -1177,7 +1576,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/au_asmahul_husna.txt",
       "data": "books/au_asmahul_husna.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَسْمَاءُ الْحُسْنَى"
+      "title_ar": "الْأَسْمَاءُ الْحُسْنَى",
+      "keywords": [
+        "asmahusna",
+        "asmaul husna",
+        "asmaulhusna",
+        "الأسماء الحسنى"
+      ]
     },
     {
       "id": "aurad_pdf_13",
@@ -1195,9 +1600,16 @@ window.SUNNAH_CATALOG = {
         "shaduly",
         "shazuli",
         "vird",
+        "virdul shadhili",
         "wirad",
         "wird",
-        "wirdh"
+        "wirdh",
+        "wirdshadhili",
+        "wirdul sadhili",
+        "wirdul shadhili",
+        "wirdul shadili",
+        "wirdulshadhili",
+        "الورد الشاذلي"
       ]
     },
     {
@@ -1209,7 +1621,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ayathul_kursiyy.txt",
       "data": "books/ayathul_kursiyy.txt",
       "source": "sunni_manzil",
-      "title_ar": "آيَةُ الْكُرْسِيِّ"
+      "title_ar": "آيَةُ الْكُرْسِيِّ",
+      "keywords": [
+        "aiathul kursiyy",
+        "ayathkursiyy",
+        "ayathul kursiyy",
+        "ayathulkursiyy",
+        "ayatul kursiyy",
+        "آية الكرسي"
+      ]
     },
     {
       "id": "aurad_pdf_14",
@@ -1220,7 +1640,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Ayats.txt",
       "data": "books/Ayats.txt",
       "source": "aurad",
-      "title_ar": "الْآيَاتُ الْقُرْآنِيَّةُ"
+      "title_ar": "الْآيَاتُ الْقُرْآنِيَّةُ",
+      "keywords": [
+        "aiats",
+        "ayats",
+        "الآيات القرآنية"
+      ]
     },
     {
       "id": "sunni_pdf_189",
@@ -1243,8 +1668,12 @@ window.SUNNAH_CATALOG = {
         "dooa",
         "dua",
         "duaa",
+        "islamic adhkar & duas",
+        "islamic adkar & duas",
+        "islamicadhkar&duas",
         "zikar",
-        "zikr"
+        "zikr",
+        "الأذكار والدعاء الإسلامية"
       ]
     },
     {
@@ -1256,7 +1685,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/laqath_jaakum.txt",
       "data": "books/laqath_jaakum.txt",
       "source": "sunni_manzil",
-      "title_ar": "لَقَدْ جَاءَكُمْ رَسُولٌ"
+      "title_ar": "لَقَدْ جَاءَكُمْ رَسُولٌ",
+      "keywords": [
+        "lakad jaakum tawbah",
+        "laqad jaakum (tawbah)",
+        "laqad jaakum tavbah",
+        "laqad jaakum tawbah",
+        "laqad jakum tawbah",
+        "laqadjaakumtawbah",
+        "لقد جاءكم رسول"
+      ]
     },
     {
       "id": "sunni_pdf_247",
@@ -1267,7 +1705,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/lav_anzalna.txt",
       "data": "books/lav_anzalna.txt",
       "source": "sunni_manzil",
-      "title_ar": "لَوْ أَنْزَلْنَا هَذَا الْقُرْآنَ"
+      "title_ar": "لَوْ أَنْزَلْنَا هَذَا الْقُرْآنَ",
+      "keywords": [
+        "lav anzalna hashr",
+        "law ansalna hashr",
+        "law anzalna (hashr)",
+        "law anzalna hashr",
+        "law anzalna hasr",
+        "lawanzalnahashr",
+        "لو أنزلنا هذا القرآن"
+      ]
     },
     {
       "id": "book_extra_325",
@@ -1284,7 +1731,8 @@ window.SUNNAH_CATALOG = {
         "majlisulnoor",
         "majlisunnoor",
         "majlisunnur",
-        "majlisunoor"
+        "majlisunoor",
+        "مجلس النور"
       ]
     },
     {
@@ -1304,8 +1752,12 @@ window.SUNNAH_CATALOG = {
         "dhikr",
         "dikar",
         "dikr",
+        "muharram 10 ashura dikr",
+        "muharram 10 asura dikr",
+        "muharram10ashuradikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "أذكار يوم عاشوراء"
       ]
     },
     {
@@ -1325,8 +1777,13 @@ window.SUNNAH_CATALOG = {
         "dhikr",
         "dikar",
         "dikr",
+        "muharram mont adhkar",
+        "muharram month adhkar",
+        "muharram month adkar",
+        "muharrammonthadhkar",
         "zikar",
-        "zikr"
+        "zikr",
+        "أذكار شهر محرم"
       ]
     },
     {
@@ -1338,7 +1795,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/27_-_Nurul_Eeman.txt",
       "data": "books/27_-_Nurul_Eeman.txt",
       "source": "sunni_manzil",
-      "title_ar": "نُورُ الْإِيمَانِ"
+      "title_ar": "نُورُ الْإِيمَانِ",
+      "keywords": [
+        "nooreeman",
+        "noorul eeman",
+        "noorul iman",
+        "nooruleeman",
+        "nurul eeman",
+        "نور الإيمان"
+      ]
     },
     {
       "id": "sunni_pdf_244",
@@ -1349,7 +1814,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/kulillahumma.txt",
       "data": "books/kulillahumma.txt",
       "source": "sunni_manzil",
-      "title_ar": "قُلِ اللَّهُمَّ مَالِكَ الْمُلْكِ"
+      "title_ar": "قُلِ اللَّهُمَّ مَالِكَ الْمُلْكِ",
+      "keywords": [
+        "kulillahumma ayah",
+        "qulillahumma (ayah)",
+        "qulillahumma aiah",
+        "qulillahumma ayah",
+        "qulillahummaayah",
+        "قل اللهم مالك الملك"
+      ]
     },
     {
       "id": "aurad_txt_121",
@@ -1360,7 +1833,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Salamathul_Eeman.txt",
       "data": "books/Salamathul_Eeman.txt",
       "source": "aurad",
-      "title_ar": "سَلَامَةُ الْإِيمَانِ"
+      "title_ar": "سَلَامَةُ الْإِيمَانِ",
+      "keywords": [
+        "salamatheeman",
+        "salamathul eeman",
+        "salamathul iman",
+        "salamathuleeman",
+        "salamatul eeman",
+        "سلامة الإيمان"
+      ]
     },
     {
       "id": "sunni_pdf_238",
@@ -1371,7 +1852,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/istigfar.txt",
       "data": "books/istigfar.txt",
       "source": "sunni_manzil",
-      "title_ar": "سَيِّدُ الِاسْتِغْفَارِ"
+      "title_ar": "سَيِّدُ الِاسْتِغْفَارِ",
+      "keywords": [
+        "saiyidul isthighfar",
+        "sayyidisthighfar",
+        "sayyidul isthigfar",
+        "sayyidul isthighfar",
+        "sayyidul istighfar",
+        "sayyidulisthighfar",
+        "سيد الاستغفار"
+      ]
     },
     {
       "id": "sunni_pdf_298",
@@ -1382,7 +1872,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/shahidallahu.txt",
       "data": "books/shahidallahu.txt",
       "source": "sunni_manzil",
-      "title_ar": "شَهِدَ اللَّهُ أَنَّهُ لَا إِلَهَ إِلَّا هُوَ"
+      "title_ar": "شَهِدَ اللَّهُ أَنَّهُ لَا إِلَهَ إِلَّا هُوَ",
+      "keywords": [
+        "sahidallahu aal imran",
+        "shahidallahu (aal imran)",
+        "shahidallahu aal imran",
+        "shahidallahu aimran",
+        "shahidallahu al imran",
+        "shahidallahuaalimran",
+        "شهد الله أنه لا إله إلا هو"
+      ]
     },
     {
       "id": "sunni_pdf_138",
@@ -1393,7 +1892,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/10-_Suyuf_Nasr.txt",
       "data": "books/10-_Suyuf_Nasr.txt",
       "source": "sunni_manzil",
-      "title_ar": "سُيُوفُ النَّصْرِ"
+      "title_ar": "سُيُوفُ النَّصْرِ",
+      "keywords": [
+        "suyuf nasr",
+        "suyufnasr",
+        "سيوف النصر"
+      ]
     },
     {
       "id": "sunni_pdf_315",
@@ -1404,7 +1908,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/thakkol.txt",
       "data": "books/thakkol.txt",
       "source": "sunni_manzil",
-      "title_ar": "مِفْتَاحُ السَّلَامَةِ"
+      "title_ar": "مِفْتَاحُ السَّلَامَةِ",
+      "keywords": [
+        "key to safety",
+        "keytosafety",
+        "مفتاح السلامة"
+      ]
     },
     {
       "id": "sunni_pdf_149",
@@ -1418,9 +1927,16 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْوِرْدُ اللَّطِيفُ",
       "keywords": [
         "vird",
+        "virdlatheef",
+        "virdul lateef",
+        "virdul latheef",
+        "virdul lathif",
+        "virdullatheef",
         "wirad",
         "wird",
-        "wirdh"
+        "wirdh",
+        "wirdul latheef",
+        "الورد اللطيف"
       ]
     },
     {
@@ -1435,9 +1951,17 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْوِرْدُ اللَّطِيفُ الصَّغِيرُ",
       "keywords": [
         "vird",
+        "virdlatheef small",
+        "virdul lateef small",
+        "virdul latheef (small)",
+        "virdul latheef small",
+        "virdul lathif small",
+        "virdullatheefsmall",
         "wirad",
         "wird",
-        "wirdh"
+        "wirdh",
+        "wirdul latheef small",
+        "الورد اللطيف الصغير"
       ]
     },
     {
@@ -1452,9 +1976,14 @@ window.SUNNAH_CATALOG = {
       "title_ar": "وِرْدُ النَّوَوِيِّ",
       "keywords": [
         "vird",
+        "virdun navavi",
+        "virdun nawawi",
         "wirad",
         "wird",
-        "wirdh"
+        "wirdh",
+        "wirdun nawawi",
+        "wirdunnawawi",
+        "ورد النووي"
       ]
     },
     {
@@ -1466,7 +1995,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/After_eating_food.txt",
       "data": "books/After_eating_food.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بَعْدَ الطَّعَامِ"
+      "title_ar": "دُعَاءُ بَعْدَ الطَّعَامِ",
+      "keywords": [
+        "after eating",
+        "aftereating",
+        "دعاء بعد الطعام"
+      ]
     },
     {
       "id": "sunni_pdf_225",
@@ -1482,7 +2016,13 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "duas for te night of bara at",
+        "duas for the night of bara at",
+        "duas for the night of bara'at",
+        "duas for the nigt of bara at",
+        "duasforthenightofbaraat",
+        "أدعية ليلة براءة"
       ]
     },
     {
@@ -1494,7 +2034,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Before_sleeping.txt",
       "data": "books/Before_sleeping.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ النَّوْمِ"
+      "title_ar": "دُعَاءُ النَّوْمِ",
+      "keywords": [
+        "before sleeping",
+        "before sliping",
+        "beforesleeping",
+        "دعاء النوم"
+      ]
     },
     {
       "id": "aurad_pdf_17",
@@ -1507,10 +2053,13 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "الدُّعَاءُ الْعَامُّ",
       "keywords": [
+        "common dua",
+        "commondua",
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "الدعاء العام"
       ]
     },
     {
@@ -1525,13 +2074,17 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْأَذْكَارُ بَعْدَ الصَّلَاةِ",
       "keywords": [
         "adhkar",
+        "adhkar after salah",
+        "adhkaraftersalah",
+        "adkar after salah",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "الأذكار بعد الصلاة"
       ]
     },
     {
@@ -1548,7 +2101,10 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua after asr",
+        "duaa",
+        "duaafterasr",
+        "دعاء بعد العصر"
       ]
     },
     {
@@ -1565,7 +2121,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua after asan",
+        "dua after azan",
+        "duaa",
+        "duaafterazan",
+        "دعاء بعد الأذان"
       ]
     },
     {
@@ -1582,7 +2142,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua after isa",
+        "dua after isha",
+        "duaa",
+        "duaafterisha",
+        "دعاء بعد العشاء"
       ]
     },
     {
@@ -1599,7 +2163,10 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua after luhr",
+        "duaa",
+        "duaafterluhr",
+        "دعاء بعد الظهر"
       ]
     },
     {
@@ -1616,7 +2183,10 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua after magrib",
+        "duaa",
+        "duaaftermagrib",
+        "دعاء بعد المغرب"
       ]
     },
     {
@@ -1633,7 +2203,10 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua after salah",
+        "duaa",
+        "duaaftersalah",
+        "دعاء بعد الصلاة"
       ]
     },
     {
@@ -1650,7 +2223,10 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua after subah",
+        "duaa",
+        "duaaftersubah",
+        "دعاء بعد الصبح"
       ]
     },
     {
@@ -1667,7 +2243,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua after vudu",
+        "dua after wudu",
+        "duaa",
+        "duaafterwudu",
+        "دعاء الوضوء"
       ]
     },
     {
@@ -1684,7 +2264,12 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua al karb",
+        "dua al-karb",
+        "dua karb",
+        "duaa",
+        "duaalkarb",
+        "دعاء الكرب"
       ]
     },
     {
@@ -1701,7 +2286,10 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua before intimacy",
+        "duaa",
+        "duabeforeintimacy",
+        "دعاء إتيان الزوجة"
       ]
     },
     {
@@ -1718,7 +2306,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua before travel",
+        "dua before trawel",
+        "duaa",
+        "duabeforetravel",
+        "دعاء السفر"
       ]
     },
     {
@@ -1735,7 +2327,10 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua for bad dreams",
+        "duaa",
+        "duaforbaddreams",
+        "دعاء الرؤيا السيئة"
       ]
     },
     {
@@ -1752,7 +2347,12 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua for maiyith",
+        "dua for mayyit",
+        "dua for mayyith",
+        "duaa",
+        "duaformayyith",
+        "دعاء الميت"
       ]
     },
     {
@@ -1769,7 +2369,14 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua for rain (isthisqa)",
+        "dua for rain isthiska",
+        "dua for rain isthisqa",
+        "dua for rain istisqa",
+        "dua for rayn isthisqa",
+        "duaa",
+        "duaforrainisthisqa",
+        "دعاء الاستسقاء"
       ]
     },
     {
@@ -1786,7 +2393,12 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua for te first night of marriage",
+        "dua for the first night of marriage",
+        "dua for the first nigt of marriage",
+        "duaa",
+        "duaforthefirstnightofmarriage",
+        "دعاء ليلة الزفاف"
       ]
     },
     {
@@ -1803,7 +2415,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua for traveling",
+        "dua for traweling",
+        "duaa",
+        "duafortraveling",
+        "دعاء المسافر"
       ]
     },
     {
@@ -1820,7 +2436,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "dua near kabar",
+        "dua near qabar",
+        "duaa",
+        "duanearqabar",
+        "دعاء زيارة القبور"
       ]
     },
     {
@@ -1834,10 +2454,86 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دُعَاءُ يَوْمِ الْجُمُعَةِ",
       "keywords": [
+        "7th hizb",
+        "adineh",
+        "al jumua",
+        "cuma",
+        "cuma gunu",
         "dhoa",
+        "dies veneris",
         "dooa",
         "dua",
-        "duaa"
+        "dua on fridai",
+        "dua on friday",
+        "duaa",
+        "duaonfriday",
+        "feria sexta",
+        "fri",
+        "friday",
+        "hari jumaat",
+        "hari jumat",
+        "hizb 7",
+        "jome",
+        "jomeh",
+        "jooma",
+        "juma",
+        "jumaat",
+        "jumabar",
+        "jumah",
+        "jumat",
+        "jumma",
+        "jummah",
+        "jumua",
+        "jumuah",
+        "mubarek cuma",
+        "seventh hizb",
+        "shukravaar",
+        "shukravar",
+        "shukravara",
+        "shukrawara",
+        "shukrobaar",
+        "shukrobar",
+        "shukrwar",
+        "velli",
+        "velli raav",
+        "velliazhcha",
+        "vellikizhamai",
+        "vellikkizhamai",
+        "velliya",
+        "velliyaazhcha",
+        "velliyazcha",
+        "velliyazhcha",
+        "velliyazhcha raav",
+        "velly",
+        "vendredi",
+        "viernes",
+        "xingqiwu",
+        "yawm al jumua",
+        "zhouwu",
+        "zhuma",
+        "آدینه",
+        "الجمعة",
+        "الحزب السابع",
+        "جمعه",
+        "دعاء يوم الجمعة",
+        "ليلة الجمعة",
+        "يوم الجمعة",
+        "जुमा",
+        "जुम्मा",
+        "शुक्रवार",
+        "জুমআ",
+        "জুমা",
+        "শুক্রবার",
+        "வெள்ளி",
+        "வெள்ளிக்கிழமை",
+        "ಶುಕ್ರವಾರ",
+        "ജുമുഅ",
+        "വെള്ളി",
+        "വെള്ളിയാഴ്ച",
+        "വെള്ളിയാഴ്ച രാവ്",
+        "主麻",
+        "周五",
+        "星期五"
       ]
     },
     {
@@ -1854,7 +2550,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "duas in ruku & sujood",
+        "duas in ruku & sujud",
+        "duasinruku&sujood",
+        "أدعية الركوع والسجود"
       ]
     },
     {
@@ -1866,7 +2566,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/During_thunder_and_lightning.txt",
       "data": "books/During_thunder_and_lightning.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الرَّعْدِ وَالْبَرْقِ"
+      "title_ar": "دُعَاءُ الرَّعْدِ وَالْبَرْقِ",
+      "keywords": [
+        "during thunder and lightning",
+        "during thunder and ligtning",
+        "during tunder and lightning",
+        "duringthunderandlightning",
+        "دعاء الرعد والبرق"
+      ]
     },
     {
       "id": "aurad_txt_105",
@@ -1877,7 +2584,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Entering_a_vehicle.txt",
       "data": "books/Entering_a_vehicle.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ رُكُوبِ الدَّابَّةِ"
+      "title_ar": "دُعَاءُ رُكُوبِ الدَّابَّةِ",
+      "keywords": [
+        "entering a vehicle",
+        "entering a wehicle",
+        "enteringavehicle",
+        "دعاء ركوب الدابة"
+      ]
     },
     {
       "id": "aurad_txt_106",
@@ -1888,7 +2601,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Entering_home.txt",
       "data": "books/Entering_home.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ دُخُولِ الْبَيْتِ"
+      "title_ar": "دُعَاءُ دُخُولِ الْبَيْتِ",
+      "keywords": [
+        "entering home",
+        "enteringhome",
+        "دعاء دخول البيت"
+      ]
     },
     {
       "id": "aurad_txt_107",
@@ -1899,7 +2617,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Entering_the_market.txt",
       "data": "books/Entering_the_market.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ دُخُولِ السُّوقِ"
+      "title_ar": "دُعَاءُ دُخُولِ السُّوقِ",
+      "keywords": [
+        "entering te market",
+        "entering the market",
+        "enteringthemarket",
+        "دعاء دخول السوق"
+      ]
     },
     {
       "id": "aurad_txt_108",
@@ -1910,7 +2634,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Entering_the_masjid.txt",
       "data": "books/Entering_the_masjid.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ دُخُولِ الْمَسْجِدِ"
+      "title_ar": "دُعَاءُ دُخُولِ الْمَسْجِدِ",
+      "keywords": [
+        "entering te masjid",
+        "entering the masjid",
+        "enteringthemasjid",
+        "دعاء دخول المسجد"
+      ]
     },
     {
       "id": "aurad_txt_109",
@@ -1921,7 +2651,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Entering_the_toilet.txt",
       "data": "books/Entering_the_toilet.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ دُخُولِ الْخَلَاءِ"
+      "title_ar": "دُعَاءُ دُخُولِ الْخَلَاءِ",
+      "keywords": [
+        "entering te toilet",
+        "entering the toilet",
+        "enteringthetoilet",
+        "دعاء دخول الخلاء"
+      ]
     },
     {
       "id": "aurad_txt_110",
@@ -1932,7 +2668,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Exiting_the_masjid.txt",
       "data": "books/Exiting_the_masjid.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْخُرُوجِ مِنَ الْمَسْجِدِ"
+      "title_ar": "دُعَاءُ الْخُرُوجِ مِنَ الْمَسْجِدِ",
+      "keywords": [
+        "exiting te masjid",
+        "exiting the masjid",
+        "exitingthemasjid",
+        "دعاء الخروج من المسجد"
+      ]
     },
     {
       "id": "aurad_txt_111",
@@ -1943,7 +2685,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/For_pain_relief.txt",
       "data": "books/For_pain_relief.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الشِّفَاءِ مِنَ الْوَجَعِ"
+      "title_ar": "دُعَاءُ الشِّفَاءِ مِنَ الْوَجَعِ",
+      "keywords": [
+        "for pain relief",
+        "for payn relief",
+        "forpainrelief",
+        "دعاء الشفاء من الوجع"
+      ]
     },
     {
       "id": "aurad_txt_112",
@@ -1954,7 +2702,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/For_protection_from_the_evil_eye.txt",
       "data": "books/For_protection_from_the_evil_eye.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الرُّقْيَةِ مِنَ الْعَيْنِ"
+      "title_ar": "دُعَاءُ الرُّقْيَةِ مِنَ الْعَيْنِ",
+      "keywords": [
+        "for protection from te evil eye",
+        "for protection from the evil eye",
+        "for protection from the ewil eye",
+        "forprotectionfromtheevileye",
+        "دعاء الرقية من العين"
+      ]
     },
     {
       "id": "aurad_txt_113",
@@ -1965,7 +2720,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/For_sleep_fears.txt",
       "data": "books/For_sleep_fears.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْفَزَعِ فِي النَّوْمِ"
+      "title_ar": "دُعَاءُ الْفَزَعِ فِي النَّوْمِ",
+      "keywords": [
+        "for sleep fears",
+        "for slip fears",
+        "forsleepfears",
+        "دعاء الفزع في النوم"
+      ]
     },
     {
       "id": "sunni_pdf_235",
@@ -1981,7 +2742,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "general islamic dua",
+        "generalislamicdua",
+        "generislamic dua",
+        "الدعاء العام"
       ]
     },
     {
@@ -1998,7 +2763,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "hijra nev year dua",
+        "hijra new year dua",
+        "hijranewyeardua",
+        "دعاء رأس السنة الهجرية"
       ]
     },
     {
@@ -2013,8 +2782,14 @@ window.SUNNAH_CATALOG = {
       "title_ar": "حِزْبُ الْبَحْرِ",
       "keywords": [
         "hisb",
+        "hisb al bahr",
         "hizab",
-        "hizb"
+        "hizb",
+        "hizb al bahr",
+        "hizb al-bahr",
+        "hizb bahr",
+        "hizbalbahr",
+        "حزب البحر"
       ]
     },
     {
@@ -2029,8 +2804,15 @@ window.SUNNAH_CATALOG = {
       "title_ar": "حِزْبُ النَّوَوِيِّ",
       "keywords": [
         "hisb",
+        "hisb al nawawi",
         "hizab",
-        "hizb"
+        "hizb",
+        "hizb al navavi",
+        "hizb al nawawi",
+        "hizb al-nawawi",
+        "hizb nawawi",
+        "hizbalnawawi",
+        "حزب النووي"
       ]
     },
     {
@@ -2045,8 +2827,13 @@ window.SUNNAH_CATALOG = {
       "title_ar": "حِزْبُ النَّصْرِ",
       "keywords": [
         "hisb",
+        "hisb an nasr",
         "hizab",
-        "hizb"
+        "hizb",
+        "hizb an nasr",
+        "hizb an-nasr",
+        "hizbannasr",
+        "حزب النصر"
       ]
     },
     {
@@ -2058,7 +2845,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/If_in_trouble.txt",
       "data": "books/If_in_trouble.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ عِنْدَ الْكَرْبِ"
+      "title_ar": "دُعَاءُ عِنْدَ الْكَرْبِ",
+      "keywords": [
+        "if in trouble",
+        "ifintrouble",
+        "دعاء عند الكرب"
+      ]
     },
     {
       "id": "aurad_txt_115",
@@ -2069,7 +2861,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/If_something_is_lost.txt",
       "data": "books/If_something_is_lost.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ ضَالَّةِ الْمَالِ"
+      "title_ar": "دُعَاءُ ضَالَّةِ الْمَالِ",
+      "keywords": [
+        "if something is lost",
+        "if someting is lost",
+        "ifsomethingislost",
+        "دعاء ضالة المال"
+      ]
     },
     {
       "id": "aurad_pdf_40",
@@ -2080,7 +2878,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/In_Swalah.txt",
       "data": "books/In_Swalah.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ فِي الصَّلَاةِ"
+      "title_ar": "دُعَاءُ فِي الصَّلَاةِ",
+      "keywords": [
+        "during praier",
+        "during prayer",
+        "duringprayer",
+        "دعاء في الصلاة"
+      ]
     },
     {
       "id": "sunni_pdf_256",
@@ -2096,7 +2900,12 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "isra val miraj duas",
+        "isra wal miraj duas",
+        "isra wmiraj duas",
+        "israwalmirajduas",
+        "أدعية ليلة الإسراء والمعراج"
       ]
     },
     {
@@ -2108,7 +2917,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Kanzul_Arsh.txt",
       "data": "books/Kanzul_Arsh.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ كَنْزِ الْعَرْشِ"
+      "title_ar": "دُعَاءُ كَنْزِ الْعَرْشِ",
+      "keywords": [
+        "kansul arsh",
+        "kanzarsh",
+        "kanzul ars",
+        "kanzul arsh",
+        "kanzularsh",
+        "دعاء كنز العرش"
+      ]
     },
     {
       "id": "aurad_pdf_44",
@@ -2119,7 +2936,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Katmul_Qur'an.txt",
       "data": "books/Katmul_Qur'an.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ خَتْمِ الْقُرْآنِ"
+      "title_ar": "دُعَاءُ خَتْمِ الْقُرْآنِ",
+      "keywords": [
+        "katmqur an",
+        "katmul kur an",
+        "katmul qur an",
+        "katmul qur'an",
+        "katmulquran",
+        "دعاء ختم القرآن"
+      ]
     },
     {
       "id": "aurad_txt_116",
@@ -2130,7 +2955,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Leaving_home.txt",
       "data": "books/Leaving_home.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْخُرُوجِ مِنَ الْبَيْتِ"
+      "title_ar": "دُعَاءُ الْخُرُوجِ مِنَ الْبَيْتِ",
+      "keywords": [
+        "leaving home",
+        "leavinghome",
+        "leawing home",
+        "دعاء الخروج من البيت"
+      ]
     },
     {
       "id": "aurad_txt_117",
@@ -2141,7 +2972,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Leaving_the_toilet.txt",
       "data": "books/Leaving_the_toilet.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْخُرُوجِ مِنَ الْخَلَاءِ"
+      "title_ar": "دُعَاءُ الْخُرُوجِ مِنَ الْخَلَاءِ",
+      "keywords": [
+        "leaving te toilet",
+        "leaving the toilet",
+        "leavingthetoilet",
+        "leawing the toilet",
+        "دعاء الخروج من الخلاء"
+      ]
     },
     {
       "id": "aurad_txt_118",
@@ -2152,7 +2990,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Looking_in_the_mirror.txt",
       "data": "books/Looking_in_the_mirror.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ النَّظَرِ إِلَى الْمِرْآةِ"
+      "title_ar": "دُعَاءُ النَّظَرِ إِلَى الْمِرْآةِ",
+      "keywords": [
+        "looking in te mirror",
+        "looking in the mirror",
+        "lookinginthemirror",
+        "luking in the mirror",
+        "دعاء النظر إلى المرآة"
+      ]
     },
     {
       "id": "sunni_pdf_250",
@@ -2170,7 +3015,12 @@ window.SUNNAH_CATALOG = {
         "dua",
         "duaa",
         "maala",
-        "mala"
+        "mala",
+        "malaialam comprehensive dua",
+        "malayalam comprehensive dua",
+        "malayalam comprehensiwe dua",
+        "malayalamcomprehensivedua",
+        "الدعاء الشامل"
       ]
     },
     {
@@ -2187,7 +3037,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "muharram 1st dai dua",
+        "muharram 1st day dua",
+        "muharram1stdaydua",
+        "دعاء رأس سنة محرم"
       ]
     },
     {
@@ -2199,7 +3053,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/On_hearing_bad_news.txt",
       "data": "books/On_hearing_bad_news.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ عِنْدَ سَمَاعِ الْخَبَرِ السَّيِّئِ"
+      "title_ar": "دُعَاءُ عِنْدَ سَمَاعِ الْخَبَرِ السَّيِّئِ",
+      "keywords": [
+        "on hearing bad nevs",
+        "on hearing bad news",
+        "onhearingbadnews",
+        "دعاء عند سماع الخبر السيئ"
+      ]
     },
     {
       "id": "aurad_txt_120",
@@ -2210,7 +3070,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/On_witnessing_a_miracle.txt",
       "data": "books/On_witnessing_a_miracle.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ عِنْدَ رُؤْيَةِ الْأَعَاجِيبِ"
+      "title_ar": "دُعَاءُ عِنْدَ رُؤْيَةِ الْأَعَاجِيبِ",
+      "keywords": [
+        "on vitnessing a miracle",
+        "on witnessing a miracle",
+        "onwitnessingamiracle",
+        "دعاء عند رؤية الأعاجيب"
+      ]
     },
     {
       "id": "sunni_pdf_171",
@@ -2226,7 +3092,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "supplication for visiting graves",
+        "supplication for wisiting grawes",
+        "supplicationforvisitinggraves",
+        "دعاء زيارة القبور"
       ]
     },
     {
@@ -2238,7 +3108,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nis_qunoth.txt",
       "data": "books/nis_qunoth.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ الْقُنُوتِ فِي صَلَاةِ الصُّبْحِ"
+      "title_ar": "دُعَاءُ الْقُنُوتِ فِي صَلَاةِ الصُّبْحِ",
+      "keywords": [
+        "kunoot supplication in fajr prayer",
+        "qunoot supplication in fajr praier",
+        "qunoot supplication in fajr prayer",
+        "qunootsupplicationinfajrprayer",
+        "qunut supplication in fajr prayer",
+        "دعاء القنوت في صلاة الصبح"
+      ]
     },
     {
       "id": "sunni_pdf_291",
@@ -2257,8 +3135,13 @@ window.SUNNAH_CATALOG = {
         "dhikr",
         "dikar",
         "dikr",
+        "ramadan generadhkar",
+        "ramadan general adhkar",
+        "ramadan general adkar",
+        "ramadangeneraladhkar",
         "zikar",
-        "zikr"
+        "zikr",
+        "أذكار شهر رمضان العامة"
       ]
     },
     {
@@ -2275,7 +3158,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "ramadan general duas",
+        "ramadan generduas",
+        "ramadangeneralduas",
+        "الأدعية العامة لرمضان"
       ]
     },
     {
@@ -2289,10 +3176,80 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دُعَاءُ آخِرِ أَرْبِعَاءٍ مِنْ شَهْرِ صَفَرٍ",
       "keywords": [
+        "5th hizb",
+        "al arbia",
+        "arba",
+        "arbaa",
+        "arbia",
+        "arbiaa",
+        "bhudhan",
+        "boodhan",
+        "budan",
+        "budbar",
+        "budh",
+        "budhan",
+        "budhanazcha",
+        "budhanazhcha",
+        "budhankizhamai",
+        "budhavar",
+        "budhavara",
+        "budhawara",
+        "budhayaazhcha",
+        "budhazhcha",
+        "budhbaar",
+        "budhbar",
+        "budhvaar",
+        "budhvar",
+        "budhwar",
+        "carsamba",
+        "carsamba gunu",
+        "chaharshanbe",
+        "chaharshanbeh",
+        "charshanbe",
         "dhoa",
+        "dies mercurii",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "feria quarta",
+        "fifth hizb",
+        "hari rabu",
+        "hizb 5",
+        "mercredi",
+        "miercoles",
+        "miércoles",
+        "puthan",
+        "puthankizhamai",
+        "rabu",
+        "safar mont last wednesday dua",
+        "safar month last vednesday dua",
+        "safar month last wednesdai dua",
+        "safar month last wednesday dua",
+        "safarmonthlastwednesdaydua",
+        "wed",
+        "wednesday",
+        "xingqisan",
+        "yawm al arbia",
+        "zhousan",
+        "çarşamba",
+        "الأربعاء",
+        "الاربعاء",
+        "الحزب الخامس",
+        "دعاء آخر أربعاء من شهر صفر",
+        "يوم الأربعاء",
+        "يوم الاربعاء",
+        "چهار شنبه",
+        "چهارشنبه",
+        "बुध",
+        "बुधवार",
+        "বুধবার",
+        "புதன்",
+        "புதன்கிழமை",
+        "ಬುಧವಾರ",
+        "ബുധനാഴ്ച",
+        "ബുധൻ",
+        "周三",
+        "星期三"
       ]
     },
     {
@@ -2304,7 +3261,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Sujood_Al-Tilawah.txt",
       "data": "books/Sujood_Al-Tilawah.txt",
       "source": "aurad",
-      "title_ar": "سُجُودُ التِّلَاوَةِ"
+      "title_ar": "سُجُودُ التِّلَاوَةِ",
+      "keywords": [
+        "sujood al tilavah",
+        "sujood al tilawah",
+        "sujood al-tilawah",
+        "sujood tilawah",
+        "sujoodaltilawah",
+        "sujud al tilawah",
+        "سجود التلاوة"
+      ]
     },
     {
       "id": "sunni_pdf_314",
@@ -2320,7 +3286,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "tahajjud praier & dua",
+        "tahajjud prayer & dua",
+        "tahajjudprayer&dua",
+        "صلاة التهجد ودعاؤها"
       ]
     },
     {
@@ -2332,7 +3302,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Thanking_someone.txt",
       "data": "books/Thanking_someone.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْمُكَافَأَةِ عَلَى الْمَعْرُوفِ"
+      "title_ar": "دُعَاءُ الْمُكَافَأَةِ عَلَى الْمَعْرُوفِ",
+      "keywords": [
+        "tanking someone",
+        "thanking someone",
+        "thankingsomeone",
+        "دعاء المكافأة على المعروف"
+      ]
     },
     {
       "id": "aurad_pdf_88",
@@ -2343,7 +3319,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Tharaveeh_&_Vitr.txt",
       "data": "books/Tharaveeh_&_Vitr.txt",
       "source": "aurad",
-      "title_ar": "صَلَاةُ التَّرَاوِيحِ وَالْوِتْرِ"
+      "title_ar": "صَلَاةُ التَّرَاوِيحِ وَالْوِتْرِ",
+      "keywords": [
+        "taravih & vitr",
+        "tarawih & witr",
+        "tarawih&witr",
+        "صلاة التراويح والوتر"
+      ]
     },
     {
       "id": "sunni_pdf_318",
@@ -2354,7 +3336,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/thawba.txt",
       "data": "books/thawba.txt",
       "source": "sunni_manzil",
-      "title_ar": "الدُّعَاءُ بِالتَّوْبَةِ وَالِاسْتِغْفَارِ"
+      "title_ar": "الدُّعَاءُ بِالتَّوْبَةِ وَالِاسْتِغْفَارِ",
+      "keywords": [
+        "tawba & istighfar",
+        "thavba & isthighfar",
+        "thawba & isthigfar",
+        "thawba & isthighfar",
+        "thawba&isthighfar",
+        "الدعاء بالتوبة والاستغفار"
+      ]
     },
     {
       "id": "aurad_txt_126",
@@ -2365,7 +3355,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/To_increase_knowledge.txt",
       "data": "books/To_increase_knowledge.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ زِيَادَةِ الْعِلْمِ"
+      "title_ar": "دُعَاءُ زِيَادَةِ الْعِلْمِ",
+      "keywords": [
+        "to increase knovledge",
+        "to increase knowledge",
+        "toincreaseknowledge",
+        "دعاء زيادة العلم"
+      ]
     },
     {
       "id": "aurad_pdf_94",
@@ -2379,9 +3375,16 @@ window.SUNNAH_CATALOG = {
       "title_ar": "اَلْوِرْدُ اللَّطِيفُ",
       "keywords": [
         "vird",
+        "vird al lateef",
+        "vird al latif",
+        "vird al-lateef",
+        "vird lateef",
+        "virdallateef",
         "wirad",
         "wird",
-        "wirdh"
+        "wird al lateef",
+        "wirdh",
+        "الورد اللطيف"
       ]
     },
     {
@@ -2393,7 +3396,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Waking_up_from_sleep.txt",
       "data": "books/Waking_up_from_sleep.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الِاسْتِيقَاظِ مِنَ النَّوْمِ"
+      "title_ar": "دُعَاءُ الِاسْتِيقَاظِ مِنَ النَّوْمِ",
+      "keywords": [
+        "vaking up from sleep",
+        "waking up from sleep",
+        "waking up from slip",
+        "wakingupfromsleep",
+        "دعاء الاستيقاظ من النوم"
+      ]
     },
     {
       "id": "aurad_txt_128",
@@ -2404,7 +3414,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/When_angry.txt",
       "data": "books/When_angry.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ عِنْدَ الْغَضَبِ"
+      "title_ar": "دُعَاءُ عِنْدَ الْغَضَبِ",
+      "keywords": [
+        "vhen angry",
+        "when angry",
+        "whenangry",
+        "دعاء عند الغضب"
+      ]
     },
     {
       "id": "aurad_txt_129",
@@ -2415,7 +3431,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/When_it_is_raining.txt",
       "data": "books/When_it_is_raining.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ عِنْدَ نُزُولِ الْمَطَرِ"
+      "title_ar": "دُعَاءُ عِنْدَ نُزُولِ الْمَطَرِ",
+      "keywords": [
+        "vhen it is raining",
+        "when it is raining",
+        "when it is rayning",
+        "whenitisraining",
+        "دعاء عند نزول المطر"
+      ]
     },
     {
       "id": "aurad_txt_130",
@@ -2426,7 +3449,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/When_removing_clothes.txt",
       "data": "books/When_removing_clothes.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ خُلْعِ الثِّيَابِ"
+      "title_ar": "دُعَاءُ خُلْعِ الثِّيَابِ",
+      "keywords": [
+        "vhen removing clothes",
+        "when removing clotes",
+        "when removing clothes",
+        "when remowing clothes",
+        "whenremovingclothes",
+        "دعاء خلع الثياب"
+      ]
     },
     {
       "id": "aurad_txt_131",
@@ -2437,7 +3468,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/When_seeing_the_moon_rise.txt",
       "data": "books/When_seeing_the_moon_rise.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ رُؤْيَةِ الْهِلاَلِ"
+      "title_ar": "دُعَاءُ رُؤْيَةِ الْهِلاَلِ",
+      "keywords": [
+        "vhen seeing the moon rise",
+        "when seeing te moon rise",
+        "when seeing the moon rise",
+        "when seeing the mun rise",
+        "when siing the moon rise",
+        "whenseeingthemoonrise",
+        "دعاء رؤية الهلال"
+      ]
     },
     {
       "id": "aurad_txt_132",
@@ -2448,7 +3488,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/When_unable_to_sleep.txt",
       "data": "books/When_unable_to_sleep.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْأَرَقِ وَعَدَمِ النَّوْمِ"
+      "title_ar": "دُعَاءُ الْأَرَقِ وَعَدَمِ النَّوْمِ",
+      "keywords": [
+        "vhen unable to sleep",
+        "when unable to sleep",
+        "when unable to slip",
+        "whenunabletosleep",
+        "دعاء الأرق وعدم النوم"
+      ]
     },
     {
       "id": "aurad_txt_133",
@@ -2459,7 +3506,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/When_visiting_a_patient.txt",
       "data": "books/When_visiting_a_patient.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ زِيَارَةِ الْمَرِيضِ"
+      "title_ar": "دُعَاءُ زِيَارَةِ الْمَرِيضِ",
+      "keywords": [
+        "vhen visiting a patient",
+        "when visiting a patient",
+        "when wisiting a patient",
+        "whenvisitingapatient",
+        "دعاء زيارة المريض"
+      ]
     },
     {
       "id": "aurad_txt_134",
@@ -2470,7 +3524,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/When_wearing_clothes.txt",
       "data": "books/When_wearing_clothes.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ لُبْسِ الثَّوْبِ"
+      "title_ar": "دُعَاءُ لُبْسِ الثَّوْبِ",
+      "keywords": [
+        "vhen vearing clothes",
+        "when wearing clotes",
+        "when wearing clothes",
+        "whenwearingclothes",
+        "دعاء لبس الثوب"
+      ]
     },
     {
       "id": "sunni_pdf_164",
@@ -2484,13 +3545,18 @@ window.SUNNAH_CATALOG = {
       "title_ar": "أَذْكَارُ يَوْمِ عَرَفَةَ",
       "keywords": [
         "adhkar",
+        "arafa dai adhkar",
+        "arafa day adhkar",
+        "arafa day adkar",
+        "arafadayadhkar",
         "azkar",
         "dhikar",
         "dhikr",
         "dikar",
         "dikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "أذكار يوم عرفة"
       ]
     },
     {
@@ -2506,12 +3572,18 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "adhkar",
         "azkar",
+        "dhhijjah 10 days adhkar",
         "dhikar",
         "dhikr",
+        "dhul hijjah 10 dais adhkar",
+        "dhul hijjah 10 days adhkar",
+        "dhulhijjah10daysadhkar",
         "dikar",
         "dikr",
+        "dul hijjah 10 days adkar",
         "zikar",
-        "zikr"
+        "zikr",
+        "أذكار عشر ذي الحجة"
       ]
     },
     {
@@ -2531,8 +3603,11 @@ window.SUNNAH_CATALOG = {
         "dhikr",
         "dikar",
         "dikr",
+        "hajj arafa dikr",
+        "hajjarafadikr",
         "zikar",
-        "zikr"
+        "zikr",
+        "ذكر يوم عرفة"
       ]
     },
     {
@@ -2549,7 +3624,10 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "hajj arafa dua",
+        "hajjarafadua",
+        "دعاء يوم عرفة"
       ]
     },
     {
@@ -2561,7 +3639,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/map_janna.txt",
       "data": "books/map_janna.txt",
       "source": "sunni_manzil",
-      "title_ar": "خَرِيطَةُ جَنَّةِ الْبَقِيعِ"
+      "title_ar": "خَرِيطَةُ جَنَّةِ الْبَقِيعِ",
+      "keywords": [
+        "jannathbaqi map",
+        "jannathul baki map",
+        "jannathul baqi map",
+        "jannathulbaqimap",
+        "jannatul baqi map",
+        "خريطة جنة البقيع"
+      ]
     },
     {
       "id": "sunni_pdf_249",
@@ -2572,7 +3658,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/madeena_nabi_salam.txt",
       "data": "books/madeena_nabi_salam.txt",
       "source": "sunni_manzil",
-      "title_ar": "السَّلَامُ عَلَى النَّبِيِّ بِالْمَدِينَةِ"
+      "title_ar": "السَّلَامُ عَلَى النَّبِيِّ بِالْمَدِينَةِ",
+      "keywords": [
+        "madeena nabi salam",
+        "madeenanabisalam",
+        "madina nabi salam",
+        "السلام على النبي بالمدينة"
+      ]
     },
     {
       "id": "sunni_pdf_248",
@@ -2583,7 +3675,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/mad_rowda_map.txt",
       "data": "books/mad_rowda_map.txt",
       "source": "sunni_manzil",
-      "title_ar": "خَرِيطَةُ الرَّوْضَةِ الشَّرِيفَةِ بِالْمَدِينَةِ"
+      "title_ar": "خَرِيطَةُ الرَّوْضَةِ الشَّرِيفَةِ بِالْمَدِينَةِ",
+      "keywords": [
+        "madeena rovda mubarak map",
+        "madeena rowda mubarak map",
+        "madeenarowdamubarakmap",
+        "madina rowda mubarak map",
+        "خريطة الروضة الشريفة بالمدينة"
+      ]
     },
     {
       "id": "sunni_pdf_207",
@@ -2594,7 +3693,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Umra_Guide.txt",
       "data": "books/Umra_Guide.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلِيلُ الْعُمْرَةِ"
+      "title_ar": "دَلِيلُ الْعُمْرَةِ",
+      "keywords": [
+        "umrah guide",
+        "umrahguide",
+        "دليل العمرة"
+      ]
     },
     {
       "id": "sunni_pdf_206",
@@ -2610,7 +3714,11 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "umrah saee duas",
+        "umrah sai duas",
+        "umrahsaeeduas",
+        "أدعية السعي في العمرة"
       ]
     },
     {
@@ -2627,7 +3735,12 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "umrah tawaf duas",
+        "umrah thavaf duas",
+        "umrah thawaf duas",
+        "umrahthawafduas",
+        "أدعية الطواف في العمرة"
       ]
     },
     {
@@ -2642,7 +3755,12 @@ window.SUNNAH_CATALOG = {
       "title_ar": "مَالَا مُحْيِي الدِّينِ",
       "keywords": [
         "maala",
-        "mala"
+        "mala",
+        "muhyideen mala",
+        "muhyidheen mala",
+        "muhyidheenmala",
+        "muhyidhin mala",
+        "مالا محيي الدين"
       ]
     },
     {
@@ -2657,7 +3775,14 @@ window.SUNNAH_CATALOG = {
       "title_ar": "مَالَا مُحْيِي الدِّينِ مَعَ التَّرْجَمَةِ",
       "keywords": [
         "maala",
-        "mala"
+        "mala",
+        "muhyideen mala malayalam meaning",
+        "muhyidheen mala (malayalam meaning)",
+        "muhyidheen mala malaialam meaning",
+        "muhyidheen mala malayalam meaning",
+        "muhyidheenmalamalayalammeaning",
+        "muhyidhin mala malayalam meaning",
+        "مالا محيي الدين مع الترجمة"
       ]
     },
     {
@@ -2672,7 +3797,12 @@ window.SUNNAH_CATALOG = {
       "title_ar": "مَالَا نَفِيسَةَ",
       "keywords": [
         "maala",
-        "mala"
+        "mala",
+        "nafeesat mala",
+        "nafeesath mala",
+        "nafeesathmala",
+        "nafisath mala",
+        "مالا نفيسة"
       ]
     },
     {
@@ -2689,10 +3819,15 @@ window.SUNNAH_CATALOG = {
         "maala",
         "mala",
         "rifaaee",
+        "rifaaee mala",
+        "rifaaeemala",
+        "rifaai mala",
         "rifaee",
+        "rifaee mala",
         "rifai",
         "rifaie",
-        "rifayi"
+        "rifayi",
+        "مالا الرفاعي"
       ]
     },
     {
@@ -2706,6 +3841,9 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "مَوْلِدُ أَهْلِ الْبِسَاءِ",
       "keywords": [
+        "ahlaba moulid",
+        "ahlul aba moulid",
+        "ahlulabamoulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2715,7 +3853,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد أهل البساء"
       ]
     },
     {
@@ -2729,6 +3868,9 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "مَوْلِدُ أَجْمِيرَ",
       "keywords": [
+        "ajmeer moulid",
+        "ajmeermoulid",
+        "ajmir moulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2738,7 +3880,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد أجمير"
       ]
     },
     {
@@ -2753,6 +3896,8 @@ window.SUNNAH_CATALOG = {
       "title_ar": "مَوْلِدُ بَدْرٍ",
       "keywords": [
         "badar",
+        "badar moulid",
+        "badarmoulid",
         "badr",
         "badri",
         "badriya",
@@ -2766,7 +3911,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد بدر"
       ]
     },
     {
@@ -2782,9 +3928,12 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "badar",
         "badr",
+        "badr moulid (big)",
+        "badr moulid big",
         "badri",
         "badriya",
         "badriyya",
+        "badrmoulidbig",
         "maulid",
         "maulood",
         "mawlid",
@@ -2794,7 +3943,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد بدر الكبير"
       ]
     },
     {
@@ -2808,6 +3958,10 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "مَوْلِدُ سِي. إِمْ. مَدَوُور",
       "keywords": [
+        "cm madavoor moulid",
+        "cm madavur moulid",
+        "cm madawoor moulid",
+        "cmmadavoormoulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2817,7 +3971,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد سي. إم. مدوور"
       ]
     },
     {
@@ -2831,6 +3986,9 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "مَوْلِدُ سِي. إِمْ. وَلِيُّ اللَّهِ",
       "keywords": [
+        "cm valiyullah moulid",
+        "cm waliyullah moulid",
+        "cmvaliyullahmoulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2840,7 +3998,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد سي. إم. ولي الله"
       ]
     },
     {
@@ -2854,6 +4013,13 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "مَوْلِدُ دَاوُودَ الْحَكِيمِ",
       "keywords": [
+        "davoodhakeem r moulid",
+        "davoodul hakeem (r) moulid",
+        "davoodul hakeem r moulid",
+        "davoodul hakim r moulid",
+        "davoodulhakeemrmoulid",
+        "davudul hakeem r moulid",
+        "dawoodul hakeem r moulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2863,7 +4029,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد داوود الحكيم"
       ]
     },
     {
@@ -2877,6 +4044,9 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "مَوْلِدُ إِرْوَادِي",
       "keywords": [
+        "ervadi moulid",
+        "ervadimoulid",
+        "erwadi moulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2886,7 +4056,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد إروادي"
       ]
     },
     {
@@ -2900,6 +4071,12 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "مَوْلِدُ فَاطِمَةَ الزَّهْرَاءِ",
       "keywords": [
+        "fathima beevi (r) moulid",
+        "fathima beevi r moulid",
+        "fathima beewi r moulid",
+        "fathima bivi r moulid",
+        "fathimabeevirmoulid",
+        "fatima beevi r moulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2909,7 +4086,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد فاطمة الزهراء"
       ]
     },
     {
@@ -2923,6 +4101,10 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "مَوْلِدُ كَوَرَاتِي",
       "keywords": [
+        "kavarathi moulid",
+        "kavarathimoulid",
+        "kavarati moulid",
+        "kawarathi moulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2932,7 +4114,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد كوراتي"
       ]
     },
     {
@@ -2946,6 +4129,12 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "مَوْلِدُ خَدِيجَةَ رَضِيَ اللَّهُ عَنْهَا",
       "keywords": [
+        "kadeeja beevi r moulid",
+        "khadeeja beevi (r) moulid",
+        "khadeeja beevi r moulid",
+        "khadeeja beewi r moulid",
+        "khadeejabeevirmoulid",
+        "khadija bivi r moulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2955,7 +4144,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد خديجة رضي الله عنها"
       ]
     },
     {
@@ -2969,6 +4159,10 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "مَوْلِدُ مَدَاوُور",
       "keywords": [
+        "madavoor moulid",
+        "madavoormoulid",
+        "madavur moulid",
+        "madawoor moulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -2978,7 +4172,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد مداوور"
       ]
     },
     {
@@ -2992,6 +4187,8 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "مَوْلِدُ مَمْبُورَم",
       "keywords": [
+        "mamburam moulid",
+        "mamburammoulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -3001,7 +4198,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد ممبورم"
       ]
     },
     {
@@ -3013,7 +4211,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Manqool_Min_Madhu_Rasool_(s).txt",
       "data": "books/Manqool_Min_Madhu_Rasool_(s).txt",
       "source": "aurad",
-      "title_ar": "الْمَنْقُولُ مِنْ مَدْحِ الرَّسُولِ"
+      "title_ar": "الْمَنْقُولُ مِنْ مَدْحِ الرَّسُولِ",
+      "keywords": [
+        "mankool min madhu rasool s",
+        "manqool min madhu rasool (s)",
+        "manqool min madhu rasool s",
+        "manqool min madu rasool s",
+        "manqoolminmadhurasools",
+        "manqul min madhu rasul s",
+        "المنقول من مدح الرسول"
+      ]
     },
     {
       "id": "aurad_pdf_50",
@@ -3027,10 +4234,14 @@ window.SUNNAH_CATALOG = {
       "title_ar": "الْمَوْلِدُ الْمَنْقُوسُ",
       "keywords": [
         "mankoos",
+        "mankoos moulid",
         "mankus",
         "manqoos",
+        "manqoos moulid",
         "manqoosh",
+        "manqoosmoulid",
         "manqus",
+        "manqus moulid",
         "manqush",
         "maulid",
         "maulood",
@@ -3044,7 +4255,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "المولد المنقوس"
       ]
     },
     {
@@ -3063,10 +4275,14 @@ window.SUNNAH_CATALOG = {
         "dua",
         "duaa",
         "mankoos",
+        "mankoos moulid & duas",
         "mankus",
         "manqoos",
+        "manqoos moulid & duas",
         "manqoosh",
+        "manqoosmoulid&duas",
         "manqus",
+        "manqus moulid & duas",
         "manqush",
         "maulid",
         "maulood",
@@ -3080,7 +4296,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "المولد المنقوس والأدعية"
       ]
     },
     {
@@ -3094,6 +4311,10 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "مَوْلِدُ مَرْيَمَ رَضِيَ اللَّهُ عَنْهَا",
       "keywords": [
+        "mariyam beevi moulid",
+        "mariyam beewi moulid",
+        "mariyam bivi moulid",
+        "mariyambeevimoulid",
         "maulid",
         "maulood",
         "mawlid",
@@ -3103,7 +4324,8 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "مولد مريم رضي الله عنها"
       ]
     },
     {
@@ -3126,7 +4348,12 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "muhyideen moulid",
+        "muhyidheen moulid",
+        "muhyidheenmoulid",
+        "muhyidhin moulid",
+        "مولد محيي الدين"
       ]
     },
     {
@@ -3149,7 +4376,10 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "mulariya moulid",
+        "mulariyamoulid",
+        "مولد ملاريا"
       ]
     },
     {
@@ -3172,7 +4402,11 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "muthuppetta moulid",
+        "muthuppettamoulid",
+        "mutuppetta moulid",
+        "مولد مثبيطا"
       ]
     },
     {
@@ -3195,7 +4429,11 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "nagoor moulid",
+        "nagoormoulid",
+        "nagur moulid",
+        "مولد ناجور"
       ]
     },
     {
@@ -3218,7 +4456,12 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "omanoor shuhada moulid",
+        "omanoor suhada moulid",
+        "omanoorshuhadamoulid",
+        "omanur shuhada moulid",
+        "مولد شهداء عمانور"
       ]
     },
     {
@@ -3243,10 +4486,15 @@ window.SUNNAH_CATALOG = {
         "mowlid",
         "mowlood",
         "rifaaee",
+        "rifaaee moulid",
+        "rifaaeemoulid",
+        "rifaai moulid",
         "rifaee",
+        "rifaee moulid",
         "rifai",
         "rifaie",
-        "rifayi"
+        "rifayi",
+        "مولد الرفاعي"
       ]
     },
     {
@@ -3269,7 +4517,12 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "samsul ulama moulid",
+        "shamsul ulama moulid",
+        "shamsulama moulid",
+        "shamsululamamoulid",
+        "مولد شمس العلماء"
       ]
     },
     {
@@ -3292,7 +4545,12 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "sarafal anam moulid",
+        "sharafal anam moulid",
+        "sharafalanammoulid",
+        "sharafanam moulid",
+        "مولد شرف الأنام"
       ]
     },
     {
@@ -3315,7 +4573,10 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "subhana moulid",
+        "subhanamoulid",
+        "المولد السبحاني"
       ]
     },
     {
@@ -3338,7 +4599,12 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "sulaiman (a) moulid",
+        "sulaiman a moulid",
+        "sulaimanamoulid",
+        "sulayman a moulid",
+        "مولد سليمان عليه السلام"
       ]
     },
     {
@@ -3361,7 +4627,12 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "sulaiman nabi (a) moulid",
+        "sulaiman nabi a moulid",
+        "sulaimannabiamoulid",
+        "sulayman nabi a moulid",
+        "مولد سليمان النبي عليه السلام"
       ]
     },
     {
@@ -3384,7 +4655,13 @@ window.SUNNAH_CATALOG = {
         "moulid",
         "moulood",
         "mowlid",
-        "mowlood"
+        "mowlood",
+        "tatoor shuhada moulid",
+        "thathoor shuhada moulid",
+        "thathoor suhada moulid",
+        "thathoorshuhadamoulid",
+        "thathur shuhada moulid",
+        "مولد شهداء تثور"
       ]
     },
     {
@@ -3398,11 +4675,15 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "أَسْمَاءُ أَهْلِ بَدْرٍ",
       "keywords": [
+        "asmabadr",
+        "asmaul badr",
+        "asmaulbadr",
         "badar",
         "badr",
         "badri",
         "badriya",
-        "badriyya"
+        "badriyya",
+        "أسماء أهل بدر"
       ]
     },
     {
@@ -3414,7 +4695,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Asmaul_Husna.txt",
       "data": "books/Asmaul_Husna.txt",
       "source": "aurad",
-      "title_ar": "الْأَسْمَاءُ الْحُسْنَى"
+      "title_ar": "الْأَسْمَاءُ الْحُسْنَى",
+      "keywords": [
+        "asmahusna",
+        "asmaul husna",
+        "asmaulhusna",
+        "الأسماء الحسنى"
+      ]
     },
     {
       "id": "sunni_pdf_227",
@@ -3425,7 +4712,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/cheriya_perunal.txt",
       "data": "books/cheriya_perunal.txt",
       "source": "sunni_manzil",
-      "title_ar": "تَكْبِيرَاتُ عِيدِ الْفِطْرِ"
+      "title_ar": "تَكْبِيرَاتُ عِيدِ الْفِطْرِ",
+      "keywords": [
+        "eid al fitr takbeer",
+        "eid al fitr takbir",
+        "eid al-fitr takbeer",
+        "eid fitr takbeer",
+        "eidalfitrtakbeer",
+        "تكبيرات عيد الفطر"
+      ]
     },
     {
       "id": "sunni_pdf_240",
@@ -3438,19 +4733,90 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "أَذْكَارُ يَوْمِ الْجُمُعَةِ وَسُنَنُهُ",
       "keywords": [
+        "7th hizb",
         "adhkar",
+        "adineh",
+        "al jumua",
         "azkar",
+        "cuma",
+        "cuma gunu",
         "dhikar",
         "dhikr",
+        "dies veneris",
         "dikar",
         "dikr",
+        "feria sexta",
+        "fri",
+        "friday",
+        "hari jumaat",
+        "hari jumat",
+        "hizb 7",
+        "jome",
+        "jomeh",
+        "jooma",
         "juma",
+        "jumaat",
+        "jumabar",
         "jumah",
+        "jumat",
+        "jumma",
+        "jummah",
         "jumua",
+        "jumua adhkar & sunnahs",
+        "jumua adkar & sunnahs",
+        "jumuaadhkar&sunnahs",
+        "jumuah",
+        "mubarek cuma",
+        "seventh hizb",
+        "shukravaar",
+        "shukravar",
+        "shukravara",
+        "shukrawara",
+        "shukrobaar",
+        "shukrobar",
+        "shukrwar",
+        "velli",
+        "velli raav",
+        "velliazhcha",
+        "vellikizhamai",
+        "vellikkizhamai",
+        "velliya",
+        "velliyaazhcha",
         "velliyazcha",
         "velliyazhcha",
+        "velliyazhcha raav",
+        "velly",
+        "vendredi",
+        "viernes",
+        "xingqiwu",
+        "yawm al jumua",
+        "zhouwu",
+        "zhuma",
         "zikar",
-        "zikr"
+        "zikr",
+        "آدینه",
+        "أذكار يوم الجمعة وسننه",
+        "الجمعة",
+        "الحزب السابع",
+        "جمعه",
+        "ليلة الجمعة",
+        "يوم الجمعة",
+        "जुमा",
+        "जुम्मा",
+        "शुक्रवार",
+        "জুমআ",
+        "জুমা",
+        "শুক্রবার",
+        "வெள்ளி",
+        "வெள்ளிக்கிழமை",
+        "ಶುಕ್ರವಾರ",
+        "ജുമുഅ",
+        "വെള്ളി",
+        "വെള്ളിയാഴ്ച",
+        "വെള്ളിയാഴ്ച രാവ്",
+        "主麻",
+        "周五",
+        "星期五"
       ]
     },
     {
@@ -3462,7 +4828,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Ma'ashira.txt",
       "data": "books/Ma'ashira.txt",
       "source": "aurad",
-      "title_ar": "الْمَعَاشِرُ"
+      "title_ar": "الْمَعَاشِرُ",
+      "keywords": [
+        "ma ashira",
+        "ma asira",
+        "ma'ashira",
+        "maashira",
+        "المعاشر"
+      ]
     },
     {
       "id": "sunni_pdf_253",
@@ -3473,7 +4846,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/mayyith_maranam_ariyu.txt",
       "data": "books/mayyith_maranam_ariyu.txt",
       "source": "sunni_manzil",
-      "title_ar": "آدَابُ الْمَوْتِ وَالْجَنَائِزِ"
+      "title_ar": "آدَابُ الْمَوْتِ وَالْجَنَائِزِ",
+      "keywords": [
+        "maranam & maiyith adabukal",
+        "maranam & mayyit adabukal",
+        "maranam & mayyith adabukal",
+        "maranam&mayyithadabukal",
+        "آداب الموت والجنائز"
+      ]
     },
     {
       "id": "sunni_pdf_176",
@@ -3484,7 +4864,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/MAYYITH_NISKARAM.txt",
       "data": "books/MAYYITH_NISKARAM.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الْجَنَازَةِ"
+      "title_ar": "صَلَاةُ الْجَنَازَةِ",
+      "keywords": [
+        "janasah prayer",
+        "janazah praier",
+        "janazah prayer",
+        "janazahprayer",
+        "صلاة الجنازة"
+      ]
     },
     {
       "id": "aurad_pdf_61",
@@ -3495,7 +4882,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Quthubathu_Nikkah.txt",
       "data": "books/Quthubathu_Nikkah.txt",
       "source": "aurad",
-      "title_ar": "خُطْبَةُ النِّكَاحِ"
+      "title_ar": "خُطْبَةُ النِّكَاحِ",
+      "keywords": [
+        "kuthubathu nikkah",
+        "quthubathu nikkah",
+        "quthubathunikkah",
+        "qutubatu nikkah",
+        "خطبة النكاح"
+      ]
     },
     {
       "id": "sunni_pdf_292",
@@ -3509,7 +4903,11 @@ window.SUNNAH_CATALOG = {
       "title_ar": "دَلِيلُ شَهْرِ رَمَضَانَ",
       "keywords": [
         "maala",
-        "mala"
+        "mala",
+        "ramadan guide book",
+        "ramadan guide buk",
+        "ramadanguidebook",
+        "دليل شهر رمضان"
       ]
     },
     {
@@ -3521,7 +4919,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Sayyidul_Isthie'far.txt",
       "data": "books/Sayyidul_Isthie'far.txt",
       "source": "aurad",
-      "title_ar": "سَيِّدُ الِاسْتِغْفَارِ"
+      "title_ar": "سَيِّدُ الِاسْتِغْفَارِ",
+      "keywords": [
+        "saiyidul isthie far",
+        "sayyidisthie far",
+        "sayyidul isthie far",
+        "sayyidul isthie'far",
+        "sayyidul istie far",
+        "sayyidulisthiefar",
+        "سيد الاستغفار"
+      ]
     },
     {
       "id": "sunni_pdf_300",
@@ -3532,7 +4939,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/sunnath_nisk.txt",
       "data": "books/sunnath_nisk.txt",
       "source": "sunni_manzil",
-      "title_ar": "الصَّلَوَاتُ الْمَسْنُونَةُ"
+      "title_ar": "الصَّلَوَاتُ الْمَسْنُونَةُ",
+      "keywords": [
+        "sunnah praiers",
+        "sunnah prayers",
+        "sunnahprayers",
+        "الصلوات المسنونة"
+      ]
     },
     {
       "id": "aurad_pdf_82",
@@ -3545,15 +4958,23 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "صَلَاةُ التَّسْبِيحِ",
       "keywords": [
+        "salah al tasbih",
         "salat",
+        "salat al tasbih",
+        "salat al-tasbih",
+        "salat tasbih",
+        "salataltasbih",
         "salath",
         "salavath",
         "salawat",
+        "solat al tasbih",
         "solath",
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalath al tasbih",
+        "صلاة التسبيح"
       ]
     },
     {
@@ -3567,6 +4988,10 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "صَلَاةُ الْجَنَازَةِ",
       "keywords": [
+        "funeral praier",
+        "funeral prayer",
+        "funeralprayer",
+        "funerprayer",
         "salat",
         "salath",
         "salavath",
@@ -3575,7 +5000,8 @@ window.SUNNAH_CATALOG = {
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "صلاة الجنازة"
       ]
     },
     {
@@ -3587,7 +5013,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/quran_thajweed.txt",
       "data": "books/quran_thajweed.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَحْكَامُ التَّجْوِيدِ"
+      "title_ar": "أَحْكَامُ التَّجْوِيدِ",
+      "keywords": [
+        "tajveed rules guide",
+        "tajweed rules guide",
+        "tajweedrulesguide",
+        "tajwid rules guide",
+        "أحكام التجويد"
+      ]
     },
     {
       "id": "sunni_pdf_290",
@@ -3603,7 +5036,12 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "taravih prayer & duas",
+        "tarawih praier & duas",
+        "tarawih prayer & duas",
+        "tarawihprayer&duas",
+        "صلاة التراويح وأدعيتها"
       ]
     },
     {
@@ -3615,7 +5053,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Thalqeen_&_Thasbeeth.txt",
       "data": "books/Thalqeen_&_Thasbeeth.txt",
       "source": "aurad",
-      "title_ar": "التَّلْقِينُ وَالتَّثْبِيتُ"
+      "title_ar": "التَّلْقِينُ وَالتَّثْبِيتُ",
+      "keywords": [
+        "talqeen & tasbeet",
+        "thalkeen & thasbeeth",
+        "thalqeen & thasbeeth",
+        "thalqeen&thasbeeth",
+        "thalqin & thasbith",
+        "التلقين والتثبيت"
+      ]
     },
     {
       "id": "sunni_pdf_202",
@@ -3626,7 +5072,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/THASBEETH.txt",
       "data": "books/THASBEETH.txt",
       "source": "sunni_manzil",
-      "title_ar": "ذِكْرُ التَّثْبِيتِ"
+      "title_ar": "ذِكْرُ التَّثْبِيتِ",
+      "keywords": [
+        "chanting tasbeet",
+        "chanting thasbeeth",
+        "chanting thasbith",
+        "chantingthasbeeth",
+        "ذكر التثبيت"
+      ]
     },
     {
       "id": "sunni_pdf_321",
@@ -3637,7 +5090,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/valiya_perunnal.txt",
       "data": "books/valiya_perunnal.txt",
       "source": "sunni_manzil",
-      "title_ar": "تَكْبِيرَاتُ عِيدِ الْأَضْحَى"
+      "title_ar": "تَكْبِيرَاتُ عِيدِ الْأَضْحَى",
+      "keywords": [
+        "eid adha takbeer",
+        "eid al ada takbeer",
+        "eid al adha takbeer",
+        "eid al adha takbir",
+        "eid al-adha takbeer",
+        "eidaladhatakbeer",
+        "تكبيرات عيد الأضحى"
+      ]
     },
     {
       "id": "sunni_pdf_277",
@@ -3653,7 +5115,12 @@ window.SUNNAH_CATALOG = {
         "dhoa",
         "dooa",
         "dua",
-        "duaa"
+        "duaa",
+        "vitr prayer & duas",
+        "witr praier & duas",
+        "witr prayer & duas",
+        "witrprayer&duas",
+        "صلاة الوتر وأدعيتها"
       ]
     },
     {
@@ -3667,11 +5134,82 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "خُطْبَةُ الْجُمُعَةِ",
       "keywords": [
+        "7th hizb",
+        "adineh",
+        "al jumua",
+        "cuma",
+        "cuma gunu",
+        "dies veneris",
+        "feria sexta",
+        "fri",
+        "friday",
+        "hari jumaat",
+        "hari jumat",
+        "hizb 7",
+        "jome",
+        "jomeh",
+        "jooma",
         "juma",
+        "jumaat",
+        "jumabar",
         "jumah",
+        "jumat",
+        "jumma",
+        "jummah",
         "jumua",
+        "jumua khutbah",
+        "jumua kutbah",
+        "jumuah",
+        "jumuakhutbah",
+        "mubarek cuma",
+        "seventh hizb",
+        "shukravaar",
+        "shukravar",
+        "shukravara",
+        "shukrawara",
+        "shukrobaar",
+        "shukrobar",
+        "shukrwar",
+        "velli",
+        "velli raav",
+        "velliazhcha",
+        "vellikizhamai",
+        "vellikkizhamai",
+        "velliya",
+        "velliyaazhcha",
         "velliyazcha",
-        "velliyazhcha"
+        "velliyazhcha",
+        "velliyazhcha raav",
+        "velly",
+        "vendredi",
+        "viernes",
+        "xingqiwu",
+        "yawm al jumua",
+        "zhouwu",
+        "zhuma",
+        "آدینه",
+        "الجمعة",
+        "الحزب السابع",
+        "جمعه",
+        "خطبة الجمعة",
+        "ليلة الجمعة",
+        "يوم الجمعة",
+        "जुमा",
+        "जुम्मा",
+        "शुक्रवार",
+        "জুমআ",
+        "জুমা",
+        "শুক্রবার",
+        "வெள்ளி",
+        "வெள்ளிக்கிழமை",
+        "ಶುಕ್ರವಾರ",
+        "ജുമുഅ",
+        "വെള്ളി",
+        "വെള്ളിയാഴ്ച",
+        "വെള്ളിയാഴ്ച രാവ്",
+        "主麻",
+        "周五",
+        "星期五"
       ]
     },
     {
@@ -3685,10 +5223,16 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "رَاتِبُ الْأَسْمَاءِ الْحُسْنَى",
       "keywords": [
+        "asmahusna ratheeb",
+        "asmaul husna rateeb",
+        "asmaul husna ratheeb",
+        "asmaul husna rathib",
+        "asmaulhusnaratheeb",
         "rateeb",
         "ratheeb",
         "rathib",
-        "ratib"
+        "ratib",
+        "راتب الأسماء الحسنى"
       ]
     },
     {
@@ -3704,11 +5248,16 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "hadad",
         "haddad",
+        "haddad rateeb",
+        "haddad ratheeb",
+        "haddad rathib",
+        "haddadratheeb",
         "hadhad",
         "rateeb",
         "ratheeb",
         "rathib",
-        "ratib"
+        "ratib",
+        "راتب الحداد"
       ]
     },
     {
@@ -3724,11 +5273,16 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "jalalia",
         "jalaliya",
+        "jalaliya rateeb",
+        "jalaliya ratheeb",
+        "jalaliya rathib",
+        "jalaliyaratheeb",
         "jalaliyya",
         "rateeb",
         "ratheeb",
         "rathib",
-        "ratib"
+        "ratib",
+        "راتب الجلالية"
       ]
     },
     {
@@ -3745,10 +5299,15 @@ window.SUNNAH_CATALOG = {
         "jalalia",
         "jalaliya",
         "jalaliyya",
+        "jalaliyya rateeb",
+        "jalaliyya ratheeb",
+        "jalaliyya rathib",
+        "jalaliyyaratheeb",
         "rateeb",
         "ratheeb",
         "rathib",
-        "ratib"
+        "ratib",
+        "راتب الجلالية"
       ]
     },
     {
@@ -3768,12 +5327,18 @@ window.SUNNAH_CATALOG = {
         "muhiyudheen",
         "muhyiddeen",
         "muhyideen",
+        "muhyideen ratheeb",
+        "muhyidheen rateeb",
+        "muhyidheen ratheeb",
+        "muhyidheenratheeb",
+        "muhyidhin rathib",
         "muhyudeen",
         "muhyudheen",
         "rateeb",
         "ratheeb",
         "rathib",
-        "ratib"
+        "ratib",
+        "راتب محيي الدين"
       ]
     },
     {
@@ -3793,12 +5358,18 @@ window.SUNNAH_CATALOG = {
         "muhiyudheen",
         "muhyiddeen",
         "muhyideen",
+        "muhyideen ratheeb part 2",
+        "muhyidheen rateeb part 2",
+        "muhyidheen ratheeb part 2",
+        "muhyidheenratheebpart2",
+        "muhyidhin rathib part 2",
         "muhyudeen",
         "muhyudheen",
         "rateeb",
         "ratheeb",
         "rathib",
-        "ratib"
+        "ratib",
+        "راتب محيي الدين القسم الثاني"
       ]
     },
     {
@@ -3812,10 +5383,17 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "رَاتِبُ بُوكُويَا تَنْغَل",
       "keywords": [
+        "pookkoya tangal rateeb",
+        "pookkoya thangal ratheeb",
+        "pookkoya thangal rathib",
+        "pookkoya thangratheeb",
+        "pookkoyathangalratheeb",
+        "pukkoya thangal ratheeb",
         "rateeb",
         "ratheeb",
         "rathib",
-        "ratib"
+        "ratib",
+        "راتب بوكويا تنغل"
       ]
     },
     {
@@ -3827,7 +5405,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Quthubiyath.txt",
       "data": "books/Quthubiyath.txt",
       "source": "aurad",
-      "title_ar": "الْقُطْبِيَّةُ"
+      "title_ar": "الْقُطْبِيَّةُ",
+      "keywords": [
+        "kuthubiyath",
+        "quthubiyath",
+        "qutubiyat",
+        "القطبية"
+      ]
     },
     {
       "id": "aurad_pdf_65",
@@ -3844,11 +5428,17 @@ window.SUNNAH_CATALOG = {
         "ratheeb",
         "rathib",
         "ratib",
+        "rifa i rateeb",
+        "rifa i ratheeb",
+        "rifa i rathib",
+        "rifa'i ratheeb",
         "rifaaee",
         "rifaee",
         "rifai",
         "rifaie",
-        "rifayi"
+        "rifairatheeb",
+        "rifayi",
+        "راتب الرفاعية"
       ]
     },
     {
@@ -3866,10 +5456,17 @@ window.SUNNAH_CATALOG = {
         "ratheeb",
         "rathib",
         "ratib",
+        "sadhili ratheeb",
+        "shadhili rateeb",
+        "shadhili ratheeb",
+        "shadhili rathib",
+        "shadhiliratheeb",
         "shadhuli",
+        "shadili ratheeb",
         "shaduli",
         "shaduly",
-        "shazuli"
+        "shazuli",
+        "راتب الشاذلية"
       ]
     },
     {
@@ -3883,6 +5480,13 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "الصَّلَاةُ الْأَعْظَمُ",
       "keywords": [
+        "a samu swalath",
+        "a zamu salath",
+        "a zamu svalath",
+        "a zamu swalat",
+        "a zamu swalath",
+        "a'zamu swalath",
+        "azamuswalath",
         "salat",
         "salath",
         "salavath",
@@ -3891,7 +5495,8 @@ window.SUNNAH_CATALOG = {
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "الصلاة الأعظم"
       ]
     },
     {
@@ -3905,6 +5510,11 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "صَلَاةُ الْأَعْجُوبَةِ",
       "keywords": [
+        "albhuta swalat",
+        "albhutha salath",
+        "albhutha svalath",
+        "albhutha swalath",
+        "albhuthaswalath",
         "salat",
         "salath",
         "salavath",
@@ -3913,7 +5523,8 @@ window.SUNNAH_CATALOG = {
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "صلاة الأعجوبة"
       ]
     },
     {
@@ -3925,7 +5536,11 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/28_-_Asmaul_Nabiyy.txt",
       "data": "books/28_-_Asmaul_Nabiyy.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَسْمَاءُ النَّبِيِّ"
+      "title_ar": "أَسْمَاءُ النَّبِيِّ",
+      "keywords": [
+        "asmaunnabi",
+        "أسماء النبي"
+      ]
     },
     {
       "id": "aurad_pdf_12",
@@ -3938,6 +5553,11 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "صَلَاةُ مَجْلِسِ الْأَوْرَادِ",
       "keywords": [
+        "aurad majlis salath",
+        "aurad majlis svalath",
+        "aurad majlis swalat",
+        "aurad majlis swalath",
+        "auradmajlisswalath",
         "majlis",
         "majlisulnoor",
         "majlisunnoor",
@@ -3951,7 +5571,8 @@ window.SUNNAH_CATALOG = {
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "صلاة مجلس الأوراد"
       ]
     },
     {
@@ -3965,13 +5586,94 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْجُمُعَةِ",
       "keywords": [
+        "7th hizb",
+        "adineh",
+        "al jumua",
+        "cuma",
+        "cuma gunu",
         "dalael",
         "dalail",
+        "dalailkhairath friday",
         "dalailul",
+        "dalailul kairath friday",
+        "dalailul khairat friday",
+        "dalailul khairath - friday",
+        "dalailul khairath fridai",
+        "dalailul khairath friday",
+        "dalailulkhairathfriday",
+        "dalaylul khayrath friday",
+        "dies veneris",
+        "feria sexta",
+        "fri",
+        "friday",
+        "hari jumaat",
+        "hari jumat",
+        "hizb 7",
+        "jome",
+        "jomeh",
+        "jooma",
+        "juma",
+        "jumaat",
+        "jumabar",
+        "jumah",
+        "jumat",
+        "jumma",
+        "jummah",
+        "jumua",
+        "jumuah",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "mubarek cuma",
+        "seventh hizb",
+        "shukravaar",
+        "shukravar",
+        "shukravara",
+        "shukrawara",
+        "shukrobaar",
+        "shukrobar",
+        "shukrwar",
+        "velli",
+        "velli raav",
+        "velliazhcha",
+        "vellikizhamai",
+        "vellikkizhamai",
+        "velliya",
+        "velliyaazhcha",
+        "velliyazcha",
+        "velliyazhcha",
+        "velliyazhcha raav",
+        "velly",
+        "vendredi",
+        "viernes",
+        "xingqiwu",
+        "yawm al jumua",
+        "zhouwu",
+        "zhuma",
+        "آدینه",
+        "الجمعة",
+        "الحزب السابع",
+        "جمعه",
+        "دلائل الخيرات - يوم الجمعة",
+        "ليلة الجمعة",
+        "يوم الجمعة",
+        "जुमा",
+        "जुम्मा",
+        "शुक्रवार",
+        "জুমআ",
+        "জুমা",
+        "শুক্রবার",
+        "வெள்ளி",
+        "வெள்ளிக்கிழமை",
+        "ಶುಕ್ರವಾರ",
+        "ജുമുഅ",
+        "വെള്ളി",
+        "വെള്ളിയാഴ്ച",
+        "വെള്ളിയാഴ്ച രാവ്",
+        "主麻",
+        "周五",
+        "星期五"
       ]
     },
     {
@@ -3985,13 +5687,92 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْإِثْنَيْنِ",
       "keywords": [
+        "3rd hizb",
+        "al ithnayn",
         "dalael",
         "dalail",
+        "dalailkhairath monday",
         "dalailul",
+        "dalailul kairath monday",
+        "dalailul khairat monday",
+        "dalailul khairath - monday",
+        "dalailul khairath mondai",
+        "dalailul khairath monday",
+        "dalailulkhairathmonday",
+        "dalaylul khayrath monday",
+        "dies lunae",
+        "do shanbe",
+        "doshanbe",
+        "doshanbeh",
+        "feria secunda",
+        "hari isnin",
+        "hari senin",
+        "hizb 3",
+        "isnain",
+        "isnayen",
+        "isnin",
+        "ithnain",
+        "ithnayn",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "lundi",
+        "lunes",
+        "mon",
+        "monday",
+        "pazartesi",
+        "pazartesi gunu",
+        "peer",
+        "peer ka din",
+        "pir",
+        "senin",
+        "shombaer",
+        "shombar",
+        "somavar",
+        "somavara",
+        "somawara",
+        "sombar",
+        "somvaar",
+        "somvar",
+        "somwar",
+        "thenkal",
+        "thingal",
+        "thingalazhcha",
+        "thingatkizhamai",
+        "thinkal",
+        "thinkalazcha",
+        "thinkalazhcha",
+        "thinkalkizhamai",
+        "thinkall",
+        "thinkazhcha",
+        "third hizb",
+        "tingal",
+        "tingalazhcha",
+        "xingqiyi",
+        "yaumul ithnayn",
+        "yawm al ithnayn",
+        "yawmul ithnain",
+        "zhouyi",
+        "الإثنين",
+        "الاثنين",
+        "الاثنین",
+        "الحزب الثالث",
+        "دلائل الخيرات - يوم الإثنين",
+        "دوشنبه",
+        "يوم الإثنين",
+        "يوم الاثنين",
+        "पीर",
+        "सोमवार",
+        "সোমবার",
+        "திங்கட்கிழமை",
+        "திங்கள்",
+        "ಸೋಮವಾರ",
+        "തിങ്കളാഴ്ച",
+        "തിങ്കൾ",
+        "തിങ്കൾ രാത്രി",
+        "周一",
+        "星期一"
       ]
     },
     {
@@ -4005,13 +5786,107 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ السَّبْتِ",
       "keywords": [
+        "1st hizb",
+        "al sabt",
+        "as sabt",
+        "cmt",
+        "cumartesi",
+        "cumartesi gunu",
         "dalael",
         "dalail",
+        "dalailkhairath saturday",
         "dalailul",
+        "dalailul kairath saturday",
+        "dalailul khairat saturday",
+        "dalailul khairath - saturday",
+        "dalailul khairath saturdai",
+        "dalailul khairath saturday",
+        "dalailulkhairathsaturday",
+        "dalaylul khayrath saturday",
+        "dies saturni",
+        "first hizb",
+        "hari sabtu",
+        "hizb 1",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "saani",
+        "sabado",
+        "sabbatum",
+        "sabt",
+        "sabth",
+        "sabtu",
+        "samedi",
+        "sani",
+        "sanibar",
+        "sanichar",
+        "sanikizhamai",
+        "sanikkizhamai",
+        "sanivara",
+        "sanivaram",
+        "saniyazcha",
+        "saniyazhcha",
+        "sannee",
+        "sat",
+        "satur",
+        "saturday",
+        "sebt",
+        "shaani",
+        "shamba",
+        "shambih",
+        "shanbe",
+        "shanbeh",
+        "shanee",
+        "shani",
+        "shani azhcha",
+        "shani divasam",
+        "shanibar",
+        "shanichar",
+        "shanikizhamai",
+        "shanivaar",
+        "shanivar",
+        "shanivara",
+        "shanivaram",
+        "shaniwar",
+        "shaniwara",
+        "shaniy",
+        "shaniyaazhcha",
+        "shaniyazcha",
+        "shaniyazhcha",
+        "sheni",
+        "sheni divasam",
+        "sheniy",
+        "sheniyazcha",
+        "sheniyazhcha",
+        "shoni",
+        "shonibaar",
+        "shonibar",
+        "sábado",
+        "xingqiliu",
+        "yaum al sabt",
+        "yawm al sabt",
+        "zhouliu",
+        "الحزب الأول",
+        "الحزب الاول",
+        "السبت",
+        "دلائل الخيرات - يوم السبت",
+        "شنبه",
+        "يوم السبت",
+        "शनि",
+        "शनिवार",
+        "सनीचर",
+        "শনি",
+        "শনিবার",
+        "சனி",
+        "சனிக்கிழமை",
+        "ಶನಿ",
+        "ಶನಿವಾರ",
+        "ശനി",
+        "ശനി ദിവസം",
+        "ശനിയാഴ്ച",
+        "周六",
+        "星期六"
       ]
     },
     {
@@ -4025,13 +5900,102 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْأَحَدِ",
       "keywords": [
+        "2nd hizb",
+        "aayithu",
+        "ahad",
+        "al ahad",
+        "al-ahad",
+        "banuvara",
+        "bhanuvar",
+        "bhanuvara",
+        "bhanuwara",
         "dalael",
         "dalail",
+        "dalailkhairath sunday",
         "dalailul",
+        "dalailul kairath sunday",
+        "dalailul khairat sunday",
+        "dalailul khairath - sunday",
+        "dalailul khairath sundai",
+        "dalailul khairath sunday",
+        "dalailulkhairathsunday",
+        "dalaylul khayrath sunday",
+        "day 2",
+        "dies solis",
+        "dimanche",
+        "domingo",
+        "dominica",
+        "etvaar",
+        "etwar",
+        "gnayar",
+        "gnayiru",
+        "gnayirukizhamai",
+        "hari ahad",
+        "hari minggu",
+        "itbaar",
+        "itvaar",
+        "itwar",
+        "jayar",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "minggu",
+        "nayar",
+        "nayiru",
+        "nayirukizhamai",
+        "njaayar",
+        "njaayarazhcha",
+        "njair",
+        "njayar",
+        "njayarazcha",
+        "njayarazhcha",
+        "njayir",
+        "nyayar",
+        "nyayarazhcha",
+        "nyayiru",
+        "pazar",
+        "pazar gunu",
+        "ravivar",
+        "raviwar",
+        "rawbibar",
+        "robbar",
+        "robibar",
+        "robivaar",
+        "second hizb",
+        "sun",
+        "sunday",
+        "xingqiri",
+        "yaum al ahad",
+        "yaumul ahad",
+        "yawm al ahad",
+        "yawmul ahad",
+        "yek shanbe",
+        "yekshanbe",
+        "yekshanbeh",
+        "zhouri",
+        "الأحد",
+        "الاحد",
+        "الحزب الثاني",
+        "دلائل الخيرات - يوم الأحد",
+        "يوم الأحد",
+        "يوم الاحد",
+        "یکشنبه",
+        "یک‌شنبه",
+        "इतवार",
+        "एतवार",
+        "रविवार",
+        "রবিবার",
+        "রোববার",
+        "ஞாயிறு",
+        "ஞாயிற்றுக்கிழமை",
+        "ಭಾನುವಾರ",
+        "ഞായറാഴ്ച",
+        "ഞായർ",
+        "ഞായർ ദിനം",
+        "周日",
+        "星期天",
+        "星期日"
       ]
     },
     {
@@ -4045,13 +6009,101 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْخَمِيسِ",
       "keywords": [
+        "6th hizb",
+        "al khamis",
+        "bishudbar",
+        "brihaspatibar",
+        "brihaspativar",
+        "brihospotibar",
         "dalael",
         "dalail",
+        "dalailkhairath thursday",
         "dalailul",
+        "dalailul kairath thursday",
+        "dalailul khairat tursday",
+        "dalailul khairath - thursday",
+        "dalailul khairath thursdai",
+        "dalailul khairath thursday",
+        "dalailulkhairaththursday",
+        "dalaylul khayrath thursday",
+        "dies iovis",
+        "feria quinta",
+        "guruvar",
+        "guruvara",
+        "guruwar",
+        "guruwara",
+        "hari kamis",
+        "hari khamis",
+        "hizb 6",
+        "jeudi",
+        "jueves",
+        "jumeirat",
+        "jumeraat",
+        "jumerat",
+        "jumme raat",
+        "kamis",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khamees",
+        "khamis",
+        "khayrat",
+        "lailatul jumua",
+        "laylatul jumua",
+        "malam jumaat",
+        "malam jumat",
+        "panj shanbe",
+        "panjshanbe",
+        "panjshanbeh",
+        "persembe",
+        "persembe gunu",
+        "perşembe",
+        "shab e jomeh",
+        "sixth hizb",
+        "thu",
+        "thur",
+        "thurs",
+        "thursday",
+        "veervar",
+        "veyazham",
+        "viyalakizhamai",
+        "viyalan",
+        "viyazhakizhamai",
+        "viyazham",
+        "viyazhan",
+        "vyalam",
+        "vyalazcha",
+        "vyalazhcha",
+        "vyazam",
+        "vyazh",
+        "vyazha",
+        "vyazhacha",
+        "vyazham",
+        "vyazhamazhcha",
+        "vyazhan",
+        "vyazhazcha",
+        "vyazhazhcha",
+        "xingqisi",
+        "yawm al khamis",
+        "zhousi",
+        "الحزب السادس",
+        "الخميس",
+        "دلائل الخيرات - يوم الخميس",
+        "يوم الخميس",
+        "پنج شنبه",
+        "پنجشنبه",
+        "پنج‌شنبه",
+        "गुरुवार",
+        "जुमेरात",
+        "बृहस्पतिवार",
+        "বৃহস্পতিবার",
+        "வியாழக்கிழமை",
+        "வியாழன்",
+        "ಗುರುವಾರ",
+        "വ്യാഴം",
+        "വ്യാഴാഴ്ച",
+        "周四",
+        "星期四"
       ]
     },
     {
@@ -4065,13 +6117,87 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الثُّلَاثَاءِ",
       "keywords": [
+        "4th hizb",
+        "chevvaai",
+        "chevvai",
+        "chevvaikizhamai",
+        "chova",
+        "chovaa",
+        "chovazhcha",
+        "chovva",
+        "chovvayaazhcha",
+        "chovvayazhcha",
+        "chovvazcha",
+        "chovvazhcha",
         "dalael",
         "dalail",
+        "dalailkhairath tuesday",
         "dalailul",
+        "dalailul kairath tuesday",
+        "dalailul khairat tuesday",
+        "dalailul khairath - tuesday",
+        "dalailul khairath tuesdai",
+        "dalailul khairath tuesday",
+        "dalailulkhairathtuesday",
+        "dalaylul khayrath tuesday",
+        "dies martis",
+        "feria tertia",
+        "fourth hizb",
+        "hari selasa",
+        "hizb 4",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "mangal",
+        "mangalavar",
+        "mangalavara",
+        "mangalawara",
+        "mangalvaar",
+        "mangalvar",
+        "mangalwar",
+        "mangolbar",
+        "mardi",
+        "martes",
+        "mongolbaar",
+        "mongolbar",
+        "salasa",
+        "sali",
+        "sali gunu",
+        "sallasa",
+        "salı",
+        "se shanbe",
+        "selasa",
+        "seshanbe",
+        "seshanbeh",
+        "sevvai",
+        "sevvaikizhamai",
+        "talata",
+        "thalatha",
+        "thulatha",
+        "thulathaa",
+        "tue",
+        "tues",
+        "tuesday",
+        "xingqier",
+        "yawm al thulatha",
+        "zhouer",
+        "الثلاثاء",
+        "الحزب الرابع",
+        "دلائل الخيرات - يوم الثلاثاء",
+        "سه شنبه",
+        "سه‌شنبه",
+        "يوم الثلاثاء",
+        "मंगल",
+        "मंगलवार",
+        "মঙ্গলবার",
+        "செவ்வாய்",
+        "செவ்வாய்க்கிழமை",
+        "ಮಂಗಳವಾರ",
+        "ചൊവ്വ",
+        "ചൊവ്വാഴ്ച",
+        "周二",
+        "星期二"
       ]
     },
     {
@@ -4085,13 +6211,87 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْأَرْبِعَاءِ",
       "keywords": [
+        "5th hizb",
+        "al arbia",
+        "arba",
+        "arbaa",
+        "arbia",
+        "arbiaa",
+        "bhudhan",
+        "boodhan",
+        "budan",
+        "budbar",
+        "budh",
+        "budhan",
+        "budhanazcha",
+        "budhanazhcha",
+        "budhankizhamai",
+        "budhavar",
+        "budhavara",
+        "budhawara",
+        "budhayaazhcha",
+        "budhazhcha",
+        "budhbaar",
+        "budhbar",
+        "budhvaar",
+        "budhvar",
+        "budhwar",
+        "carsamba",
+        "carsamba gunu",
+        "chaharshanbe",
+        "chaharshanbeh",
+        "charshanbe",
         "dalael",
         "dalail",
+        "dalailkhairath wednesday",
         "dalailul",
+        "dalailul kairath wednesday",
+        "dalailul khairat wednesday",
+        "dalailul khairath - wednesday",
+        "dalailul khairath vednesday",
+        "dalailul khairath wednesdai",
+        "dalailul khairath wednesday",
+        "dalailulkhairathwednesday",
+        "dalaylul khayrath wednesday",
+        "dies mercurii",
+        "feria quarta",
+        "fifth hizb",
+        "hari rabu",
+        "hizb 5",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "mercredi",
+        "miercoles",
+        "miércoles",
+        "puthan",
+        "puthankizhamai",
+        "rabu",
+        "wed",
+        "wednesday",
+        "xingqisan",
+        "yawm al arbia",
+        "zhousan",
+        "çarşamba",
+        "الأربعاء",
+        "الاربعاء",
+        "الحزب الخامس",
+        "دلائل الخيرات - يوم الأربعاء",
+        "يوم الأربعاء",
+        "يوم الاربعاء",
+        "چهار شنبه",
+        "چهارشنبه",
+        "बुध",
+        "बुधवार",
+        "বুধবার",
+        "புதன்",
+        "புதன்கிழமை",
+        "ಬುಧವಾರ",
+        "ബുധനാഴ്ച",
+        "ബുധൻ",
+        "周三",
+        "星期三"
       ]
     },
     {
@@ -4109,10 +6309,18 @@ window.SUNNAH_CATALOG = {
         "dooa",
         "dua",
         "duaa",
+        "first dua : dalalilul khairath",
+        "first dua dalalilkhairath",
+        "first dua dalalilul kairath",
+        "first dua dalalilul khairat",
+        "first dua dalalilul khairath",
+        "first dua dalalilul khayrath",
+        "firstduadalalilulkhairath",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "دعاء بداية دلائل الخيرات"
       ]
     },
     {
@@ -4126,13 +6334,94 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "يَوْمُ الْجُمُعَةِ : دَلَائِلُ الْخَيْرَاتِ",
       "keywords": [
+        "7th hizb",
+        "adineh",
+        "al jumua",
+        "cuma",
+        "cuma gunu",
         "dalael",
         "dalail",
         "dalailul",
+        "dies veneris",
+        "feria sexta",
+        "fri",
+        "fridai dalailul khairath",
+        "friday",
+        "friday : dalailul khairath",
+        "friday dalailkhairath",
+        "friday dalailul kairath",
+        "friday dalailul khairat",
+        "friday dalailul khairath",
+        "friday dalaylul khayrath",
+        "fridaydalailulkhairath",
+        "hari jumaat",
+        "hari jumat",
+        "hizb 7",
+        "jome",
+        "jomeh",
+        "jooma",
+        "juma",
+        "jumaat",
+        "jumabar",
+        "jumah",
+        "jumat",
+        "jumma",
+        "jummah",
+        "jumua",
+        "jumuah",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "mubarek cuma",
+        "seventh hizb",
+        "shukravaar",
+        "shukravar",
+        "shukravara",
+        "shukrawara",
+        "shukrobaar",
+        "shukrobar",
+        "shukrwar",
+        "velli",
+        "velli raav",
+        "velliazhcha",
+        "vellikizhamai",
+        "vellikkizhamai",
+        "velliya",
+        "velliyaazhcha",
+        "velliyazcha",
+        "velliyazhcha",
+        "velliyazhcha raav",
+        "velly",
+        "vendredi",
+        "viernes",
+        "xingqiwu",
+        "yawm al jumua",
+        "zhouwu",
+        "zhuma",
+        "آدینه",
+        "الجمعة",
+        "الحزب السابع",
+        "جمعه",
+        "ليلة الجمعة",
+        "يوم الجمعة",
+        "يوم الجمعة : دلائل الخيرات",
+        "जुमा",
+        "जुम्मा",
+        "शुक्रवार",
+        "জুমআ",
+        "জুমা",
+        "শুক্রবার",
+        "வெள்ளி",
+        "வெள்ளிக்கிழமை",
+        "ಶುಕ್ರವಾರ",
+        "ജുമുഅ",
+        "വെള്ളി",
+        "വെള്ളിയാഴ്ച",
+        "വെള്ളിയാഴ്ച രാവ്",
+        "主麻",
+        "周五",
+        "星期五"
       ]
     },
     {
@@ -4146,15 +6435,92 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "صَلَاةُ الْجُمُعَةِ",
       "keywords": [
+        "7th hizb",
+        "adineh",
+        "al jumua",
+        "cuma",
+        "cuma gunu",
+        "dies veneris",
+        "feria sexta",
+        "fri",
+        "fridai jumu ah",
+        "friday",
+        "friday jumu ah",
+        "friday jumu'ah",
+        "fridayjumuah",
+        "hari jumaat",
+        "hari jumat",
+        "hizb 7",
+        "jome",
+        "jomeh",
+        "jooma",
+        "juma",
+        "jumaat",
+        "jumabar",
+        "jumah",
+        "jumat",
+        "jumma",
+        "jummah",
+        "jumua",
+        "jumuah",
+        "mubarek cuma",
         "salat",
         "salath",
         "salavath",
         "salawat",
+        "seventh hizb",
+        "shukravaar",
+        "shukravar",
+        "shukravara",
+        "shukrawara",
+        "shukrobaar",
+        "shukrobar",
+        "shukrwar",
         "solath",
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "velli",
+        "velli raav",
+        "velliazhcha",
+        "vellikizhamai",
+        "vellikkizhamai",
+        "velliya",
+        "velliyaazhcha",
+        "velliyazcha",
+        "velliyazhcha",
+        "velliyazhcha raav",
+        "velly",
+        "vendredi",
+        "viernes",
+        "xingqiwu",
+        "yawm al jumua",
+        "zhouwu",
+        "zhuma",
+        "آدینه",
+        "الجمعة",
+        "الحزب السابع",
+        "جمعه",
+        "صلاة الجمعة",
+        "ليلة الجمعة",
+        "يوم الجمعة",
+        "जुमा",
+        "जुम्मा",
+        "शुक्रवार",
+        "জুমআ",
+        "জুমা",
+        "শুক্রবার",
+        "வெள்ளி",
+        "வெள்ளிக்கிழமை",
+        "ಶುಕ್ರವಾರ",
+        "ജുമുഅ",
+        "വെള്ളി",
+        "വെള്ളിയാഴ്ച",
+        "വെള്ളിയാഴ്ച രാവ്",
+        "主麻",
+        "周五",
+        "星期五"
       ]
     },
     {
@@ -4162,20 +6528,93 @@ window.SUNNAH_CATALOG = {
       "title_en": "Eve of Jumu'ah Masjid Salawat",
       "title_ml": "വെള്ളിയാഴ്ച രാവ് പള്ളിയിലെ സ്വലാത്ത്",
       "keywords": [
+        "7th hizb",
+        "adineh",
+        "al jumua",
+        "cuma",
+        "cuma gunu",
+        "dies veneris",
+        "eve of jumu ah masjid salavat",
+        "eve of jumu ah masjid salawat",
+        "eve of jumu'ah masjid salawat",
+        "eveofjumuahmasjidsalawat",
+        "ewe of jumu ah masjid salawat",
+        "feria sexta",
+        "fri",
+        "friday",
+        "hari jumaat",
+        "hari jumat",
+        "hizb 7",
+        "jome",
+        "jomeh",
+        "jooma",
         "juma",
+        "jumaat",
+        "jumabar",
         "jumah",
+        "jumat",
+        "jumma",
+        "jummah",
         "jumua",
+        "jumuah",
+        "mubarek cuma",
         "salat",
         "salath",
         "salavath",
         "salawat",
+        "seventh hizb",
+        "shukravaar",
+        "shukravar",
+        "shukravara",
+        "shukrawara",
+        "shukrobaar",
+        "shukrobar",
+        "shukrwar",
         "solath",
         "solawat",
         "swalaat",
         "swalat",
         "swalath",
+        "velli",
+        "velli raav",
+        "velliazhcha",
+        "vellikizhamai",
+        "vellikkizhamai",
+        "velliya",
+        "velliyaazhcha",
         "velliyazcha",
-        "velliyazhcha"
+        "velliyazhcha",
+        "velliyazhcha raav",
+        "velly",
+        "vendredi",
+        "viernes",
+        "xingqiwu",
+        "yawm al jumua",
+        "zhouwu",
+        "zhuma",
+        "آدینه",
+        "الجمعة",
+        "الحزب السابع",
+        "جمعه",
+        "صلاة ليلة الجمعة في المسجد",
+        "ليلة الجمعة",
+        "يوم الجمعة",
+        "जुमा",
+        "जुम्मा",
+        "शुक्रवार",
+        "জুমআ",
+        "জুমা",
+        "শুক্রবার",
+        "வெள்ளி",
+        "வெள்ளிக்கிழமை",
+        "ಶುಕ್ರವಾರ",
+        "ജുമുഅ",
+        "വെള്ളി",
+        "വെള്ളിയാഴ്ച",
+        "വെള്ളിയാഴ്ച രാവ്",
+        "主麻",
+        "周五",
+        "星期五"
       ],
       "category": "swalath",
       "type": "text",
@@ -4195,6 +6634,11 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "الصَّلَاةُ الإِبْرَاهِيمِيَّةُ",
       "keywords": [
+        "ibrahimiyyah salath",
+        "ibrahimiyyah svalath",
+        "ibrahimiyyah swalat",
+        "ibrahimiyyah swalath",
+        "ibrahimiyyahswalath",
         "salat",
         "salath",
         "salavath",
@@ -4203,7 +6647,8 @@ window.SUNNAH_CATALOG = {
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "الصلاة الإبراهيمية"
       ]
     },
     {
@@ -4217,6 +6662,13 @@ window.SUNNAH_CATALOG = {
       "source": "sunni_manzil",
       "title_ar": "صَلَاةُ الْكِبْرِيتِ الْأَحْمَرِ",
       "keywords": [
+        "kibreethahmar swalath",
+        "kibreethul ahmar salath",
+        "kibreethul ahmar svalath",
+        "kibreethul ahmar swalath",
+        "kibreethulahmarswalath",
+        "kibreetul ahmar swalat",
+        "kibrithul ahmar swalath",
         "salat",
         "salath",
         "salavath",
@@ -4225,7 +6677,8 @@ window.SUNNAH_CATALOG = {
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "صلاة الكبريت الأحمر"
       ]
     },
     {
@@ -4246,7 +6699,15 @@ window.SUNNAH_CATALOG = {
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "last dua : dalalilul khairath",
+        "last dua dalalilkhairath",
+        "last dua dalalilul kairath",
+        "last dua dalalilul khairat",
+        "last dua dalalilul khairath",
+        "last dua dalalilul khayrath",
+        "lastduadalalilulkhairath",
+        "دعاء ختام دلائل الخيرات"
       ]
     },
     {
@@ -4260,13 +6721,92 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "يَوْمُ الْإِثْنَيْنِ : دَلَائِلُ الْخَيْرَاتِ",
       "keywords": [
+        "3rd hizb",
+        "al ithnayn",
         "dalael",
         "dalail",
         "dalailul",
+        "dies lunae",
+        "do shanbe",
+        "doshanbe",
+        "doshanbeh",
+        "feria secunda",
+        "hari isnin",
+        "hari senin",
+        "hizb 3",
+        "isnain",
+        "isnayen",
+        "isnin",
+        "ithnain",
+        "ithnayn",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "lundi",
+        "lunes",
+        "mon",
+        "mondai dalailul khairath",
+        "monday",
+        "monday : dalailul khairath",
+        "monday dalailkhairath",
+        "monday dalailul kairath",
+        "monday dalailul khairat",
+        "monday dalailul khairath",
+        "monday dalaylul khayrath",
+        "mondaydalailulkhairath",
+        "pazartesi",
+        "pazartesi gunu",
+        "peer",
+        "peer ka din",
+        "pir",
+        "senin",
+        "shombaer",
+        "shombar",
+        "somavar",
+        "somavara",
+        "somawara",
+        "sombar",
+        "somvaar",
+        "somvar",
+        "somwar",
+        "thenkal",
+        "thingal",
+        "thingalazhcha",
+        "thingatkizhamai",
+        "thinkal",
+        "thinkalazcha",
+        "thinkalazhcha",
+        "thinkalkizhamai",
+        "thinkall",
+        "thinkazhcha",
+        "third hizb",
+        "tingal",
+        "tingalazhcha",
+        "xingqiyi",
+        "yaumul ithnayn",
+        "yawm al ithnayn",
+        "yawmul ithnain",
+        "zhouyi",
+        "الإثنين",
+        "الاثنين",
+        "الاثنین",
+        "الحزب الثالث",
+        "دوشنبه",
+        "يوم الإثنين",
+        "يوم الإثنين : دلائل الخيرات",
+        "يوم الاثنين",
+        "पीर",
+        "सोमवार",
+        "সোমবার",
+        "திங்கட்கிழமை",
+        "திங்கள்",
+        "ಸೋಮವಾರ",
+        "തിങ്കളാഴ്ച",
+        "തിങ്കൾ",
+        "തിങ്കൾ രാത്രി",
+        "周一",
+        "星期一"
       ]
     },
     {
@@ -4282,7 +6822,8 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "munajaath",
         "munajat",
-        "munajath"
+        "munajath",
+        "المناجاة"
       ]
     },
     {
@@ -4296,6 +6837,11 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "الصَّلَاةُ النَّارِيَّةُ",
       "keywords": [
+        "nariyat swalat",
+        "nariyath salath",
+        "nariyath svalath",
+        "nariyath swalath",
+        "nariyathswalath",
         "salat",
         "salath",
         "salavath",
@@ -4304,7 +6850,8 @@ window.SUNNAH_CATALOG = {
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "الصلاة النارية"
       ]
     },
     {
@@ -4318,13 +6865,107 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "يَوْمُ السَّبْتِ : دَلَائِلُ الْخَيْرَاتِ",
       "keywords": [
+        "1st hizb",
+        "al sabt",
+        "as sabt",
+        "cmt",
+        "cumartesi",
+        "cumartesi gunu",
         "dalael",
         "dalail",
         "dalailul",
+        "dies saturni",
+        "first hizb",
+        "hari sabtu",
+        "hizb 1",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "saani",
+        "sabado",
+        "sabbatum",
+        "sabt",
+        "sabth",
+        "sabtu",
+        "samedi",
+        "sani",
+        "sanibar",
+        "sanichar",
+        "sanikizhamai",
+        "sanikkizhamai",
+        "sanivara",
+        "sanivaram",
+        "saniyazcha",
+        "saniyazhcha",
+        "sannee",
+        "sat",
+        "satur",
+        "saturdai dalailul khairath",
+        "saturday",
+        "saturday : dalailul khairath",
+        "saturday dalailkhairath",
+        "saturday dalailul kairath",
+        "saturday dalailul khairat",
+        "saturday dalailul khairath",
+        "saturday dalaylul khayrath",
+        "saturdaydalailulkhairath",
+        "sebt",
+        "shaani",
+        "shamba",
+        "shambih",
+        "shanbe",
+        "shanbeh",
+        "shanee",
+        "shani",
+        "shani azhcha",
+        "shani divasam",
+        "shanibar",
+        "shanichar",
+        "shanikizhamai",
+        "shanivaar",
+        "shanivar",
+        "shanivara",
+        "shanivaram",
+        "shaniwar",
+        "shaniwara",
+        "shaniy",
+        "shaniyaazhcha",
+        "shaniyazcha",
+        "shaniyazhcha",
+        "sheni",
+        "sheni divasam",
+        "sheniy",
+        "sheniyazcha",
+        "sheniyazhcha",
+        "shoni",
+        "shonibaar",
+        "shonibar",
+        "sábado",
+        "xingqiliu",
+        "yaum al sabt",
+        "yawm al sabt",
+        "zhouliu",
+        "الحزب الأول",
+        "الحزب الاول",
+        "السبت",
+        "شنبه",
+        "يوم السبت",
+        "يوم السبت : دلائل الخيرات",
+        "शनि",
+        "शनिवार",
+        "सनीचर",
+        "শনি",
+        "শনিবার",
+        "சனி",
+        "சனிக்கிழமை",
+        "ಶನಿ",
+        "ಶನಿವಾರ",
+        "ശനി",
+        "ശനി ദിവസം",
+        "ശനിയാഴ്ച",
+        "周六",
+        "星期六"
       ]
     },
     {
@@ -4338,13 +6979,102 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "يَوْمُ الْأَحَدِ : دَلَائِلُ الْخَيْرَاتِ",
       "keywords": [
+        "2nd hizb",
+        "aayithu",
+        "ahad",
+        "al ahad",
+        "al-ahad",
+        "banuvara",
+        "bhanuvar",
+        "bhanuvara",
+        "bhanuwara",
         "dalael",
         "dalail",
         "dalailul",
+        "day 2",
+        "dies solis",
+        "dimanche",
+        "domingo",
+        "dominica",
+        "etvaar",
+        "etwar",
+        "gnayar",
+        "gnayiru",
+        "gnayirukizhamai",
+        "hari ahad",
+        "hari minggu",
+        "itbaar",
+        "itvaar",
+        "itwar",
+        "jayar",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "minggu",
+        "nayar",
+        "nayiru",
+        "nayirukizhamai",
+        "njaayar",
+        "njaayarazhcha",
+        "njair",
+        "njayar",
+        "njayarazcha",
+        "njayarazhcha",
+        "njayir",
+        "nyayar",
+        "nyayarazhcha",
+        "nyayiru",
+        "pazar",
+        "pazar gunu",
+        "ravivar",
+        "raviwar",
+        "rawbibar",
+        "robbar",
+        "robibar",
+        "robivaar",
+        "second hizb",
+        "sun",
+        "sundai dalailul khairath",
+        "sunday",
+        "sunday : dalailul khairath",
+        "sunday dalailkhairath",
+        "sunday dalailul kairath",
+        "sunday dalailul khairat",
+        "sunday dalailul khairath",
+        "sunday dalaylul khayrath",
+        "sundaydalailulkhairath",
+        "xingqiri",
+        "yaum al ahad",
+        "yaumul ahad",
+        "yawm al ahad",
+        "yawmul ahad",
+        "yek shanbe",
+        "yekshanbe",
+        "yekshanbeh",
+        "zhouri",
+        "الأحد",
+        "الاحد",
+        "الحزب الثاني",
+        "يوم الأحد",
+        "يوم الأحد : دلائل الخيرات",
+        "يوم الاحد",
+        "یکشنبه",
+        "یک‌شنبه",
+        "इतवार",
+        "एतवार",
+        "रविवार",
+        "রবিবার",
+        "রোববার",
+        "ஞாயிறு",
+        "ஞாயிற்றுக்கிழமை",
+        "ಭಾನುವಾರ",
+        "ഞായറാഴ്ച",
+        "ഞായർ",
+        "ഞായർ ദിനം",
+        "周日",
+        "星期天",
+        "星期日"
       ]
     },
     {
@@ -4360,13 +7090,20 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salath & salam with asmaul husna",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalath & salam vith asmaul husna",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalat & salam wit asmaul husna",
+        "swalath",
+        "swalath & salam with asmahusna",
+        "swalath & salam with asmaul husna",
+        "swalath&salamwithasmaulhusna",
+        "الصلاة والسلام بالأسماء الحسنى"
       ]
     },
     {
@@ -4386,13 +7123,20 @@ window.SUNNAH_CATALOG = {
         "beth",
         "salat",
         "salath",
+        "salath baith",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalath baith",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalat bait",
+        "swalath",
+        "swalath baith",
+        "swalath bayth",
+        "swalathbaith",
+        "قصيدة الصلاة"
       ]
     },
     {
@@ -4408,13 +7152,19 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salath gasnawiyya",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalath gasnaviyya",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalat gasnawiyya",
+        "swalath",
+        "swalath gasnawiyya",
+        "swalathgasnawiyya",
+        "الصلاة الغزنوية"
       ]
     },
     {
@@ -4430,13 +7180,21 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathu hudhoor",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathu hudhoor",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathu hudhoor",
+        "swalathu hudhur",
+        "swalathu hudoor",
+        "swalathuhudhoor",
+        "swalatu hudhoor",
+        "صلاة الحضور"
       ]
     },
     {
@@ -4452,13 +7210,19 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathu thwibb",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathu thvibb",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathu thwibb",
+        "swalathuthwibb",
+        "swalatu twibb",
+        "صلاة الطب"
       ]
     },
     {
@@ -4474,13 +7238,22 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathul a zam",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathul a zam",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalatha zam",
+        "swalathul a sam",
+        "swalathul a zam",
+        "swalathul a'zam",
+        "swalathulazam",
+        "swalatul a zam",
+        "الصلاة الأعظم"
       ]
     },
     {
@@ -4496,13 +7269,20 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathul faraj",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathul faraj",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathfaraj",
+        "swalathul faraj",
+        "swalathulfaraj",
+        "swalatul faraj",
+        "صلاة الفرج"
       ]
     },
     {
@@ -4518,13 +7298,20 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathul fatih",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathul fatih",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathfatih",
+        "swalathul fatih",
+        "swalathulfatih",
+        "swalatul fatih",
+        "صلاة الفاتح"
       ]
     },
     {
@@ -4540,13 +7327,20 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathul kubra",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathul kubra",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathkubra",
+        "swalathul kubra",
+        "swalathulkubra",
+        "swalatul kubra",
+        "الصلاة الكبرى"
       ]
     },
     {
@@ -4562,13 +7356,20 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathul munjiyah",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathul munjiyah",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathmunjiyah",
+        "swalathul munjiyah",
+        "swalathulmunjiyah",
+        "swalatul munjiyah",
+        "صلاة المنجية"
       ]
     },
     {
@@ -4584,13 +7385,19 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathun nariyah",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathun nariyah",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathun nariyah",
+        "swalathunnariyah",
+        "swalatun nariyah",
+        "الصلاة النارية"
       ]
     },
     {
@@ -4606,13 +7413,20 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathun nooraniyya",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathun nooraniyya",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathun nooraniyya",
+        "swalathun nuraniyya",
+        "swalathunnooraniyya",
+        "swalatun nooraniyya",
+        "الصلاة النورانية"
       ]
     },
     {
@@ -4628,13 +7442,19 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathuth taj",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathuth taj",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathuth taj",
+        "swalathuthtaj",
+        "swalatut taj",
+        "صلاة التاج"
       ]
     },
     {
@@ -4650,13 +7470,19 @@ window.SUNNAH_CATALOG = {
       "keywords": [
         "salat",
         "salath",
+        "salathuth thwibb",
         "salavath",
         "salawat",
         "solath",
         "solawat",
+        "svalathuth thvibb",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "swalathuth thwibb",
+        "swalathuththwibb",
+        "swalatut twibb",
+        "صلاة الطب"
       ]
     },
     {
@@ -4668,7 +7494,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swalla_alika.txt",
       "data": "books/swalla_alika.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَّى اللَّهُ عَلَيْكَ"
+      "title_ar": "صَلَّى اللَّهُ عَلَيْكَ",
+      "keywords": [
+        "salla alaikallah",
+        "svalla alaikallah",
+        "swalla alaikallah",
+        "swalla alaykallah",
+        "swallaalaikallah",
+        "صلى الله عليك"
+      ]
     },
     {
       "id": "aurad_pdf_86",
@@ -4689,7 +7523,13 @@ window.SUNNAH_CATALOG = {
         "solawat",
         "swalaat",
         "swalat",
-        "swalath"
+        "swalath",
+        "taju swalat",
+        "thaju salath",
+        "thaju svalath",
+        "thaju swalath",
+        "thajuswalath",
+        "تاج الصلوات"
       ]
     },
     {
@@ -4703,13 +7543,101 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "يَوْمُ الْخَمِيسِ : دَلَائِلُ الْخَيْرَاتِ",
       "keywords": [
+        "6th hizb",
+        "al khamis",
+        "bishudbar",
+        "brihaspatibar",
+        "brihaspativar",
+        "brihospotibar",
         "dalael",
         "dalail",
         "dalailul",
+        "dies iovis",
+        "feria quinta",
+        "guruvar",
+        "guruvara",
+        "guruwar",
+        "guruwara",
+        "hari kamis",
+        "hari khamis",
+        "hizb 6",
+        "jeudi",
+        "jueves",
+        "jumeirat",
+        "jumeraat",
+        "jumerat",
+        "jumme raat",
+        "kamis",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khamees",
+        "khamis",
+        "khayrat",
+        "lailatul jumua",
+        "laylatul jumua",
+        "malam jumaat",
+        "malam jumat",
+        "panj shanbe",
+        "panjshanbe",
+        "panjshanbeh",
+        "persembe",
+        "persembe gunu",
+        "perşembe",
+        "shab e jomeh",
+        "sixth hizb",
+        "thu",
+        "thur",
+        "thurs",
+        "thursdai dalailul khairath",
+        "thursday",
+        "thursday : dalailul khairath",
+        "thursday dalailkhairath",
+        "thursday dalailul kairath",
+        "thursday dalailul khairath",
+        "thursday dalaylul khayrath",
+        "thursdaydalailulkhairath",
+        "tursday dalailul khairat",
+        "veervar",
+        "veyazham",
+        "viyalakizhamai",
+        "viyalan",
+        "viyazhakizhamai",
+        "viyazham",
+        "viyazhan",
+        "vyalam",
+        "vyalazcha",
+        "vyalazhcha",
+        "vyazam",
+        "vyazh",
+        "vyazha",
+        "vyazhacha",
+        "vyazham",
+        "vyazhamazhcha",
+        "vyazhan",
+        "vyazhazcha",
+        "vyazhazhcha",
+        "xingqisi",
+        "yawm al khamis",
+        "zhousi",
+        "الحزب السادس",
+        "الخميس",
+        "يوم الخميس",
+        "يوم الخميس : دلائل الخيرات",
+        "پنج شنبه",
+        "پنجشنبه",
+        "پنج‌شنبه",
+        "गुरुवार",
+        "जुमेरात",
+        "बृहस्पतिवार",
+        "বৃহস্পতিবার",
+        "வியாழக்கிழமை",
+        "வியாழன்",
+        "ಗುರುವಾರ",
+        "വ്യാഴം",
+        "വ്യാഴാഴ്ച",
+        "周四",
+        "星期四"
       ]
     },
     {
@@ -4723,13 +7651,87 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "يَوْمُ الثُّلَاثَاءِ : دَلَائِلُ الْخَيْرَاتِ",
       "keywords": [
+        "4th hizb",
+        "chevvaai",
+        "chevvai",
+        "chevvaikizhamai",
+        "chova",
+        "chovaa",
+        "chovazhcha",
+        "chovva",
+        "chovvayaazhcha",
+        "chovvayazhcha",
+        "chovvazcha",
+        "chovvazhcha",
         "dalael",
         "dalail",
         "dalailul",
+        "dies martis",
+        "feria tertia",
+        "fourth hizb",
+        "hari selasa",
+        "hizb 4",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "mangal",
+        "mangalavar",
+        "mangalavara",
+        "mangalawara",
+        "mangalvaar",
+        "mangalvar",
+        "mangalwar",
+        "mangolbar",
+        "mardi",
+        "martes",
+        "mongolbaar",
+        "mongolbar",
+        "salasa",
+        "sali",
+        "sali gunu",
+        "sallasa",
+        "salı",
+        "se shanbe",
+        "selasa",
+        "seshanbe",
+        "seshanbeh",
+        "sevvai",
+        "sevvaikizhamai",
+        "talata",
+        "thalatha",
+        "thulatha",
+        "thulathaa",
+        "tue",
+        "tues",
+        "tuesdai dalailul khairath",
+        "tuesday",
+        "tuesday : dalailul khairath",
+        "tuesday dalailkhairath",
+        "tuesday dalailul kairath",
+        "tuesday dalailul khairat",
+        "tuesday dalailul khairath",
+        "tuesday dalaylul khayrath",
+        "tuesdaydalailulkhairath",
+        "xingqier",
+        "yawm al thulatha",
+        "zhouer",
+        "الثلاثاء",
+        "الحزب الرابع",
+        "سه شنبه",
+        "سه‌شنبه",
+        "يوم الثلاثاء",
+        "يوم الثلاثاء : دلائل الخيرات",
+        "मंगल",
+        "मंगलवार",
+        "মঙ্গলবার",
+        "செவ்வாய்",
+        "செவ்வாய்க்கிழமை",
+        "ಮಂಗಳವಾರ",
+        "ചൊവ്വ",
+        "ചൊവ്വാഴ്ച",
+        "周二",
+        "星期二"
       ]
     },
     {
@@ -4743,10 +7745,84 @@ window.SUNNAH_CATALOG = {
       "source": "aurad",
       "title_ar": "دَلَائِلُ الْخَيْرَاتِ لِيَوْمِ الْأَرْبِعَاءِ",
       "keywords": [
+        "5th hizb",
+        "al arbia",
+        "arba",
+        "arbaa",
+        "arbia",
+        "arbiaa",
+        "bhudhan",
+        "boodhan",
+        "budan",
+        "budbar",
+        "budh",
+        "budhan",
+        "budhanazcha",
+        "budhanazhcha",
+        "budhankizhamai",
+        "budhavar",
+        "budhavara",
+        "budhawara",
+        "budhayaazhcha",
+        "budhazhcha",
+        "budhbaar",
+        "budhbar",
+        "budhvaar",
+        "budhvar",
+        "budhwar",
+        "carsamba",
+        "carsamba gunu",
+        "chaharshanbe",
+        "chaharshanbeh",
+        "charshanbe",
+        "dies mercurii",
+        "feria quarta",
+        "fifth hizb",
+        "hari rabu",
+        "hizb 5",
         "khairaat",
         "khairat",
         "khairath",
-        "khayrat"
+        "khayrat",
+        "mercredi",
+        "miercoles",
+        "miércoles",
+        "puthan",
+        "puthankizhamai",
+        "rabu",
+        "vednesday dalalilul khairath",
+        "wed",
+        "wednesdai dalalilul khairath",
+        "wednesday",
+        "wednesday : dalalilul khairath",
+        "wednesday dalalilkhairath",
+        "wednesday dalalilul kairath",
+        "wednesday dalalilul khairat",
+        "wednesday dalalilul khairath",
+        "wednesday dalalilul khayrath",
+        "wednesdaydalalilulkhairath",
+        "xingqisan",
+        "yawm al arbia",
+        "zhousan",
+        "çarşamba",
+        "الأربعاء",
+        "الاربعاء",
+        "الحزب الخامس",
+        "دلائل الخيرات ليوم الأربعاء",
+        "يوم الأربعاء",
+        "يوم الاربعاء",
+        "چهار شنبه",
+        "چهارشنبه",
+        "बुध",
+        "बुधवार",
+        "বুধবার",
+        "புதன்",
+        "புதன்கிழமை",
+        "ಬುಧವಾರ",
+        "ബുധനാഴ്ച",
+        "ബുധൻ",
+        "周三",
+        "星期三"
       ]
     },
     {
@@ -4771,9 +7847,13 @@ window.SUNNAH_CATALOG = {
         "morning",
         "tarim",
         "vird",
+        "vird al latif",
         "virdü'l-latîf",
         "wird",
+        "wird al latif",
         "wird al-latif",
+        "wird latif",
+        "wirdallatif",
         "wirdul latif",
         "yemen",
         "zikr",
@@ -4815,7 +7895,13 @@ window.SUNNAH_CATALOG = {
       "data": "books/Salat_al_Mashishiyya.txt",
       "source": "Sunni Awrad (Morocco / Shadhili)",
       "keywords": [
+        "al salah al mashishiyya",
+        "al salat al mashishiyya",
+        "al salat al masisiyya",
+        "al solat al mashishiyya",
+        "al swalath al mashishiyya",
         "al-salat al-mashishiyya",
+        "alsalatalmashishiyya",
         "egypt",
         "masheeshiyya",
         "mashish",
@@ -4824,6 +7910,7 @@ window.SUNNAH_CATALOG = {
         "salat",
         "salat al-machichiyya",
         "salat al-mashishiyya",
+        "salat mashishiyya",
         "salawat",
         "salât-ı meşîşiyye",
         "selawat mashishiyyah",
@@ -4873,15 +7960,21 @@ window.SUNNAH_CATALOG = {
         "hanafi",
         "munjiya",
         "munjiyah",
+        "salah al tunjina",
         "salat",
+        "salat al tunjina",
         "salat al-tunjina",
+        "salat tunjina",
+        "salataltunjina",
         "salawat",
         "salât-ı tüncînâ",
         "selawat munjiyat",
         "shafii",
         "shalawat munjiyat",
+        "solat al tunjina",
         "solath",
         "swalath",
+        "swalath al tunjina",
         "thunjeena",
         "tunjina",
         "turkey",
@@ -4927,15 +8020,21 @@ window.SUNNAH_CATALOG = {
         "fatih",
         "mauritania",
         "morocco",
+        "salah al fatih",
         "salat",
+        "salat al fatih",
         "salat al-fatih",
+        "salat fatih",
+        "salatalfatih",
         "salatul fatih",
         "salawat",
         "salât-ı fâtih",
         "selawat al-fatih",
         "shalawat al-fatih",
+        "solat al fatih",
         "solath",
         "swalath",
+        "swalath al fatih",
         "صلاة الفاتح",
         "صلوات فاتح",
         "सलातुल फ़ातिह",
@@ -4984,6 +8083,7 @@ window.SUNNAH_CATALOG = {
         "kafani",
         "kaseeda",
         "qad kafani",
+        "qadkafani",
         "qaseeda",
         "qasida",
         "yemen",
@@ -5032,16 +8132,22 @@ window.SUNNAH_CATALOG = {
         "busiri",
         "egypt",
         "kaseeda",
+        "kasidat al mudariyya",
         "kaside-i mudariyye",
         "mudaria",
         "mudariyya",
         "mudhariyya",
         "qaseeda",
+        "qaseeda al mudariyya",
+        "qaseedat al mudariyya",
         "qasida",
         "qasida al-mudariyya",
         "qasidah mudariyyah",
         "qasidah mudhariyah",
+        "qasidat al mudariyya",
         "qasidat al-mudariyya",
+        "qasidat mudariyya",
+        "qasidatalmudariyya",
         "salawat",
         "swalath",
         "القصيدة المضرية",
@@ -5082,7 +8188,11 @@ window.SUNNAH_CATALOG = {
       "data": "books/Qasida_Munfarija.txt",
       "source": "Imam Ibn al-Nahwi (North Africa / Turkey)",
       "keywords": [
+        "al kasida al munfarija",
+        "al qaseeda al munfarija",
+        "al qasida al munfarija",
         "al-qasida al-munfarija",
+        "alqasidaalmunfarija",
         "baith",
         "bayth",
         "hanafi",
@@ -5095,6 +8205,7 @@ window.SUNNAH_CATALOG = {
         "qaseeda",
         "qasida",
         "qasida al-munfarija",
+        "qasida munfarija",
         "qasidah munfarijah",
         "relief",
         "turkey",
@@ -5145,9 +8256,13 @@ window.SUNNAH_CATALOG = {
         "haddad",
         "rateeb",
         "ratheeb",
+        "ratheeb al attas",
         "rathib",
         "ratib",
+        "ratib al attas",
         "ratib al-attas",
+        "ratib attas",
+        "ratibalattas",
         "ratibü'l-attâs",
         "tarim",
         "yemen",
@@ -5199,9 +8314,15 @@ window.SUNNAH_CATALOG = {
         "shadhili",
         "shaduli",
         "vazeefa",
+        "vazifa al zaruqiyya",
         "vazife-i zerrûkıyye",
+        "wasifa al saruqiyya",
         "wazifa",
+        "wazifa al zarukiyya",
+        "wazifa al zaruqiyya",
         "wazifa al-zaruqiyya",
+        "wazifa zaruqiyya",
+        "wazifaalzaruqiyya",
         "wazifah zarruqiyah",
         "wazifah zarruqiyyah",
         "zarruq",
@@ -5258,8 +8379,12 @@ window.SUNNAH_CATALOG = {
         "saqaf",
         "tarim",
         "vird",
+        "vird al sakran",
         "wird",
+        "wird al sakran",
         "wird al-sakran",
+        "wird sakran",
+        "wirdalsakran",
         "yemen",
         "zikr",
         "حزب السكران",
@@ -5315,8 +8440,10 @@ window.SUNNAH_CATALOG = {
         "mayyith",
         "tahleel",
         "tahlil",
+        "tahlil & arvah dua",
         "tahlil & arwah dua",
         "tahlil aur arwah dua",
+        "tahlil&arwahdua",
         "tehlîl ve ervâh duası",
         "thursday",
         "velliyazhcha",
@@ -5395,21 +8522,31 @@ window.SUNNAH_CATALOG = {
         "mahallul qiyam",
         "maulid",
         "maulid ad-dibai",
+        "maulid al dayba i",
         "maulid diba'i",
         "maulid dibai",
         "maulood sharif",
+        "mavlid al dayba i",
         "mawlid",
+        "mawlid al daiba i",
+        "mawlid al dayba i",
         "mawlid al daybai",
+        "mawlid al-dayba'i",
         "mawlid al-daybai",
+        "mawlid dayba i",
         "mawlid daybai",
         "mawlid dibayi",
+        "mawlidaldaybai",
         "meelad",
         "mevlid deybaî",
         "mevlid-i deybai",
         "milad",
         "milad un nabi",
         "moulid",
+        "moulid al dayba i",
         "moulood",
+        "moulood al dayba i",
+        "mowlid al dayba i",
         "nabi",
         "rabi al awwal",
         "rabiul awwal",
@@ -5517,6 +8654,8 @@ window.SUNNAH_CATALOG = {
         "simt al durar",
         "simt al durrar",
         "simt al-durar",
+        "simt durar",
+        "simtaldurar",
         "simth",
         "simthud durar",
         "simthuddurar",
@@ -5615,15 +8754,26 @@ window.SUNNAH_CATALOG = {
         "jafar barzanji",
         "kerala",
         "maulid",
+        "maulid al barzanji prose",
         "maulid barzanji",
+        "mavlid al barzanji prose",
         "mawlid",
+        "mawlid al barasanji prose",
+        "mawlid al barsanji prose",
         "mawlid al barzanji",
+        "mawlid al barzanji prose",
         "mawlid al-barzanji",
+        "mawlid al-barzanji (prose)",
+        "mawlid barzanji prose",
+        "mawlidalbarzanjiprose",
         "meelad",
         "mevlid-i berzenci",
         "milad",
         "moulid",
+        "moulid al barzanji prose",
         "moulood",
+        "moulood al barzanji prose",
+        "mowlid al barzanji prose",
         "nasr",
         "nathr",
         "nesir",
@@ -5639,6 +8789,7 @@ window.SUNNAH_CATALOG = {
         "عطر اللهم قبره الكريم",
         "عقد الجوهر",
         "مولد البرزنجي",
+        "مولد البرزنجي (نثر)",
         "مولد برزنجی",
         "نثر",
         "बरजंजी",
@@ -5719,12 +8870,23 @@ window.SUNNAH_CATALOG = {
         "ilahi rawwih",
         "mahallul qiyam",
         "maulid",
+        "maulid al barzanji nazm",
+        "mavlid al barzanji nazm",
         "mawlid",
+        "mawlid al barasanji nazm",
+        "mawlid al barsanji nasm",
+        "mawlid al barzanji nazm",
+        "mawlid al-barzanji (nazm)",
         "mawlid al-barzanji nazm",
+        "mawlid barzanji nazm",
+        "mawlidalbarzanjinazm",
         "mevlid-i berzenci",
         "milad",
         "moulid",
+        "moulid al barzanji nazm",
         "moulood",
+        "moulood al barzanji nazm",
+        "mowlid al barzanji nazm",
         "nadhom",
         "nazam",
         "nazm",
@@ -5740,6 +8902,7 @@ window.SUNNAH_CATALOG = {
         "بدأت باسم الذات",
         "برزنچی نظم",
         "محل القيام",
+        "مولد البرزنجي (نظم)",
         "مولد البرزنجي نظم",
         "نظم البرزنجي",
         "नज़्म",
@@ -5810,15 +8973,24 @@ window.SUNNAH_CATALOG = {
         "kerala",
         "malaysia",
         "maulid",
+        "maulid al azab",
         "maulid al-azab",
         "maulid azab",
+        "mavlid al azab",
         "mawlid",
+        "mawlid al asab",
+        "mawlid al azab",
         "mawlid al-'azab",
         "mawlid al-azab",
+        "mawlid azab",
+        "mawlidalazab",
         "mevlid-i azeb",
         "milad",
         "moulid",
+        "moulid al azab",
         "moulood",
+        "moulood al azab",
+        "mowlid al azab",
         "muhammad al-azab",
         "nazm",
         "rabi al awwal",
@@ -5902,6 +9074,7 @@ window.SUNNAH_CATALOG = {
         "hemziyye",
         "imam busiri",
         "kaifa tarqa",
+        "kasidat al hamziyya",
         "kaside hemziyye",
         "kasîde-i hemziyye",
         "kayfa tarqa",
@@ -5910,10 +9083,17 @@ window.SUNNAH_CATALOG = {
         "morocco",
         "naat",
         "qaseeda",
+        "qaseeda al hamziyya",
         "qaseeda hamziyya",
+        "qaseedat al hamziyya",
         "qaseedatul hamziyya",
         "qasidah al-hamziyyah",
+        "qasidat al hamsiyya",
+        "qasidat al hamziya",
+        "qasidat al hamziyya",
         "qasidat al-hamziyya",
+        "qasidat hamziyya",
+        "qasidatalhamziyya",
         "salawat",
         "samastha",
         "shafii",
@@ -5987,21 +9167,40 @@ window.SUNNAH_CATALOG = {
         "7 hizb",
         "adhkar",
         "ahlussunna",
+        "al hisb al a sam saturday",
+        "al hisb al a zam saturday",
+        "al hizb al a zam saturdai",
+        "al hizb al a zam saturday",
+        "al sabt",
+        "al-hizb al-a'zam - samedi",
+        "al-hizb al-a'zam - saturday",
+        "al-hizb al-a'zam - sábado",
         "al-hizb al-azam",
+        "al-hizb al-azam - dies saturni",
+        "al-hizbul a'zam - sabtu",
+        "al-hizbul a'zham - sabtu",
         "al-hizbul azam",
+        "alhizbalazamsaturday",
         "ali al-qari",
         "ali qari",
+        "as sabt",
         "awrad",
         "azkar",
+        "cmt",
         "cumartesi",
+        "cumartesi gunu",
         "daily dua",
+        "dies saturni",
         "dua",
         "duas",
         "evrad",
+        "first hizb",
         "hanafi",
+        "hari sabtu",
         "hisbul alam",
         "hisbul azam",
         "hizb 1",
+        "hizb a zam saturday",
         "hizb al azam",
         "hizb al-azam",
         "hizb alam",
@@ -6012,54 +9211,119 @@ window.SUNNAH_CATALOG = {
         "hizbul azam dualari",
         "hizbul azham",
         "hizbü'l-a'zam",
+        "hizbü'l-a'zam - cumartesi",
         "imam qari",
         "maturidi",
         "mulla ali al-qari",
         "mulla ali qari",
         "munajat",
         "ottoman",
+        "saani",
+        "sabado",
+        "sabbatum",
+        "sabt",
+        "sabth",
         "sabtu",
         "salawat",
         "samastha",
         "samedi",
+        "sani",
+        "sanibar",
+        "sanichar",
+        "sanikizhamai",
+        "sanikkizhamai",
+        "sanivara",
+        "sanivaram",
+        "saniyazcha",
+        "saniyazhcha",
+        "sannee",
         "sat",
+        "satur",
         "saturday",
+        "sebt",
         "seven hizb",
+        "shaani",
+        "shamba",
+        "shambih",
+        "shanbe",
+        "shanbeh",
+        "shanee",
+        "shani",
+        "shani azhcha",
+        "shani divasam",
+        "shanibar",
+        "shanichar",
+        "shanikizhamai",
+        "shanivaar",
+        "shanivar",
+        "shanivara",
+        "shanivaram",
+        "shaniwar",
+        "shaniwara",
+        "shaniy",
+        "shaniyaazhcha",
+        "shaniyazcha",
+        "shaniyazhcha",
+        "sheni",
+        "sheni divasam",
+        "sheniy",
+        "sheniyazcha",
+        "sheniyazhcha",
+        "shoni",
+        "shonibaar",
+        "shonibar",
         "sunni",
         "sábado",
         "turkey",
         "wird",
+        "xingqiliu",
+        "yaum al sabt",
+        "yawm al sabt",
+        "zhouliu",
         "أدعية",
         "أذكار",
         "أوراد",
         "الحزب الأعظم",
+        "الحزب الأعظم - السبت",
         "الحزب الأول",
+        "الحزب الاول",
         "الحزب الثالث",
         "الحزب الرابع",
         "الحزب السابع",
         "الحزب السادس",
         "السبت",
         "حزب اعظم",
+        "حزب اعظم - شنبه",
         "حزب الأعظم",
         "دعاء اليوم",
         "شنبه",
         "علي القاري",
         "ملا علي القاري",
         "ملا علی قاری",
+        "يوم السبت",
         "अल-हिज़्बुल आज़म",
+        "अल-हिज़्बुल आज़म - शनिवार",
         "दुआ",
         "मुल्ला अली क़ारी",
+        "शनि",
         "शनिवार",
+        "सनीचर",
         "हिज़्बुल आज़म",
         "আল-হিযবুল আ'যম",
+        "আল-হিযবুল আ'যম - শনিবার",
         "দোয়া",
+        "শনি",
         "শনিবার",
         "হিযবুল আজম",
+        "அல்-ஹிஸ்புல் அஃழம் - சனி",
         "சனி",
+        "சனிக்கிழமை",
         "துஆ",
         "ஹிஸ்புல் அஃழம்",
         "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್",
+        "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್ - ಶನಿ",
         "ಶನಿ",
+        "ಶನಿವಾರ",
         "അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
         "ഔറാദ്",
         "ദിക്ർ",
@@ -6067,13 +9331,18 @@ window.SUNNAH_CATALOG = {
         "മുല്ലാ അലി ഖാരി",
         "വിർദ്",
         "ശനി",
+        "ശനി : അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
+        "ശനി ദിവസം",
+        "ശനിയാഴ്ച",
         "ഹിസ്ബുൽ അഅ്ളം",
         "ഹിസ്ബുൽ അഅ്‌ളം",
         "ഹിസ്ബുൽ അളം",
         "ഹിസ്ബ്",
         "周六",
+        "星期六",
         "祈祷",
-        "至大祈祷集"
+        "至大祈祷集",
+        "至大祈祷集 - 周六"
       ]
     },
     {
@@ -6108,20 +9377,40 @@ window.SUNNAH_CATALOG = {
         "7 hizb",
         "adhkar",
         "ahlussunna",
+        "al hisb al a sam monday",
+        "al hisb al a zam monday",
+        "al hizb al a zam mondai",
+        "al hizb al a zam monday",
+        "al ithnayn",
+        "al-hizb al-a'zam - lundi",
+        "al-hizb al-a'zam - lunes",
+        "al-hizb al-a'zam - monday",
         "al-hizb al-azam",
+        "al-hizb al-azam - dies lunae",
+        "al-hizbul a'zam - isnin",
+        "al-hizbul a'zham - senin",
         "al-hizbul azam",
+        "alhizbalazammonday",
         "ali al-qari",
         "ali qari",
         "awrad",
         "azkar",
         "daily dua",
+        "dies lunae",
+        "do shanbe",
+        "doshanbe",
+        "doshanbeh",
         "dua",
         "duas",
         "evrad",
+        "feria secunda",
         "hanafi",
+        "hari isnin",
+        "hari senin",
         "hisbul alam",
         "hisbul azam",
         "hizb 3",
+        "hizb a zam monday",
         "hizb al azam",
         "hizb al-azam",
         "hizb alam",
@@ -6132,8 +9421,13 @@ window.SUNNAH_CATALOG = {
         "hizbul azam dualari",
         "hizbul azham",
         "hizbü'l-a'zam",
+        "hizbü'l-a'zam - pazartesi",
         "imam qari",
+        "isnain",
+        "isnayen",
         "isnin",
+        "ithnain",
+        "ithnayn",
         "lundi",
         "lunes",
         "maturidi",
@@ -6144,48 +9438,93 @@ window.SUNNAH_CATALOG = {
         "munajat",
         "ottoman",
         "pazartesi",
+        "pazartesi gunu",
+        "peer",
+        "peer ka din",
+        "pir",
         "salawat",
         "samastha",
         "senin",
         "seven hizb",
+        "shombaer",
+        "shombar",
+        "somavar",
+        "somavara",
+        "somawara",
+        "sombar",
+        "somvaar",
+        "somvar",
+        "somwar",
         "sunni",
+        "thenkal",
+        "thingal",
+        "thingalazhcha",
+        "thingatkizhamai",
+        "thinkal",
+        "thinkalazcha",
+        "thinkalazhcha",
+        "thinkalkizhamai",
+        "thinkall",
+        "thinkazhcha",
+        "third hizb",
+        "tingal",
+        "tingalazhcha",
         "turkey",
         "wird",
+        "xingqiyi",
+        "yaumul ithnayn",
+        "yawm al ithnayn",
+        "yawmul ithnain",
+        "zhouyi",
         "أدعية",
         "أذكار",
         "أوراد",
         "الإثنين",
         "الاثنين",
+        "الاثنین",
         "الحزب الأعظم",
+        "الحزب الأعظم - الإثنين",
         "الحزب الأول",
         "الحزب الثالث",
         "الحزب الرابع",
         "الحزب السابع",
         "الحزب السادس",
         "حزب اعظم",
+        "حزب اعظم - دوشنبه",
         "حزب الأعظم",
         "دعاء اليوم",
         "دوشنبه",
         "علي القاري",
         "ملا علي القاري",
         "ملا علی قاری",
+        "يوم الإثنين",
+        "يوم الاثنين",
         "अल-हिज़्बुल आज़म",
+        "अल-हिज़्बुल आज़म - सोमवार",
         "दुआ",
+        "पीर",
         "मुल्ला अली क़ारी",
         "सोमवार",
         "हिज़्बुल आज़म",
         "আল-হিযবুল আ'যম",
+        "আল-হিযবুল আ'যম - সোমবার",
         "দোয়া",
         "সোমবার",
         "হিযবুল আজম",
+        "அல்-ஹிஸ்புல் அஃழம் - திங்கள்",
+        "திங்கட்கிழமை",
         "திங்கள்",
         "துஆ",
         "ஹிஸ்புல் அஃழம்",
         "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್",
+        "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್ - ಸೋಮವಾರ",
         "ಸೋಮವಾರ",
         "അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
         "ഔറാദ്",
+        "തിങ്കളാഴ്ച",
         "തിങ്കൾ",
+        "തിങ്കൾ : അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
+        "തിങ്കൾ രാത്രി",
         "ദിക്ർ",
         "ദുആ",
         "മുല്ലാ അലി ഖാരി",
@@ -6195,8 +9534,10 @@ window.SUNNAH_CATALOG = {
         "ഹിസ്ബുൽ അളം",
         "ഹിസ്ബ്",
         "周一",
+        "星期一",
         "祈祷",
-        "至大祈祷集"
+        "至大祈祷集",
+        "至大祈祷集 - 周一"
       ]
     },
     {
@@ -6231,20 +9572,47 @@ window.SUNNAH_CATALOG = {
         "7 hizb",
         "adhkar",
         "ahlussunna",
+        "al hisb al a sam tuesday",
+        "al hisb al a zam tuesday",
+        "al hizb al a zam tuesdai",
+        "al hizb al a zam tuesday",
+        "al-hizb al-a'zam - mardi",
+        "al-hizb al-a'zam - martes",
+        "al-hizb al-a'zam - tuesday",
         "al-hizb al-azam",
+        "al-hizb al-azam - dies martis",
+        "al-hizbul a'zam - selasa",
+        "al-hizbul a'zham - selasa",
         "al-hizbul azam",
+        "alhizbalazamtuesday",
         "ali al-qari",
         "ali qari",
         "awrad",
         "azkar",
+        "chevvaai",
+        "chevvai",
+        "chevvaikizhamai",
+        "chova",
+        "chovaa",
+        "chovazhcha",
+        "chovva",
+        "chovvayaazhcha",
+        "chovvayazhcha",
+        "chovvazcha",
+        "chovvazhcha",
         "daily dua",
+        "dies martis",
         "dua",
         "duas",
         "evrad",
+        "feria tertia",
+        "fourth hizb",
         "hanafi",
+        "hari selasa",
         "hisbul alam",
         "hisbul azam",
         "hizb 4",
+        "hizb a zam tuesday",
         "hizb al azam",
         "hizb al-azam",
         "hizb alam",
@@ -6255,58 +9623,98 @@ window.SUNNAH_CATALOG = {
         "hizbul azam dualari",
         "hizbul azham",
         "hizbü'l-a'zam",
+        "hizbü'l-a'zam - salı",
         "imam qari",
+        "mangal",
+        "mangalavar",
+        "mangalavara",
+        "mangalawara",
+        "mangalvaar",
+        "mangalvar",
+        "mangalwar",
+        "mangolbar",
         "mardi",
         "martes",
         "maturidi",
+        "mongolbaar",
+        "mongolbar",
         "mulla ali al-qari",
         "mulla ali qari",
         "munajat",
         "ottoman",
+        "salasa",
         "salawat",
+        "sali",
+        "sali gunu",
+        "sallasa",
         "salı",
         "samastha",
+        "se shanbe",
         "selasa",
+        "seshanbe",
+        "seshanbeh",
         "seven hizb",
+        "sevvai",
+        "sevvaikizhamai",
         "sunni",
+        "talata",
+        "thalatha",
+        "thulatha",
+        "thulathaa",
         "tue",
+        "tues",
         "tuesday",
         "turkey",
         "wird",
+        "xingqier",
+        "yawm al thulatha",
+        "zhouer",
         "أدعية",
         "أذكار",
         "أوراد",
         "الثلاثاء",
         "الحزب الأعظم",
+        "الحزب الأعظم - الثلاثاء",
         "الحزب الأول",
         "الحزب الثالث",
         "الحزب الرابع",
         "الحزب السابع",
         "الحزب السادس",
         "حزب اعظم",
+        "حزب اعظم - سه‌شنبه",
         "حزب الأعظم",
         "دعاء اليوم",
+        "سه شنبه",
         "سه‌شنبه",
         "علي القاري",
         "ملا علي القاري",
         "ملا علی قاری",
+        "يوم الثلاثاء",
         "अल-हिज़्बुल आज़म",
+        "अल-हिज़्बुल आज़म - मंगलवार",
         "दुआ",
+        "मंगल",
         "मंगलवार",
         "मुल्ला अली क़ारी",
         "हिज़्बुल आज़म",
         "আল-হিযবুল আ'যম",
+        "আল-হিযবুল আ'যম - মঙ্গলবার",
         "দোয়া",
         "মঙ্গলবার",
         "হিযবুল আজম",
+        "அல்-ஹிஸ்புல் அஃழம் - செவ்வாய்",
         "செவ்வாய்",
+        "செவ்வாய்க்கிழமை",
         "துஆ",
         "ஹிஸ்புல் அஃழம்",
         "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್",
+        "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್ - ಮಂಗಳವಾರ",
         "ಮಂಗಳವಾರ",
         "അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
         "ഔറാദ്",
         "ചൊവ്വ",
+        "ചൊവ്വ : അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
+        "ചൊവ്വാഴ്ച",
         "ദിക്ർ",
         "ദുആ",
         "മുല്ലാ അലി ഖാരി",
@@ -6316,8 +9724,10 @@ window.SUNNAH_CATALOG = {
         "ഹിസ്ബുൽ അളം",
         "ഹിസ്ബ്",
         "周二",
+        "星期二",
         "祈祷",
-        "至大祈祷集"
+        "至大祈祷集",
+        "至大祈祷集 - 周二"
       ]
     },
     {
@@ -6352,20 +9762,46 @@ window.SUNNAH_CATALOG = {
         "7 hizb",
         "adhkar",
         "ahlussunna",
+        "al hisb al a sam thursday",
+        "al hisb al a zam thursday",
+        "al hizb al a zam thursdai",
+        "al hizb al a zam thursday",
+        "al hizb al a zam tursday",
+        "al khamis",
+        "al-hizb al-a'zam - jeudi",
+        "al-hizb al-a'zam - jueves",
+        "al-hizb al-a'zam - thursday",
         "al-hizb al-azam",
+        "al-hizb al-azam - dies iovis",
+        "al-hizbul a'zam - khamis",
+        "al-hizbul a'zham - kamis",
         "al-hizbul azam",
+        "alhizbalazamthursday",
         "ali al-qari",
         "ali qari",
         "awrad",
         "azkar",
+        "bishudbar",
+        "brihaspatibar",
+        "brihaspativar",
+        "brihospotibar",
         "daily dua",
+        "dies iovis",
         "dua",
         "duas",
         "evrad",
+        "feria quinta",
+        "guruvar",
+        "guruvara",
+        "guruwar",
+        "guruwara",
         "hanafi",
+        "hari kamis",
+        "hari khamis",
         "hisbul alam",
         "hisbul azam",
         "hizb 6",
+        "hizb a zam thursday",
         "hizb al azam",
         "hizb al-azam",
         "hizb alam",
@@ -6376,29 +9812,71 @@ window.SUNNAH_CATALOG = {
         "hizbul azam dualari",
         "hizbul azham",
         "hizbü'l-a'zam",
+        "hizbü'l-a'zam - perşembe",
         "imam qari",
         "jeudi",
         "jueves",
+        "jumeirat",
+        "jumeraat",
+        "jumerat",
+        "jumme raat",
         "kamis",
+        "khamees",
         "khamis",
+        "lailatul jumua",
+        "laylatul jumua",
+        "malam jumaat",
+        "malam jumat",
         "maturidi",
         "mulla ali al-qari",
         "mulla ali qari",
         "munajat",
         "ottoman",
+        "panj shanbe",
+        "panjshanbe",
+        "panjshanbeh",
+        "persembe",
+        "persembe gunu",
         "perşembe",
         "salawat",
         "samastha",
         "seven hizb",
+        "shab e jomeh",
+        "sixth hizb",
         "sunni",
         "thu",
+        "thur",
+        "thurs",
         "thursday",
         "turkey",
+        "veervar",
+        "veyazham",
+        "viyalakizhamai",
+        "viyalan",
+        "viyazhakizhamai",
+        "viyazham",
+        "viyazhan",
+        "vyalam",
+        "vyalazcha",
+        "vyalazhcha",
+        "vyazam",
+        "vyazh",
+        "vyazha",
+        "vyazhacha",
+        "vyazham",
+        "vyazhamazhcha",
+        "vyazhan",
+        "vyazhazcha",
+        "vyazhazhcha",
         "wird",
+        "xingqisi",
+        "yawm al khamis",
+        "zhousi",
         "أدعية",
         "أذكار",
         "أوراد",
         "الحزب الأعظم",
+        "الحزب الأعظم - الخميس",
         "الحزب الأول",
         "الحزب الثالث",
         "الحزب الرابع",
@@ -6406,25 +9884,36 @@ window.SUNNAH_CATALOG = {
         "الحزب السادس",
         "الخميس",
         "حزب اعظم",
+        "حزب اعظم - پنج‌شنبه",
         "حزب الأعظم",
         "دعاء اليوم",
         "علي القاري",
         "ملا علي القاري",
         "ملا علی قاری",
+        "يوم الخميس",
+        "پنج شنبه",
+        "پنجشنبه",
         "پنج‌شنبه",
         "अल-हिज़्बुल आज़म",
+        "अल-हिज़्बुल आज़म - गुरुवार",
         "गुरुवार",
+        "जुमेरात",
         "दुआ",
+        "बृहस्पतिवार",
         "मुल्ला अली क़ारी",
         "हिज़्बुल आज़म",
         "আল-হিযবুল আ'যম",
+        "আল-হিযবুল আ'যম - বৃহস্পতিবার",
         "দোয়া",
         "বৃহস্পতিবার",
         "হিযবুল আজম",
+        "அல்-ஹிஸ்புல் அஃழம் - வியாழன்",
         "துஆ",
+        "வியாழக்கிழமை",
         "வியாழன்",
         "ஹிஸ்புல் அஃழம்",
         "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್",
+        "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್ - ಗುರುವಾರ",
         "ಗುರುವಾರ",
         "അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
         "ഔറാദ്",
@@ -6433,13 +9922,17 @@ window.SUNNAH_CATALOG = {
         "മുല്ലാ അലി ഖാരി",
         "വിർദ്",
         "വ്യാഴം",
+        "വ്യാഴം : അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
+        "വ്യാഴാഴ്ച",
         "ഹിസ്ബുൽ അഅ്ളം",
         "ഹിസ്ബുൽ അഅ്‌ളം",
         "ഹിസ്ബുൽ അളം",
         "ഹിസ്ബ്",
         "周四",
+        "星期四",
         "祈祷",
-        "至大祈祷集"
+        "至大祈祷集",
+        "至大祈祷集 - 周四"
       ]
     },
     {
@@ -6473,24 +9966,43 @@ window.SUNNAH_CATALOG = {
         "7 hizb",
         "7th hizb",
         "adhkar",
+        "adineh",
         "ahlussunna",
+        "al hisb al a sam friday",
+        "al hisb al a zam friday",
+        "al hizb al a zam fridai",
+        "al hizb al a zam friday",
+        "al jumua",
+        "al-hizb al-a'zam - friday",
+        "al-hizb al-a'zam - vendredi",
+        "al-hizb al-a'zam - viernes",
         "al-hizb al-azam",
+        "al-hizb al-azam - dies veneris",
+        "al-hizbul a'zam - jumaat",
+        "al-hizbul a'zham - jumat",
         "al-hizbul azam",
+        "alhizbalazamfriday",
         "ali al-qari",
         "ali qari",
         "awrad",
         "azkar",
         "cuma",
+        "cuma gunu",
         "daily dua",
+        "dies veneris",
         "dua",
         "duas",
         "evrad",
+        "feria sexta",
         "fri",
         "friday",
         "hanafi",
+        "hari jumaat",
+        "hari jumat",
         "hisbul alam",
         "hisbul azam",
         "hizb 7",
+        "hizb a zam friday",
         "hizb al azam",
         "hizb al-azam",
         "hizb alam",
@@ -6501,10 +10013,22 @@ window.SUNNAH_CATALOG = {
         "hizbul azam dualari",
         "hizbul azham",
         "hizbü'l-a'zam",
+        "hizbü'l-a'zam - cuma",
         "imam qari",
+        "jome",
+        "jomeh",
+        "jooma",
+        "juma",
         "jumaat",
+        "jumabar",
+        "jumah",
         "jumat",
+        "jumma",
+        "jummah",
+        "jumua",
+        "jumuah",
         "maturidi",
+        "mubarek cuma",
         "mulla ali al-qari",
         "mulla ali qari",
         "munajat",
@@ -6512,16 +10036,41 @@ window.SUNNAH_CATALOG = {
         "salawat",
         "samastha",
         "seven hizb",
+        "seventh hizb",
+        "shukravaar",
+        "shukravar",
+        "shukravara",
+        "shukrawara",
+        "shukrobaar",
+        "shukrobar",
+        "shukrwar",
         "sunni",
         "turkey",
+        "velli",
+        "velli raav",
+        "velliazhcha",
+        "vellikizhamai",
+        "vellikkizhamai",
+        "velliya",
+        "velliyaazhcha",
+        "velliyazcha",
+        "velliyazhcha",
+        "velliyazhcha raav",
+        "velly",
         "vendredi",
         "viernes",
         "wird",
+        "xingqiwu",
+        "yawm al jumua",
+        "zhouwu",
+        "zhuma",
+        "آدینه",
         "أدعية",
         "أذكار",
         "أوراد",
         "الجمعة",
         "الحزب الأعظم",
+        "الحزب الأعظم - الجمعة",
         "الحزب الأول",
         "الحزب الثالث",
         "الحزب الرابع",
@@ -6529,39 +10078,58 @@ window.SUNNAH_CATALOG = {
         "الحزب السادس",
         "جمعه",
         "حزب اعظم",
+        "حزب اعظم - جمعه",
         "حزب الأعظم",
         "دعاء اليوم",
         "علي القاري",
+        "ليلة الجمعة",
         "ملا علي القاري",
         "ملا علی قاری",
+        "يوم الجمعة",
         "अल-हिज़्बुल आज़म",
+        "अल-हिज़्बुल आज़म - शुक्रवार",
+        "जुमा",
+        "जुम्मा",
         "दुआ",
         "मुल्ला अली क़ारी",
         "शुक्रवार",
         "हिज़्बुल आज़म",
         "আল-হিযবুল আ'যম",
+        "আল-হিযবুল আ'যম - শুক্রবার",
+        "জুমআ",
+        "জুমা",
         "দোয়া",
         "শুক্রবার",
         "হিযবুল আজম",
+        "அல்-ஹிஸ்புல் அஃழம் - வெள்ளி",
         "துஆ",
         "வெள்ளி",
+        "வெள்ளிக்கிழமை",
         "ஹிஸ்புல் அஃழம்",
         "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್",
+        "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್ - ಶುಕ್ರವಾರ",
         "ಶುಕ್ರವಾರ",
         "അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
         "ഔറാദ്",
+        "ജുമുഅ",
         "ദിക്ർ",
         "ദുആ",
         "മുല്ലാ അലി ഖാരി",
         "വിർദ്",
         "വെള്ളി",
+        "വെള്ളി : അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
+        "വെള്ളിയാഴ്ച",
+        "വെള്ളിയാഴ്ച രാവ്",
         "ഹിസ്ബുൽ അഅ്ളം",
         "ഹിസ്ബുൽ അഅ്‌ളം",
         "ഹിസ്ബുൽ അളം",
         "ഹിസ്ബ്",
+        "主麻",
         "周五",
+        "星期五",
         "祈祷",
-        "至大祈祷集"
+        "至大祈祷集",
+        "至大祈祷集 - 周五"
       ]
     },
     {
@@ -6619,12 +10187,17 @@ window.SUNNAH_CATALOG = {
         "imam derdir",
         "maliki",
         "mandzumah",
+        "mansumat asma allah al husna al dardir",
         "manzuma",
         "manzumah",
         "manzumah dardir",
         "manzumat",
+        "manzumat asma allah al husna al dardir",
         "manzumat asma allah al-husna",
+        "manzumat asma allah husna dardir",
+        "manzumat asma' allah al-husna (al-dardir)",
         "manzumat asmaul husna",
+        "manzumatasmaallahalhusnaaldardir",
         "manzumetu esma",
         "mauritania",
         "morocco",
@@ -6646,6 +10219,7 @@ window.SUNNAH_CATALOG = {
         "امام دردیر",
         "تباركت يا الله",
         "منظومة أسماء الله الحسنى",
+        "منظومة أسماء الله الحسنى (الدردير)",
         "يا الله ربي لك الثنا",
         "अस्माउल हुस्ना",
         "अस्माउल्लाहिल हुस्ना",
