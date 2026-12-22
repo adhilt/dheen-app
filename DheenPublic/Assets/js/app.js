@@ -21558,7 +21558,7 @@ function syncAzanAlarmSchedule() {
     const uiLoc = AZAN_UI_I18N[lang] || AZAN_UI_I18N.en;
     const enabledPrayers = typeof getAzanAlarmPrayers === 'function' ? getAzanAlarmPrayers() : { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true };
     const sched = [];
-    for (let dayOff = 0; dayOff <= 1; dayOff++) {
+    for (let dayOff = 0; dayOff <= 6; dayOff++) {
       const d = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + dayOff);
       const nextD = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
       const pt = computeDailyPrayerTimes(d);
