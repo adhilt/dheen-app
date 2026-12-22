@@ -21793,6 +21793,7 @@ function toggleAzanAlarm() {
 function refreshNativeNotificationsAndAlarms() {
   window._lastNativeNotifSlidesSig = '';
   window._lastNativeNotifSig = '';
+  window._lastNativeTimelineSig = '';
   window._lastAzanAlarmSig = '';
   try {
     if (typeof updateHeroSlider === 'function') updateHeroSlider();
@@ -21879,6 +21880,10 @@ function syncNativeSanctuaryNotification(slideIdx, forceImmediate) {
           meta.adhanLabel || '',
           meta.adhanTime || ''
         );
+        if (typeof window.NativeNotif.setSanctuaryTimeline === 'function') {
+          clearTimeout(window._timelineSyncTimer);
+          window._timelineSyncTimer = setTimeout(() => { buildAndSyncSanctuaryTimeline(); }, 80);
+        }
       }
     } else if (activeSlide && typeof window.NativeNotif.updateSanctuaryNotification === 'function') {
       const curSig = `${activeSlide.title || ''}|${activeSlide.sub || ''}|${meta.hijri || ''}|${meta.adhanLabel || ''}|${meta.adhanTime || ''}`;
@@ -21893,6 +21898,67 @@ function syncNativeSanctuaryNotification(slideIdx, forceImmediate) {
         );
       }
     }
+  } catch (e) {}
+}
+
+function buildAndSyncSanctuaryTimeline() {
+  if (!window.NativeNotif || typeof window.NativeNotif.setSanctuaryTimeline !== 'function') return;
+  if (typeof getActiveIslamicOccasions !== 'function' || typeof computeDailyPrayerTimes !== 'function') return;
+  if (window._langSwitching || !state.liveNotif) return;
+  try {
+    const nowD = new Date();
+    const nowMs = nowD.getTime();
+    const isMl = state.lang === 'ml';
+    const loc = (s) => (typeof localizeOccasionText === 'function' ? localizeOccasionText(s, state.lang) : s);
+    const tsSet = new Set([nowMs]);
+    for (let dayOff = 0; dayOff <= 2; dayOff++) {
+      const d = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + dayOff);
+      const pt = computeDailyPrayerTimes(d);
+      const mins = [
+        0,
+        120,
+        Math.max(0, pt.fajr - 60),
+        pt.fajr,
+        pt.sunrise + 20,
+        pt.sunrise + 80,
+        pt.dhuhr,
+        pt.asr,
+        Math.max(0, pt.maghrib - 10),
+        pt.maghrib,
+        pt.maghrib + 5,
+        pt.isha
+      ];
+      for (const m of mins) {
+        const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(m / 60), m % 60, 0, 0);
+        const ms = dt.getTime();
+        if (ms >= nowMs - 60000) tsSet.add(ms);
+      }
+    }
+    const sorted = Array.from(tsSet).sort((a, b) => a - b);
+    const timeline = [];
+    let prevKey = '';
+    for (const ms of sorted) {
+      const info = getActiveIslamicOccasions(new Date(ms));
+      const hijri = (isMl ? info.hijriLabelMl : info.hijriLabelEn) || (isMl ? 'ഹിജ്റ കലണ്ടർ' : 'Hijri Calendar');
+      const adhanMin = info.nextPrayerMin !== undefined ? info.nextPrayerMin : (info.prayerTimes && info.activePrayerKey ? info.prayerTimes[info.activePrayerKey] : null);
+      const adhanLabel = (isMl ? info.nextPrayerLabelMl : info.nextPrayerLabelEn) || (isMl ? 'അടുത്ത ബാങ്ക്' : 'Next Adhan');
+      const adhanTime = (adhanMin !== null && adhanMin !== undefined) ? formatMinutesTime(adhanMin).replace(/^0/, '') : '';
+      const slides = [
+        { title: (isMl ? info.prayerMl : info.prayerEn) || '', sub: (isMl ? info.untilLabelMl : info.untilLabelEn) || '' },
+        ...(info.items || []).map(it => ({
+          title: (isMl ? it.titleMl : loc(it.titleEn)) || '',
+          sub: `${isMl ? it.badgeMl : loc(it.badgeEn)} • ${isMl ? it.windowMl : loc(it.windowEn)}`
+        }))
+      ].filter(s => s && s.title).slice(0, 16);
+      const snapKey = JSON.stringify([hijri, adhanLabel, adhanTime, slides]);
+      if (snapKey === prevKey) continue;
+      prevKey = snapKey;
+      timeline.push({ t: ms, h: hijri, al: adhanLabel, at: adhanTime, s: slides });
+    }
+    const json = JSON.stringify(timeline);
+    if (window._lastNativeTimelineSig === json) return;
+    window._lastNativeTimelineSig = json;
+    window.NativeNotif.setSanctuaryTimeline(json);
   } catch (e) {}
 }
 
@@ -22108,6 +22174,7 @@ async function setLanguage(lang) {
   window._langSwitching = true;
   window._lastNativeNotifSlidesSig = '';
   window._lastNativeNotifSig = '';
+  window._lastNativeTimelineSig = '';
   window._heroSlideIdx = 0;
   state.lang = lang;
   localStorage.setItem('sunnah_lang', lang);

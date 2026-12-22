@@ -12,6 +12,14 @@ struct DheenScheduleItem: Decodable {
     let v: String?
 }
 
+struct DheenTimelineSnapshot: Decodable {
+    let t: Double
+    let h: String?
+    let al: String?
+    let at: String?
+    let s: [DheenSlideItem]?
+}
+
 struct DheenPrayerEntry: TimelineEntry {
     let date: Date
     let hijri: String
@@ -61,15 +69,41 @@ struct DheenProvider: TimelineProvider {
     private func loadEntry(at date: Date, slideOffset: Int) -> DheenPrayerEntry {
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         let hijriRaw = defaults.string(forKey: "dheen_sanctuary_hijri") ?? ""
-        let hijri = hijriRaw.isEmpty ? "Dheen" : hijriRaw
+        var hijri = hijriRaw.isEmpty ? "Dheen" : hijriRaw
 
         var title = defaults.string(forKey: "dheen_sanctuary_title") ?? "Dheen Sanctuary"
         var subtitle = "Open Dheen to sync prayer & Hijri times"
         var adhanLabel = defaults.string(forKey: "dheen_sanctuary_adhan_label") ?? "ADHAN"
         var adhanTime = defaults.string(forKey: "dheen_sanctuary_adhan_time") ?? "--:--"
 
-        // Decode structured slide array synced from app.js
-        if let slidesJson = defaults.string(forKey: "dheen_sanctuary_slides"),
+        // Prefer 72h time-windowed snapshots so closed-app widget switches prayer windows
+        // (Subh -> Dhuhr -> Asr -> Maghrib/Hijri rollover -> Isha -> Tahajjud) automatically
+        let entryMs = date.timeIntervalSince1970 * 1000.0
+        var matchedSnapshot = false
+        if let tlJson = defaults.string(forKey: "dheen_sanctuary_timeline"),
+           let data = tlJson.data(using: .utf8),
+           let timeline = try? JSONDecoder().decode([DheenTimelineSnapshot].self, from: data),
+           !timeline.isEmpty {
+            var best: DheenTimelineSnapshot?
+            for snap in timeline where snap.t <= entryMs {
+                if best == nil || snap.t >= (best?.t ?? 0) {
+                    best = snap
+                }
+            }
+            if let snap = best, let slides = snap.s, !slides.isEmpty {
+                let slide = slides[slideOffset % slides.count]
+                if !slide.title.isEmpty { title = slide.title }
+                subtitle = slide.sub ?? ""
+                if let h = snap.h, !h.isEmpty { hijri = h }
+                if let al = snap.al, !al.isEmpty { adhanLabel = al }
+                if let at = snap.at, !at.isEmpty { adhanTime = at }
+                matchedSnapshot = true
+            }
+        }
+
+        // Fallback to flat slide array synced from app.js
+        if !matchedSnapshot,
+           let slidesJson = defaults.string(forKey: "dheen_sanctuary_slides"),
            let data = slidesJson.data(using: .utf8),
            let slides = try? JSONDecoder().decode([DheenSlideItem].self, from: data),
            !slides.isEmpty {
@@ -79,10 +113,10 @@ struct DheenProvider: TimelineProvider {
         }
 
         // Resolve live upcoming Adhan from 48h prayer schedule for this entry's exact timestamp
-        if let schedJson = defaults.string(forKey: "dheen_prayer_schedule"),
+        if !matchedSnapshot,
+           let schedJson = defaults.string(forKey: "dheen_prayer_schedule"),
            let data = schedJson.data(using: .utf8),
            let schedule = try? JSONDecoder().decode([DheenScheduleItem].self, from: data) {
-            let entryMs = date.timeIntervalSince1970 * 1000.0
             for item in schedule where item.t > entryMs {
                 if let l = item.l, !l.isEmpty { adhanLabel = l }
                 if let v = item.v, !v.isEmpty { adhanTime = v }

@@ -82,6 +82,10 @@ final class DheenBridgeCoordinator: NSObject, WKScriptMessageHandler, WKNavigati
             if let json = args.first as? String {
                 notifManager.saveSharedValue(json, forKey: "dheen_prayer_schedule")
             }
+        case "setSanctuaryTimeline":
+            if let json = args.first as? String {
+                notifManager.saveSanctuaryTimeline(json: json)
+            }
         case "setSanctuarySlides":
             let json = (args.first as? String) ?? "[]"
             let hijri = (args.dropFirst().first as? String) ?? ""

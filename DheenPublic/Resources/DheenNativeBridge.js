@@ -62,6 +62,9 @@
         String(adhanTime || "")
       ]);
     },
+    setSanctuaryTimeline: function (json) {
+      post("NativeNotif", "setSanctuaryTimeline", [String(json || "[]")]);
+    },
     updateSanctuaryNotification: function (a, b, c, d, e) {
       post("NativeNotif", "updateSanctuaryNotification", [a, b, c, d, e]);
     },

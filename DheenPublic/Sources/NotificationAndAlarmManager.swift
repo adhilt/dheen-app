@@ -60,6 +60,12 @@ final class NotificationAndAlarmManager: NSObject, ObservableObject, UNUserNotif
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    func saveSanctuaryTimeline(json: String) {
+        let defaults = UserDefaults(suiteName: Self.appGroupId) ?? .standard
+        defaults.set(json, forKey: "dheen_sanctuary_timeline")
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     func saveSanctuarySlides(json: String, hijri: String, adhanLabel: String, adhanTime: String) {
         let defaults = UserDefaults(suiteName: Self.appGroupId) ?? .standard
         defaults.set(json, forKey: "dheen_sanctuary_slides")
