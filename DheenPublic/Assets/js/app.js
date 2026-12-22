@@ -20896,8 +20896,8 @@ function getActiveIslamicOccasions(nowDate) {
   if (hijriNight.hm === 9 && hijriNight.hd >= 16 && activePrayerKey === 'isha') {
     pushOccasion({
       key: 'ramadan_witr_qunut',
-      type: 'info',
-      itemId: null,
+      type: 'item',
+      itemId: 'sunni_pdf_275',
       badgeMl: 'വിത്ർ ഖുനൂത്ത്',
       badgeEn: 'Witr Qunut',
       titleMl: 'റമളാൻ 16 മുതൽ വിത്റിൽ ഖുനൂത്ത് സുന്നത്ത്',
@@ -20931,7 +20931,7 @@ function getActiveIslamicOccasions(nowDate) {
   if ((hijriDay.hm === 9 && hijriDay.hd >= 28) || (hijriDay.hm === 10 && hijriDay.hd === 1 && nowMin < pt.dhuhr)) {
     pushOccasion({
       key: 'zakat_al_fitr_window',
-      type: 'info',
+      type: 'zakat_fitr',
       itemId: null,
       badgeMl: 'ഫിത്ർ സകാത്ത്',
       badgeEn: 'Zakat al-Fitr',
@@ -20955,13 +20955,13 @@ function getActiveIslamicOccasions(nowDate) {
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
     });
     pushOccasion({
-      key: 'sunni_pdf_183', type: 'item', itemId: 'sunni_pdf_183',
+      key: 'hijri_new_year_dua_file', type: 'item', itemId: 'hijri_new_year_dua_file',
       badgeMl: 'മുഹർറം 1', badgeEn: 'Muharram 1',
       titleMl: 'മുഹർറം ഒന്നാം ദിവസത്തെ ദുആ', titleEn: 'Muharram 1st Day Dua',
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
     });
     pushOccasion({
-      key: 'muharram_1_kursi_360', type: 'info', itemId: null,
+      key: 'muharram_1_kursi_360', type: 'item', itemId: 'sunni_pdf_218',
       badgeMl: 'മുഹർറം 1 • ആയത്തുൽ കുർസി', badgeEn: 'Muharram 1 • Ayatul Kursi',
       titleMl: 'ആയത്തുൽ കുർസി 360 തവണ (കാവൽ)', titleEn: 'Ayatul Kursi 360x (Year Protection)',
       detailMl: 'പുതുവർഷ കാവലിനും ബറകത്തിനും മുഹർറം 1-ന് ബിസ്മിയോടെ 360 തവണ ആയത്തുൽ കുർസി ഓതുന്ന സുന്നത്ത് പതിവ്.',
@@ -21228,7 +21228,7 @@ function getActiveIslamicOccasions(nowDate) {
   }
   if (hijriDay.hm === 12 && !isAfterMaghrib && nowMin >= pt.asr && getHijriForGregDate(tomorrow).hm === 1) {
     pushOccasion({
-      key: 'hijri_year_end_dua', type: 'item', itemId: 'sunni_pdf_269',
+      key: 'hijri_year_end_dua', type: 'item', itemId: 'hijri_year_end_dua_file',
       badgeMl: 'വർഷാവസാന ദുആ', badgeEn: 'Year-End Dua',
       titleMl: 'ഹിജ്റ വർഷാവസാന പാപമോചന ദുആ', titleEn: 'Hijri Year-End Forgiveness Dua',
       detailMl: 'ദുൽഹിജ്ജ അവസാന ദിനം അസ്വർ മുതൽ മഗ്‌രിബ് വരെ ഒരു വർഷത്തെ പാപമോചനത്തിനായുള്ള വർഷാവസാന ദുആ ഓതുക.',
@@ -21365,8 +21365,8 @@ function getActiveIslamicOccasions(nowDate) {
   if (isSuhoorWindow && (hijriNight.hm === 9 || hasFastTomorrow || hasFastToday)) {
     pushOccasion({
       key: 'suhoor_athazham_window',
-      type: 'info',
-      itemId: null,
+      type: 'item',
+      itemId: 'sunni_pdf_292',
       badgeMl: 'അത്താഴ സമയം',
       badgeEn: 'Suhoor Window',
       titleMl: 'അത്താഴവും നോമ്പ് നിയ്യത്തും ഉറപ്പിക്കാനുള്ള സമയം',
@@ -21419,7 +21419,7 @@ function getActiveIslamicOccasions(nowDate) {
     pushOccasion({ key: 'sunnah_witr_prayer', type: 'item', itemId: 'sunnah_witr_prayer', badgeMl: 'വിത്ർ', badgeEn: 'Witr', titleMl: _niU('witrGuideTitle', 'വിത്ർ നിസ്കാരവും ദുആയും'), titleEn: _niU('witrGuideTitle', 'Witr Prayer Guide & Dua'), windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 3 });
     pushOccasion({ key: 'surah_67_night', type: 'surah', target: 67, badgeMl: 'രാത്രി സൂറത്ത്', badgeEn: 'Night Surah', titleMl: 'സൂറത്തുൽ മുൽക് (ഉറങ്ങും മുമ്പ്)', titleEn: 'Surah Al-Mulk (Before Sleep)', windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 3 });
     pushOccasion({
-      key: 'before_sleep_sunnahs', type: 'info', itemId: null,
+      key: 'before_sleep_sunnahs', type: 'item', itemId: 'aurad_txt_100',
       badgeMl: 'ഉറങ്ങും മുമ്പ് സുന്നത്ത്', badgeEn: 'Before Sleep Sunnahs',
       titleMl: 'ആയത്തുൽ കുർസി, ബഖറ അവസാന 2 ആയത്ത്, 3 ഖുൽ (3×) & തസ്ബീഹ് ഫാത്വിമ',
       titleEn: 'Ayatul Kursi, Last 2 of Baqarah, 3 Quls (3x) & Tasbih Fatimah',
@@ -21483,7 +21483,7 @@ function getActiveIslamicOccasions(nowDate) {
   }
   if (isAdhanWindow) {
     pushOccasion({
-      key: `adhan_iqamah_dua_${activePrayerKey}`, type: 'info', itemId: null,
+      key: `adhan_iqamah_dua_${activePrayerKey}`, type: 'item', itemId: 'aurad_pdf_21',
       badgeMl: 'ബാങ്ക് & ഇഖാമത്ത് ദുആ', badgeEn: 'Adhan & Iqamah Dua',
       titleMl: 'ബാങ്കിന് ശേഷമുള്ള ദുആയും ഇടയിലുള്ള പ്രാർത്ഥനയും', titleEn: 'Dua After Adhan & Before Iqamah',
       arabic: 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
@@ -21600,7 +21600,7 @@ function getActiveIslamicOccasions(nowDate) {
       pushOccasion({ key: 'sunni_pdf_150', type: 'item', itemId: 'sunni_pdf_150', badgeMl: 'വെള്ളിയാഴ്ച ദുആ', badgeEn: 'Friday Dua', titleMl: 'വെള്ളിയാഴ്ചയിലെ ദുആ', titleEn: 'Dua on Friday', windowMl: kahfWinMl, windowEn: kahfWinEn, priority: 3 });
       if (nowMin >= pt.fajr && nowMin < pt.dhuhr) {
         pushOccasion({
-          key: 'friday_morning_sunnahs', type: 'info', itemId: null,
+          key: 'friday_morning_sunnahs', type: 'item', itemId: 'sunni_pdf_240',
           badgeMl: 'വെള്ളി പ്രഭാത സുന്നത്ത്', badgeEn: 'Friday Morning Sunnahs',
           titleMl: 'ജുമുഅ കുളി, നഖം വെട്ടൽ, സുഗന്ധം & നേരത്തെ പള്ളിയിൽ പോകൽ',
           titleEn: 'Jumu\'ah Ghusl, Nails, Perfume & Early Masjid',
@@ -21679,7 +21679,7 @@ function getActiveIslamicOccasions(nowDate) {
   // Laylat al-Qadr (27 Ramadan night)
   if (isAfterMaghrib && hijriNight.hm === 9 && hijriNight.hd === 27) {
     pushOccasion({
-      key: 'laylat_al_qadr_27', type: 'special', itemId: null,
+      key: 'laylat_al_qadr_27', type: 'item', itemId: 'ramadan_ashr_3',
       badgeMl: '27-ാം രാവ് • ലൈലത്തുൽ ഖദ്ർ', badgeEn: _xn ? _xn.qadr_b : '27th Night • Laylat al-Qadr',
       titleMl: 'ലൈലത്തുൽ ഖദ്ർ പ്രതീക്ഷിത രാവ്',
       titleEn: _xn ? _xn.qadr_t : 'Night of Power (Laylat al-Qadr)',
@@ -21814,7 +21814,7 @@ function getActiveIslamicOccasions(nowDate) {
     try {
       const { lat: _ecLat, lon: _ecLon } = getPrayerCoords();
       const _nowMs = now.getTime();
-      const _eclipses = computeLocalEclipsesInRange(_nowMs - 14400000, _nowMs + 48 * 3600000, _ecLat, _ecLon);
+      const _eclipses = computeLocalEclipsesInRange(_nowMs - 14400000, _nowMs + 7 * 86400000, _ecLat, _ecLon);
       for (const _ec of _eclipses) {
         if (_nowMs > _ec.endMs) continue;
         const _isLive = _nowMs >= _ec.startMs && _nowMs <= _ec.endMs;
@@ -21834,7 +21834,7 @@ function getActiveIslamicOccasions(nowDate) {
           detailEn: _f5('eclipseDetailFmt', { t: _tStr }),
           windowMl: _tStr,
           windowEn: _tStr,
-          priority: _isLive ? 0 : 1
+          priority: _isLive ? 0 : ((_ec.startMs - _nowMs <= 48 * 3600000) ? 1 : 2)
         });
       }
     } catch (e) {}
@@ -22196,9 +22196,11 @@ function renderNotificationsModalContent() {
         </div>
       `;
     }
-    const isClickable = (it.type === 'juz' || it.type === 'surah') || (it.type === 'item' && !!it.itemId);
+    const isClickable = (it.type === 'juz' || it.type === 'surah' || it.type === 'zakat_fitr') || (it.type === 'item' && !!it.itemId);
     const targetArg = it.type === 'item' ? `'${it.itemId}'` : String(it.target);
-    const clickAttr = isClickable ? `onclick="openOccasionEntry('${it.type}', ${targetArg})"` : '';
+    const clickAttr = it.type === 'zakat_fitr'
+      ? `onclick="closeNotificationsModal(); openZakatCalculatorModal('fitr');"`
+      : (isClickable ? `onclick="openOccasionEntry('${it.type}', ${targetArg})"` : '');
     const cursorCss = isClickable ? 'cursor:pointer;' : '';
     const detailTxt = isMl ? (it.detailMl || '') : loc(it.detailEn || '');
     const arabicHtml = it.arabic ? `<div dir="rtl" style="margin-top:0.55rem;padding:0.6rem 0.78rem;border-radius:10px;background:rgba(5,150,105,0.07);border:1px solid rgba(5,150,105,0.18);border-right:3.5px solid #D4AF37;font-family:'AlQuranPUA','QuranFont','Amiri',serif;font-size:1.18rem;line-height:1.85;text-align:right;font-weight:600;color:var(--text-primary);">${it.arabic}</div>` : '';
@@ -27815,7 +27817,8 @@ function renderSituationsStripHtml() {
     ['aurad_pdf_24', 'sitTravel'],
     ['aurad_txt_133', 'sitSick'],
     ['sunni_pdf_176', 'sitJanazah'],
-    ['aurad_pdf_87', 'sitTalqeen'],
+    ['thalqeen_only', 'sitTalqeen'],
+    ['sunni_pdf_202', 'sitThasbeeth'],
     ['aurad_pdf_61', 'sitNikah']
   ];
   return `
@@ -27842,7 +27845,7 @@ function _getZakatState() {
 function _saveZakatState(st) {
   try { localStorage.setItem('dheen_zakat_state', JSON.stringify(st)); } catch (e) {}
 }
-function openZakatCalculatorModal() {
+function openZakatCalculatorModal(tabOverride) {
   let modal = document.getElementById('zakat-calc-modal');
   if (!modal) {
     modal = document.createElement('div');
@@ -27852,6 +27855,7 @@ function openZakatCalculatorModal() {
     document.body.appendChild(modal);
   }
   const st = _getZakatState();
+  if (tabOverride === 'fitr' || tabOverride === 'annual') { st.tab = tabOverride; _saveZakatState(st); }
   const fmt = (n) => {
     const num = Number(n) || 0;
     return num.toLocaleString(undefined, { maximumFractionDigits: 2 });
