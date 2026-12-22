@@ -7735,7 +7735,7 @@ body.dark .tracker-col-card.is-prayer-col .tracker-col-head {
 .tracker-col-hint {
   font-size: clamp(0.64rem, calc(0.71rem * var(--ui-text-scale, 1)), 0.88rem);
   line-height: 1.4;
-  min-height: 4.2em;
+  min-height: 5.6em;
   color: var(--text-secondary);
   margin: 0;
   overflow-wrap: anywhere;
