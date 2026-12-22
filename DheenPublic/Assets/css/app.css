@@ -9464,4 +9464,237 @@ body.dark .info-row-desc {
   color: #C7D0CD;
 }
 
-
+/* === FEAT5: ZAKAT, HAJJ MODE, SITUATIONS, SUHOOR/IFTAR/ECLIPSE === */
+.tracker-hajj-card {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: clamp(7px, calc(8px * var(--ui-scale, 1)), 12px) clamp(9px, calc(10px * var(--ui-scale, 1)), 14px);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 248, 245, 0.94) 100%) padding-box,
+    linear-gradient(135deg, rgba(15, 118, 110, 0.42), rgba(212, 175, 55, 0.42)) border-box;
+  border: 1.25px solid transparent;
+  box-shadow: 0 6px 16px -8px rgba(13, 59, 46, 0.16);
+}
+body.dark .tracker-hajj-card {
+  background:
+    linear-gradient(155deg, rgba(17, 36, 30, 0.95) 0%, rgba(10, 22, 18, 0.97) 100%) padding-box,
+    linear-gradient(135deg, rgba(45, 212, 191, 0.34), rgba(212, 175, 55, 0.36)) border-box;
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.58);
+}
+.tracker-hajj-icon {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(140deg, #0f766e 0%, #115e59 100%);
+  border: 1px solid rgba(94, 234, 212, 0.5);
+  color: #ccfbf1;
+}
+.tracker-zakat-icon {
+  background: linear-gradient(140deg, #7c2d12 0%, #b45309 100%);
+  border: 1px solid rgba(253, 224, 71, 0.58);
+  color: #fef08a;
+}
+.situations-card {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  margin-bottom: 6px;
+  padding: 9px 10px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.2px solid rgba(212, 175, 55, 0.36);
+  box-shadow: 0 6px 16px -8px rgba(13, 59, 46, 0.14);
+}
+body.dark .situations-card {
+  background: rgba(14, 28, 24, 0.95);
+  border-color: rgba(212, 175, 55, 0.28);
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.55);
+}
+.situations-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.situations-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sit-chip {
+  appearance: none;
+  border: 1px solid rgba(5, 150, 105, 0.32);
+  background: rgba(5, 150, 105, 0.08);
+  color: #064e3b;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.2;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.sit-chip:active { transform: scale(0.95); }
+body.dark .sit-chip {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.28);
+  color: #d1fae5;
+}
+.am-extra-card {
+  padding: 0.62rem 0.72rem;
+  border-radius: 13px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(15, 23, 42, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+body.dark .am-extra-card {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(212, 175, 55, 0.26);
+}
+.am-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.am-pill-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: transparent;
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.am-pill-btn.active {
+  background: linear-gradient(135deg, #0D3B2E, #14533E);
+  border-color: #D4AF37;
+  color: #fde68a;
+}
+.zakat-tab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.zakat-tab-btn {
+  appearance: none;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-primary);
+  padding: 0.5rem 0.4rem;
+  border-radius: 11px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.zakat-tab-btn.active {
+  background: linear-gradient(135deg, #0D3B2E, #14533E);
+  border-color: #D4AF37;
+  color: #fef08a;
+}
+.zakat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.zakat-field label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.zakat-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.2px solid rgba(212, 175, 55, 0.38);
+  background: var(--card-bg, #fff);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 0.48rem 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  outline: none;
+}
+body.dark .zakat-input {
+  background: rgba(8, 20, 16, 0.9);
+  border-color: rgba(212, 175, 55, 0.34);
+}
+.zakat-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zakat-step-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.zakat-result-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.3px solid rgba(212, 175, 55, 0.55);
+  background: linear-gradient(145deg, rgba(5, 150, 105, 0.09), rgba(212, 175, 55, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+body.dark .zakat-result-box {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(212, 175, 55, 0.08));
+}
+.zakat-res-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+.zakat-res-big {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #047857;
+}
+body.dark .zakat-res-big { color: #6ee7b7; }
+.zakat-status-pill {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.zakat-status-pill.is-due { background: rgba(5, 150, 105, 0.16); color: #047857; border: 1px solid rgba(5, 150, 105, 0.4); }
+body.dark .zakat-status-pill.is-due { color: #6ee7b7; }
+.zakat-status-pill.is-no { background: rgba(148, 163, 184, 0.16); color: var(--text-secondary); border: 1px solid rgba(148, 163, 184, 0.35); }
+.zakat-note {
+  margin-top: 8px;
+  font-size: 0.7rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
