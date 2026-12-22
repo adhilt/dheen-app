@@ -8026,3 +8026,106 @@ body.dark .tracker-empty-box {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* === AZAN & MOON ALARM BUTTON CARD === */
+.tracker-alarm-btn-card {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 2px;
+  padding: clamp(9px, calc(11px * var(--ui-scale, 1)), 15px) clamp(10px, calc(12px * var(--ui-scale, 1)), 16px);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 248, 245, 0.94) 100%) padding-box,
+    linear-gradient(135deg, #9E7214 0%, #F5D061 24%, #C5941F 48%, #FFF2B2 72%, #9E7214 100%) border-box;
+  border: 1.4px solid transparent;
+  box-shadow:
+    0 8px 20px -8px rgba(13, 59, 46, 0.18),
+    0 2px 8px -2px rgba(158, 114, 20, 0.14),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.dark .tracker-alarm-btn-card {
+  background:
+    linear-gradient(155deg, rgba(19, 43, 35, 0.94) 0%, rgba(10, 25, 20, 0.96) 100%) padding-box,
+    linear-gradient(135deg, #9E7214 0%, #F5D061 24%, #C5941F 48%, #FFF2B2 72%, #9E7214 100%) border-box;
+  box-shadow:
+    0 10px 22px -6px rgba(0, 0, 0, 0.58),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.16);
+}
+.tracker-alarm-btn-card:active {
+  transform: scale(0.985);
+}
+.tracker-alarm-icon-wrap {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(140deg, #0D3B2E 0%, #14533E 100%);
+  border: 1px solid rgba(245, 208, 97, 0.6);
+  color: #fde68a;
+  box-shadow: 0 3px 8px rgba(13, 59, 46, 0.25);
+}
+.tracker-alarm-text {
+  min-width: 0;
+  flex: 1;
+}
+.tracker-alarm-title {
+  font-weight: 800;
+  font-size: clamp(0.80rem, calc(0.90rem * var(--ui-text-scale, 1)), 1.12rem);
+  color: var(--text-primary);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.tracker-alarm-sub {
+  font-size: clamp(0.66rem, calc(0.73rem * var(--ui-text-scale, 1)), 0.90rem);
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.azan-modal-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0.52rem 0.68rem;
+  border-radius: 11px;
+  border: 1px solid rgba(197, 148, 31, 0.28);
+  background: rgba(13, 59, 46, 0.04);
+  cursor: pointer;
+}
+body.dark .azan-modal-check-row {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(245, 208, 97, 0.26);
+}
+.azan-modal-check-row.is-checked {
+  background: rgba(5, 150, 105, 0.10);
+  border-color: rgba(5, 150, 105, 0.45);
+}
+.azan-modal-checkbox {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 6px;
+  border: 1.6px solid rgba(100, 116, 139, 0.48);
+  background: #ffffff;
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body.dark .azan-modal-checkbox {
+  background: rgba(15, 23, 20, 0.6);
+}
+.azan-modal-check-row.is-checked .azan-modal-checkbox {
+  background: linear-gradient(135deg, #047857, #059669);
+  border-color: #047857;
+  color: #ffffff;
+}

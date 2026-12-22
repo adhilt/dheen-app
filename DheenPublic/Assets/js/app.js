@@ -18981,8 +18981,23 @@ function syncLocationAndPrayerTimes(forceRefresh) {
 
     const applyRemoteHijri = (hy, hm, hd, lockAnchor = true) => {
       if (!hy || !hm || !hd) return;
+      let _prevYm = 0;
+      try {
+        const _prevRem = JSON.parse(localStorage.getItem('dheen_remote_hijri') || 'null');
+        if (_prevRem && _prevRem.hy && _prevRem.hm) _prevYm = _prevRem.hy * 100 + _prevRem.hm;
+        else if (curHijri && curHijri.hy && curHijri.hm) _prevYm = curHijri.hy * 100 + curHijri.hm;
+      } catch (e) {}
       try { localStorage.removeItem('dheen_online_sync_alert'); } catch (e) {}
       localStorage.setItem('dheen_remote_hijri', JSON.stringify({ dateKey, regionKey, hy, hm, hd }));
+      try {
+        const _newYm = hy * 100 + hm;
+        if (localStorage.getItem('dheen_moon_sight_alarm') === 'true' && _prevYm > 0 && _newYm > _prevYm && hd <= 2) {
+          if (typeof syncMoonSightAlarmConfig === 'function') syncMoonSightAlarmConfig();
+          if (window.NativeNotif && typeof window.NativeNotif.triggerMoonSightAlarm === 'function') {
+            window.NativeNotif.triggerMoonSightAlarm(hy, hm, hd);
+          }
+        }
+      } catch (e) {}
       // Lock confirmed regional month start anchor (Kerala & Worldwide) if not manually overridden
       if (lockAnchor && hd >= 1 && hd <= 30) {
         const impliedStart = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) - (hd - 1) * 86400000);
@@ -21642,7 +21657,9 @@ function renderNotificationsModalContent() {
     }
   } catch (e) {}
 
-  body.innerHTML = headerCard + cardsHtml + syncAlertHtml;
+  const { lat: _nLat, lon: _nLon } = getPrayerCoords();
+  const upcomingHtml = buildHijriKeyDatesHtml(info, _nLat, _nLon, isMl);
+  body.innerHTML = headerCard + cardsHtml + upcomingHtml + syncAlertHtml;
   body.scrollTop = savedNotifScroll;
   initLucide();
   requestAnimationFrame(() => {
@@ -21686,6 +21703,10 @@ function requestAddHomeWidget() {
 }
 
 function startOccasionNotificationTicker() {
+  try {
+    if (typeof consumePendingMoonSightResult === 'function') consumePendingMoonSightResult();
+    if (typeof syncMoonSightAlarmConfig === 'function') syncMoonSightAlarmConfig();
+  } catch (e) {}
   syncLocationAndPrayerTimes(false);
   updateNotificationBellBadge();
   schedulePreAdhanLocationCheck();
@@ -22029,6 +22050,220 @@ function completeFirstRunSetup() {
   if (typeof refreshNativeNotificationsAndAlarms === 'function') refreshNativeNotificationsAndAlarms();
 }
 
+function isMoonSightAlarmEnabled() {
+  return localStorage.getItem('dheen_moon_sight_alarm') === 'true';
+}
+
+function getAzanMoonAlarmSummary() {
+  const azanOn = localStorage.getItem('dheen_azan_alarm') !== 'false';
+  const map = typeof getAzanAlarmPrayers === 'function' ? getAzanAlarmPrayers() : { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true };
+  const keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const cnt = keys.filter(k => map[k] !== false).length;
+  const azTxt = azanOn ? `${cnt}/5` : tx('ഓഫ്', 'OFF', 'moonOffShort');
+  const moonTxt = isMoonSightAlarmEnabled() ? `🌙 ${tx('ചന്ദ്രൻ ഓൺ', 'Moon ON', 'moonOnShort')}` : `🌙 ${tx('ഓഫ്', 'OFF', 'moonOffShort')}`;
+  return `${azTxt}  •  ${moonTxt}`;
+}
+
+function getMoonSightRegionMode(lat, lon) {
+  try {
+    if (typeof isInsideIndia === 'function' && isInsideIndia(lat, lon)) return 'india';
+    const isSaudi = (lat >= 16 && lat <= 32.5 && lon >= 34 && lon <= 55.7);
+    const isTurkey = (lat >= 35.8 && lat <= 42.2 && lon >= 25.8 && lon <= 44.9);
+    if (isTurkey) return 'aladhan_diyanet';
+    if (isSaudi || (typeof isGulfRegion === 'function' && isGulfRegion(lat, lon))) return 'aladhan_hijosa';
+  } catch (e) {}
+  return 'none';
+}
+
+function consumePendingMoonSightResult() {
+  try {
+    if (!window.NativeNotif || typeof window.NativeNotif.getPendingMoonSightResult !== 'function') return;
+    const raw = window.NativeNotif.getPendingMoonSightResult();
+    if (!raw) return;
+    const res = JSON.parse(raw);
+    if (!res || !res.hy || !res.hm || !res.hd) return;
+    const cur = JSON.parse(localStorage.getItem('dheen_remote_hijri') || 'null');
+    const curYm = (cur && cur.hy && cur.hm) ? (cur.hy * 100 + cur.hm) : 0;
+    const newYm = res.hy * 100 + res.hm;
+    if (newYm >= curYm) {
+      const { lat, lon } = getPrayerCoords();
+      const regionKey = (typeof getMoonSightRegionKey === 'function') ? getMoonSightRegionKey(lat, lon) : 'global';
+      localStorage.setItem('dheen_remote_hijri', JSON.stringify({
+        dateKey: res.dateKey || new Date().toISOString().slice(0, 10),
+        regionKey,
+        hy: res.hy,
+        hm: res.hm,
+        hd: res.hd
+      }));
+    }
+  } catch (e) {}
+}
+
+function syncMoonSightAlarmConfig() {
+  try {
+    if (!window.NativeNotif || typeof window.NativeNotif.setMoonSightAlarmConfig !== 'function') return;
+    const enabled = isMoonSightAlarmEnabled();
+    const now = new Date();
+    const { lat, lon } = getPrayerCoords();
+    const regionMode = getMoonSightRegionMode(lat, lon);
+    const h = getHijriForGregDate(now);
+    const pt = computeDailyPrayerTimes(now);
+    const isMl = state.lang === 'ml';
+    const mList = isMl
+      ? HIJRI_MONTH_NAMES_ML
+      : ((typeof HIJRI_MONTHS_I18N !== 'undefined' && HIJRI_MONTHS_I18N[state.lang]) || HIJRI_MONTH_NAMES_EN);
+    const lang = state.lang || 'ml';
+    const hintMap = {
+      ml: 'നിർത്താൻ Cancel അമർത്തുക, അല്ലെങ്കിൽ Volume / Power ബട്ടൺ അമർത്തുക',
+      ar: 'اضغط إلغاء أو زر الصوت أو أغلق الشاشة للإيقاف',
+      ta: 'நிறுத்த Cancel, Volume அல்லது Power பொத்தானை அழுத்தவும்',
+      hi: 'रोकने के लिए Cancel, Volume या Power बटन दबाएं',
+      kn: 'ನಿಲ್ಲಿಸಲು Cancel, Volume ಅಥವಾ Power ಬಟನ್ ಒತ್ತಿರಿ',
+      bn: 'বন্ধ করতে Cancel, Volume বা Power বোতাম চাপুন',
+      id: 'Ketuk Batal, tekan Volume, atau matikan layar untuk berhenti',
+      ms: 'Tekan Batal, butang Volume, atau kunci skrin untuk berhenti',
+      tr: 'Durdurmak için İptal, Ses tuşu veya Güç tuşuna basın',
+      fa: 'برای توقف لغو، دکمه صدا یا قفل صفحه را بزنید',
+      fr: "Appuyez sur Annuler, Volume ou verrouillez l'écran",
+      es: 'Pulsa Cancelar, Volumen o apaga la pantalla para detener',
+      zh: '点击取消、按音量键或锁屏即可停止',
+      la: 'Preme Cancel, clavem soni, vel claude velum ut desinas'
+    };
+    const cancelMap = {
+      ml: 'നിർത്തുക', ar: 'إلغاء', ta: 'நிறுத்து', hi: 'बंद करें', kn: 'ನಿಲ್ಲಿಸಿ',
+      bn: 'বন্ধ করুন', id: 'BATAL', ms: 'BATAL', tr: 'İPTAL', fa: 'لغو',
+      fr: 'ANNULER', es: 'CANCELAR', zh: '取消', la: 'ABOLERE'
+    };
+    const cfg = {
+      enabled,
+      regionMode,
+      curHy: h.hy,
+      curHm: h.hm,
+      curHd: h.hd,
+      maghribMin: Math.round(pt.maghrib || 1095),
+      dhuhrMin: Math.round(pt.dhuhr || 750),
+      badge: tx('ദീൻ • മാസം കാണൽ', 'DHEEN • MOON SIGHTING', 'moonSightBadge'),
+      title: tx('മാസം കണ്ടു!', 'Moon Sighted!', 'moonSightedTitle'),
+      monthStartedFmt: tx('{m} മാസം ആരംഭിച്ചു', '{m} has begun', 'moonMonthStartedFmt'),
+      months: Array.isArray(mList) ? mList : [],
+      hint: hintMap[lang] || 'Tap Cancel, press Volume key, or lock screen to stop',
+      cancel: cancelMap[lang] || 'CANCEL'
+    };
+    window.NativeNotif.setMoonSightAlarmConfig(JSON.stringify(cfg));
+  } catch (e) {}
+}
+
+function toggleMoonSightAlarm(checked) {
+  localStorage.setItem('dheen_moon_sight_alarm', checked ? 'true' : 'false');
+  syncMoonSightAlarmConfig();
+  if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
+}
+
+function openAzanMoonAlarmModal() {
+  let modal = document.getElementById('azan-moon-alarm-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'azan-moon-alarm-modal';
+    modal.className = 'modal-overlay';
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
+    document.body.appendChild(modal);
+  }
+  const renderModal = () => {
+    const isMl = state.lang === 'ml';
+    const azanOn = localStorage.getItem('dheen_azan_alarm') !== 'false';
+    const moonOn = isMoonSightAlarmEnabled();
+    const map = getAzanAlarmPrayers();
+    const prayers = [
+      { key: 'fajr', label: isMl ? 'സുബ്ഹ് ബാങ്ക്' : tx('സുബ്ഹ് ബാങ്ക്', 'Subh Adhan', 'adhanSubh') },
+      { key: 'dhuhr', label: isMl ? 'ളുഹ്ർ / ജുമുഅ ബാങ്ക്' : `${tx('ളുഹ്ർ ബാങ്ക്', 'Dhuhr Adhan', 'adhanDhuhr')} / ${tx('ജുമുഅ', "Jumu'ah", 'prayerJumuah')}` },
+      { key: 'asr', label: isMl ? 'അസ്വർ ബാങ്ക്' : tx('അസ്വർ ബാങ്ക്', 'Asr Adhan', 'adhanAsr') },
+      { key: 'maghrib', label: isMl ? 'മഗ്‌രിബ് ബാങ്ക്' : tx('മഗ്‌രിബ് ബാങ്ക്', 'Maghrib Adhan', 'adhanMaghrib') },
+      { key: 'isha', label: isMl ? 'ഇശാഅ് ബാങ്ക്' : tx('ഇശാഅ് ബാങ്ക്', 'Isha Adhan', 'adhanIsha') }
+    ];
+    const pRows = prayers.map(p => {
+      const checked = map[p.key] !== false;
+      return `
+        <div class="azan-modal-check-row ${checked ? 'is-checked' : ''}" data-amkey="${p.key}" style="${azanOn ? '' : 'opacity:0.45;pointer-events:none;'}">
+          <span style="font-size:0.86rem;font-weight:700;color:var(--text-primary);">${p.label}</span>
+          <span class="azan-modal-checkbox" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </div>
+      `;
+    }).join('');
+    modal.innerHTML = `
+      <div class="modal-sheet" onclick="event.stopPropagation()" style="max-width:92vw;width:390px;max-height:88vh;overflow-y:auto;padding:1rem;border:1.5px solid rgba(212,175,55,0.55);border-radius:20px;">
+        <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0.75rem;">
+          <h3 style="margin:0;font-size:1.02rem;font-weight:800;display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0D3B2E,#14533E);border:1px solid #D4AF37;display:inline-flex;align-items:center;justify-content:center;color:#fde68a;flex-shrink:0;">
+              <i data-lucide="alarm-clock" style="width:0.95rem;height:0.95rem;"></i>
+            </span>
+            <span style="overflow:hidden;text-overflow:ellipsis;">${tx('ബാങ്ക് & മാസം കാണൽ അലാറം', 'Adhan & Moon Sighting Alarm', 'azanMoonBtnTitle')}</span>
+          </h3>
+          <button class="icon-btn" onclick="document.getElementById('azan-moon-alarm-modal').classList.remove('active')" aria-label="Close"><i data-lucide="x" style="width:1.1rem;height:1.1rem;"></i></button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:0.7rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0.6rem 0.72rem;border-radius:12px;border:1px solid rgba(212,175,55,0.42);background:rgba(5,150,105,0.07);">
+            <span style="font-size:0.88rem;font-weight:800;color:var(--text-primary);">${typeof txExt === 'function' ? txExt('azanAlarm') : t('azanAlarm')}</span>
+            <label class="tracker-switch" aria-label="Master Adhan Alarm">
+              <input type="checkbox" id="am-master-azan" ${azanOn ? 'checked' : ''} />
+              <span class="tracker-switch-slider"></span>
+            </label>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${pRows}
+          </div>
+
+          <div style="padding:0.68rem 0.72rem;border-radius:13px;border:1px solid rgba(245,208,97,0.48);background:linear-gradient(145deg,rgba(15,41,74,0.08),rgba(23,63,110,0.04));display:flex;flex-direction:column;gap:5px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span style="font-size:0.88rem;font-weight:800;color:var(--text-primary);">🌙 ${tx('മാസം കാണൽ', 'Moon Sighting', 'moonSightLabel')}</span>
+              <label class="tracker-switch" aria-label="Moon Sighting Alarm">
+                <input type="checkbox" id="am-moon-toggle" ${moonOn ? 'checked' : ''} />
+                <span class="tracker-switch-slider"></span>
+              </label>
+            </div>
+            <div style="font-size:0.72rem;line-height:1.38;color:var(--text-secondary);">${tx('പുതിയ മാസപ്പിറവി വിവരം ലഭിക്കുമ്പോൾ (ആപ്പ് അടച്ചാലും) കോൾ പോലുള്ള അലാറം മുഴക്കുക', 'Ring a call-like alarm when new month sighting data arrives (even if app is closed)', 'moonSightDesc')}</div>
+            <div style="font-size:0.66rem;line-height:1.35;color:var(--text-tertiary);">${tx('പരിശോധനാ സമയം: 28–30 മഗ്‌രിബ് → 2 ളുഹ്ർ വരെ ഓരോ 15 മിനിറ്റിലും; മറ്റു ദിവസങ്ങളിൽ 12 മണിക്കൂറിൽ ഒരിക്കൽ.', 'Check schedule: every 15 min from 28–30 Maghrib to Day 2 Dhuhr; every 12 h on other days.', 'moonCheckRuleNote')}</div>
+          </div>
+
+          <button type="button" id="am-done-btn" class="btn-primary" style="width:100%;height:2.65rem;border-radius:12px;font-weight:800;margin-top:2px;">${typeof txExt === 'function' ? txExt('doneBtn') : 'Done'}</button>
+        </div>
+      </div>
+    `;
+    const mCb = document.getElementById('am-master-azan');
+    if (mCb) mCb.onchange = () => {
+      localStorage.setItem('dheen_azan_alarm', mCb.checked ? 'true' : 'false');
+      window._lastAzanAlarmSig = '';
+      syncAzanAlarmSchedule();
+      if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
+      renderModal();
+    };
+    const moonCb = document.getElementById('am-moon-toggle');
+    if (moonCb) moonCb.onchange = () => {
+      toggleMoonSightAlarm(!!moonCb.checked);
+    };
+    modal.querySelectorAll('.azan-modal-check-row').forEach(row => {
+      row.onclick = () => {
+        const k = row.dataset.amkey;
+        const cur = getAzanAlarmPrayers();
+        cur[k] = !(cur[k] !== false);
+        localStorage.setItem('dheen_azan_alarm_prayers', JSON.stringify(cur));
+        window._lastAzanAlarmSig = '';
+        syncAzanAlarmSchedule();
+        if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
+        renderModal();
+      };
+    });
+    const dBtn = document.getElementById('am-done-btn');
+    if (dBtn) dBtn.onclick = () => { modal.classList.remove('active'); };
+    if (typeof initLucide === 'function') initLucide();
+  };
+  renderModal();
+  modal.classList.add('active');
+}
+
 function toggleAzanAlarm() {
   const cb = document.getElementById('settings-azan-alarm');
   const wantOn = cb ? !!cb.checked : (localStorage.getItem('dheen_azan_alarm') === 'false');
@@ -22062,6 +22297,9 @@ function refreshNativeNotificationsAndAlarms() {
   window._lastAzanAlarmSig = '';
   try {
     if (typeof updateHeroSlider === 'function') updateHeroSlider();
+  } catch (e) {}
+  try {
+    if (typeof syncMoonSightAlarmConfig === 'function') syncMoonSightAlarmConfig();
   } catch (e) {}
   try {
     syncAzanAlarmSchedule();
@@ -22468,6 +22706,7 @@ async function setLanguage(lang) {
   const rotAfterLang = document.getElementById('home-hero-rotator');
   if (rotAfterLang) rotAfterLang.classList.remove('is-fading-out', 'is-entering');
   if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+  if (typeof syncMoonSightAlarmConfig === 'function') syncMoonSightAlarmConfig();
 }
 
 function toggleAllowDelete() {
@@ -24910,7 +25149,7 @@ window.navigateAppBack = function() {
   }
 
   // 2. If any modal dialog is active, close it
-  const modals = ['notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
+  const modals = ['azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && (el.classList.contains('active') || el.style.display === 'flex' || el.style.display === 'block')) {
@@ -26194,13 +26433,24 @@ function renderTrackerView() {
   const { lat, lon } = getPrayerCoords();
   const hijriBanner = buildHijriBannerHtml(info, isMl);
   const azanTable = buildAzanTableHtml(info, pt, now, isMl);
-  const keyDates = buildHijriKeyDatesHtml(info, lat, lon, isMl);
+  const alarmSummary = (typeof getAzanMoonAlarmSummary === 'function') ? getAzanMoonAlarmSummary() : '';
 
   return `
     <div id="tracker-page-root" class="tracker-page">
       ${hijriBanner}
       ${azanTable}
-      ${keyDates}
+      <button type="button" class="tracker-alarm-btn-card" onclick="openAzanMoonAlarmModal()">
+        <span class="tracker-alarm-icon-wrap" aria-hidden="true">
+          <i data-lucide="alarm-clock" style="width:1.15rem;height:1.15rem;"></i>
+        </span>
+        <span class="tracker-alarm-text">
+          <div class="tracker-alarm-title">${tx('ബാങ്ക് & മാസം കാണൽ അലാറം', 'Adhan & Moon Sighting Alarm', 'azanMoonBtnTitle')}</div>
+          <div class="tracker-alarm-sub">${alarmSummary}</div>
+        </span>
+        <span style="color:#b48a28;display:inline-flex;flex-shrink:0;" aria-hidden="true">
+          <i data-lucide="chevron-right" style="width:1.15rem;height:1.15rem;"></i>
+        </span>
+      </button>
       <div class="tracker-split-grid">
         <div class="tracker-col-card">
           <div class="tracker-col-head">
