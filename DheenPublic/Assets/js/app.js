@@ -1640,7 +1640,25 @@ function normDocLineForColor(s) {
 }
 
 function _normArKey(s) {
-  return String(s || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s\u200c\u200d\.,:!؟،؛«»()\[\]{}]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  return String(s || '')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\s\u200c\u200d\u200e\u200f\u034f\.,:!؟،؛«»()\[\]{}*۞۝○●\|\t/\\\-–—_…0-9\u0660-\u0669"'’`~]/g, '')
+    .replace(/[إأآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ڔ|ڑ/g, 'ر')
+    .replace(/ڈ|ڊ/g, 'د')
+    .replace(/ۼ/g, 'غ')
+    .replace(/ۻ/g, 'ل')
+    .replace(/چ/g, 'ج')
+    .replace(/پ/g, 'ب')
+    .replace(/ژ/g, 'ز')
+    .replace(/گ|ک/g, 'ك')
+    .replace(/ی|ے/g, 'ي')
+    .replace(/ہ|ھ/g, 'ه')
+    .replace(/ں/g, 'ن')
+    .replace(/ٹ/g, 'ت')
+    .replace(/ڣ|ڤ/g, 'ف')
+    .replace(/[\u0654-\u0658\u065c\u065e]/g, '');
 }
 
 function _ensureBaithAnalysisLoaded(cb) {
@@ -1659,10 +1677,16 @@ function _ensureBaithAnalysisLoaded(cb) {
 
 function _findBaithEntryForItem(data, item) {
   if (!data || !item) return null;
-  const raw = String(item.file_url || item.data || item.title_en || '').toLowerCase();
-  const norm = raw.replace(/[^a-z0-9]+/g, '');
-  for (const k of Object.keys(data)) {
-    if (k.length >= 4 && norm.includes(k)) return data[k];
+  const keys = Object.keys(data).sort((a, b) => b.length - a.length);
+  const fileRaw = String(item.file_url || item.data || '').toLowerCase();
+  const baseName = fileRaw.split('/').pop().replace(/\.txt(\.gz)?$/i, '').replace(/[^a-z0-9]+/g, '');
+  if (baseName && data[baseName]) return data[baseName];
+  const fullNorm = (fileRaw + ' ' + String(item.title_en || '')).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  for (const k of keys) {
+    if (k.length >= 4 && baseName && baseName.includes(k)) return data[k];
+  }
+  for (const k of keys) {
+    if (k.length >= 4 && fullNorm.includes(k)) return data[k];
   }
   return null;
 }
@@ -1754,6 +1778,110 @@ function applyDocumentColoredLines(rootEl, item) {
   if (!entry) return;
   if (hasStarLines) return; // Avoid double-coloring files that already use explicit *** baith markers
 
+  const hasNewSchema = Array.isArray(entry.baith_sections) || Array.isArray(entry.divider_only_before) || Array.isArray(entry.divider_only_after);
+  if (hasNewSchema) {
+    const blockNorms = allBlocks.map(el => _normArKey(el.textContent || ''));
+    const len = blockNorms.length;
+    const matchSpanAt = (j, pre) => {
+      if (!pre || !blockNorms[j]) return -1;
+      if (blockNorms[j].includes(pre)) return j;
+      if (j + 1 < len && (blockNorms[j] + blockNorms[j + 1]).includes(pre) && !blockNorms[j + 1].includes(pre)) return j + 1;
+      if (j + 2 < len && (blockNorms[j] + blockNorms[j + 1] + blockNorms[j + 2]).includes(pre) && !(blockNorms[j + 1] + blockNorms[j + 2]).includes(pre)) return j + 2;
+      return -1;
+    };
+    const ctxOkAt = (j, ctx) => {
+      if (!ctx) return true;
+      let prev = '';
+      for (let p = Math.max(0, j - 4); p < j; p++) prev += blockNorms[p];
+      return prev.includes(ctx);
+    };
+
+    // 1) Plain horizontal divider lines ONLY (never color prose/Quran/Hadith text!)
+    const divBefore = (entry.divider_only_before || []).map(x => _normArKey(x)).filter(k => k.length >= 6).map(k => k.slice(0, Math.min(k.length, 16)));
+    const divAfter = (entry.divider_only_after || []).map(x => _normArKey(x)).filter(k => k.length >= 6).map(k => k.slice(0, Math.min(k.length, 16)));
+    if (divBefore.length || divAfter.length) {
+      for (let i = 0; i < len; i++) {
+        if (!blockNorms[i]) continue;
+        if (divBefore.some(p => matchSpanAt(i, p) !== -1)) allBlocks[i].classList.add('doc-section-dotted-sep');
+        if (divAfter.some(p => matchSpanAt(i, p) !== -1) && i + 1 < len) allBlocks[i + 1].classList.add('doc-section-dotted-sep');
+      }
+    }
+
+    // 2) Strictly bounded baith/refrain/zikr/fatiha sections — never leave coloring stuck ON to EOF!
+    const baithSecs = Array.isArray(entry.baith_sections) ? entry.baith_sections : [];
+    let cursor = 0;
+    for (let si = 0; si < baithSecs.length; si++) {
+      const sec = baithSecs[si];
+      if (!sec) continue;
+      const ns = _normArKey(sec.start);
+      const ne = _normArKey(sec.end);
+      if (ns.length < 4 || ne.length < 4) continue;
+      const ps = ns.slice(0, Math.min(ns.length, 16));
+      const pe = ne.slice(0, Math.min(ne.length, 16));
+      const ctx = sec.context_before ? _normArKey(sec.context_before).slice(0, 12) : '';
+      const occ = (sec.occurrence && sec.occurrence > 1) ? sec.occurrence : 0;
+
+      let startIdx = -1;
+      if (occ > 1) {
+        let count = 0;
+        for (let j = 0; j < len; j++) {
+          if (matchSpanAt(j, ps) !== -1 && ctxOkAt(j, ctx)) {
+            count++;
+            if (count === occ) { startIdx = j; break; }
+          }
+        }
+        if (startIdx === -1 && ctx) {
+          count = 0;
+          for (let j = 0; j < len; j++) {
+            if (matchSpanAt(j, ps) !== -1) {
+              count++;
+              if (count === occ) { startIdx = j; break; }
+            }
+          }
+        }
+      } else {
+        if (ctx) {
+          for (let j = cursor; j < len; j++) {
+            if (matchSpanAt(j, ps) !== -1 && ctxOkAt(j, ctx)) { startIdx = j; break; }
+          }
+          if (startIdx === -1) {
+            for (let j = 0; j < len; j++) {
+              if (matchSpanAt(j, ps) !== -1 && ctxOkAt(j, ctx)) { startIdx = j; break; }
+            }
+          }
+        }
+        if (startIdx === -1) {
+          for (let j = cursor; j < len; j++) {
+            if (matchSpanAt(j, ps) !== -1) { startIdx = j; break; }
+          }
+        }
+      }
+      if (startIdx === -1) continue;
+
+      let endIdx = -1;
+      if (ns === ne) {
+        const spEnd = matchSpanAt(startIdx, pe);
+        endIdx = (spEnd !== -1) ? spEnd : startIdx;
+      } else {
+        for (let j = startIdx; j < len; j++) {
+          const spEnd = matchSpanAt(j, pe);
+          if (spEnd !== -1) { endIdx = spEnd; break; }
+        }
+      }
+      if (endIdx === -1) continue; // Safety guard: skip unclosed section instead of coloring to EOF
+
+      allBlocks[startIdx].classList.add('doc-section-dotted-sep');
+      const colorState = { idx: 0 };
+      for (let k = startIdx; k <= endIdx; k++) {
+        if (blockNorms[k]) _applyAlternatingBaithColors(allBlocks[k], colorState);
+      }
+      if (endIdx + 1 < len) allBlocks[endIdx + 1].classList.add('doc-section-dotted-sep');
+      if (endIdx + 1 > cursor) cursor = endIdx + 1;
+    }
+    return;
+  }
+
+  // Legacy fallback (kept only for backward compatibility with custom marker formats)
   const bKeys = (entry.hlines_before || []).map(x => _normArKey(x)).filter(k => k.length >= 10);
   const aKeys = (entry.hlines_after || []).map(x => _normArKey(x)).filter(k => k.length >= 10);
   const secs = (entry.sections || []).map(s => ({
