@@ -26508,8 +26508,8 @@ function renderTrackerView() {
               <i data-lucide="settings-2" style="width:0.88rem;height:0.88rem;"></i>
             </button>
           </div>
-          <div class="tracker-col-body">
-            <div class="tracker-col-hint">${tx('ദിവസ/വഖ്ത് അടിസ്ഥാന ഖുർആൻ പാരായണ ഭാഗങ്ങൾ', 'Daily/waqt-based Quran recitation portions', 'quranRemHint')}</div>
+          <div class="tracker-col-hint">${tx('ദിവസ/വഖ്ത് അടിസ്ഥാന ഖുർആൻ പാരായണ ഭാഗങ്ങൾ', 'Daily/waqt-based Quran recitation portions', 'quranRemHint')}</div>
+          <div class="tracker-col-list-wrap">
             ${renderTrackerQuranListHtml(qCfg, isMl)}
           </div>
         </div>
@@ -26522,8 +26522,8 @@ function renderTrackerView() {
               <span class="tracker-switch-slider"></span>
             </label>
           </div>
-          <div class="tracker-col-body">
-            <div class="tracker-col-hint">${tx('നിസ്കാരം ടിക്ക് ചെയ്യാം, ഇല്ലെങ്കിൽ ഖളാഅ് ആയി പരിഗണിക്കും', 'Tick prayers done, otherwise counted as Qaza', 'prayerTrackHint')}</div>
+          <div class="tracker-col-hint">${tx('നിസ്കാരം ടിക്ക് ചെയ്യാം, ഇല്ലെങ്കിൽ ഖളാഅ് ആയി പരിഗണിക്കും', 'Tick prayers done, otherwise counted as Qaza', 'prayerTrackHint')}</div>
+          <div class="tracker-col-list-wrap">
             ${renderTrackerPrayerListHtml(pCfg, now, isMl)}
           </div>
         </div>

@@ -7647,8 +7647,10 @@ body.dark .doc-repeat-line {
 .tracker-split-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(7px, calc(9px * var(--ui-scale, 1)), 14px);
-  align-items: start;
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(7px, calc(9px * var(--ui-scale, 1)), 14px);
+  row-gap: 0;
+  align-items: stretch;
   margin-top: 0.78rem;
   width: 100%;
   box-sizing: border-box;
@@ -7660,8 +7662,10 @@ body.dark .doc-repeat-line {
   border-radius: 18px;
   padding: 0;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  grid-row: span 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-content: start;
 }
 body:not(.dark) .tracker-col-card {
   background:
@@ -7687,9 +7691,9 @@ body.dark .tracker-col-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
-  padding: clamp(8px, calc(10px * var(--ui-scale, 1)), 13px) clamp(8px, calc(10px * var(--ui-scale, 1)), 13px);
+  padding: clamp(7px, calc(9px * var(--ui-scale, 1)), 12px) clamp(6px, calc(8px * var(--ui-scale, 1)), 12px);
   background: linear-gradient(180deg, rgba(13, 59, 46, 0.075) 0%, rgba(13, 59, 46, 0.03) 100%);
   border-bottom: 1px solid rgba(197, 148, 31, 0.28);
 }
@@ -7719,27 +7723,33 @@ body.dark .tracker-col-card.is-prayer-col .tracker-col-head {
 .tracker-col-head-group {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
   flex: 1;
 }
 .tracker-col-title {
   font-weight: 800;
-  font-size: clamp(0.76rem, calc(0.86rem * var(--ui-text-scale, 1)), 1.06rem);
+  font-size: clamp(0.68rem, calc(0.80rem * var(--ui-scale, 1)), 1.00rem);
   color: var(--text-primary);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .tracker-col-hint {
   font-size: clamp(0.64rem, calc(0.71rem * var(--ui-text-scale, 1)), 0.88rem);
   line-height: 1.4;
-  min-height: 5.6em;
   color: var(--text-secondary);
   margin: 0;
+  padding: clamp(7px, calc(9px * var(--ui-scale, 1)), 12px) clamp(7px, calc(9px * var(--ui-scale, 1)), 12px) 6px clamp(7px, calc(9px * var(--ui-scale, 1)), 12px);
   overflow-wrap: anywhere;
+  align-self: stretch;
+}
+.tracker-col-list-wrap {
+  padding: 2px clamp(7px, calc(9px * var(--ui-scale, 1)), 12px) clamp(8px, calc(10px * var(--ui-scale, 1)), 13px) clamp(7px, calc(9px * var(--ui-scale, 1)), 12px);
+  min-width: 0;
+  align-self: start;
 }
 .tracker-switch {
   position: relative;
@@ -8025,6 +8035,13 @@ body.dark .tracker-empty-box {
 @media (max-width: 300px) {
   .tracker-split-grid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 10px;
+  }
+  .tracker-col-card {
+    grid-row: auto;
+    display: flex;
+    flex-direction: column;
   }
 }
 /* === AZAN & MOON ALARM BUTTON CARD === */
