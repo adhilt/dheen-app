@@ -1728,10 +1728,115 @@ function _unwrapBaithSegments(rootEl) {
   });
 }
 
+function getBaithBoldSpec(level) {
+  const lv = Number.isFinite(Number(level)) ? Math.max(0, Math.min(10, Math.round(Number(level)))) : 3;
+  const table = [
+    { w: 400, s: 0.0 },
+    { w: 500, s: 0.0 },
+    { w: 600, s: 0.0 },
+    { w: 700, s: 0.0 },
+    { w: 700, s: 0.3 },
+    { w: 800, s: 0.45 },
+    { w: 800, s: 0.65 },
+    { w: 900, s: 0.85 },
+    { w: 900, s: 1.0 },
+    { w: 900, s: 1.15 },
+    { w: 900, s: 1.35 }
+  ];
+  return { level: lv, weight: table[lv].w, stroke: table[lv].s };
+}
+
+function getEffectiveBaithColors() {
+  const isDark = (typeof state !== 'undefined' && state && state.theme === 'dark') || (typeof document !== 'undefined' && document.body && document.body.classList.contains('dark'));
+  const redDefault = isDark ? '#f87171' : '#b91c1c';
+  const blueDefault = isDark ? '#60a5fa' : '#1e3a8a';
+  const red = (typeof state !== 'undefined' && state && state.baithRedColor) ? state.baithRedColor : redDefault;
+  const blue = (typeof state !== 'undefined' && state && state.baithBlueColor) ? state.baithBlueColor : blueDefault;
+  const bold = getBaithBoldSpec(typeof state !== 'undefined' && state ? state.baithBoldLevel : 3);
+  return { red, blue, ...bold };
+}
+
+function _applyBaithElStyle(el, col, boldSpec) {
+  el.style.setProperty('color', col, 'important');
+  el.style.setProperty('font-weight', String(boldSpec.weight), 'important');
+  el.style.setProperty('-webkit-text-stroke-width', boldSpec.stroke > 0 ? (boldSpec.stroke + 'px') : '0px', 'important');
+  el.style.setProperty('-webkit-text-stroke-color', boldSpec.stroke > 0 ? col : 'transparent', 'important');
+}
+
+function applyBaithLineStyles() {
+  try {
+    const eff = getEffectiveBaithColors();
+    const root = document.documentElement;
+    if (root && root.style) {
+      root.style.setProperty('--doc-baith-red-color', eff.red);
+      root.style.setProperty('--doc-baith-blue-color', eff.blue);
+      root.style.setProperty('--doc-baith-font-weight', String(eff.weight));
+      root.style.setProperty('--doc-baith-stroke-width', eff.stroke > 0 ? (eff.stroke + 'px') : '0px');
+      root.style.setProperty('--doc-baith-red-stroke-color', eff.stroke > 0 ? eff.red : 'transparent');
+      root.style.setProperty('--doc-baith-blue-stroke-color', eff.stroke > 0 ? eff.blue : 'transparent');
+    }
+    const tb = document.getElementById('text-doc-reader-body') || document.getElementById('reader-body');
+    if (tb && state && state.fixWeirdFiles) {
+      tb.querySelectorAll('.doc-baith-red').forEach(el => {
+        _applyBaithElStyle(el, eff.red, eff);
+        el.querySelectorAll('*').forEach(ch => _applyBaithElStyle(ch, eff.red, eff));
+      });
+      tb.querySelectorAll('.doc-baith-blue').forEach(el => {
+        _applyBaithElStyle(el, eff.blue, eff);
+        el.querySelectorAll('*').forEach(ch => _applyBaithElStyle(ch, eff.blue, eff));
+      });
+    }
+    const redUp = eff.red.toUpperCase();
+    const blueUp = eff.blue.toUpperCase();
+    const rLbl = document.getElementById('label-baith-red-color');
+    if (rLbl) rLbl.textContent = redUp;
+    const rIn = document.getElementById('input-baith-red-color');
+    if (rIn) rIn.value = eff.red;
+    document.querySelectorAll('.baith-red-swatch').forEach(btn => {
+      btn.classList.toggle('active', (btn.getAttribute('data-color') || '').toUpperCase() === redUp);
+    });
+    const bLbl = document.getElementById('label-baith-blue-color');
+    if (bLbl) bLbl.textContent = blueUp;
+    const bIn = document.getElementById('input-baith-blue-color');
+    if (bIn) bIn.value = eff.blue;
+    document.querySelectorAll('.baith-blue-swatch').forEach(btn => {
+      btn.classList.toggle('active', (btn.getAttribute('data-color') || '').toUpperCase() === blueUp);
+    });
+    const boldLbl = document.getElementById('label-baith-bold-level');
+    if (boldLbl) boldLbl.textContent = eff.level + '/10';
+    const boldIn = document.getElementById('input-baith-bold-level');
+    if (boldIn && String(boldIn.value) !== String(eff.level)) boldIn.value = String(eff.level);
+    const wrap = document.getElementById('baith-style-controls');
+    if (wrap) wrap.style.display = (state && state.fixWeirdFiles) ? '' : 'none';
+  } catch (e) {}
+}
+
+function setBaithRedColor(hex) {
+  if (!hex) return;
+  state.baithRedColor = hex;
+  try { localStorage.setItem('sunnah_baith_red_color', hex); } catch (e) {}
+  applyBaithLineStyles();
+}
+
+function setBaithBlueColor(hex) {
+  if (!hex) return;
+  state.baithBlueColor = hex;
+  try { localStorage.setItem('sunnah_baith_blue_color', hex); } catch (e) {}
+  applyBaithLineStyles();
+}
+
+function setBaithBoldLevel(val) {
+  const lv = Math.max(0, Math.min(10, parseInt(val, 10) || 0));
+  state.baithBoldLevel = lv;
+  try { localStorage.setItem('sunnah_baith_bold_level', String(lv)); } catch (e) {}
+  applyBaithLineStyles();
+}
+
 function _applyAlternatingBaithColors(el, stateObj) {
-  const isDark = document.body && document.body.classList.contains('dark');
-  const redColor = isDark ? '#f87171' : '#b91c1c';
-  const blueColor = isDark ? '#60a5fa' : '#1e3a8a';
+  const eff = getEffectiveBaithColors();
+  const redColor = eff.red;
+  const blueColor = eff.blue;
+  const strokeCss = eff.stroke > 0 ? `${eff.stroke}px` : '0px';
   const html = el.innerHTML || '';
   const sepRe = /(<br\s*\/?>|\|\||\||\t|\r?\n)/i;
   if (!sepRe.test(html)) {
@@ -1739,8 +1844,8 @@ function _applyAlternatingBaithColors(el, stateObj) {
     const cls = isRed ? 'doc-baith-red' : 'doc-baith-blue';
     const col = isRed ? redColor : blueColor;
     el.classList.add('doc-baith-line', cls);
-    el.style.setProperty('color', col, 'important');
-    el.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', col, 'important'));
+    _applyBaithElStyle(el, col, eff);
+    el.querySelectorAll('*').forEach(ch => _applyBaithElStyle(ch, col, eff));
     stateObj.idx++;
     return;
   }
@@ -1754,7 +1859,7 @@ function _applyAlternatingBaithColors(el, stateObj) {
     const cls = isRed ? 'doc-baith-red' : 'doc-baith-blue';
     const col = isRed ? redColor : blueColor;
     stateObj.idx++;
-    return `<span class="doc-baith-seg ${cls}" style="color:${col} !important">${part}</span>`;
+    return `<span class="doc-baith-seg ${cls}" style="color:${col} !important;font-weight:${eff.weight} !important;-webkit-text-stroke-width:${strokeCss} !important;-webkit-text-stroke-color:${eff.stroke > 0 ? col : 'transparent'} !important">${part}</span>`;
   }).join('');
   el.innerHTML = out;
   el.classList.add('doc-baith-line');
@@ -1978,16 +2083,14 @@ function _getActiveCatalogItemForColors() {
 
 function _reapplyBaithInlineColors(rootEl) {
   if (!rootEl || !state || !state.fixWeirdFiles) return;
-  const isDark = (state.theme === 'dark') || (document.body && document.body.classList.contains('dark'));
-  const redColor = isDark ? '#f87171' : '#b91c1c';
-  const blueColor = isDark ? '#60a5fa' : '#1e3a8a';
+  const eff = getEffectiveBaithColors();
   rootEl.querySelectorAll('.doc-baith-red').forEach(el => {
-    el.style.setProperty('color', redColor, 'important');
-    el.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', redColor, 'important'));
+    _applyBaithElStyle(el, eff.red, eff);
+    el.querySelectorAll('*').forEach(ch => _applyBaithElStyle(ch, eff.red, eff));
   });
   rootEl.querySelectorAll('.doc-baith-blue').forEach(el => {
-    el.style.setProperty('color', blueColor, 'important');
-    el.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', blueColor, 'important'));
+    _applyBaithElStyle(el, eff.blue, eff);
+    el.querySelectorAll('*').forEach(ch => _applyBaithElStyle(ch, eff.blue, eff));
   });
 }
 
@@ -2730,6 +2833,7 @@ function applyDocTypography() {
   root.style.setProperty('--doc-bg-color', bColor);
   root.style.setProperty('--doc-line-height', lHeight);
   document.body.classList.toggle('doc-pdf-colors-off', state.docPdfAccentColors === false);
+  if (typeof applyBaithLineStyles === 'function') applyBaithLineStyles();
 
   // Dynamic Theme Colors for Header Banner, Curly Counts, and Star Text
   const isLightBg = isLight || (typeof isLightHexColor === 'function' && isLightHexColor(bColor));
@@ -3072,6 +3176,12 @@ function resetDocTypography() {
   localStorage.removeItem('sunnah_doc_text_color');
   localStorage.removeItem('sunnah_doc_bg_color');
   localStorage.removeItem('sunnah_doc_line_height');
+  localStorage.removeItem('sunnah_baith_red_color');
+  localStorage.removeItem('sunnah_baith_blue_color');
+  localStorage.removeItem('sunnah_baith_bold_level');
+  state.baithRedColor = '';
+  state.baithBlueColor = '';
+  state.baithBoldLevel = 3;
   state.docFontSize = 18;
   state.docArabicFontSize = 28;
   state.docLineHeight = 1.88;
@@ -3378,6 +3488,12 @@ const state = {
   allowDelete: localStorage.getItem('sunnah_allow_delete') === 'true',
   allowEdit: localStorage.getItem('sunnah_allow_edit') === 'true',
   fixWeirdFiles: localStorage.getItem('sunnah_fix_weird_files') !== 'false',
+  baithRedColor: localStorage.getItem('sunnah_baith_red_color') || '',
+  baithBlueColor: localStorage.getItem('sunnah_baith_blue_color') || '',
+  baithBoldLevel: (() => {
+    const v = parseInt(localStorage.getItem('sunnah_baith_bold_level'), 10);
+    return Number.isFinite(v) ? Math.max(0, Math.min(10, v)) : 3;
+  })(),
   liveNotif: localStorage.getItem('dheen_live_notif_enabled') !== 'false',
   renamedCategories: JSON.parse(localStorage.getItem('sunnah_renamed_categories') || '{}'),
   renamedItems: JSON.parse(localStorage.getItem('sunnah_renamed_items') || '{}'),
@@ -5393,6 +5509,64 @@ function renderApp() {
             <input type="checkbox" id="toggle-doc-pdf-colors" ${state.docPdfAccentColors !== false ? 'checked' : ''} onchange="toggleDocPdfAccentColors(this.checked)">
             <span class="ios-slider"></span>
           </label>
+        </div>
+
+        <!-- 5c. Red & Blue Line Color & Boldness (Shown only when Make Weird Files Good is ON) -->
+        <div id="baith-style-controls" class="typo-control-row" style="border-top: 1px solid rgba(212, 175, 55, 0.25); padding-top: 1rem; margin-top: 0.75rem; ${state.fixWeirdFiles ? '' : 'display: none;'}">
+          ${(() => {
+            const effB = (typeof getEffectiveBaithColors === 'function') ? getEffectiveBaithColors() : { red: '#b91c1c', blue: '#1e3a8a', level: 3 };
+            const rUp = effB.red.toUpperCase();
+            const bUp = effB.blue.toUpperCase();
+            return `
+              <div class="typo-control-label" style="margin-bottom: 0.65rem;">
+                <span style="font-weight: 800; color: var(--accent-emerald); display: flex; align-items: center; gap: 0.4rem;">
+                  <i data-lucide="palette" style="width: 1rem; height: 1rem;"></i>
+                  <span>${tx('ബൈത്ത് / കവിതാ വരി ശൈലി', 'Baith / Poem Line Style', 'baithLinesTitle')}</span>
+                </span>
+              </div>
+              <div style="margin-bottom: 0.8rem;">
+                <div class="typo-control-label" style="margin-bottom: 0.35rem; font-size: 0.85rem;">
+                  <span>${tx('ചുവപ്പ് വരിയുടെ നിറം', 'Red Line Color', 'baithRedColor')}</span>
+                  <div style="display: flex; align-items: center; gap: 0.4rem;">
+                    <span id="label-baith-red-color" class="typo-value-pill">${rUp}</span>
+                    <input type="color" id="input-baith-red-color" value="${effB.red}" class="color-picker-input" oninput="setBaithRedColor(this.value)" onchange="setBaithRedColor(this.value)">
+                  </div>
+                </div>
+                <div class="color-swatches-grid">
+                  <button type="button" class="color-swatch-btn baith-red-swatch ${rUp === '#B91C1C' ? 'active' : ''}" data-color="#B91C1C" style="background-color: #B91C1C;" onclick="setBaithRedColor('#B91C1C')" title="Crimson"></button>
+                  <button type="button" class="color-swatch-btn baith-red-swatch ${rUp === '#DC2626' ? 'active' : ''}" data-color="#DC2626" style="background-color: #DC2626;" onclick="setBaithRedColor('#DC2626')" title="Red"></button>
+                  <button type="button" class="color-swatch-btn baith-red-swatch ${rUp === '#E11D48' ? 'active' : ''}" data-color="#E11D48" style="background-color: #E11D48;" onclick="setBaithRedColor('#E11D48')" title="Rose"></button>
+                  <button type="button" class="color-swatch-btn baith-red-swatch ${rUp === '#9D174D' ? 'active' : ''}" data-color="#9D174D" style="background-color: #9D174D;" onclick="setBaithRedColor('#9D174D')" title="Wine"></button>
+                  <button type="button" class="color-swatch-btn baith-red-swatch ${rUp === '#EA580C' ? 'active' : ''}" data-color="#EA580C" style="background-color: #EA580C;" onclick="setBaithRedColor('#EA580C')" title="Burnt Orange"></button>
+                  <button type="button" class="color-swatch-btn baith-red-swatch ${rUp === '#F87171' ? 'active' : ''}" data-color="#F87171" style="background-color: #F87171;" onclick="setBaithRedColor('#F87171')" title="Light Red"></button>
+                </div>
+              </div>
+              <div style="margin-bottom: 0.85rem;">
+                <div class="typo-control-label" style="margin-bottom: 0.35rem; font-size: 0.85rem;">
+                  <span>${tx('നീല വരിയുടെ നിറം', 'Blue Line Color', 'baithBlueColor')}</span>
+                  <div style="display: flex; align-items: center; gap: 0.4rem;">
+                    <span id="label-baith-blue-color" class="typo-value-pill">${bUp}</span>
+                    <input type="color" id="input-baith-blue-color" value="${effB.blue}" class="color-picker-input" oninput="setBaithBlueColor(this.value)" onchange="setBaithBlueColor(this.value)">
+                  </div>
+                </div>
+                <div class="color-swatches-grid">
+                  <button type="button" class="color-swatch-btn baith-blue-swatch ${bUp === '#1E3A8A' ? 'active' : ''}" data-color="#1E3A8A" style="background-color: #1E3A8A;" onclick="setBaithBlueColor('#1E3A8A')" title="Dark Blue"></button>
+                  <button type="button" class="color-swatch-btn baith-blue-swatch ${bUp === '#1D4ED8' ? 'active' : ''}" data-color="#1D4ED8" style="background-color: #1D4ED8;" onclick="setBaithBlueColor('#1D4ED8')" title="Royal Blue"></button>
+                  <button type="button" class="color-swatch-btn baith-blue-swatch ${bUp === '#0369A1' ? 'active' : ''}" data-color="#0369A1" style="background-color: #0369A1;" onclick="setBaithBlueColor('#0369A1')" title="Ocean Blue"></button>
+                  <button type="button" class="color-swatch-btn baith-blue-swatch ${bUp === '#0F766E' ? 'active' : ''}" data-color="#0F766E" style="background-color: #0F766E;" onclick="setBaithBlueColor('#0F766E')" title="Teal"></button>
+                  <button type="button" class="color-swatch-btn baith-blue-swatch ${bUp === '#6D28D9' ? 'active' : ''}" data-color="#6D28D9" style="background-color: #6D28D9;" onclick="setBaithBlueColor('#6D28D9')" title="Indigo"></button>
+                  <button type="button" class="color-swatch-btn baith-blue-swatch ${bUp === '#60A5FA' ? 'active' : ''}" data-color="#60A5FA" style="background-color: #60A5FA;" onclick="setBaithBlueColor('#60A5FA')" title="Sky Blue"></button>
+                </div>
+              </div>
+              <div>
+                <div class="typo-control-label" style="margin-bottom: 0.35rem; font-size: 0.85rem;">
+                  <span>${tx('ബൈത്ത് / കവിതാ വരിയുടെ കട്ടി', 'Baith / Poem Line Boldness', 'baithLineBoldness')}</span>
+                  <span id="label-baith-bold-level" class="typo-value-pill">${effB.level}/10</span>
+                </div>
+                <input type="range" id="input-baith-bold-level" min="0" max="10" step="1" value="${effB.level}" class="ios-range" style="width: 100%;" oninput="setBaithBoldLevel(this.value)" onchange="setBaithBoldLevel(this.value)">
+              </div>
+            `;
+          })()}
         </div>
 
         <!-- 6. Reset Button -->
@@ -22842,6 +23016,7 @@ function closeUploadModal() {
 }
 
 function toggleReaderFontModal() {
+  if (typeof applyBaithLineStyles === 'function') applyBaithLineStyles();
   const el = document.getElementById('reader-font-modal');
   if (el) {
     const willOpen = !el.classList.contains('active');
@@ -24404,6 +24579,8 @@ function toggleAllowEdit() {
 function toggleFixWeirdFiles() {
   state.fixWeirdFiles = !state.fixWeirdFiles;
   localStorage.setItem('sunnah_fix_weird_files', state.fixWeirdFiles ? 'true' : 'false');
+  const _baithCtrl = document.getElementById('baith-style-controls');
+  if (_baithCtrl) _baithCtrl.style.display = state.fixWeirdFiles ? '' : 'none';
 
   // Invalidate cached formatted document blocks & Tafsir pages so they re-render according to the toggle
   if (window._formattedBlocksCache) {
