@@ -9815,3 +9815,55 @@ body.dark .tracker-quick-tile.is-hajj-on {
   grid-template-columns: 1fr 1fr;
   gap: 7px;
 }
+
+/* === ZAKAT PLAIN-LANGUAGE GUIDE & GLOSSARY === */
+.zakat-intro-banner {
+  padding: 7px 10px;
+  border-radius: 10px;
+  margin-bottom: 9px;
+  font-size: 0.72rem;
+  line-height: 1.42;
+  color: var(--text-primary);
+  background: rgba(5, 150, 105, 0.08);
+  border-left: 3px solid #059669;
+}
+body.dark .zakat-intro-banner {
+  background: rgba(16, 185, 129, 0.11);
+  border-left-color: #34d399;
+}
+.zakat-field-help {
+  font-size: 0.67rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  opacity: 0.92;
+}
+.zakat-glossary {
+  margin-bottom: 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  background: rgba(212, 175, 55, 0.06);
+  overflow: hidden;
+}
+.zakat-glossary summary {
+  padding: 6px 10px;
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.zakat-glossary summary::-webkit-details-marker { display: none; }
+.zakat-glossary-body {
+  padding: 0 10px 8px;
+  font-size: 0.69rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  padding-top: 6px;
+}

@@ -27998,6 +27998,7 @@ function openZakatCalculatorModal(tabOverride) {
         </div>
         <input type="number" step="0.05" min="2.0" max="4.0" class="zakat-input" id="zk-sa-kg" value="${st.saKg}">`;
       bodyHtml = `
+        <div class="zakat-intro-banner">${_f5('zIntroFitr')}</div>
         <div class="zakat-field">
           <label>${_f5('zakatMembers')}</label>
           <div class="zakat-stepper">
@@ -28006,38 +28007,43 @@ function openZakatCalculatorModal(tabOverride) {
             <button type="button" class="zakat-step-btn" id="zk-mem-inc">+</button>
           </div>
         </div>
-        <div class="zakat-field"><label>${_f5('zakatSaWeight')}</label>${saCtrl}</div>
+        <div class="zakat-field"><label>${_f5('zakatSaWeight')}</label>${saCtrl}<div class="zakat-field-help">${_f5('zSaHelp')}</div></div>
         <div class="zakat-field"><label>${_f5('zakatGrainPrice')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-grain-price" value="${st.grainPrice}" placeholder="0"></div>
         <div class="zakat-result-box" id="zakat-live-result"></div>
         <div class="zakat-note">${rule.fitrHanafi ? _f5('zFitrHanafiNote') : _f5('zFitrOtherNote')}</div>
       `;
     } else if (st.tab === 'wealth') {
       bodyHtml = `
+        <div class="zakat-intro-banner">${_f5('zIntroWealth')}</div>
         <div class="zakat-field">
           <label>${_f5('zakatNisabType')}</label>
           <div class="am-pill-row">
             <button type="button" class="am-pill-btn ${st.nisabType === 'silver' ? 'active' : ''}" data-nisab="silver">${_f5('zakatSilver595').replace('595', String(rule.silverG))}</button>
             <button type="button" class="am-pill-btn ${st.nisabType === 'gold' ? 'active' : ''}" data-nisab="gold">${_f5('zakatGold85').replace('85', String(rule.goldG))}</button>
           </div>
+          <div class="zakat-field-help">${_f5('zNisabHelp')}</div>
         </div>
         <div class="zakat-grid-2">
           <div class="zakat-field"><label>${_f5('zGoldRate')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-gold-rate" value="${st.goldRate}" placeholder="0"></div>
           <div class="zakat-field"><label>${_f5('zSilverRate')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-silver-rate" value="${st.silverRate}" placeholder="0"></div>
         </div>
+        <div class="zakat-field-help" style="margin-top:-5px;margin-bottom:6px;">${_f5('zRateHelp')}</div>
         <div class="zakat-grid-2">
           <div class="zakat-field"><label>${_f5('zGoldGrams')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-gold-g" value="${st.goldG}" placeholder="0"></div>
           <div class="zakat-field"><label>${_f5('zSilverGrams')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-silver-g" value="${st.silverG}" placeholder="0"></div>
         </div>
+        <div class="zakat-field-help" style="margin-top:-5px;margin-bottom:6px;">${_f5('zGramsHelp')}</div>
         <div class="zakat-field">
           <label>${_f5('zJewelryLabel')}</label>
           <input type="number" step="any" min="0" class="zakat-input" id="zk-jew-val" value="${st.jewelryVal}" placeholder="0" ${rule.jewelryZakatable ? '' : 'style="opacity:0.6;"'}>
           <div class="zakat-note" style="margin-top:2px;">${rule.jewelryZakatable ? _f5('zJewelryDueNote') : _f5('zJewelryExemptNote')}</div>
         </div>
-        <div class="zakat-field"><label>${_f5('zakatCash')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-cash" value="${st.cash}" placeholder="0"></div>
+        <div class="zakat-field"><label>${_f5('zakatCash')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-cash" value="${st.cash}" placeholder="0"><div class="zakat-field-help">${_f5('zCashHelp')}</div></div>
         <div class="zakat-grid-2">
           <div class="zakat-field"><label>${_f5('zInvestments')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-inv-val" value="${st.invVal}" placeholder="0"></div>
           <div class="zakat-field"><label>${_f5('zakatBizVal')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-biz-val" value="${st.bizVal}" placeholder="0"></div>
         </div>
+        <div class="zakat-field-help" style="margin-top:-5px;margin-bottom:6px;">${_f5('zBizHelp')}</div>
         <div class="zakat-field">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <label>${_f5('zakatDebts')}</label>
@@ -28046,6 +28052,7 @@ function openZakatCalculatorModal(tabOverride) {
             </label>
           </div>
           <input type="number" step="any" min="0" class="zakat-input" id="zk-debts" value="${st.debts}" placeholder="0" ${doDeduct ? '' : 'style="opacity:0.55;"'}>
+          <div class="zakat-field-help">${_f5('zDebtHelp')}</div>
           <div class="zakat-note" style="margin-top:2px;">${st.madhab === 'shafii' ? _f5('zDebtShafiiNote') : _f5('zDebtIncludedNote')}</div>
         </div>
         <div class="zakat-result-box" id="zakat-live-result"></div>
@@ -28053,6 +28060,7 @@ function openZakatCalculatorModal(tabOverride) {
       `;
     } else if (st.tab === 'livestock') {
       bodyHtml = `
+        <div class="zakat-intro-banner">${_f5('zIntroLivestock')}</div>
         <div class="zakat-field"><label>${_f5('zCamels')}</label><input type="number" min="0" step="1" class="zakat-input" id="zk-camels" value="${st.camels}" placeholder="0"></div>
         <div class="zakat-field"><label>${_f5('zCattle')}</label><input type="number" min="0" step="1" class="zakat-input" id="zk-cattle" value="${st.cattle}" placeholder="0"></div>
         <div class="zakat-field"><label>${_f5('zSheep')}</label><input type="number" min="0" step="1" class="zakat-input" id="zk-sheep" value="${st.sheep}" placeholder="0"></div>
@@ -28061,7 +28069,8 @@ function openZakatCalculatorModal(tabOverride) {
       `;
     } else {
       bodyHtml = `
-        <div class="zakat-field"><label>${_f5('zCropsTitle')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-crop-kg" value="${st.cropKg}" placeholder="0"></div>
+        <div class="zakat-intro-banner">${_f5('zIntroCrops')}</div>
+        <div class="zakat-field"><label>${_f5('zCropsTitle')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-crop-kg" value="${st.cropKg}" placeholder="0"><div class="zakat-field-help">${_f5('zCropHelp')}</div></div>
         <div class="zakat-field">
           <label>${_f5('zIrrigLabel')}</label>
           <div class="am-pill-row">
@@ -28069,10 +28078,11 @@ function openZakatCalculatorModal(tabOverride) {
             <button type="button" class="am-pill-btn ${Number(st.irrigRate) === 0.05 ? 'active' : ''}" data-irrig="0.05">${_f5('zIrrigArt')}</button>
             <button type="button" class="am-pill-btn ${Number(st.irrigRate) === 0.075 ? 'active' : ''}" data-irrig="0.075">${_f5('zIrrigMix')}</button>
           </div>
+          <div class="zakat-field-help">${_f5('zIrrigHelp')}</div>
         </div>
         <div class="zakat-grid-2">
-          <div class="zakat-field"><label>${_f5('zRikazLabel')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-rikaz" value="${st.rikazVal}" placeholder="0"></div>
-          <div class="zakat-field"><label>${_f5('zMadinLabel')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-madin" value="${st.madinVal}" placeholder="0"></div>
+          <div class="zakat-field"><label>${_f5('zRikazLabel')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-rikaz" value="${st.rikazVal}" placeholder="0"><div class="zakat-field-help">${_f5('zRikazHelp')}</div></div>
+          <div class="zakat-field"><label>${_f5('zMadinLabel')}</label><input type="number" step="any" min="0" class="zakat-input" id="zk-madin" value="${st.madinVal}" placeholder="0"><div class="zakat-field-help">${_f5('zMadinHelp')}</div></div>
         </div>
         <div class="zakat-result-box" id="zakat-live-result"></div>
         <div class="zakat-note">${_f5('zCropsNote')}</div>
@@ -28099,6 +28109,10 @@ function openZakatCalculatorModal(tabOverride) {
           <button type="button" class="zakat-tab-btn ${st.tab === 'livestock' ? 'active' : ''}" data-zktab="livestock">${_f5('zTabLivestock')}</button>
           <button type="button" class="zakat-tab-btn ${st.tab === 'crops' ? 'active' : ''}" data-zktab="crops">${_f5('zTabCrops')}</button>
         </div>
+        <details class="zakat-glossary">
+          <summary><span>${_f5('zGlossaryToggle')}</span><span aria-hidden="true">▾</span></summary>
+          <div class="zakat-glossary-body">${_f5('zGlossaryBody')}</div>
+        </details>
         ${bodyHtml}
         <button type="button" class="btn-primary" style="width:100%;height:2.45rem;border-radius:12px;font-weight:800;margin-top:10px;" onclick="document.getElementById('zakat-calc-modal').classList.remove('active')">${gx('doneBtn')}</button>
       </div>
