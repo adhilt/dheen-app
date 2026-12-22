@@ -21573,9 +21573,8 @@ function renderNotificationsModalContent() {
       const aVal = isMl ? it.afterMl : loc(it.afterEn);
       return `
         <div class="notif-card" style="margin-bottom:0.72rem; border-radius: 14px; background: var(--card-bg, #ffffff); border: 1.2px solid rgba(212, 175, 55, 0.48); box-shadow: 0 4px 14px rgba(15, 23, 20, 0.06); overflow: hidden;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding: 0.68rem 0.95rem 0.55rem 0.95rem; border-bottom: 1px solid rgba(212, 175, 55, 0.22); flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; justify-content:flex-start; gap:8px; padding: 0.68rem 0.95rem 0.55rem 0.95rem; border-bottom: 1px solid rgba(212, 175, 55, 0.22); flex-wrap:wrap;">
             <span class="notif-cat-badge">${badge}</span>
-            <span class="notif-window-pill">${win}</span>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr;">
             <div style="padding:0.72rem 0.75rem; border-right: 1px solid rgba(212, 175, 55, 0.25); text-align:center;">
@@ -25644,7 +25643,7 @@ function getDuaClosingCardData(langOverride) {
   const mail = '<bdi dir="ltr"><span class="dua-contact-link" role="button" tabindex="0" onclick="event.stopPropagation();copySupportEmail(this);" ontouchstart="this._holdCp=setTimeout(()=>{copySupportEmail(this);},450);" ontouchend="clearTimeout(this._holdCp);" ontouchmove="clearTimeout(this._holdCp);" oncontextmenu="event.preventDefault();copySupportEmail(this);return false;">tadhil804@gmail.com</span></bdi>';
   const dua = (txt) => `<span class="dua-emerald-gold">${txt}</span>`;
   const androidUrl = 'https://github.com/adhilt/dheen-app/releases/tag/android-v2.0';
-  const iosUrl = 'https://github.com/adhilt/dheen-app/actions';
+  const iosUrl = 'https://github.com/adhilt/dheen-app/releases/tag/ios-v2.0';
   const ghRow = (label, andTxt, iosTxt) => `
     <div class="dua-github-row" onclick="event.stopPropagation();">
       <span class="dua-github-label">${label}</span>

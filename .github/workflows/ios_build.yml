@@ -4,6 +4,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 concurrency:
   group: ios-build-${{ github.ref }}
   cancel-in-progress: true
@@ -36,3 +39,9 @@ jobs:
         with:
           name: Dheen_Public_Simulator
           path: Dheen_Public_Simulator.zip
+      - name: Publish downloadable IPA to GitHub Release (ios-v2.0)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view ios-v2.0 >/dev/null 2>&1 || gh release create ios-v2.0 --title "Dheen iOS Public v2.0" --notes "Download **Dheen_Public_unsigned.ipa** below and install on iPhone using **AltStore**, **Sideloadly**, **SideStore**, or **TrollStore**." --latest=false
+          gh release upload ios-v2.0 Dheen_Public_unsigned.ipa --clobber
