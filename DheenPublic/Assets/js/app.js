@@ -26136,15 +26136,16 @@ function getQuranTargetDisplayLabel(t) {
 function toggleQuranReminderEnabled() {
   const prev = getQuranAlarmConfig();
   if (!prev || !prev.enabled) {
+    const mode = (prev && prev.mode === 'waqt') ? 'waqt' : 'day';
     const cfg = {
       enabled: true,
       pages: Math.max(1, Math.min(50, (prev && prev.pages) || 4)),
-      mode: (prev && prev.mode === 'waqt') ? 'waqt' : 'day',
+      mode: mode,
       nextPage: (prev && prev.nextPage) || 1,
-      lastPeriodKey: ''
+      lastPeriodKey: (prev && prev.lastPeriodKey) || ''
     };
     localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(cfg));
-    syncQuranRecitationTargets(true);
+    syncQuranRecitationTargets(false);
     showAppToast(tx('ഖുർആൻ ഓർമ്മപ്പെടുത്തൽ ഓൺ ചെയ്തു', 'Quran reminder enabled', 'quranRemOnToast'));
   } else {
     prev.enabled = false;
@@ -26171,13 +26172,6 @@ function openQuranRecitationAlarmModal() {
         <button class="icon-btn" onclick="document.getElementById('quran-alarm-modal').classList.remove('active')"><i data-lucide="x" style="width:1.1rem;height:1.1rem;"></i></button>
       </div>
       <div style="display:flex;flex-direction:column;gap:0.85rem;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0.55rem 0.72rem;border-radius:11px;border:1px solid rgba(212,175,55,0.42);background:rgba(5,150,105,0.07);">
-          <span style="font-size:0.86rem;font-weight:800;">${tx('ഓർമ്മപ്പെടുത്തൽ ഓൺ / ഓഫ്', 'Reminder On / Off', 'quranAlarmEnabledLabel')}</span>
-          <label class="tracker-switch" aria-label="Quran Reminder On Off">
-            <input type="checkbox" id="qa-enabled-input" ${cfg.enabled ? 'checked' : ''} />
-            <span class="tracker-switch-slider"></span>
-          </label>
-        </div>
         <div>
           <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.35rem;">${uiTx('ഒരു തവണ ഓതേണ്ട പേജുകൾ', 'Pages per target', 'quranAlarmPages')}</label>
           <input id="qa-pages-input" type="number" min="1" max="50" value="${cfg.pages || 4}" style="width:100%;padding:0.6rem 0.75rem;border-radius:10px;border:1px solid rgba(212,175,55,0.5);font-size:1rem;font-weight:700;background:var(--bg-card,#fff);color:var(--text-primary,#111);" />
@@ -26190,12 +26184,9 @@ function openQuranRecitationAlarmModal() {
           </div>
           <input type="hidden" id="qa-mode-val" value="${cfg.mode === 'waqt' ? 'waqt' : 'day'}" />
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-top:0.25rem;">
-          <button onclick="saveQuranRecitationAlarm()" class="btn-primary" style="width:100%;padding:0 1rem;height:2.7rem;border-radius:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${uiTx('സേവ് & തുടങ്ങുക', 'Save & Start', 'quranAlarmSave')}</button>
-          <div style="display:grid;grid-template-columns:${cfg.enabled ? '1fr 1fr' : '1fr'};gap:8px;">
-            ${cfg.enabled ? `<button onclick="turnOffQuranRecitationAlarm()" style="padding:0 0.75rem;height:2.55rem;border-radius:12px;border:1px solid rgba(217,119,6,0.5);background:rgba(245,158,11,0.12);color:#b45309;font-weight:800;cursor:pointer;">${tx('ഓഫ് ചെയ്യുക', 'Turn Off', 'quranAlarmTurnOff')}</button>` : ''}
-            <button onclick="resetQuranRecitationAlarm()" style="padding:0 0.75rem;height:2.55rem;border-radius:12px;border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);color:#dc2626;font-weight:800;cursor:pointer;">${uiTx('റീസെറ്റ്', 'Reset', 'reset')}</button>
-          </div>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:0.25rem;">
+          <button onclick="saveQuranRecitationAlarm()" class="btn-primary" style="padding:0 0.9rem;height:2.65rem;border-radius:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${uiTx('സേവ് & തുടങ്ങുക', 'Save & Start', 'quranAlarmSave')}</button>
+          <button onclick="resetQuranRecitationAlarm()" style="padding:0 0.75rem;height:2.65rem;border-radius:12px;border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);color:#dc2626;font-weight:800;cursor:pointer;">${uiTx('റീസെറ്റ്', 'Reset', 'reset')}</button>
         </div>
         <div style="font-size:0.72rem;line-height:1.38;color:var(--text-secondary);opacity:0.86;">${tx('റീസെറ്റ് ചെയ്താൽ ബാക്കി ഭാഗങ്ങൾ മാറി പേജ് 1-ൽ എത്തി ഓഫ് ആകും.', 'Reset clears pending portions, returns to Page 1, and turns off.', 'quranAlarmResetNote')}</div>
       </div>
@@ -26220,39 +26211,29 @@ function selectQuranAlarmMode(mode) {
   }
 }
 
-function turnOffQuranRecitationAlarm() {
-  const prev = getQuranAlarmConfig() || { pages: 4, mode: 'day', nextPage: 1, lastPeriodKey: '' };
-  prev.enabled = false;
-  localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(prev));
-  const modal = document.getElementById('quran-alarm-modal');
-  if (modal) modal.classList.remove('active');
-  if (typeof showToast === 'function') {
-    showToast(tx('ഖുർആൻ ഓർമ്മപ്പെടുത്തൽ ഓഫ് ചെയ്തു', 'Quran reminder disabled', 'quranRemOffToast'));
-  }
-  refreshTrackerViewIfOpen();
-}
-
 function saveQuranRecitationAlarm() {
   const pages = Math.max(1, Math.min(50, parseInt((document.getElementById('qa-pages-input') || {}).value || '4', 10) || 4));
   const mode = ((document.getElementById('qa-mode-val') || {}).value === 'waqt') ? 'waqt' : 'day';
-  const enEl = document.getElementById('qa-enabled-input');
-  const isEnabled = enEl ? !!enEl.checked : true;
   const prev = getQuranAlarmConfig() || {};
+  const isEnabled = !!prev.enabled;
+  const prevMode = prev.mode === 'waqt' ? 'waqt' : 'day';
+  let nextLastKey = prev.lastPeriodKey || '';
+  if (nextLastKey && prevMode !== mode) {
+    nextLastKey = getCurrentPeriodKey(mode);
+  }
   const cfg = {
     enabled: isEnabled,
     pages: pages,
     mode: mode,
     nextPage: prev.nextPage || 1,
-    lastPeriodKey: isEnabled ? '' : (prev.lastPeriodKey || '')
+    lastPeriodKey: nextLastKey
   };
   localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(cfg));
-  if (isEnabled) syncQuranRecitationTargets(true);
+  if (isEnabled) syncQuranRecitationTargets(false);
   const modal = document.getElementById('quran-alarm-modal');
   if (modal) modal.classList.remove('active');
   if (typeof showToast === 'function') {
-    showToast(isEnabled
-      ? uiTx('ഖുർആൻ പാരായണ അലാറം സജ്ജമാക്കി', 'Quran recitation alarm saved', 'quranAlarmSaved')
-      : tx('ഖുർആൻ ഓർമ്മപ്പെടുത്തൽ ഓഫ് ചെയ്തു', 'Quran reminder disabled', 'quranRemOffToast'));
+    showToast(uiTx('ഖുർആൻ പാരായണ അലാറം സജ്ജമാക്കി', 'Quran recitation alarm saved', 'quranAlarmSaved'));
   }
   refreshTrackerViewIfOpen();
 }
