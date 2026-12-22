@@ -7297,6 +7297,7 @@ function openSection(catKey) {
   } else if (catKey === 'qibla') {
     history.pushState({ view: 'qibla', cat: 'qibla' }, '');
     state.currentView = 'qibla';
+    if (typeof ensureFeatureAccess === 'function') setTimeout(() => ensureFeatureAccess('location'), 250);
   } else if (catKey === 'favourites') {
     history.pushState({ view: 'favourites', cat: 'favourites' }, '');
     state.selectedCategory = 'favourites';
@@ -21646,6 +21647,7 @@ function renderNotificationsModalContent() {
 
 function forceRefreshKeralaAzanTable() {
   try {
+    if (typeof ensureFeatureAccess === 'function') ensureFeatureAccess('location');
     localStorage.removeItem('dheen_last_kerala_sync_ts');
     if (typeof syncLocationAndPrayerTimes === 'function') {
       syncLocationAndPrayerTimes(true);
@@ -22285,13 +22287,20 @@ function openAzanMoonAlarmModal() {
         r.style.opacity = on ? '' : '0.45';
         r.style.pointerEvents = on ? '' : 'none';
       });
+      if (on && typeof ensureFeatureAccess === 'function') {
+        if (ensureFeatureAccess('overlay')) ensureFeatureAccess('exact_alarm');
+      }
       window._lastAzanAlarmSig = '';
       syncAzanAlarmSchedule();
       updateAlarmSubInPlace();
     };
     const moonCb = document.getElementById('am-moon-toggle');
     if (moonCb) moonCb.onchange = () => {
-      localStorage.setItem('dheen_moon_sight_alarm', moonCb.checked ? 'true' : 'false');
+      const mOn = !!moonCb.checked;
+      localStorage.setItem('dheen_moon_sight_alarm', mOn ? 'true' : 'false');
+      if (mOn && typeof ensureFeatureAccess === 'function') {
+        if (ensureFeatureAccess('overlay')) ensureFeatureAccess('exact_alarm');
+      }
       syncMoonSightAlarmConfig();
       updateAlarmSubInPlace();
     };
@@ -22316,6 +22325,175 @@ function openAzanMoonAlarmModal() {
   };
   renderModal();
   modal.classList.add('active');
+  if (typeof ensureFeatureAccess === 'function') setTimeout(() => ensureFeatureAccess('location'), 300);
+}
+
+// === GENTLE ANTI-SPAM ACCESS POPUP (15 Languages) ===
+window._accessPopupSessionShown = window._accessPopupSessionShown || new Set();
+
+function _isAccessPopupOnCooldown(kind) {
+  try {
+    if (window._accessPopupSessionShown && window._accessPopupSessionShown.has(kind)) return true;
+    const ts = parseInt(localStorage.getItem('dheen_perm_dismiss_' + kind) || '0', 10);
+    if (ts > 0 && (Date.now() - ts) < 86400000) return true; // 24h cooldown after user dismisses
+  } catch (e) {}
+  return false;
+}
+
+function closeGentleAccessPopup(kind, markDismissed) {
+  const el = document.getElementById('dheen-access-popup');
+  if (el) el.classList.remove('active');
+  if (markDismissed && kind) {
+    try { localStorage.setItem('dheen_perm_dismiss_' + kind, String(Date.now())); } catch (e) {}
+  }
+}
+
+function showGentleAccessPopup(kind, settingsKind, customMsg) {
+  if (!kind) return;
+  if (_isAccessPopupOnCooldown(kind)) return;
+  const existing = document.getElementById('dheen-access-popup');
+  if (existing && existing.classList.contains('active')) return; // never stack popups
+
+  window._accessPopupSessionShown.add(kind);
+  let title = tx('അനുമതി ആവശ്യമാണ്', 'Access Needed', 'permLocationTitle');
+  let msg = customMsg || '';
+  if (kind === 'location') {
+    title = tx('ലൊക്കേഷൻ അനുമതി ആവശ്യമാണ്', 'Location Access Needed', 'permLocationTitle');
+    msg = msg || tx('കൃത്യമായ ബാങ്ക് സമയത്തിനും ഖിബ്‌ല ദിശയ്ക്കും ലൊക്കേഷൻ അനുമതിയും GPS ഉം ഓൺ ചെയ്യുക.', 'Allow location and turn on GPS to calculate accurate Adhan times and Qibla direction.', 'permLocationMsg');
+  } else if (kind === 'location_off') {
+    title = tx('ലൊക്കേഷൻ അനുമതി ആവശ്യമാണ്', 'Location Access Needed', 'permLocationTitle');
+    msg = msg || tx('നിങ്ങളുടെ ഫോണിൽ ലൊക്കേഷൻ (GPS) ഓഫ് ആണ്. കൃത്യമായ ബാങ്ക് സമയത്തിനും ഖിബ്‌ലയ്ക്കും ഓൺ ചെയ്യുക.', 'Location (GPS) is turned off on your phone. Turn it on for accurate Adhan times and Qibla.', 'permLocationOffMsg');
+  } else if (kind === 'notifications') {
+    title = tx('അറിയിപ്പ് അനുമതി ആവശ്യമാണ്', 'Notification Access Needed', 'permNotifTitle');
+    msg = msg || tx('ആപ്പ് അടച്ചാലും നിസ്കാര ഓർമ്മപ്പെടുത്തലും ദിക്റും ലഭിക്കാൻ അറിയിപ്പ് അനുമതി നൽകുക.', 'Allow notifications so prayer reminders, Dhikr, and alarms can appear even when the app is closed.', 'permNotifMsg');
+  } else if (kind === 'overlay') {
+    title = tx('പോപ്പ്-അപ്പ് അനുമതി ആവശ്യമാണ്', 'Pop-up Permission Needed', 'permOverlayTitle');
+    msg = msg || tx('ബാങ്ക് & മാസം കാണൽ അലാറം സ്ക്രീനിൽ കാണിക്കാൻ "Display over other apps" അനുമതി നൽകുക.', 'Allow "Display over other apps" so the Adhan and Moon Sighting alarm popup can appear on screen.', 'permOverlayMsg');
+  } else if (kind === 'exact_alarm') {
+    title = tx('കൃത്യമായ അലാറം അനുമതി ആവശ്യമാണ്', 'Exact Alarm Permission Needed', 'permAlarmTitle');
+    msg = msg || tx('ബാങ്ക് & മാസം കാണൽ അലാറം കൃത്യ സമയത്ത് മുഴങ്ങാൻ "Alarms & reminders" അനുവദിക്കുക.', 'Allow "Alarms & reminders" so Adhan and Moon Sighting alarms ring on the exact minute.', 'permAlarmMsg');
+  }
+
+  let el = existing;
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'dheen-access-popup';
+    el.className = 'access-popup-overlay';
+    document.body.appendChild(el);
+  }
+  const canOpenNative = !!(window.NativeNotif && typeof window.NativeNotif.openAccessSettings === 'function');
+  const sKind = settingsKind || kind;
+  el.onclick = (e) => { if (e.target === el) closeGentleAccessPopup(kind, true); };
+  el.innerHTML = `
+    <div class="access-popup-card" onclick="event.stopPropagation()">
+      <div class="access-popup-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      </div>
+      <div class="access-popup-title">${title}</div>
+      <div class="access-popup-msg">${msg}</div>
+      <div class="access-popup-actions" style="${canOpenNative ? '' : 'grid-template-columns:1fr;'}">
+        <button type="button" class="access-popup-btn-ghost" onclick="closeGentleAccessPopup('${kind}', true)">${tx('ഇപ്പോൾ വേണ്ട', 'Not now', 'permNotNow')}</button>
+        ${canOpenNative ? `<button type="button" class="access-popup-btn-primary" onclick="closeGentleAccessPopup('${kind}', true); try { window.NativeNotif.openAccessSettings('${sKind}'); } catch (e) {}">${tx('ക്രമീകരണങ്ങൾ തുറക്കുക', 'Open Settings', 'permOpenSettings')}</button>` : ''}
+      </div>
+    </div>
+  `;
+  requestAnimationFrame(() => el.classList.add('active'));
+}
+
+function _afterNativePermDialog(isGrantedFn, onStillDenied) {
+  let sawBlur = false;
+  let done = false;
+  const cleanup = () => {
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('focus', onFocus);
+    clearTimeout(noDialogTimer);
+    clearTimeout(safetyTimer);
+  };
+  const finish = () => {
+    if (done) return;
+    done = true;
+    cleanup();
+    setTimeout(() => {
+      try {
+        if (!isGrantedFn()) onStillDenied();
+      } catch (e) {}
+    }, 350);
+  };
+  const onBlur = () => { sawBlur = true; };
+  const onFocus = () => { if (sawBlur) finish(); };
+  window.addEventListener('blur', onBlur);
+  window.addEventListener('focus', onFocus);
+  // If Android suppressed the system dialog (e.g. permanently denied / no dialog), window keeps focus
+  const noDialogTimer = setTimeout(() => {
+    if (!sawBlur && (typeof document.hasFocus !== 'function' || document.hasFocus())) finish();
+  }, 1400);
+  const safetyTimer = setTimeout(cleanup, 15000);
+}
+
+function ensureFeatureAccess(kind) {
+  try {
+    if (kind === 'location') {
+      if (window.NativeNotif && typeof window.NativeNotif.hasLocationPermission === 'function') {
+        if (!window.NativeNotif.hasLocationPermission()) {
+          // First try native Android permission dialog; only show popup if still denied after dialog closes (or suppressed)
+          if (!_isAccessPopupOnCooldown('location')) {
+            _afterNativePermDialog(
+              () => window.NativeNotif.hasLocationPermission(),
+              () => showGentleAccessPopup('location', 'location')
+            );
+            try { window.NativeNotif.requestLocationPermission(); } catch (e) {}
+          }
+          return false;
+        }
+        if (typeof window.NativeNotif.isLocationServiceEnabled === 'function' && !window.NativeNotif.isLocationServiceEnabled()) {
+          showGentleAccessPopup('location_off', 'location_off');
+          return false;
+        }
+        return true;
+      }
+      // Web / iOS fallback: probe once only when user tapped feature
+      if (navigator.geolocation && !_isAccessPopupOnCooldown('location')) {
+        navigator.geolocation.getCurrentPosition(
+          () => {},
+          (err) => {
+            if (err && (err.code === 1 || err.code === 2)) {
+              showGentleAccessPopup('location', 'location');
+            }
+          },
+          { timeout: 6000, maximumAge: 60000 }
+        );
+      }
+      return true;
+    }
+    if (kind === 'notifications') {
+      if (window.NativeNotif && typeof window.NativeNotif.hasPermission === 'function' && !window.NativeNotif.hasPermission()) {
+        if (!_isAccessPopupOnCooldown('notifications')) {
+          _afterNativePermDialog(
+            () => window.NativeNotif.hasPermission(),
+            () => showGentleAccessPopup('notifications', 'notifications')
+          );
+          try { window.NativeNotif.requestPermission(); } catch (e) {}
+        }
+        return false;
+      }
+      return true;
+    }
+    if (kind === 'overlay') {
+      if (window.NativeNotif && typeof window.NativeNotif.canDrawOverlays === 'function' && !window.NativeNotif.canDrawOverlays()) {
+        showGentleAccessPopup('overlay', 'overlay');
+        return false;
+      }
+      return true;
+    }
+    if (kind === 'exact_alarm') {
+      if (window.NativeNotif && typeof window.NativeNotif.canScheduleExactAlarms === 'function' && !window.NativeNotif.canScheduleExactAlarms()) {
+        showGentleAccessPopup('exact_alarm', 'exact_alarm');
+        return false;
+      }
+      return true;
+    }
+  } catch (e) {}
+  return true;
 }
 
 function toggleAzanAlarm() {
@@ -22530,7 +22708,8 @@ function toggleLiveNotification() {
   localStorage.setItem('dheen_live_notif_enabled', wantOn ? 'true' : 'false');
   if (wantOn) {
     if (window.NativeNotif && !window.NativeNotif.hasPermission()) {
-      window.NativeNotif.requestPermission();
+      if (typeof ensureFeatureAccess === 'function') ensureFeatureAccess('notifications');
+      else window.NativeNotif.requestPermission();
     } else {
       syncNativeSanctuaryNotification(window._heroSlideIdx || 0, true);
     }
@@ -25203,7 +25382,7 @@ window.navigateAppBack = function() {
   }
 
   // 2. If any modal dialog is active, close it
-  const modals = ['azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
+  const modals = ['dheen-access-popup', 'azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && (el.classList.contains('active') || el.style.display === 'flex' || el.style.display === 'block')) {
