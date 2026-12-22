@@ -3260,6 +3260,7 @@ const I18N = {
     tafsir: "Tafsir",
     tasbih: "Tasbih Counter",
     qibla: "Qibla Compass",
+    qiblaAligned: "Qibla Aligned",
     sajdahVerses: "Sajdah Verses",
     reset: "Reset",
     target: "Target",
@@ -3371,6 +3372,7 @@ const I18N = {
     tafsir: "തഫ്സീർ",
     tasbih: "തസ്ബീഹ് കൗണ്ടർ",
     qibla: "ഖിബ്‌ല ദിശ",
+    qiblaAligned: "ഖിബ്‌ല ദിശ കൃത്യമാണ്",
     sajdahVerses: "തിലാവത്തിന്റെ സജദകൾ",
     reset: "റീസെറ്റ്",
     target: "ലക്ഷ്യം",
@@ -4973,141 +4975,313 @@ function renderApp() {
 
     </div>
 
-    <!-- About Modal (Visual Feature, Button & Gesture Guide) -->
+    <!-- About Modal (Simple, Icon-Guided Feature & Shortcut Guide) -->
     <div id="about-modal" class="modal-overlay" onclick="if (event.target === this) closeAboutModal()">
-      <div class="modal-sheet" style="max-height: 85vh; overflow-y: auto;" onclick="event.stopPropagation()">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <div class="modal-sheet info-sheet" dir="ltr" onclick="event.stopPropagation()">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
           <h3 style="font-size: 1.2rem; font-weight: 800;">${t('aboutTitle')}</h3>
           <button class="icon-btn" onclick="closeAboutModal()"><i data-lucide="x"></i></button>
         </div>
-        <div style="text-align: center; margin-bottom: 1.15rem;">
-          <div class="brand-icon" style="width: 3.5rem; height: 3.5rem; margin: 0 auto 0.55rem auto; border-radius: 1rem; background: transparent; overflow: hidden;">
+
+        <div class="info-hero">
+          <div class="brand-icon" style="width: 3.5rem; height: 3.5rem; margin: 0 auto 0.5rem auto; border-radius: 1rem; background: transparent; overflow: hidden;">
             <img src="img/app_icon.png" alt="Dheen" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
           </div>
           <h2 style="font-size: 1.25rem; font-weight: 800;">${t('appName')}</h2>
-          <p style="font-size: 0.82rem; color: var(--accent-emerald); font-weight: 700;">${aboutTx('ബട്ടണുകളും ജെസ്ചറുകളും ഉപയോഗിക്കേണ്ട വിധം', 'Buttons, Pills & Gestures Guide', 'sub')}</p>
+          <p class="info-hero-sub">${aboutTx('ഓരോ ഫീച്ചറും ബട്ടണും എളുപ്പത്തിൽ മനസ്സിലാക്കാം', 'Clear guide to every feature, icon & shortcut', 'sub')}</p>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; font-size: 0.88rem; line-height: 1.6; color: var(--text-primary);">
+        <div style="display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.2rem;">
 
-          <!-- SECTION 1: BUTTONS & PILLS -->
-          <div style="font-size: 0.82rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--accent-emerald); margin-top: 0.25rem;">
-            ${aboutTx('1. ബട്ടണുകളും പില്ലുകളും (Buttons & Pills)', '1. Buttons & Pills', 's1')}
+          <!-- 1. HOME & DAILY VIEW -->
+          <div class="info-section-title">${aboutTx('1. ഹോം & ദിനവിവരങ്ങൾ', '1. Home & Daily View', 'sHome')}</div>
+          <div class="info-card">
+            ${renderInfoRowHtml('<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:14px;border-radius:4px;background:#be123c;border:1px solid #d4af37;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.12);"></span>', 'rose',
+              aboutTx('ഇന്നത്തെ കാർഡ് & ഹിജ്റ തീയതി', "Today's Card & Hijri Date", 'hHeroT'),
+              aboutTx('ഇന്നത്തെ ഹിജ്റ തീയതി, ഇപ്പോഴത്തെ നിസ്കാര സമയം, അടുത്ത ബാങ്ക് സമയം, പ്രത്യേക ദിനം എന്നിവ കാണാം. തൊട്ടാൽ നോട്ടിഫിക്കേഷൻ പേജ് തുറക്കും.', "Shows today's Hijri date, current prayer time, next Adhan countdown, and today's occasion. Tap to open Notifications.", 'hHeroD'))}
+            ${renderInfoRowHtml('<i data-lucide="bookmark-check" style="width:1.2rem;height:1.2rem;"></i>', '',
+              aboutTx('ഖുർആൻ — തുടർന്ന് ഓതുക', 'Quran — Continue Reciting', 'hContT'),
+              aboutTx('നിങ്ങൾ അവസാനം വായിച്ച ഖുർആൻ സൂറത്തും ആയത്തും മാത്രം ഇവിടെ സേവ് ചെയ്യും; മറ്റു ഫയലുകൾ ഇതിൽ വരില്ല. തൊട്ടാൽ നേരെ അവിടേക്ക് പോകാം.', 'Opens your last read Quran Surah and Ayah. This works only for the Quran, not other books or files.', 'hContD'))}
+            ${renderInfoRowHtml('<i data-lucide="heart" style="width:1.15rem;height:1.15rem;color:#ef4444;fill:#ef4444;"></i>', 'rose',
+              aboutTx('ഇഷ്ടപ്പെട്ടവ', 'Favorites', 'hFavT'),
+              aboutTx('ഹാർട്ട് ബട്ടൺ വഴിയോ 2 സെക്കൻഡ് അമർത്തിപ്പിടിച്ചോ സേവ് ചെയ്ത ഫയലുകളും പുസ്തകങ്ങളും സൂറത്തുകളും ഇവിടെ ഒരുമിച്ച് കാണാം.', 'Shows the files, books, and Surahs you saved using the heart button or a 2-second hold.', 'hFavD'))}
+            ${renderInfoRowHtml('<i data-lucide="bell" style="width:1.2rem;height:1.2rem;"></i>', 'amber',
+              aboutTx('നോട്ടിഫിക്കേഷനുകൾ', 'Notifications', 'hBellT'),
+              aboutTx('അതാത് ദിവസവും സമയവും ചൊല്ലേണ്ട ദിക്റുകൾ, സ്വലാത്തുകൾ, സൂറത്തുകൾ, ഹദ്ദാദ് റാത്തീബ്, സുന്നത്ത് നോമ്പുകൾ, പ്രത്യേക ഇസ്‌ലാമിക ദിനങ്ങൾ, ആണ്ടുദിനങ്ങൾ, ചരിത്ര സംഭവങ്ങൾ എന്നിവ ഇവിടെ കാണാം.', 'Shows what to recite on each day and prayer time — such as daily dhikr, salawat, surahs, and Haddad Ratheeb — along with Sunnah fasts, special Islamic days, Aand days, and yearly Islamic events.', 'hBellD'))}
+            ${renderInfoRowHtml('<i data-lucide="search" style="width:1.2rem;height:1.2rem;"></i>', 'sky',
+              aboutTx('തിരച്ചിൽ', 'Search', 'hSearchT'),
+              aboutTx('15 ഭാഷകളിൽ തിരയാം. സൂറത്തും ആയത്തും നേരിട്ട് തുറക്കാൻ 1:5 എന്ന് ടൈപ്പ് ചെയ്യുക. ജുസ്അ് കാണാൻ juz എന്ന് തിരയുക.', 'Search in any of the 15 languages. Type 1:5 to jump straight to Surah 1, Ayah 5. Type juz to browse Juz sections.', 'hSearchD'))}
           </div>
 
-          <!-- Autoscroll & Highlight -->
-          <div style="padding: 0.75rem; border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--card-border);">
-            <div style="display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; flex-wrap: wrap;">
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="chevrons-down" style="width:1.15rem;height:1.15rem;"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="highlighter" style="width:1.15rem;height:1.15rem;"></i></span>
-              <span class="autoscroll-play-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="play" style="width:0.95rem;height:0.95rem;"></i></span>
-              <span class="autoscroll-mode-pill" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="highlighter" style="width:0.9rem;height:0.9rem;"></i></span>
-              <strong>${aboutTx('ഓട്ടോസ്ക്രോൾ & ഹൈലൈറ്റ്', 'Autoscroll & Highlight', 't1')}</strong>
+          <!-- 2. REMINDER -->
+          <div class="info-section-title">${aboutTx('2. ഓർമ്മപ്പെടുത്തൽ', '2. Reminder (Prayer & Quran Target)', 'sRem')}</div>
+          <div class="info-card">
+            ${renderInfoRowHtml(CATEGORY_SVGS.tracker, '',
+              aboutTx('നിസ്കാരം, ഖളാ & സുന്നത്ത് സമയം', 'Prayer, Qaza & Sunnah Table', 'rTableT'),
+              aboutTx('5 ഫർള് നിസ്കാരങ്ങൾ, ഖളാ സമയം, ളുഹാ, തറാവീഹ് എന്നിവ കാണാം. ഇപ്പോഴത്തെ വഖ്ത് റജബ് ചുവപ്പ് നിറത്തിൽ പതുക്കെ മിന്നും; എഴുത്ത് വ്യക്തമായി നിൽക്കും. സമയം പുതുക്കാൻ പട്ടികയിൽ തൊടുക.', 'Shows the 5 daily prayers, Qaza end times, plus Luha and Tarawih. The current prayer row blinks softly in Rajab red while text stays clear. Tap the table to refresh times.', 'rTableD'))}
+            ${renderInfoRowHtml('<i data-lucide="alarm-clock" style="width:1.2rem;height:1.2rem;"></i>', 'amber',
+              aboutTx('ബാങ്ക് & മാസം കാണൽ അലാം', 'Adhan & Moon Sighting Alarm', 'rAlarmT'),
+              aboutTx('ഏതെല്ലാം ബാങ്കുകൾ മുഴങ്ങണമെന്ന് ടിക്ക് ചെയ്യാം, മാസം കാണൽ അലാം ഓൺ ആക്കാം. ഹിജ്റ 29, 30 തീയതികളിൽ മഗ്‌രിബ് മുതൽ 1.5 മണിക്കൂർ വരെ ചന്ദ്രദർശന വിവരം പരിശോധിക്കും.', 'Pick which Adhans ring and turn on the Moon Sighting alarm. It checks real-time moon data on the 29th and 30th lunar nights (Maghrib to 1.5 hours after).', 'rAlarmD'))}
+            <div class="info-ui-prev" aria-hidden="true">
+              <div class="tracker-alarm-btn-card">
+                <span class="tracker-alarm-icon-wrap"><i data-lucide="alarm-clock" style="width:1.1rem;height:1.1rem;"></i></span>
+                <span class="tracker-alarm-text">
+                  <div class="tracker-alarm-title">${tx('ബാങ്ക് & മാസം കാണൽ അലാറം', 'Adhan & Moon Sighting Alarm', 'azanMoonBtnTitle')}</div>
+                  <div class="tracker-alarm-sub">5/5 • 🌙 ${tx('ചന്ദ്രൻ ഓൺ', 'Moon On', 'moonOnShort')}</div>
+                </span>
+                <span style="color:#b48a28;display:inline-flex;flex-shrink:0;"><i data-lucide="chevron-right" style="width:1.1rem;height:1.1rem;"></i></span>
+              </div>
             </div>
-            <div style="color: var(--text-secondary);">
-              ${aboutTx(
-                'മുകളിലെ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="chevrons-down" style="width:13px;height:13px;"></i></span> / <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="highlighter" style="width:13px;height:13px;"></i></span> ബട്ടൺ <strong>ഒരിക്കൽ ടാപ്പ്</strong> ചെയ്താൽ താഴെ ഫ്ലോട്ടിംഗ് ബാർ തുറക്കും: Play/Pause <span class="autoscroll-play-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="play" style="width:11px;height:11px;"></i></span>, Mode Pill <span class="autoscroll-mode-pill" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="highlighter" style="width:11px;height:11px;"></i></span> (സാധാരണ സ്ക്രോൾ / ഗൈഡഡ് ഹൈലൈറ്റ്), Speed Slider (0–250 px/s). മുകളിലെ ഈ ബട്ടൺ <strong>5 സെക്കൻഡ് അമർത്തിപ്പിടിച്ചാലും</strong> മോഡ് മാറും.',
-                '<strong>Tap once</strong> on the top <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="chevrons-down" style="width:13px;height:13px;"></i></span> / <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="highlighter" style="width:13px;height:13px;"></i></span> button to open the bottom floating bar with Play/Pause <span class="autoscroll-play-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="play" style="width:11px;height:11px;"></i></span>, Mode Pill <span class="autoscroll-mode-pill" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="highlighter" style="width:11px;height:11px;"></i></span> (Scroll / Guided Highlight), and Speed Slider (0–250 px/s). <strong>Hold this top button for 5s</strong> to switch modes directly.',
-                'b1'
-              )}
+            ${renderInfoRowHtml('<i data-lucide="settings-2" style="width:1.15rem;height:1.15rem;"></i>', '',
+              aboutTx('ദിവസ / വഖ്ത് ഖുർആൻ ലക്ഷ്യം', 'Daily / Waqt Quran Target', 'rQuranT'),
+              aboutTx('ഇടതുവശത്തെ സ്വിച്ച് ഓൺ ചെയ്താൽ ദിവസവും അല്ലെങ്കിൽ ഓരോ വഖ്തിലും ഓതാനുള്ള ഖുർആൻ പേജുകൾ വരും. അടുത്തുള്ള സ്ലൈഡേഴ്സ് ഐക്കണിൽ തൊട്ട് ക്രമീകരിക്കുകയോ റീസെറ്റ് ചെയ്യുകയോ ചെയ്യാം.', 'Turn on the left switch to create daily or prayer-time Quran reading pages. Tap the sliders icon beside it to adjust or reset your target.', 'rQuranD'))}
+            <div class="info-ui-prev" aria-hidden="true">
+              <div class="tracker-col-card">
+                <div class="tracker-col-head">
+                  <div class="tracker-col-head-group">
+                    <label class="tracker-switch"><input type="checkbox" checked disabled tabindex="-1"><span class="tracker-switch-slider"></span></label>
+                    <span class="tracker-col-title">${tx('ഖുർആൻ', 'Quran', 'quranRemLabel')}</span>
+                  </div>
+                  <span class="tracker-gear-btn"><i data-lucide="settings-2" style="width:0.88rem;height:0.88rem;"></i></span>
+                </div>
+                <div class="tracker-item-row is-quran-row">
+                  <div class="tracker-item-main"><div class="tracker-item-title">${tx('പേജ്', 'Page', 'page')} 1–4</div></div>
+                  <i data-lucide="chevron-right" style="width:1rem;height:1rem;opacity:0.85;"></i>
+                </div>
+              </div>
             </div>
-          </div>
-
-          <!-- Bookmark Button & Pill -->
-          <div style="padding: 0.75rem; border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--card-border);">
-            <div style="display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; flex-wrap: wrap;">
-              <span class="icon-btn" style="pointer-events:none;" aria-label="Bookmark button">
-                <svg class="header-dynamic-island-svg" width="22" height="14" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="1" y="2" width="24" height="12" rx="6"></rect>
-                </svg>
-              </span>
-              <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:44px !important;height:14px !important;pointer-events:none;vertical-align:middle;"></span>
-              <strong>${aboutTx('ബുക്ക്മാർക്ക് ബട്ടൺ & പില്ല്', 'Bookmark Button & Pill', 't2')}</strong>
-            </div>
-            <div style="color: var(--text-secondary);">
-              ${aboutTx(
-                `• <strong>പില്ല് വെക്കാൻ / മാറ്റാൻ</strong>: പേജിൽ നിങ്ങൾ നിർത്തിയ സ്ഥലത്ത് <strong>3 തവണ തൊട്ട് 3-ാമത്തെ ടാപ്പ് 0.75 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക</strong> — അവിടെ <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:36px !important;height:12px !important;vertical-align:middle;"></span> പില്ല് വരും.<br>• <strong>പില്ലിലേക്ക് ചാടാൻ</strong>: മുകളിലെ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:28px;height:22px;vertical-align:middle;"><svg class="header-dynamic-island-svg" width="18" height="11" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg></span> ബട്ടൺ ഒരിക്കൽ <strong>ടാപ്പ്</strong> ചെയ്യുക (ഫയൽ വീണ്ടും തുറക്കുമ്പോഴും അവിടെത്തന്നെ എത്തും).<br>• <strong>പില്ല് നീക്കം ചെയ്യാൻ & ഒന്നാം പേജിലേക്ക് പോകാൻ</strong>: <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:28px;height:22px;vertical-align:middle;"><svg class="header-dynamic-island-svg" width="18" height="11" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg></span> ബട്ടണിലോ പില്ലിലോ <strong>3 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക</strong> — സേവ് ചെയ്ത <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:36px !important;height:12px !important;vertical-align:middle;"></span> പില്ല് നീക്കം ചെയ്യും.`,
-                `• <strong>Add / Move Pill</strong>: On the page, <strong>tap 3 times and hold the 3rd tap for 0.75s</strong> on your spot to place the <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:36px !important;height:12px !important;vertical-align:middle;"></span> Bookmark Pill.<br>• <strong>Jump to Pill</strong>: <strong>Tap</strong> the top <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:28px;height:22px;vertical-align:middle;"><svg class="header-dynamic-island-svg" width="18" height="11" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg></span> oval button once (also restores on reopen).<br>• <strong>Remove Pill & Go to First Page</strong>: <strong>Long-press the top <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:28px;height:22px;vertical-align:middle;"><svg class="header-dynamic-island-svg" width="18" height="11" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg></span> oval button (or hold the pill itself) for 3 seconds</strong> — clears the saved <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:36px !important;height:12px !important;vertical-align:middle;"></span> pill.`,
-                'b2'
-              )}
-            </div>
-          </div>
-
-          <!-- T Button & PDF Colored Lines -->
-          <div style="padding: 0.75rem; border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--card-border);">
-            <div style="display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; flex-wrap: wrap;">
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="type" style="width:1.15rem;height:1.15rem;"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="sliders-horizontal" style="width:1.15rem;height:1.15rem;"></i></span>
-              <span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:9999px;background:rgba(157,23,77,0.14);color:var(--doc-accent-line-color, #9D174D);font-weight:700;font-size:0.74rem;">${aboutTx('PDF നിറമുള്ള വരികൾ', 'PDF Colored Lines', 'p3')}</span>
-              <strong>${aboutTx('ഫോണ്ട്, നിറം & ഡിസ്പ്ലേ', 'Font, Colors & Display', 't3')}</strong>
-            </div>
-            <div style="color: var(--text-secondary);">
-              ${aboutTx(
-                '<span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="type" style="width:13px;height:13px;"></i></span> (അല്ലെങ്കിൽ ഖുർആനിൽ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="sliders-horizontal" style="width:13px;height:13px;"></i></span>) വഴി വലുപ്പം, വരി അകലം, ടെക്സ്റ്റ്/പശ്ചാത്തല നിറം, <em>ദ്രവ ഗ്ലാസ് / കളർ ഹൈലൈറ്റ്</em>, <em>ദ്രവ പ്രവാഹം / വാക്ക് തോറും</em>, <span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:9999px;background:rgba(157,23,77,0.14);color:var(--doc-accent-line-color, #9D174D);font-weight:700;font-size:0.74rem;vertical-align:middle;">PDF നിറമുള്ള വരികൾ</span> സ്വിച്ച് എന്നിവ മാറ്റിയാൽ ഉടൻ സേവ് ആകും.',
-                'Use <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="type" style="width:13px;height:13px;"></i></span> (or <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="sliders-horizontal" style="width:13px;height:13px;"></i></span> in Quran) to change font size, spacing, text/paper colors, Guided styles, and the <span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:9999px;background:rgba(157,23,77,0.14);color:var(--doc-accent-line-color, #9D174D);font-weight:700;font-size:0.74rem;vertical-align:middle;">PDF Colored Lines</span> switch — all changes save live.',
-                'b3'
-              )}
-            </div>
-          </div>
-
-          <!-- Like, Share, Upload, Edit & Delete -->
-          <div style="padding: 0.75rem; border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--card-border);">
-            <div style="display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; flex-wrap: wrap;">
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="heart" style="width:1.15rem;height:1.15rem;fill:#ef4444;color:#ef4444;"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="share-2" style="width:1.15rem;height:1.15rem;"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="upload" style="width:1.15rem;height:1.15rem;color:#d97706;"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="settings" style="width:1.15rem;height:1.15rem;color:var(--accent-emerald);"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="pencil" style="width:1.15rem;height:1.15rem;"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="trash-2" style="width:1.15rem;height:1.15rem;color:#ef4444;"></i></span>
-              <strong>${aboutTx('ലൈക്ക്, ഷെയർ, അപ്‌ലോഡ്, എഡിറ്റ് & ഡിലീറ്റ്', 'Like, Share, Upload, Edit & Delete', 't4')}</strong>
-            </div>
-            <div style="color: var(--text-secondary);">
-              ${aboutTx(
-                '• <strong>ലൈക്ക് / നീക്കം ചെയ്യൽ</strong>: ലിസ്റ്റിലെ ഫയലിൽ <strong>2 സെക്കൻഡ് അമർത്തിപ്പിടിച്ചാൽ</strong> (അല്ലെങ്കിൽ റീഡറിൽ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="heart" style="width:13px;height:13px;fill:#ef4444;color:#ef4444;"></i></span> ഒരിക്കൽ ടാപ്പ് ചെയ്താൽ) <i data-lucide="heart" style="width:14px;height:14px;fill:#ef4444;color:#ef4444;vertical-align:middle;display:inline-block;"></i> <strong>ഇഷ്ടപ്പെട്ടവയിൽ</strong> ചേരും; <strong>വീണ്ടും അതുപോലെ ചെയ്താൽ നീക്കം ചെയ്യാം</strong>.<br>• <strong>ഷെയർ</strong>: <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="share-2" style="width:13px;height:13px;"></i></span> വഴി പങ്കുവെക്കാം.<br>• <strong>അപ്‌ലോഡ്</strong>: മെനു <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="more-vertical" style="width:12px;height:12px;"></i></span> വഴി <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="upload" style="width:12px;height:12px;color:#d97706;"></i></span> PDF, DOCX, MD, HTML, TXT മുതലായവയും പുതിയ വിഭാഗവും ലോഗോയും ഓഫ്‌ലൈനായി ചേർക്കാം.<br>• <strong>എഡിറ്റ് / ഡിലീറ്റ്</strong>: Settings <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="settings" style="width:12px;height:12px;color:var(--accent-emerald);"></i></span>-ൽ <em>Edit Mode</em> / <em>Allow Delete</em> ഓൺ ചെയ്താൽ കാർഡുകളിൽ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="pencil" style="width:12px;height:12px;"></i></span> / <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="trash-2" style="width:12px;height:12px;color:#ef4444;"></i></span> ബട്ടണുകൾ വരും.',
-                '• <strong>Like / Unlike</strong>: <strong>Touch & hold a file card for 2s</strong> (or tap <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="heart" style="width:13px;height:13px;fill:#ef4444;color:#ef4444;"></i></span> once in the reader) to add to <i data-lucide="heart" style="width:14px;height:14px;fill:#ef4444;color:#ef4444;vertical-align:middle;display:inline-block;"></i> <strong>Favourites</strong>; repeat to remove.<br>• <strong>Share</strong>: Share content via <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:24px;height:24px;vertical-align:middle;"><i data-lucide="share-2" style="width:13px;height:13px;"></i></span>.<br>• <strong>Upload</strong>: Add <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="upload" style="width:12px;height:12px;color:#d97706;"></i></span> PDF, DOCX, MD, HTML, TXT & custom categories offline via <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="more-vertical" style="width:12px;height:12px;"></i></span>.<br>• <strong>Edit / Delete</strong>: Enable <em>Edit Mode</em> / <em>Allow Delete</em> in Settings <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="settings" style="width:12px;height:12px;color:var(--accent-emerald);"></i></span> for <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="pencil" style="width:12px;height:12px;"></i></span> / <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="trash-2" style="width:12px;height:12px;color:#ef4444;"></i></span>.',
-                'b4'
-              )}
+            ${renderInfoRowHtml('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>', 'sky',
+              aboutTx('നിസ്കാര ടിക്ക് (ഖളാ ട്രാക്കർ)', 'Prayer Finish Tracker', 'rPrayT'),
+              aboutTx('വലതുവശത്തെ സ്വിച്ച് ഓൺ ചെയ്താൽ ഓരോ ബാങ്കിനുശേഷവും ഒരു കാർഡ് വരും. നിസ്കരിച്ചാൽ ടിക്ക് ചെയ്യുക; ഇല്ലെങ്കിൽ ഖളാ ആയി കണക്കാക്കും.', 'Turn on the right switch. After each Adhan a card appears — tick it once you pray, otherwise it is counted as Qala (missed).', 'rPrayD'))}
+            <div class="info-ui-prev" aria-hidden="true">
+              <div class="tracker-col-card is-prayer-col">
+                <div class="tracker-col-head">
+                  <span class="tracker-col-title">${tx('നിസ്കാരം', 'Prayer', 'prayerTrackLabel')}</span>
+                  <label class="tracker-switch"><input type="checkbox" checked disabled tabindex="-1"><span class="tracker-switch-slider"></span></label>
+                </div>
+                <div class="tracker-item-row">
+                  <div class="tracker-item-main"><div class="tracker-item-title">${tx('ഇശാഅ്', 'Isha', 'prayerIsha')}</div></div>
+                  <span class="tracker-check-btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- SECTION 2: GESTURES -->
-          <div style="font-size: 0.82rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--accent-emerald); margin-top: 0.45rem;">
-            ${aboutTx('2. ജെസ്ചറുകൾ (Gestures)', '2. Gestures', 's2')}
+          <!-- 3. READING TOOLBAR -->
+          <div class="info-section-title">${aboutTx('3. വായനാ പേജിലെ ബട്ടണുകൾ', '3. Reading Toolbar (Inside Any File)', 'sReader')}</div>
+          <div class="info-card">
+            ${renderInfoRowHtml('<i data-lucide="chevron-left" style="width:1.25rem;height:1.25rem;"></i>', 'slate',
+              aboutTx('തിരികെ (<)', 'Back (<)', 'rdBackT'),
+              aboutTx('വായനാ പേജ്, തിരച്ചിൽ, അല്ലെങ്കിൽ പോപ്പ്-അപ്പ് അടച്ച് തിരികെ പോകാൻ മുകളിലെ < ബട്ടണോ ഫോണിന്റെ ബാക്ക് സ്വൈപ്പോ ഉപയോഗിക്കുക.', "Tap < or use your phone's Back button/swipe to close any popup, search, or reading page.", 'rdBackD'))}
+            ${renderInfoRowHtml('<i data-lucide="heart" style="width:1.15rem;height:1.15rem;color:#ef4444;fill:#ef4444;"></i>', 'rose',
+              aboutTx('ഇഷ്ടപ്പെട്ടവയിൽ ചേർക്കാൻ', 'Favorite', 'rdFavT'),
+              aboutTx('തുറന്നിരിക്കുന്ന ഫയലോ സൂറത്തോ ഇഷ്ടപ്പെട്ടവയിൽ ചേർക്കാനോ നീക്കം ചെയ്യാനോ മുകളിലെ ഹാർട്ട് ഐക്കണിൽ തൊടുക.', 'Tap the heart icon in the top bar to save or remove the current file or Surah from Favorites.', 'rdFavD'))}
+            <div class="info-pair-box">
+              <div class="info-pair-list">
+                <div class="info-pair-item">
+                  <div class="info-pair-vis" style="gap:6px;">
+                    <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="heart" style="width:15px;height:15px;"></i></span>
+                    <span class="info-as-swap">⇄</span>
+                    <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="heart" style="width:15px;height:15px;color:#ef4444;fill:#ef4444;"></i></span>
+                  </div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-desc">${aboutTx('വെള്ള ഹാർട്ട് = സേവ് ചെയ്തിട്ടില്ല • ചുവന്ന ഹാർട്ട് = ഇഷ്ടപ്പെട്ടവയിൽ ഉണ്ട്.', 'Outlined heart = not saved • Filled red heart = saved in Favorites.', 'favPairD')}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${renderInfoRowHtml('<i data-lucide="share-2" style="width:1.15rem;height:1.15rem;"></i>', 'sky',
+              aboutTx('ഷെയർ', 'Share', 'rdShareT'),
+              aboutTx('ഇപ്പോൾ വായിക്കുന്ന എഴുത്ത് കോപ്പി ചെയ്യാനോ മറ്റുള്ളവർക്ക് അയക്കാനോ ഷെയർ ഐക്കണിൽ തൊടുക.', 'Tap Share to copy or send the current text.', 'rdShareD'))}
+            ${renderInfoRowHtml('<i data-lucide="sliders-horizontal" style="width:1.2rem;height:1.2rem;"></i>', '',
+              aboutTx('ഖുർആൻ സ്റ്റൈൽ (സൂറത്തിൽ മാത്രം)', 'Quran Style (Surah only)', 'rdQuranT'),
+              aboutTx('സൂറത്ത് തുറക്കുമ്പോൾ മാത്രം കാണുന്ന ബട്ടൺ: Andalus / Madina Mushaf ഫോണ്ട്, ആയത്ത് തിരിച്ചോ മുസ്ഹഫ് രൂപത്തിലോ വായന, ബോൾഡ്, സ്ട്രോക്ക്, − / + സൂക്ഷ്മ ബട്ടണുകൾ.', 'Shown only inside a Surah: switch between Andalus and Madina Mushaf fonts, Ayah-by-Ayah or Continuous Mushaf layout, bold weight, stroke, and fine - / + buttons.', 'rdQuranD'))}
+            ${renderInfoRowHtml('<i data-lucide="type" style="width:1.15rem;height:1.15rem;"></i>', 'violet',
+              aboutTx('എഴുത്തും സ്റ്റൈലും (T)', 'Text & Style (T)', 'rdFontT'),
+              aboutTx('അക്ഷര വലിപ്പം, ബോൾഡ്, കനം, നിറം, ബാക്ക്ഗ്രൗണ്ട് എന്നിവ മാറ്റാം. ബൈത്ത്/കവിത വരികളുടെ നിറവും കനവും Baith / Poem Line Style എന്നതിൽ മാറ്റാം (വിചിത്ര ഫയലുകൾ ഭംഗിയാക്കുക ഓൺ ആയിരിക്കുമ്പോൾ കാണും).', 'Change text size, boldness, stroke, color, and background. Under Baith / Poem Line Style, customize poem line colors and boldness (visible when Beautify Weird Files is on).', 'rdFontD'))}
+            ${renderInfoRowHtml('<i data-lucide="chevrons-down" style="width:1.2rem;height:1.2rem;"></i>', 'sky',
+              aboutTx('ഓട്ടോസ്ക്രോൾ & ഹൈലൈറ്റ്', 'Auto-Scroll & Highlight', 'rdScrollT'),
+              aboutTx('ഒരിക്കൽ തൊട്ടാൽ താഴെ Play/Pause, Scroll അല്ലെങ്കിൽ വാക്കുതോറുമുള്ള Highlight മോഡ്, വേഗത സ്ലൈഡർ (0-250 px/s) എന്നിവ തുറക്കും. മോഡ് മാറ്റാൻ മുകളിലെ ഐക്കൺ 5s അമർത്തിപ്പിടിക്കുക.', 'Tap once to open the bottom bar with Play/Pause, Scroll vs. Word Highlight mode, and Speed slider (0-250 px/s). Hold the top icon 5s to switch mode quickly.', 'rdScrollD'))}
+            <div class="info-as-diagram">
+              <div class="info-pair-list" style="width:100%;margin-bottom:0.2rem;">
+                <div class="info-pair-item">
+                  <div class="info-pair-vis" style="gap:5px;">
+                    <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="chevrons-down" style="width:15px;height:15px;"></i></span>
+                    <span class="info-as-swap">⇄</span>
+                    <span class="icon-btn" style="pointer-events:none;width:28px;height:28px;"><i data-lucide="highlighter" style="width:14px;height:14px;"></i></span>
+                  </div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-desc">${aboutTx('മുകളിലെ ബട്ടൺ: Scroll (⇃) / Highlight (ഹൈലൈറ്റർ) മോഡ് അനുസരിച്ച് മാറും. ഒരിക്കൽ തൊട്ടാൽ താഴത്തെ ബാർ തുറക്കും:', 'Top bar button swaps between Scroll & Highlight icons. Tap once to open the bottom bar:', 'asTopD')}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="autoscroll-bar info-as-pill-preview" aria-hidden="true">
+                <span class="autoscroll-play-btn"><i data-lucide="pause" style="width:0.88rem;height:0.88rem;"></i></span>
+                <span class="autoscroll-mode-pill"><i data-lucide="chevrons-down" style="width:0.85rem;height:0.85rem;"></i></span>
+                <div class="speed-slider-wrap">
+                  <input type="range" class="speed-slider" min="0" max="250" value="30" disabled tabindex="-1">
+                  <span class="speed-label">30 px/s</span>
+                </div>
+                <span class="autoscroll-close-btn"><i data-lucide="x" style="width:0.78rem;height:0.78rem;"></i></span>
+              </div>
+              <div class="info-as-arrow" aria-hidden="true">
+                <svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="1" x2="9" y2="17"></line><polyline points="3 11 9 17 15 11"></polyline></svg>
+              </div>
+              <div class="info-as-list">
+                <div class="info-as-opt">
+                  <div class="info-as-icons">
+                    <span class="autoscroll-play-btn info-as-mini-play"><i data-lucide="play" style="width:0.72rem;height:0.72rem;"></i></span>
+                    <span class="info-as-swap">⇄</span>
+                    <span class="autoscroll-play-btn info-as-mini-play"><i data-lucide="pause" style="width:0.72rem;height:0.72rem;"></i></span>
+                  </div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('പ്ലേ / പോസ്', 'Play / Pause', 'as1T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('സ്ക്രോൾ അല്ലെങ്കിൽ ഹൈലൈറ്റ് തുടങ്ങാനോ നിർത്താനോ.', 'Start or pause scrolling / highlighting.', 'as1D')}</div>
+                  </div>
+                </div>
+                <div class="info-as-opt">
+                  <div class="info-as-icons">
+                    <span class="autoscroll-mode-pill info-as-mini-mode"><i data-lucide="chevrons-down" style="width:0.75rem;height:0.75rem;"></i></span>
+                    <span class="info-as-swap">⇄</span>
+                    <span class="autoscroll-mode-pill info-as-mini-mode"><i data-lucide="highlighter" style="width:0.72rem;height:0.72rem;"></i></span>
+                  </div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('മോഡ് മാറ്റം', 'Mode Switch', 'as2T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('താഴെ കാണുന്ന 4 മോഡുകൾക്കിടയിൽ മാറ്റാം (PDF-ൽ കാണില്ല).', 'Cycles through all 4 modes below (hidden in PDFs).', 'as2D')}</div>
+                  </div>
+                </div>
+                <div class="info-as-opt">
+                  <div class="info-as-icons">
+                    <span style="display:inline-flex;align-items:center;width:54px;gap:2px;"><span style="flex:1;height:4px;border-radius:99px;background:rgba(16,185,129,0.35);position:relative;"><span style="position:absolute;left:32%;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #10b981;"></span></span></span>
+                  </div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('വേഗത സ്ലൈഡർ', 'Speed Slider', 'as3T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('ഇടത്തോട്ടോ വലത്തോട്ടോ നീക്കി വേഗത (0-250 px/s) മാറ്റാം.', 'Drag left or right to change speed (0-250 px/s).', 'as3D')}</div>
+                  </div>
+                </div>
+                <div class="info-as-opt">
+                  <div class="info-as-icons">
+                    <span class="autoscroll-close-btn info-as-mini-close"><i data-lucide="x" style="width:0.72rem;height:0.72rem;"></i></span>
+                  </div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('അടയ്ക്കുക', 'Close', 'as4T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('താഴെയുള്ള ഈ ബാർ മറയ്ക്കാൻ.', 'Hide the bottom control bar.', 'as4D')}</div>
+                  </div>
+                </div>
+              </div>
+                          <div class="info-modes-box">
+                <div class="info-modes-head">${aboutTx('4 വായനാ മോഡുകൾ (ടാപ്പ് / 5s ഹോൾഡ്)', '4 Reading Modes (Tap mode pill / Hold 5s)', 'amNote')}</div>
+                <div class="info-mode-row">
+                  <span class="info-mode-chip"><i data-lucide="chevrons-down" style="width:0.9rem;height:0.9rem;"></i></span>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('1. ഓട്ടോ സ്ക്രോൾ (px/s)', '1. Auto-Scroll (px/s)', 'am1T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('പേജ് തനിയേ താഴോട്ട് സ്ക്രോൾ ചെയ്യും. മുകളിലും താഴെയും ⇃ ഐക്കൺ കാണും.', 'Smooth continuous scrolling. Top & bottom buttons show ⇃.', 'am1D')}</div>
+                  </div>
+                </div>
+                <div class="info-mode-row">
+                  <span class="info-mode-chip"><i data-lucide="highlighter" style="width:0.86rem;height:0.86rem;"></i></span>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('2. വേഡ് ബൈ വേഡ് ഫ്ലോ (WPM)', '2. Word-by-Word Flow (WPM)', 'am2T')} <span class="info-mode-sample s-word">Glass</span></div>
+                    <div class="info-as-opt-desc">${aboutTx('ഗ്ലാസ് അടയാളം ഓരോ വാക്കിലേക്കും ചാടും. ബട്ടണിൽ ഹൈലൈറ്റർ ഐക്കൺ കാണും.', 'Glass marker jumps word by word. Button shows highlighter icon.', 'am2D')}</div>
+                  </div>
+                </div>
+                <div class="info-mode-row">
+                  <span class="info-mode-chip is-fluid"><i data-lucide="highlighter" style="width:0.86rem;height:0.86rem;"></i></span>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('3. ഫ്ലൂയിഡ് ഫ്ലോ (WPM)', '3. Fluid Flow (WPM)', 'am3T')} <span class="info-mode-sample s-fluid">Flow</span></div>
+                    <div class="info-as-opt-desc">${aboutTx('ഗ്ലാസ് ബാർ വരിയിലൂടെ നിർത്താതെ ഒഴുകി നീങ്ങും. ബട്ടണിൽ ഹൈലൈറ്റർ ഐക്കൺ കാണും.', 'Glass bar glides smoothly across the line. Button shows highlighter icon.', 'am3D')}</div>
+                  </div>
+                </div>
+                <div class="info-mode-row">
+                  <span class="info-mode-chip is-color"><i data-lucide="highlighter" style="width:0.86rem;height:0.86rem;"></i></span>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('4. കളർ ഹൈലൈറ്റ് (WPM)', '4. Color Highlight (WPM)', 'am4T')} <span class="info-mode-sample s-color">Tint</span></div>
+                    <div class="info-as-opt-desc">${aboutTx('വരിയിലും വാക്കിലും നിറം നൽകും (T / ഖുർആൻ സ്റ്റൈലിൽ നിറം മാറ്റാം). ബട്ടണിൽ ഹൈലൈറ്റർ ഐക്കൺ കാണും.', 'Soft colored paragraph & word tint (colors editable in T / Quran Style). Button shows highlighter icon.', 'am4D')}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${renderInfoRowHtml('<svg width="24" height="14" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg>', 'slate',
+              aboutTx('ബുക്ക്മാർക്ക് പില്ല്', 'Bookmark Pill', 'rdPillT'),
+              aboutTx('ഒരു ബുക്കിൽ അതിര് വയ്ക്കുന്നത് പോലെ പ്രവർത്തിക്കും. നിർത്തിയ വരിയിൽ വെക്കാനോ മാറ്റാനോ 3 തവണ തൊട്ട് 3-ാമത്തെ ടാപ്പ് 0.75s അമർത്തിപ്പിടിക്കുക. മുകളിലെ ഓവൽ ബട്ടണിൽ തൊട്ടാൽ അവിടേക്ക് ചാടും; മുകളിലെ ബട്ടൺ 3s അമർത്തിപ്പിടിച്ചാൽ പില്ല് നീക്കി മുകളിലേക്ക് പോകും. പേജിലെ പില്ല് 3s അമർത്തിപ്പിടിച്ചാൽ പില്ല് മാത്രം നീക്കം ചെയ്യാം.', 'Works like placing a bookmark in a physical book. Tap 3 times and hold the 3rd tap (0.75s) to place or move it on any line. Tap the top oval button to jump back to it, or hold the top button 3s to remove it and go to the top. Hold the floating pill itself 3s to remove just the pill.', 'rdPillD'))}
+            <div class="info-pair-box">
+              <div class="info-pair-list">
+                <div class="info-pair-item">
+                  <div class="info-pair-vis">
+                    <span class="icon-btn" style="pointer-events:none;width:36px;height:30px;"><svg class="header-dynamic-island-svg" width="22" height="14" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg></span>
+                  </div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('മുകളിലെ ഓവൽ ബട്ടൺ (വായനാ ഹെഡറിൽ)', 'Top Oval Button (Reader Header)', 'bp1T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('തൊട്ടാൽ സേവ് ചെയ്ത പില്ലിലേക്ക് ചാടും. 3s അമർത്തിപ്പിടിച്ചാൽ പില്ല് നീക്കി മുകളിലേക്ക് പോകും.', 'Tap to jump to your saved pill. Hold 3s to remove it and go to the top.', 'bp1D')}</div>
+                  </div>
+                </div>
+                <div class="info-pair-item">
+                  <div class="info-pair-vis">
+                    <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'} info-mini-glass-pill" aria-hidden="true"></span>
+                  </div>
+                  <div class="info-as-opt-body">
+                    <div class="info-as-opt-title">${aboutTx('പേജിലെ ഗ്ലാസ് പില്ല് (ഫയലിനുള്ളിലെ വരിയിൽ)', 'Floating Glass Pill (On the File Line)', 'bp2T')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('ഒരു ബുക്കിൽ അതിര് വയ്ക്കുന്നത് പോലെ നിർത്തിയ വരിയിൽ കാണാം. വെക്കാനോ മാറ്റാനോ 3 തവണ തൊട്ട് 3-ാമത്തെ ടാപ്പ് 0.75s അമർത്തിപ്പിടിക്കുക. ഈ പില്ലിൽ തന്നെ 3s അമർത്തിപ്പിടിച്ചാൽ അത് നീക്കം ചെയ്യപ്പെടും.', 'Works like placing a bookmark in a real book — stays on the exact line you stopped reading. Tap 3 times and hold the 3rd tap (0.75s) to place or move it. Hold the pill itself 3s to remove it.', 'bp2D')}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${renderInfoRowHtml('<i data-lucide="arrow-right" style="width:1.2rem;height:1.2rem;"></i>', '',
+              aboutTx('അടുത്ത സൂറത്ത്', 'Next Surah', 'rdNextT'),
+              aboutTx('സൂറത്ത് അവസാനിക്കുമ്പോൾ താഴെ കാണുന്ന ബട്ടൺ അമർത്തി അടുത്ത സൂറത്ത് തുറക്കാം (ഖുർആൻ ലക്ഷ്യം ഉണ്ടെങ്കിൽ അത് പൂർത്തിയാക്കാം).', 'At the end of a Surah, tap the button right below to open the next Surah or finish your active Quran target.', 'rdNextD'))}
           </div>
 
-          <div style="padding: 0.75rem; border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--card-border);">
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; flex-wrap: wrap;">
-              <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--bg-tertiary);border:1px solid var(--card-border);"><i data-lucide="zoom-in" style="width:15px;height:15px;"></i></span>
-              <span style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:9999px;background:var(--bg-tertiary);font-weight:700;font-size:0.74rem;">Pinch · 3× Tap · Hold</span>
-              <strong>${aboutTx('എല്ലാ ടച്ച് ജെസ്ചറുകളും', 'All Touch Gestures', 't5')}</strong>
-            </div>
-            <div style="color: var(--text-secondary);">
-              ${aboutTx(
-                `• <strong>പിഞ്ച്-സൂം <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="zoom-in" style="width:12px;height:12px;"></i></span> (Pinch In/Out)</strong>: രണ്ട് വിരലുകൾ അകറ്റിയോ അടുപ്പിച്ചോ വായിക്കുന്ന വരി തെന്നിമാറാതെ വലുപ്പം മാറ്റാം.<br>• <strong>3× ടാപ്പ് & ഹോൾഡ് (0.75s)</strong>: പേജിൽ 3 തവണ തൊട്ട് 3-ാമത്തെ ടാപ്പ് 0.75 സെക്കൻഡ് അമർത്തിപ്പിടിച്ചാൽ അവിടെ <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:36px !important;height:12px !important;vertical-align:middle;"></span> ബുക്ക്മാർക്ക് പില്ല് വെക്കാം.<br>• <strong>ഓവൽ ബട്ടൺ ഹോൾഡ് (3 സെക്കൻഡ്)</strong>: മുകളിലെ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:28px;height:22px;vertical-align:middle;"><svg class="header-dynamic-island-svg" width="18" height="11" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg></span> ബുക്ക്മാർക്ക് ബട്ടണിലോ പില്ലിലോ 3 സെക്കൻഡ് അമർത്തിപ്പിടിച്ചാൽ സേവ് ചെയ്ത <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:36px !important;height:12px !important;vertical-align:middle;"></span> പില്ല് നീക്കം ചെയ്ത് ഫയലിന്റെ ഒന്നാം പേജിലേക്ക് / തുടക്കത്തിലേക്ക് മടങ്ങും (പില്ല് ഇല്ലെങ്കിലും തുടക്കത്തിലേക്ക് പോകും).<br>• <strong>ട്രിപ്പിൾ ടാപ്പ് (3× Tap)</strong>: റീഡറിൽ 3 തവണ ടാപ്പ് ചെയ്താൽ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="chevrons-down" style="width:12px;height:12px;"></i></span> ഓട്ടോസ്ക്രോൾ ബാർ തുറക്കും / <span class="autoscroll-play-btn" style="pointer-events:none;display:inline-flex;width:20px;height:20px;vertical-align:middle;"><i data-lucide="play" style="width:10px;height:10px;"></i></span> Play-Pause ആകും.<br>• <strong>ഹൈലൈറ്റ് ജമ്പ് (2 സെക്കൻഡ്)</strong>: <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="highlighter" style="width:12px;height:12px;"></i></span> ഗൈഡഡ് ഹൈലൈറ്റ് ബാർ തുറന്നിരിക്കുമ്പോൾ ഏതെങ്കിലും വാക്കിൽ <strong>2 സെക്കൻഡ് അമർത്തിപ്പിടിച്ചാൽ</strong> ഹൈലൈറ്റ് അവിടെയെത്തും.<br>• <strong>ലോംഗ്-പ്രസ്സ് (2 സെക്കൻഡ്)</strong>: ലിസ്റ്റിലെ ഫയലിൽ <strong>2 സെക്കൻഡ്</strong> അമർത്തിപ്പിടിച്ചാൽ <i data-lucide="heart" style="width:14px;height:14px;fill:#ef4444;color:#ef4444;vertical-align:middle;display:inline-block;"></i> ഇഷ്ടപ്പെട്ടവയിൽ ചേർക്കാനോ <strong>നീക്കം ചെയ്യാനോ</strong> കഴിയും.<br>• <strong>സ്ക്രോൾ റിട്ടേൺ</strong>: <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="highlighter" style="width:12px;height:12px;"></i></span> ഗൈഡഡ് ഹൈലൈറ്റ് നടക്കുമ്പോൾ കൈകൊണ്ട് സ്ക്രോൾ ചെയ്താൽ, കുറച്ചു നിമിഷത്തിന് ശേഷം സ്വയം വായിക്കുന്ന വരിയിലേക്ക് മടങ്ങും.<br>• <strong>ബാക്ക് ബട്ടൺ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="chevron-left" style="width:12px;height:12px;"></i></span> / സ്വൈപ്പ്</strong>: മോഡൽ → റീഡർ → തിരയൽ → കാറ്റഗറി → ഹോം എന്ന ക്രമത്തിൽ മടങ്ങും.`,
-                `• <strong>Pinch-Zoom <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="zoom-in" style="width:12px;height:12px;"></i></span></strong>: Two-finger resize anchored to the exact line/word.<br>• <strong>Tap 3× & Hold (0.75s)</strong>: Place the <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:36px !important;height:12px !important;vertical-align:middle;"></span> Bookmark Pill at any spot on the page.<br>• <strong>Hold Oval Bookmark Button <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:28px;height:22px;vertical-align:middle;"><svg class="header-dynamic-island-svg" width="18" height="11" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg></span> or Pill (3s)</strong>: Removes the saved <span class="liquid-glass-pill ${state.theme === 'dark' ? 'glassy-opposite-light' : 'glassy-opposite-dark'}" style="position:static !important;display:inline-flex !important;transform:none !important;width:36px !important;height:12px !important;vertical-align:middle;"></span> Bookmark Pill (if any) and goes to the first page / top of the file (even if no pill is saved).<br>• <strong>Triple-Tap (3× Tap)</strong>: Opens <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="chevrons-down" style="width:12px;height:12px;"></i></span> autoscroll bar or toggles <span class="autoscroll-play-btn" style="pointer-events:none;display:inline-flex;width:20px;height:20px;vertical-align:middle;"><i data-lucide="play" style="width:10px;height:10px;"></i></span> Play/Pause.<br>• <strong>Highlight Jump (Hold 2s)</strong>: While the <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="highlighter" style="width:12px;height:12px;"></i></span> guided bar is open, hold any word for <strong>2s</strong> to jump the highlight there.<br>• <strong>Long-Press File Card (2s)</strong>: Touch & hold any item for <strong>2s</strong> to add/remove <i data-lucide="heart" style="width:14px;height:14px;fill:#ef4444;color:#ef4444;vertical-align:middle;display:inline-block;"></i> Favourites.<br>• <strong>Scroll Auto-Return</strong>: Returns to the active <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="highlighter" style="width:12px;height:12px;"></i></span> highlighted line after manual scrolling.<br>• <strong>Back Gesture/Button <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="chevron-left" style="width:12px;height:12px;"></i></span></strong>: Closes modals, reader, search, and views cleanly.`,
-                'b5'
-              )}
-            </div>
+          <!-- 4. TOOLS & LIBRARY SECTIONS -->
+          <div class="info-section-title">${aboutTx('4. ഉപകരണങ്ങളും വിഭാഗങ്ങളും', '4. Tools & Library Sections', 'sTools')}</div>
+          <div class="info-card">
+            ${renderInfoRowHtml(CATEGORY_SVGS.qibla, '',
+              aboutTx('ഖിബ്‌ല കോമ്പസ്', 'Qibla Compass', 'tQiblaT'),
+              aboutTx('സൂചി കഅ്ബയിലേക്ക് വരുന്നതുവരെ ഫോൺ തിരിക്കുക. കോമ്പസ് സെൻസർ, GPS നടത്തം, സൂര്യദിശ, മാനുവൽ എന്നീ ഓപ്ഷനുകളുണ്ട്. കൃത്യമാകുമ്പോൾ വൈബ്രേറ്റ് ചെയ്ത് Qibla Aligned കാണിക്കും.', 'Rotate your phone until the needle points to the Kaaba. Uses your compass sensor (with GPS walking, Sun, and manual fallback). When aligned, it vibrates and shows Qibla Aligned.', 'tQiblaD'))}
+            ${renderInfoRowHtml('<span style="font-size:1.15rem;line-height:1;">📿</span>', 'amber',
+              aboutTx('തസ്ബീഹ് കൗണ്ടർ', 'Tasbih Counter', 'tTasbihT'),
+              aboutTx('3 മുതൽ അനന്തം വരെ ലക്ഷ്യം തിരഞ്ഞെടുത്ത് വട്ടത്തിലോ ഫോണിന്റെ വോളിയം ബട്ടണുകളിലോ അമർത്തി എണ്ണാം. സ്വന്തം ദിക്ർ ചേർക്കാനും ഓർമ്മപ്പെടുത്തൽ വയ്ക്കാനും റീസെറ്റ് ചെയ്യാനും കഴിയും.', "Pick a target (3 to infinity), tap the circle or press your phone's Volume buttons to count, add custom dhikr, set a reminder, or reset.", 'tTasbihD'))}
+            ${renderInfoRowHtml(CATEGORY_SVGS.doubt, '',
+              aboutTx('സംശയം · പ്രോംപ്റ്റ് ഗൈഡ്', 'Doubt · Prompt Guide', 'tDoubtT'),
+              aboutTx('സുന്നി, വഹാബി, നിരീശ്വരവാദം (Atheism) തുടങ്ങിയ തർക്ക വിഷയങ്ങൾ ചോദിച്ച് മനസ്സിലാക്കാൻ അവിടെ ഇമെയിൽ ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക.', 'Log in with your email there to ask about and understand disputed topics like Sunni, Wahabi, atheism, etc.', 'tDoubtD'))}
+            ${renderInfoRowHtml('<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;width:24px;height:24px;">' + CATEGORY_SVGS.quran + CATEGORY_SVGS.dikr + CATEGORY_SVGS.dua + CATEGORY_SVGS.moulid + '</div>', 'slate',
+              aboutTx('ആപ്പിലെ വിഭാഗങ്ങൾ', 'Library Sections', 'tLibT'),
+              aboutTx('ഖുർആൻ, ഓർമ്മപ്പെടുത്തൽ, ദിക്ർ, ദുആ, സ്വലാത്ത്, മൗലിദ്, ബൈത്ത് & ഖസീദ, മാലപ്പാട്ട്, റാത്തീബ്, മറ്റുള്ളവ (ഹജ്ജ് & ഉംറ ഉൾപ്പെടെ), സംശയം, ഖിബ്‌ല കോമ്പസ്.', 'Quran, Reminder, Adhkar, Dua, Salawat, Mawlid, Baith & Qasidah, Malappattu, Ratheeb, Others (including Hajj & Umrah), Doubt, and Qibla Compass.', 'tLibD'))}
           </div>
 
-          <!-- SECTION 3: QURAN, SEARCH & GLOBAL CALENDAR -->
-          <div style="font-size: 0.82rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--accent-emerald); margin-top: 0.45rem;">
-            ${aboutTx('3. ഖുർആൻ, തിരച്ചിൽ & ആഗോള കലണ്ടർ', '3. Quran, Search & Global Calendar', 's3')}
+          <!-- 5. QUICK TOUCH SHORTCUTS -->
+          <div class="info-section-title">${aboutTx('5. ടച്ച് ഷോർട്ട്കട്ടുകൾ', '5. Quick Touch Shortcuts', 'sGestures')}</div>
+          <div class="info-card">
+            ${renderInfoGestureHtml(aboutTx('2 വിരൽ പിഞ്ച്', '2-finger pinch', 'g1K'), aboutTx('എഴുത്തും ഹോം UIയും സൂം ചെയ്യാം (150% വരെ)', 'Zoom text & Home UI (up to 150%)', 'g1V'))}
+            ${renderInfoGestureHtml(aboutTx('3 തവണ ടാപ്പ്', 'Tap 3 times', 'g2K'), aboutTx('ഓട്ടോസ്ക്രോൾ ബാർ തുറക്കാം / തുടങ്ങാം / നിർത്താം', 'Open bar / start or pause auto-scroll', 'g2V'))}
+            ${renderInfoGestureHtml(aboutTx('3 ടാപ്പ് + 0.75s ഹോൾഡ്', '3 taps + hold 0.75s', 'g3K'), aboutTx('ബുക്ക്മാർക്ക് പില്ല് വെക്കാം / മാറ്റാം', 'Place or move bookmark pill', 'g3V'))}
+            ${renderInfoGestureHtml(aboutTx('ഹൈലൈറ്റിൽ വാക്കിൽ 2s ഹോൾഡ്', 'Hold word 2s (Highlight)', 'g4K'), aboutTx('ഹൈലൈറ്റ് നേരെ ആ വാക്കിലേക്ക് ചാടിക്കും', 'Jump highlight to that word', 'g4V'))}
+            ${renderInfoGestureHtml(aboutTx('പില്ല് / ഓവൽ ബട്ടൺ 3s ഹോൾഡ്', 'Hold pill / oval icon 3s', 'g5K'), aboutTx('ബുക്ക്മാർക്ക് പില്ല് നീക്കം ചെയ്യാം', 'Remove bookmark pill', 'g5V'))}
+            ${renderInfoGestureHtml(aboutTx('സ്ക്രോൾ ഐക്കൺ 5s ഹോൾഡ്', 'Hold scroll icon 5s', 'g6K'), aboutTx('Scroll / Highlight മോഡ് മാറ്റാം', 'Switch Scroll / Highlight mode', 'g6V'))}
+            ${renderInfoGestureHtml(aboutTx('ഫയലിൽ 2s ഹോൾഡ്', 'Hold item 2s', 'g7K'), aboutTx('ഇഷ്ടപ്പെട്ടവയിൽ ചേർക്കാം / നീക്കാം', 'Add or remove Favorite', 'g7V'))}
+            ${renderInfoGestureHtml(aboutTx('വോളിയം ബട്ടണുകൾ', 'Volume buttons', 'g8K'), aboutTx('തസ്ബീഹ് കൗണ്ടറിൽ എണ്ണാം', 'Count in Tasbih Counter', 'g8V'))}
+            ${renderInfoGestureHtml(aboutTx('ബാക്ക് / സ്വൈപ്പ്', 'Back / swipe', 'g9K'), aboutTx('പോപ്പ്-അപ്പ് അടയ്ക്കാം / തിരികെ പോകാം', 'Close popup or go back', 'g9V'))}
           </div>
 
-          <div style="padding: 0.75rem; border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--card-border);">
-            <div style="display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; flex-wrap: wrap;">
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="bell" style="width:1.15rem;height:1.15rem;color:var(--accent-emerald);"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="search" style="width:1.15rem;height:1.15rem;"></i></span>
-              <span class="icon-btn" style="pointer-events:none;"><i data-lucide="sliders-horizontal" style="width:1.15rem;height:1.15rem;"></i></span>
-              <strong>${aboutTx('പുതിയ സൗകര്യങ്ങൾ', 'New Features & Updates', 't6')}</strong>
-            </div>
-            <div style="color: var(--text-secondary);">
-              ${aboutTx(
-                '• <strong>ഖുർആൻ ഫോണ്ട് & ക്രമീകരണം</strong>: <em>Al-Quran (Andalus)</em>, <em>Madina Mushaf</em> എന്നീ രണ്ട് ലിപികളും <em>Ayah-by-Ayah</em> / <em>Continuous Mushaf</em> രീതികളും തിരഞ്ഞെടുക്കാം. Bold (150), Stroke (0.2px) എന്നിവ സ്ലൈഡറും <strong>− / +</strong> ബട്ടണുകളും വഴി സൂക്ഷ്മമായി ക്രമീകരിക്കാം.<br>• <strong>നേരിട്ടുള്ള ആയത്ത് തിരച്ചിൽ</strong>: ഹോം തിരച്ചിലിൽ <code>1:5</code> പോലെ സൂറത്ത്:ആയത്ത് നൽകിയാൽ നേരെ ആ ആയത്തിലേക്ക് എത്തും. <code>ജുസ്</code> / <code>juz</code> എന്ന് ടൈപ്പ് ചെയ്യുമ്പോൾ മാത്രം ജുസ്അ് ഫലങ്ങൾ കാണിക്കും.<br>• <strong>മുകളിലെ ടിക്കർ & ബെൽ</strong>: ഹോം മുകളിലെ സ്ക്രോളിംഗ് ടിക്കറിലോ <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="bell" style="width:12px;height:12px;color:var(--accent-emerald);"></i></span> ബെൽ ബട്ടണിലോ ടാപ്പ് ചെയ്താൽ ഇന്നത്തെ നിസ്കാര സമയം, ഖളാ സമയം, <strong>ളുഹാ & തറാവീഹ്</strong> കാർഡ്, ഹദ്ദാദ് റാത്തീബ് (മഗ്‌രിബ്–രാത്രി 12), സുന്നത്ത് നോമ്പുകൾ, ആണ്ടുദിനങ്ങൾ, ശാശ്വത ഹിജ്റ കലണ്ടർ എന്നിവ കാണാം.',
-                '• <strong>Quran Fonts & Fine Sliders</strong>: Switch between <em>Al-Quran (Andalus)</em> and <em>Madina Mushaf</em>, and <em>Ayah-by-Ayah</em> or <em>Continuous Mushaf</em> layouts. Bold Weight (default 150) and Stroke Width (default 0.2px) support smooth slider dragging plus <strong>− / +</strong> fine-step buttons.<br>• <strong>Direct Ayah Jump & Juz Search</strong>: Type <code>1:5</code> (or Surah + Ayah) in Home Search to jump directly to that ayah. Juz results appear only when searching <code>juz</code> / <code>jus</code>.<br>• <strong>Live Ticker & Bell Modal</strong>: Tap the top scrolling ticker or <span class="icon-btn" style="pointer-events:none;display:inline-flex;width:22px;height:22px;vertical-align:middle;"><i data-lucide="bell" style="width:12px;height:12px;color:var(--accent-emerald);"></i></span> Bell for Fard & Qaza timings, the separate <strong>Luha & Tarawih</strong> box, daily Haddad Ratheeb (Maghrib–12 AM), Sunnah fasts, Aand days, and the perpetual Hijri calendar.',
-                'b6'
-              )}
+          <!-- 6. MENU & SETTINGS -->
+          <div class="info-section-title">${aboutTx('6. മെനു & സെറ്റിംഗ്സ് (⋮)', '6. Menu & Settings (⋮)', 'sSettings')}</div>
+          <div class="info-card">
+            ${renderInfoRowHtml('<i data-lucide="settings" style="width:1.2rem;height:1.2rem;"></i>', '',
+              aboutTx('സെറ്റിംഗ്സ്', 'Settings', 'stSetT'),
+              aboutTx('15 ഭാഷകൾ, ലൈറ്റ് / ഡാർക്ക് തീം, UI വലിപ്പം (150% വരെ), ഹോം പിഞ്ച് റീസൈസ്, ഫയൽ നീക്കം ചെയ്യാനുള്ള Allow Delete സ്വിച്ച് എന്നിവ ⋮ മെനുവിൽ നിന്ന് മാറ്റാം.', 'Open from ⋮: switch between 15 languages, Light or Dark theme, UI Scale (up to 150%), Home pinch-resize, and Allow Delete.', 'stSetD'))}
+            ${renderInfoRowHtml('<i data-lucide="upload" style="width:1.2rem;height:1.2rem;"></i>', 'amber',
+              aboutTx('ഫയലുകൾ അപ്‌ലോഡ് ചെയ്യുക', 'Upload Files', 'stUpT'),
+              aboutTx('⋮ മെനുവിൽ നിന്ന് നിങ്ങളുടെ സ്വന്തം PDF, DOCX, TXT ഫയലുകൾ ആപ്പിലേക്ക് ചേർക്കാം.', 'Open from ⋮: add your own PDF, DOCX, or TXT files directly into the app.', 'stUpD'))}
+            ${renderInfoRowHtml('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>', 'sky',
+              aboutTx('അനുമതികൾ', 'Permissions', 'stPermT'),
+              aboutTx('ലൊക്കേഷൻ, അലാം, അല്ലെങ്കിൽ നോട്ടിഫിക്കേഷൻ അനുമതി ഓഫ് ആണെങ്കിൽ അത് ഓൺ ചെയ്യാൻ സഹായിക്കുന്ന ചെറിയ പോപ്പ്-അപ്പ് കാണിക്കും.', 'If Location, Alarm, or Notification access is off when needed, a small popup shows how to enable it.', 'stPermD'))}
+            ${renderInfoRowHtml('<span style="display:inline-flex;gap:3px;align-items:center;"><span style="width:9px;height:14px;border-radius:4px;background:#be123c;"></span><span style="width:9px;height:14px;border-radius:4px;background:#059669;"></span></span>', 'slate',
+              aboutTx('ആപ്പ് ലിങ്കുകൾ (എക്സിറ്റ് സ്ക്രീൻ)', 'App Links (Exit Screen)', 'stLinksT'),
+              aboutTx('ആപ്പ് അടയ്ക്കുന്ന പേജിൽ Android അല്ലെങ്കിൽ iOS ബട്ടണിൽ തൊട്ടാൽ GitHub പേജ് ഫോൺ ബ്രൗസറിൽ തുറക്കും.', 'On the exit screen, tap Android or iOS to open the GitHub page in your external browser.', 'stLinksD'))}
+            <div class="info-pair-box">
+              <div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;padding-top:0.1rem;">
+                <span class="dua-github-pill android info-mini-gh">Android</span>
+                <span class="dua-github-pill ios info-mini-gh">iOS</span>
+              </div>
             </div>
           </div>
 
@@ -5692,9 +5866,9 @@ function renderDoubtGuideFullView() {
     <div id="doubt-guide-full-page" class="doubt-guide-full-page" style="--guide-font-size: ${fSize}px; padding: 1.25rem 1rem 6.5rem 1rem; max-width: 760px; margin: 0 auto; user-select: text;">
       
       <!-- Big Header / Title Banner -->
-      <div style="background: linear-gradient(135deg, rgba(6,78,59,0.92) 0%, rgba(2,44,34,0.98) 100%); border: 1.5px solid #10b981; border-radius: 16px; padding: 1.25rem 1.15rem; margin-bottom: 1.35rem; box-shadow: 0 6px 24px rgba(0,0,0,0.4);">
+      <div class="nb-hero-banner" style="background: linear-gradient(135deg, rgba(6,78,59,0.92) 0%, rgba(2,44,34,0.98) 100%); border: 1.5px solid #10b981; border-radius: 16px; padding: 1.25rem 1.15rem; margin-bottom: 1.35rem; box-shadow: 0 6px 24px rgba(0,0,0,0.4);">
         <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.75rem;">
-          <div style="width: 2.8rem; height: 2.8rem; border-radius: 12px; background: #059669; border: 1.5px solid #fef08a; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
+          <div class="nb-hero-icon" style="width: 2.8rem; height: 2.8rem; border-radius: 12px; background: #059669; border: 1.5px solid #fef08a; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
             <span style="font-size: 1.6rem; font-weight: 900; color: #ffffff;">?</span>
           </div>
           <div>
@@ -5707,13 +5881,13 @@ function renderDoubtGuideFullView() {
           </div>
         </div>
         <!-- NotebookLM Scope Topics Notice (Islam, Atheism, Sunni, Wahabi) -->
-        <div style="background: rgba(0, 0, 0, 0.28); border: 1.5px solid rgba(254, 240, 138, 0.45); border-radius: 12px; padding: 0.85rem 1rem; margin-top: 0.85rem; margin-bottom: 0.85rem;">
+        <div class="nb-scope-box" style="background: rgba(0, 0, 0, 0.28); border: 1.5px solid rgba(254, 240, 138, 0.45); border-radius: 12px; padding: 0.85rem 1rem; margin-top: 0.85rem; margin-bottom: 0.85rem;">
           <p style="font-size: calc(var(--guide-font-size) * 0.98); font-weight: 700; color: #ffffff; margin: 0; line-height: 1.65;">
             ${tx('ഇസ്‌ലാം, നിരീശ്വരവാദം (Atheism), സുന്നി, വഹാബി തുടങ്ങിയ വിഷയങ്ങളിലെ സംശയങ്ങൾക്കും ചോദ്യങ്ങൾക്കുമുള്ള ഉത്തരങ്ങൾ ഈ NotebookLM-ൽ അടങ്ങിയിരിക്കുന്നു.', 'This NotebookLM contains authentic answers to doubts and questions on Islam, Atheism, Sunni, and Wahhabi/Salafi topics.', 'doubtScopeNotice')}
           </p>
         </div>
 
-        <p style="font-size: calc(var(--guide-font-size) * 1.05); font-weight: 800; color: #fef08a; margin: 0; line-height: 1.55; text-shadow: 0 1px 3px rgba(0,0,0,0.4);">
+        <p class="nb-intro-text" style="font-size: calc(var(--guide-font-size) * 1.05); font-weight: 800; color: #fef08a; margin: 0; line-height: 1.55; text-shadow: 0 1px 3px rgba(0,0,0,0.4);">
           ${tx('നിങ്ങൾ എന്തൊക്കെ ചോദ്യം ടൈപ്പ് ചെയ്താലും അതിൽ ഈ വാക്കുകൾ ഉപയോഗിച്ചാൽ -', 'Whenever you type any question, using these prompt keywords will:', 'doubtPromptIntro')}
         </p>
       </div>
@@ -5841,7 +6015,7 @@ function getTrackerHomeBadge(isMl) {
     const pCnt = (pCfg && pCfg.e && typeof getPrayerPending === 'function') ? getPrayerPending().length : 0;
     const qCnt = (qCfg && qCfg.enabled && typeof getQuranTargets === 'function') ? getQuranTargets().length : 0;
     const tot = pCnt + qCnt;
-    if (tot > 0) return isMl ? `${tot} ബാക്കി` : `${tot}`;
+    if (tot > 0) return isMl ? `${tot} ഇനം` : `${tot} ${t('itemsUnit')}`;
   } catch (e) {}
   return tx('ദിവസേന', 'Daily', 'trackerBadge');
 }
@@ -21646,10 +21820,10 @@ function buildAzanTableHtml(info, pt, now, isMl) {
   const colGroupHtml = `<colgroup><col style="width:33%;"><col style="width:31%;"><col style="width:36%;"></colgroup>`;
   const fardRowsHtml = fardRows.map((r, idx) => {
     const rowBg = r.active
-      ? 'background:linear-gradient(90deg, rgba(5,150,105,0.16), rgba(16,185,129,0.06)); box-shadow:inset 3.5px 0 0 #059669;'
+      ? 'background-color:var(--live-waqt-bg-strong, rgba(190,18,60,0.28));'
       : (idx % 2 === 1 ? 'background:rgba(148,163,184,0.04);' : '');
-    const nameColor = r.active ? 'color:#047857;font-weight:800;' : 'font-weight:700;';
-    const timeColor = r.active ? 'color:#047857;' : '';
+    const nameColor = r.active ? 'font-weight:800;' : 'font-weight:700;';
+    const timeColor = '';
     return `
       <tr class="${r.active ? 'active-prayer-row-blink' : ''}" style="${rowBg} border-bottom:1px solid rgba(148,163,184,0.14);">
         <td style="padding:0.5rem 0.45rem;white-space:nowrap;overflow:hidden;font-size:clamp(0.76rem,calc(0.88rem * var(--ui-scale, 1)),1.04rem);${nameColor}">${isMl ? r.ml : r.en}</td>
@@ -21660,13 +21834,14 @@ function buildAzanTableHtml(info, pt, now, isMl) {
   }).join('');
   const sunnahRowsHtml = sunnahRows.map((r, idx) => {
     const rowBg = r.active
-      ? 'background:linear-gradient(90deg, rgba(212,175,55,0.20), rgba(245,158,11,0.07)); box-shadow:inset 3.5px 0 0 #D4AF37;'
+      ? 'background-color:var(--live-waqt-bg-strong, rgba(190,18,60,0.28));'
       : (idx % 2 === 1 ? 'background:rgba(148,163,184,0.04);' : '');
+    const sColor = 'var(--sunnah-row-color, #0F172A)';
     return `
       <tr class="${r.active ? 'active-sunnah-row-blink' : ''}" style="${rowBg} ${idx > 0 ? 'border-top:1px solid rgba(212,175,55,0.22);' : ''}">
-        <td style="padding:0.48rem 0.45rem;white-space:nowrap;overflow:hidden;font-size:clamp(0.76rem,calc(0.86rem * var(--ui-scale, 1)),1rem);font-weight:700;color:#b45309;">${isMl ? r.ml : r.en}</td>
-        <td style="padding:0.48rem 0.25rem;white-space:nowrap;overflow:hidden;text-align:center;border-left:1px solid rgba(212,175,55,0.32);border-right:1px solid rgba(212,175,55,0.32);color:#b45309;">${r.adhan}</td>
-        <td style="padding:0.48rem 0.45rem;white-space:nowrap;overflow:hidden;text-align:right;color:#b45309;">${r.qaza}</td>
+        <td style="padding:0.48rem 0.45rem;white-space:nowrap;overflow:hidden;font-size:clamp(0.76rem,calc(0.86rem * var(--ui-scale, 1)),1rem);font-weight:700;color:${sColor};">${isMl ? r.ml : r.en}</td>
+        <td style="padding:0.48rem 0.25rem;white-space:nowrap;overflow:hidden;text-align:center;border-left:1px solid rgba(212,175,55,0.32);border-right:1px solid rgba(212,175,55,0.32);color:${sColor};">${r.adhan}</td>
+        <td style="padding:0.48rem 0.45rem;white-space:nowrap;overflow:hidden;text-align:right;color:${sColor};">${r.qaza}</td>
       </tr>
     `;
   }).join('');
@@ -22954,11 +23129,23 @@ window.onNativeNotificationPermissionResult = function(granted) {
   }
 };
 
+function renderInfoRowHtml(iconHtml, tone, title, desc) {
+  return `<div class="info-row"><div class="info-icon-box ${tone || ''}">${iconHtml}</div><div class="info-row-body"><div class="info-row-title">${title}</div><div class="info-row-desc">${desc}</div></div></div>`;
+}
+function renderInfoGestureHtml(keyLabel, desc) {
+  return `<div class="info-gesture-row"><span class="info-g-badge">${keyLabel}</span><span class="info-g-desc">${desc}</span></div>`;
+}
+
 function openAboutModal() {
   toggleDropdownMenu();
   history.pushState({ view: 'modal', name: 'about' }, '');
   const el = document.getElementById('about-modal');
-  if (el) el.classList.add('active');
+  if (el) {
+    el.classList.add('active');
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      try { window.lucide.createIcons({ root: el }); } catch (e) {}
+    }
+  }
 }
 
 function closeAboutModal() {
@@ -25255,7 +25442,7 @@ function updateQiblaDOM() {
   if (statusPill) {
     if (isAligned) {
       statusPill.classList.add('aligned');
-      statusPill.innerHTML = `✨ ${t('qiblaAligned')} ✨`;
+      statusPill.innerHTML = tx('ഖിബ്‌ല ദിശ കൃത്യമാണ്', 'Qibla Aligned', 'qiblaAligned');
     } else {
       statusPill.classList.remove('aligned');
       const turnDeg = Math.round(absDiff);
