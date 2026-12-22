@@ -7696,6 +7696,18 @@ body.dark .tracker-col-head {
   background: linear-gradient(180deg, rgba(212, 175, 55, 0.10) 0%, rgba(13, 59, 46, 0.18) 100%);
   border-bottom-color: rgba(212, 175, 55, 0.28);
 }
+.tracker-col-card.is-prayer-col .tracker-col-head {
+  background: linear-gradient(180deg, rgba(23, 63, 110, 0.10) 0%, rgba(15, 41, 74, 0.035) 100%);
+  border-bottom-color: rgba(197, 148, 31, 0.30);
+}
+body.dark .tracker-col-card.is-prayer-col .tracker-col-head {
+  background: linear-gradient(180deg, rgba(30, 82, 142, 0.24) 0%, rgba(15, 41, 74, 0.18) 100%);
+  border-bottom-color: rgba(245, 208, 97, 0.30);
+}
+.tracker-col-card.is-prayer-col .tracker-switch input:checked + .tracker-switch-slider {
+  background: linear-gradient(135deg, #123B6D 0%, #1D5A9E 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(245, 208, 97, 0.48);
+}
 .tracker-col-body {
   padding: clamp(7px, calc(9px * var(--ui-scale, 1)), 12px);
   display: flex;
@@ -7853,47 +7865,57 @@ body.dark .tracker-gear-btn {
   align-items: center;
   justify-content: center;
 }
-/* Premium Niskaram / Prayer Row Card (Ivory Porcelain / Obsidian Emerald + Brass/Emerald Accent Bar) */
+/* Premium Niskaram / Prayer Row Card (Deep Sanctuary Sapphire Blue + Brushed Gold) */
 .tracker-item-row.is-prayer-row {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 7px;
-  padding: 0.56rem 0.56rem 0.56rem 0.66rem;
+  padding: 0.60rem 0.56rem 0.60rem 0.62rem;
   border-radius: 13px;
-  background: linear-gradient(155deg, #ffffff 0%, #f5f9f7 100%);
-  border: 1px solid rgba(13, 59, 46, 0.14);
+  background: linear-gradient(140deg, #0F294A 0%, #173F6E 62%, #0C213D 100%);
+  border: 1px solid rgba(245, 208, 97, 0.48);
   box-shadow:
-    inset 3.5px 0 0 #047857,
-    0 3px 10px -4px rgba(13, 59, 46, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 5px 12px -4px rgba(15, 41, 74, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
   min-width: 0;
   box-sizing: border-box;
   cursor: default;
+  overflow: hidden;
   transition: transform 0.14s ease;
 }
 body.dark .tracker-item-row.is-prayer-row {
-  background: linear-gradient(155deg, rgba(22, 50, 41, 0.92) 0%, rgba(12, 30, 24, 0.96) 100%);
-  border-color: rgba(212, 175, 55, 0.24);
+  background: linear-gradient(140deg, #0F294A 0%, #173F6E 62%, #0C213D 100%);
+  border-color: rgba(245, 208, 97, 0.46);
   box-shadow:
-    inset 3.5px 0 0 #10b981,
-    0 4px 12px -4px rgba(0, 0, 0, 0.48);
+    0 5px 14px -4px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.tracker-item-row.is-prayer-row .tracker-item-title {
+  color: #fef3c7;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.tracker-item-row.is-prayer-row .tracker-item-sub {
+  color: rgba(219, 234, 254, 0.88);
+  margin-top: 3px;
 }
 .tracker-item-row.is-prayer-row.is-qaza {
-  background: linear-gradient(155deg, #fffdf7 0%, #fbf3df 100%);
-  border-color: rgba(180, 83, 9, 0.26);
-  box-shadow:
-    inset 3.5px 0 0 #b45309,
-    0 3px 10px -4px rgba(180, 83, 9, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-body.dark .tracker-item-row.is-prayer-row.is-qaza {
-  background: linear-gradient(155deg, rgba(58, 38, 12, 0.62) 0%, rgba(34, 22, 7, 0.85) 100%);
-  border-color: rgba(245, 158, 11, 0.36);
+  background: linear-gradient(140deg, #132A4A 0%, #1B3B66 58%, #28273A 100%);
+  border-color: rgba(245, 158, 11, 0.62);
   box-shadow:
     inset 3.5px 0 0 #f59e0b,
-    0 4px 12px -4px rgba(0, 0, 0, 0.48);
+    0 5px 12px -4px rgba(15, 41, 74, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+body.dark .tracker-item-row.is-prayer-row.is-qaza {
+  background: linear-gradient(140deg, #132A4A 0%, #1B3B66 58%, #28273A 100%);
+  border-color: rgba(251, 191, 36, 0.58);
+  box-shadow:
+    inset 3.5px 0 0 #f59e0b,
+    0 5px 14px -4px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 .tracker-item-meta {
   min-width: 0;
@@ -7919,7 +7941,7 @@ body.dark .tracker-item-row.is-prayer-row.is-qaza {
 }
 .tracker-date-num {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
   font-weight: 600;
 }
 .tracker-qaza-pill {
@@ -7928,52 +7950,52 @@ body.dark .tracker-item-row.is-prayer-row.is-qaza {
   font-size: 0.58rem;
   font-weight: 800;
   letter-spacing: 0.02em;
-  background: rgba(180, 83, 9, 0.12);
-  color: #92400e;
-  border: 1px solid rgba(180, 83, 9, 0.30);
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.48);
   white-space: nowrap;
 }
 body.dark .tracker-qaza-pill {
-  background: rgba(245, 158, 11, 0.16);
-  color: #fcd34d;
-  border-color: rgba(251, 191, 36, 0.36);
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.48);
 }
-/* Tactile Porcelain/Emerald Checkbox (Apple Reminders feel, not heavy neon) */
+/* Tactile Frosted Gold Checkbox on Sapphire Prayer Card */
 .tracker-check-btn {
   width: 26px;
   height: 26px;
   min-width: 26px;
   border-radius: 8px;
-  border: 1.6px solid rgba(4, 120, 87, 0.52);
-  background: linear-gradient(180deg, #ffffff 0%, #eef5f2 100%);
-  color: rgba(4, 120, 87, 0.36);
+  border: 1.6px solid rgba(245, 208, 97, 0.64);
+  background: rgba(255, 255, 255, 0.11);
+  color: rgba(254, 243, 199, 0.68);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
   padding: 0;
-  box-shadow: inset 0 1px 2px rgba(13, 59, 46, 0.08), 0 1px 2px rgba(13, 59, 46, 0.08);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.16);
   transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 body.dark .tracker-check-btn {
-  border-color: rgba(52, 211, 153, 0.48);
-  background: rgba(6, 78, 59, 0.30);
-  color: rgba(110, 231, 183, 0.42);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
+  border-color: rgba(245, 208, 97, 0.64);
+  background: rgba(255, 255, 255, 0.11);
+  color: rgba(254, 243, 199, 0.68);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .tracker-item-row.is-qaza .tracker-check-btn {
-  border-color: rgba(180, 83, 9, 0.52);
-  color: rgba(180, 83, 9, 0.38);
+  border-color: rgba(251, 191, 36, 0.72);
+  color: rgba(253, 230, 138, 0.74);
 }
 body.dark .tracker-item-row.is-qaza .tracker-check-btn {
-  border-color: rgba(251, 191, 36, 0.48);
-  color: rgba(252, 211, 77, 0.42);
+  border-color: rgba(251, 191, 36, 0.72);
+  color: rgba(253, 230, 138, 0.74);
 }
 .tracker-check-btn:active {
   transform: scale(0.88);
-  background: #047857;
-  border-color: #047857;
+  background: #059669;
+  border-color: #fde68a;
   color: #ffffff;
 }
 /* Calm Recessed Empty / Disabled Well (no dashed gray vibe-code border) */

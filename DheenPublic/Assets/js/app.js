@@ -21569,7 +21569,7 @@ function renderNotificationsModalContent() {
   const now = new Date();
   const info = getActiveIslamicOccasions(now);
   const pt = info.prayerTimes;
-  const headerCard = buildHijriBannerHtml(info, isMl) + buildAzanTableHtml(info, pt, now, isMl);
+  const headerCard = buildHijriBannerHtml(info, isMl);
 
   const loc = (s) => (typeof localizeOccasionText === 'function' ? localizeOccasionText(s, state.lang) : s);
   const cardsHtml = info.items.map(it => {
@@ -26144,7 +26144,7 @@ function renderTrackerQuranListHtml(qCfg, isMl) {
       <div class="tracker-item-row is-quran-row" onclick="openQuranTargetReader('${t.id}')">
         <div class="tracker-item-meta">
           <div class="tracker-item-title">${lbl.title}</div>
-          <div class="tracker-item-sub"><span class="tracker-mode-pill">${lbl.tag}</span><span>${tx('ഓതാൻ തൊടുക', 'Tap to read', 'tapToReciteShort')}</span></div>
+          <div class="tracker-item-sub"><span class="tracker-mode-pill">${lbl.tag}</span></div>
         </div>
         <span class="tracker-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
       </div>
@@ -26221,7 +26221,7 @@ function renderTrackerView() {
           </div>
         </div>
 
-        <div class="tracker-col-card">
+        <div class="tracker-col-card is-prayer-col">
           <div class="tracker-col-head">
             <span class="tracker-col-title">${tx('നിസ്കാരം', 'Prayer', 'prayerTrackLabel')}</span>
             <label class="tracker-switch" aria-label="Prayer Tracker Toggle">
