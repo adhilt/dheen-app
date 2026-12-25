@@ -2724,7 +2724,7 @@ window.SUNNAH_CATALOG = {
       "id": "velliyazhcha_raav_swalath",
       "title_en": "Eve of Jumu'ah Masjid Salawat",
       "title_ml": "വെള്ളിയാഴ്ച രാവ് പള്ളിയിലെ സ്വലാത്ത്",
-      "keywords": ["Velliyazhcha Raav Masjid Swalath", "velliyazhcha raav", "thursday night salawat"],
+      "keywords": [],
       "category": "swalath",
       "type": "text",
       "file_url": "books/Velliyazhcha_Raav_Swalath.txt",

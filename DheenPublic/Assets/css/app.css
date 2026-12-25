@@ -7287,3 +7287,74 @@ body.dark .exit-alhamd-hint {
     0 2px 8px rgba(212, 175, 55, 0.20),
     inset 0 1px 1.5px rgba(255, 255, 255, 0.22);
 }
+
+@keyframes dheenBlinkFinish {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 12px rgba(244,208,111,0.55); }
+  50% { opacity: 0.72; transform: scale(0.985); box-shadow: 0 0 22px rgba(244,208,111,0.9); }
+}
+.dheen-blink-finish-btn {
+  animation: dheenBlinkFinish 1.2s ease-in-out infinite;
+}
+
+
+/* Smooth scrolling & pinch-zoom performance */
+.quran-page, .tafsir-page {
+  contain: layout style;
+}
+
+
+/* Baith (verse) deep near-black red styling & dotted distinction dividers */
+.doc-baith-line {
+  color: #4a0404 !important;
+}
+body.dark .doc-baith-line {
+  color: #f87171 !important;
+}
+.baith-sep {
+  display: inline-block;
+  margin: 0 0.45em;
+  font-weight: 700;
+  color: #4a0404;
+  opacity: 0.75;
+}
+body.dark .baith-sep {
+  color: #f87171;
+}
+.doc-section-dotted-sep {
+  border-top: 3px double rgba(74, 4, 4, 0.55);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+body.dark .doc-section-dotted-sep {
+  border-top-color: rgba(248, 113, 113, 0.55);
+}
+.doc-accent-colored-line {
+  color: inherit !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Repeated refrain/chorus line inside baith */
+.doc-repeat-line {
+  color: #0f766e !important;
+  font-weight: 600;
+}
+body.dark .doc-repeat-line {
+  color: #5eead4 !important;
+}
+
+/* Keep all modals cleanly above soft keyboard on all screen sizes & scales */
+.modal-overlay, .custom-modal-overlay, .dialog-overlay, [class*="modal-overlay"] {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px 8px !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+}
+.modal-content, .modal-card, .modal-box, .custom-modal-content, [class*="modal-content"] {
+  max-height: calc(100dvh - 12px) !important;
+  overflow-y: auto !important;
+  margin: auto !important;
+  width: min(96vw, 440px) !important;
+  box-sizing: border-box !important;
+}

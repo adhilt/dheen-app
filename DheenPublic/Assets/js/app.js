@@ -1,4 +1,4 @@
-
+﻿
 const IS_PUBLIC_BUILD = true;
 
 // ==========================================================================
@@ -1639,27 +1639,84 @@ function normDocLineForColor(s) {
     .toLowerCase();
 }
 
+function _normArKey(s) {
+  return String(s || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s\u200c\u200d\.,:!؟،؛«»()\[\]{}]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+}
+
+function _ensureBaithAnalysisLoaded(cb) {
+  if (window._baithAnalysisData) { if (cb) cb(window._baithAnalysisData); return; }
+  if (window._baithAnalysisLoading) return;
+  window._baithAnalysisLoading = true;
+  fetch('data/baith_analysis.json').then(r => r.json()).then(d => {
+    window._baithAnalysisData = d || {};
+    window._baithAnalysisLoading = false;
+    if (cb) cb(window._baithAnalysisData);
+  }).catch(() => {
+    window._baithAnalysisData = {};
+    window._baithAnalysisLoading = false;
+  });
+}
+
+function _findBaithEntryForItem(data, item) {
+  if (!data || !item) return null;
+  const raw = String(item.file_url || item.data || item.title_en || '').toLowerCase();
+  const norm = raw.replace(/[^a-z0-9]+/g, '');
+  for (const k of Object.keys(data)) {
+    if (k.length >= 4 && norm.includes(k)) return data[k];
+  }
+  return null;
+}
+
 function applyDocumentColoredLines(rootEl, item) {
   if (!rootEl || !item || state.activeSurah || state.activeJuz || state.activeTafsirSurah) return;
-  if (!window.SUNNAH_COLORED_LINES) return;
   if ((rootEl.classList && rootEl.classList.contains('tafsir-container')) ||
       (rootEl.closest && rootEl.closest('.tafsir-container, .tafsir-body-content'))) return;
-  const rawPath = item.file_url || item.data || '';
-  const fileName = typeof rawPath === 'string' ? rawPath.split('/').pop() : '';
-  if (!fileName || !window.SUNNAH_COLORED_LINES[fileName]) return;
-
-  window._coloredLineSets = window._coloredLineSets || {};
-  let lineSet = window._coloredLineSets[fileName];
-  if (!lineSet) {
-    lineSet = new Set(window.SUNNAH_COLORED_LINES[fileName]);
-    window._coloredLineSets[fileName] = lineSet;
-  }
-  rootEl.querySelectorAll('p, .doc-ar-line, .doc-paragraph, .doc-ml-line, h1, h2, h3, h4, li, blockquote').forEach(el => {
-    const n = normDocLineForColor(el.textContent);
-    if (n.length >= 4 && lineSet.has(n)) {
-      el.classList.add('doc-accent-colored-line');
-    }
+  rootEl.querySelectorAll('.doc-accent-colored-line,.doc-baith-line,.doc-repeat-line,.doc-section-dotted-sep').forEach(el => {
+    el.classList.remove('doc-accent-colored-line', 'doc-baith-line', 'doc-repeat-line', 'doc-section-dotted-sep');
   });
+  if (!state.fixWeirdFiles) return;
+
+  const entry = _findBaithEntryForItem(window._pdfVisualMarkers, item);
+  if (!entry) return;
+
+  const bKeys = (entry.hlines_before || []).map(x => _normArKey(x)).filter(k => k.length >= 10);
+  const aKeys = (entry.hlines_after || []).map(x => _normArKey(x)).filter(k => k.length >= 10);
+  const secs = (entry.sections || []).map(s => ({
+    s: _normArKey(s && s.start),
+    e: _normArKey(s && s.end)
+  })).filter(s => s.s.length >= 10 && s.e.length >= 10);
+
+  const blocks = Array.from(rootEl.querySelectorAll('p, .doc-ar-line, .doc-paragraph, .doc-ml-line, blockquote'));
+  let inBaith = false;
+  let activeEnd = '';
+  for (let i = 0; i < blocks.length; i++) {
+    const el = blocks[i];
+    const raw = (el.textContent || '').trim();
+    if (!raw) continue;
+    const nk = _normArKey(raw);
+    if (bKeys.some(k => nk.includes(k.slice(0, 14)))) {
+      el.classList.add('doc-section-dotted-sep');
+    }
+    if (!inBaith) {
+      const hit = secs.find(sc => nk.includes(sc.s.slice(0, 14)));
+      if (hit) {
+        inBaith = true;
+        activeEnd = hit.e.slice(0, 14);
+        el.classList.add('doc-section-dotted-sep');
+      }
+    }
+    if (inBaith) {
+      el.classList.add('doc-baith-line');
+      if (activeEnd && nk.includes(activeEnd)) {
+        inBaith = false;
+        activeEnd = '';
+        if (i + 1 < blocks.length) blocks[i + 1].classList.add('doc-section-dotted-sep');
+      }
+    }
+    if (aKeys.some(k => nk.includes(k.slice(0, 14)))) {
+      if (i + 1 < blocks.length) blocks[i + 1].classList.add('doc-section-dotted-sep');
+    }
+  }
 }
 
 function formatSunnahTextDocument(rawText) {
@@ -3012,7 +3069,7 @@ const state = {
   uiPinchResize: localStorage.getItem('sunnah_ui_pinch_resize') !== 'false',
   allowDelete: localStorage.getItem('sunnah_allow_delete') === 'true',
   allowEdit: localStorage.getItem('sunnah_allow_edit') === 'true',
-  fixWeirdFiles: localStorage.getItem('sunnah_fix_weird_files') === 'true',
+  fixWeirdFiles: localStorage.getItem('sunnah_fix_weird_files') !== 'false',
   liveNotif: localStorage.getItem('dheen_live_notif_enabled') !== 'false',
   renamedCategories: JSON.parse(localStorage.getItem('sunnah_renamed_categories') || '{}'),
   renamedItems: JSON.parse(localStorage.getItem('sunnah_renamed_items') || '{}'),
@@ -4082,9 +4139,15 @@ function renderApp() {
           <i data-lucide="bell" style="width: 1.2rem; height: 1.2rem;"></i>
           <span id="home-notif-dot" class="notif-dot" style="display:none;"></span>
         </button>
+        ${state.currentView === 'quran' ? `
+        <button class="icon-btn notif-bell-btn" onclick="openQuranRecitationAlarmModal()" title="${uiTx('ഖുർആൻ പാരായണ അലാറം', 'Quran Recitation Alarm', 'quranAlarmTitle')}" aria-label="Quran Alarm">
+          <i data-lucide="alarm-clock" style="width: 1.2rem; height: 1.2rem;"></i>
+        </button>
+        ` : `
         <button class="icon-btn" onclick="toggleDropdownMenu()" title="${t('actions')}">
           <i data-lucide="more-vertical" style="width: 1.25rem; height: 1.25rem;"></i>
         </button>
+        `}
       </div>
 
       <!-- 3-Dots Dropdown Menu: Settings -> About -> Upload -->
@@ -4423,6 +4486,17 @@ function renderApp() {
         </div>
 
         <!-- Restore Defaults -->
+            <!-- Home Screen Widget -->
+        <div class="settings-row" style="margin-top: 0.75rem;">
+          <div class="settings-label-box">
+            <span class="settings-label">${uiTx('ഹോം സ്‌ക്രീൻ വിഡ്‌ജറ്റ്', 'Home Screen Widget', 'homeWidgetTitle')}</span>
+            <span class="settings-desc">${uiTx('നിസ്കാര സമയവും ദിക്‌റുകളും ഹോം സ്‌ക്രീനിൽ വിഡ്‌ജറ്റായി ചേർക്കുക', 'Add curved frosted-glass Sanctuary widget to Home Screen', 'homeWidgetDesc')}</span>
+          </div>
+          <button class="btn-primary" style="width: auto; height: 2.4rem; padding: 0 1rem; font-size: 0.85rem;" onclick="requestAddHomeWidget()">
+            ${uiTx('ചേർക്കുക', 'Add', 'homeWidgetAddBtn')}
+          </button>
+        </div>
+
         <div class="settings-row" style="margin-top: 1rem;">
           <div class="settings-label-box">
             <span class="settings-label">${t('restoreDefaults')}</span>
@@ -5494,6 +5568,27 @@ function renderFavouritesSessionView() {
   `;
 }
 
+function getFavouriteSessionIconHtml(fav) {
+  if (fav.type === 'surah') return `<span style="font-weight: 800; font-size: 0.85rem;">${fav.id}</span>`;
+  if (fav.type === 'tafsir') return `<i data-lucide="book-marked" style="width: 1.2rem; height: 1.2rem;"></i>`;
+  if (fav.type === 'juz') return `<span style="font-weight: 800; font-size: 0.82rem;">J${fav.id}</span>`;
+  const idStr = String(fav.id || '').toLowerCase();
+  const titleStr = String(fav.title || '').toLowerCase();
+  if (idStr.startsWith('notebooklm_') || titleStr.includes('notebook lm') || titleStr.includes('notebooklm')) {
+    return (typeof CATEGORY_SVGS !== 'undefined' && CATEGORY_SVGS.samshayam)
+      ? `<div style="width: 1.85rem; height: 1.85rem; display: flex; align-items: center; justify-content: center;">${CATEGORY_SVGS.samshayam}</div>`
+      : `<i data-lucide="help-circle" style="width: 1.2rem; height: 1.2rem;"></i>`;
+  }
+  const catItem = (state.catalog && Array.isArray(state.catalog.items))
+    ? state.catalog.items.find(x => String(x.id) === String(fav.id))
+    : null;
+  const catKey = (catItem && catItem.category) ? catItem.category : (fav.category || '');
+  if (catKey && typeof CATEGORY_SVGS !== 'undefined' && CATEGORY_SVGS[catKey]) {
+    return `<div style="width: 1.85rem; height: 1.85rem; display: flex; align-items: center; justify-content: center;">${CATEGORY_SVGS[catKey]}</div>`;
+  }
+  return `<i data-lucide="file-text" style="width: 1.2rem; height: 1.2rem;"></i>`;
+}
+
 function renderFavouritesItemsListHtml(items, isMl) {
   if (!items || items.length === 0) {
     return `
@@ -5513,11 +5608,8 @@ function renderFavouritesItemsListHtml(items, isMl) {
              data-fav-id="${fav.id}"
              onclick="if (!window._favHoldTriggered) openFavouriteItemById('${fav.type}', '${fav.id}')"
              title="${fav.title}">
-          <div class="item-card-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
-            ${fav.type === 'surah' ? `<span style="font-weight: 800; font-size: 0.85rem;">${fav.id}</span>` :
-              fav.type === 'tafsir' ? `<i data-lucide="book-marked" style="width: 1.2rem; height: 1.2rem;"></i>` :
-              fav.type === 'juz' ? `<span style="font-weight: 800; font-size: 0.82rem;">J${fav.id}</span>` :
-              `<i data-lucide="file-text" style="width: 1.2rem; height: 1.2rem;"></i>`}
+          <div class="item-card-icon" style="background: rgba(16, 185, 129, 0.08); color: #047857; overflow: hidden;">
+            ${getFavouriteSessionIconHtml(fav)}
           </div>
           <div class="item-card-info" style="flex: 1; min-width: 0;">
             <div class="item-card-title">${fav.title}</div>
@@ -6674,6 +6766,7 @@ function openDoubtGuidePage() {
 }
 
 function proceedToNotebookLM() {
+  try { localStorage.setItem('dheen_nlm_lang_asked', '1'); } catch (e) {}
   const url = getNotebookLMUrl();
   const isDark = (state.theme === 'dark' || document.body.classList.contains('dark'));
   const themePayload = JSON.stringify({
@@ -7007,8 +7100,8 @@ function renderQuranSectionView() {
 
   return `
     <!-- Index Tabs: Surahs | Juz${isPub ? '' : ' | Tafsir'} -->
-    <div class="sticky-section-controls" style="padding-top: 0.35rem; padding-bottom: 0.35rem; margin-bottom: 0.45rem;">
-      <div class="segmented-control ${isPub ? 'segmented-control--two' : ''}">
+    <div class="sticky-section-controls" style="padding-top: 0.35rem; padding-bottom: 0.35rem; margin-bottom: 0.45rem; display:flex; align-items:center; gap:8px;">
+      <div class="segmented-control ${isPub ? 'segmented-control--two' : ''}" style="flex:1;">
         <button class="segment-btn ${activeTab === 'surahs' ? 'active' : ''}" onclick="switchQuranSubTab('surahs')">
           <span class="seg-txt-main">${tx('സൂറത്ത്', 'Surahs', 'surahs')}</span>
         </button>
@@ -7186,6 +7279,14 @@ async function openItemReader(itemId) {
   state.activeSurah = null;
   state.activeJuz = null;
   state.activeTafsirSurah = null;
+  if (window._returnToNotificationsOnBack) {
+    window._returnToNotificationsOnBack = false;
+    window._activeQuranTargetId = null;
+    window._activeQuranTargetRange = null;
+    setTimeout(() => {
+      if (typeof openNotificationsModal === 'function') openNotificationsModal();
+    }, 60);
+  }
   if (typeof _tafsirProgressiveState !== 'undefined' && _tafsirProgressiveState) {
     if (_tafsirProgressiveState.idleTimer) {
       clearTimeout(_tafsirProgressiveState.idleTimer);
@@ -7259,6 +7360,14 @@ function closeReader(goBackHistory = true) {
   state.activeSurah = null;
   state.activeJuz = null;
   state.activeTafsirSurah = null;
+  if (window._returnToNotificationsOnBack) {
+    window._returnToNotificationsOnBack = false;
+    window._activeQuranTargetId = null;
+    window._activeQuranTargetRange = null;
+    setTimeout(() => {
+      if (typeof openNotificationsModal === 'function') openNotificationsModal();
+    }, 60);
+  }
   if (typeof _tafsirProgressiveState !== 'undefined' && _tafsirProgressiveState) {
     if (_tafsirProgressiveState.idleTimer) {
       clearTimeout(_tafsirProgressiveState.idleTimer);
@@ -9694,6 +9803,13 @@ async function renderAlQuranPaginated(surahNum, container, startAyah = 1, juzNum
       container.appendChild(topSpacerEl);
     }
 
+    if (window._activeQuranTargetRange) {
+      const _tRng = window._activeQuranTargetRange;
+      const _sStart = (surahNum === 1) ? 1 : (surahNum === 2 ? 2 : Number(_tRng.startPage || 1));
+      const _globalP = _sStart + p;
+      if (_globalP < Number(_tRng.startPage) || _globalP > Number(_tRng.endPage)) continue;
+    }
+
     const sheet = document.createElement('div');
     sheet.className = 'quran-page-sheet';
     sheet.id = `quran-page-${p}`;
@@ -10516,7 +10632,35 @@ async function openSurahReader(surahNum, targetAyah = null) {
   const container = document.getElementById('quran-canvas-container');
   await renderAlQuranPaginated(surahNum, container);
 
-  if (surahNum < 114 && container) {
+  if (window._activeQuranTargetRange && container) {
+    try {
+      const rng = window._activeQuranTargetRange;
+      const neededPages = Math.max(1, (Number(rng.endPage) - Number(rng.startPage)) + 1);
+      let nextS = surahNum + 1;
+      let pagesSoFar = container.querySelectorAll('.quran-page-sheet, .quran-page').length || 1;
+      while (pagesSoFar < neededPages && nextS <= 114) {
+        const subWrap = document.createElement('div');
+        subWrap.className = 'quran-target-next-surah';
+        container.appendChild(subWrap);
+        await renderAlQuranPaginated(nextS, subWrap);
+        const added = subWrap.querySelectorAll('.quran-page-sheet, .quran-page').length;
+        pagesSoFar += added || 1;
+        nextS++;
+      }
+      const allPages = Array.from(container.querySelectorAll('.quran-page-sheet, .quran-page'));
+      for (let pi = neededPages; pi < allPages.length; pi++) {
+        allPages[pi].style.display = 'none';
+      }
+    } catch (e) {}
+  }
+
+  if (window._activeQuranTargetId && container) {
+    const finWrap = document.createElement('div');
+    finWrap.style.cssText = 'text-align:center; padding: 1.5rem 1rem 2.5rem 1rem; width:100%; box-sizing:border-box;';
+    finWrap.innerHTML = `<button type="button" onclick="finishQuranTarget('${window._activeQuranTargetId}'); window._activeQuranTargetId=null; window._activeQuranTargetRange=null; goHome();" style="width:100%;max-width:340px;padding:0.9rem 1.5rem;border-radius:14px;border:1.5px solid #F4D06F;background:linear-gradient(135deg,#047857,#065f46);color:#fef3c7;font-size:1rem;font-weight:900;cursor:pointer;">✓ ${uiTx('പൂർത്തിയാക്കി (Finish)', 'Finish', 'finishBtn')}</button>`;
+    container.appendChild(finWrap);
+  }
+  if (surahNum < 114 && container && !window._activeQuranTargetId) {
     const nextMeta = (state.quranMeta.surahs || []).find(s => s.number === surahNum + 1);
     const nextLabel = uiTx('അടുത്ത സൂറത്തിലേക്ക് പോകുക', 'Go to Next Surah', 'goNextSurah');
     const nextName = nextMeta ? ((typeof getSurahTitleByLang === 'function') ? getSurahTitleByLang(nextMeta, state.lang) : (isMl ? nextMeta.name_ml : nextMeta.name_en)) : '';
@@ -10924,7 +11068,14 @@ async function renderJuzPaginated(juzNum, container) {
       const pagePad = Math.max(16, Math.round(fontSize * 1.1));
     const pageHeight = bismillahHeight + (pLines.length * lineHeight) + aameenHeight + pagePad;
 
-      const sheet = document.createElement('div');
+      if (window._activeQuranTargetRange) {
+      const _tRng = window._activeQuranTargetRange;
+      const _sStart = (surahNum === 1) ? 1 : (surahNum === 2 ? 2 : Number(_tRng.startPage || 1));
+      const _globalP = _sStart + p;
+      if (_globalP < Number(_tRng.startPage) || _globalP > Number(_tRng.endPage)) continue;
+    }
+
+    const sheet = document.createElement('div');
       sheet.className = 'quran-page-sheet';
       sheet.id = `quran-juz-page-${pageIndexForThisSheet}`;
       sheet.dataset.page = String(pageIndexForThisSheet);
@@ -11373,6 +11524,10 @@ class ButteryAutoScroller {
 
   start() {
     if (this.isRunning) return;
+    if (this.stepTimer) {
+      clearTimeout(this.stepTimer);
+      this.stepTimer = null;
+    }
     this.isRunning = true;
     if (!this.hasPlayed) {
       this.hasPlayed = true;
@@ -12611,6 +12766,10 @@ class GuidedReadingEngine {
       return;
     }
     if (this.isRunning) return;
+    if (this.stepTimer) {
+      clearTimeout(this.stepTimer);
+      this.stepTimer = null;
+    }
     this.isRunning = true;
     updateAutoscrollPlayBtn(true);
     cancelReturnToHighlight();
@@ -13960,8 +14119,9 @@ class GuidedReadingEngine {
       }
 
       const baseWordDelay = Math.max(45, Math.round(60000 / (this.wpm || 95)));
-      const charLen = Math.max(2, (leadWord.text || '').split(',').length);
-      let wordDelay = Math.max(40, Math.min(800, Math.round(baseWordDelay * (charLen / 5.5))));
+      const cleanLen = (leadWord.text || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').length;
+      const charFactor = Math.max(0.85, Math.min(1.4, cleanLen / 5.0));
+      let wordDelay = Math.max(120, Math.round(baseWordDelay * charFactor));
 
       if (isRedrawOnly) {
         // Also redraw ALL previously covered word pills (0 .. currentAyahWordIdx - 1) in this Ayah without advancing or scheduling timers
@@ -14035,7 +14195,7 @@ class GuidedReadingEngine {
                 const nextSheet = document.getElementById(nextFirstWord.pageId);
                 if (nextSheet) {
                   const targetScroll = Math.max(0, nextSheet.offsetTop - 15);
-                  this.smoothScrollTo(targetScroll);
+                  window.scrollTo({ top: targetScroll, behavior: 'smooth' });
                 }
               } else {
                 const sheetNext = document.getElementById(nextFirstWord.pageId);
@@ -14204,7 +14364,7 @@ class GuidedReadingEngine {
                 const nextSheet = document.getElementById(nextFirstWord.pageId);
                 if (nextSheet) {
                   const targetScroll = Math.max(0, nextSheet.offsetTop - 15);
-                  this.smoothScrollTo(targetScroll);
+                  window.scrollTo({ top: targetScroll, behavior: 'smooth' });
                 }
               } else {
                 const sheet = document.getElementById(nextFirstWord.pageId);
@@ -14389,27 +14549,63 @@ function toggleAutoscrollMode() {
     showToast(state.lang === 'ml' ? 'PDF-ൽ സാധാരണ സ്ക്രോൾ മാത്രമാണ് പ്രവർത്തിക്കുക' : 'PDF documents use continuous autoscroll');
     return;
   }
+  const flowOrder = ['continuous', 'word', 'fluid', 'color'];
+  let cur = 'continuous';
   if (state.autoscrollMode === 'guided') {
-    state.autoscrollMode = 'continuous';
-    if (window.guidedReader) window.guidedReader.stop();
-    if (state.autoscroller) state.autoscroller.start();
-  } else {
-    state.autoscrollMode = 'guided';
-    if (state.autoscroller) state.autoscroller.stop();
-    const bar = document.getElementById('autoscroll-bar');
-    if (bar) bar.style.display = 'flex';
-    if (window.guidedReader) {
-      window.guidedReader.start();
-      updateAutoscrollPlayBtn(true);
+    if (state.guidedStyle === 'color') {
+      cur = 'color';
+    } else {
+      cur = (state.guidedFlowMode === 'fluid') ? 'fluid' : 'word';
     }
   }
-  localStorage.setItem('sunnah_autoscroll_mode', state.autoscrollMode);
-  updateAutoscrollModeUI();
+  const next = flowOrder[(flowOrder.indexOf(cur) + 1) % flowOrder.length];
 
-  const msg = state.autoscrollMode === 'guided'
-    ? (state.lang === 'ml' ? 'ഗൈഡഡ് ഹൈലൈറ്റർ ഓൺ ചെയ്തു' : 'Guided Follower Started')
-    : (state.lang === 'ml' ? 'കണ്ടിന്യൂവസ് സ്ക്രോൾ മോഡ്' : 'Continuous Autoscroll Mode');
-  showToast(msg);
+  if (next === 'continuous') {
+    state.autoscrollMode = 'continuous';
+    localStorage.setItem('sunnah_autoscroll_mode', 'continuous');
+    if (window.guidedReader) window.guidedReader.stop();
+    if (state.autoscroller) state.autoscroller.start();
+    showToast(uiTx('ഓട്ടോ സ്ക്രോൾ', 'Auto-Scroll', 'modeAutoScroll'));
+  } else {
+    state.autoscrollMode = 'guided';
+    localStorage.setItem('sunnah_autoscroll_mode', 'guided');
+    if (next === 'color') {
+      if (typeof setGuidedStyle === 'function') setGuidedStyle('color');
+      else { state.guidedStyle = 'color'; localStorage.setItem('sunnah_guided_style', 'color'); }
+      if (typeof setGuidedFlowMode === 'function') setGuidedFlowMode('word');
+      else { state.guidedFlowMode = 'word'; localStorage.setItem('sunnah_guided_flow_mode', 'word'); }
+      if (!localStorage.getItem('sunnah_guided_para_color')) {
+        state.guidedParaColor = '#38bdf8';
+        state.guidedParaOpacity = 0.15;
+        localStorage.setItem('sunnah_guided_para_color', '#38bdf8');
+        localStorage.setItem('sunnah_guided_para_opacity', '0.15');
+      }
+      if (!localStorage.getItem('sunnah_guided_word_color')) {
+        state.guidedWordColor = '#38bdf8';
+        state.guidedWordOpacity = 0.20;
+        localStorage.setItem('sunnah_guided_word_color', '#38bdf8');
+        localStorage.setItem('sunnah_guided_word_opacity', '0.20');
+      }
+      if (typeof applyGuidedColorVars === 'function') applyGuidedColorVars();
+    } else {
+      if (typeof setGuidedStyle === 'function') setGuidedStyle('glass');
+      else { state.guidedStyle = 'glass'; localStorage.setItem('sunnah_guided_style', 'glass'); }
+      if (typeof setGuidedFlowMode === 'function') setGuidedFlowMode(next);
+      else { state.guidedFlowMode = next; localStorage.setItem('sunnah_guided_flow_mode', next); }
+    }
+    if (state.autoscroller) state.autoscroller.stop();
+    if (window.guidedReader) {
+      window.guidedReader.stop();
+      window.guidedReader.start();
+    }
+    const labels = {
+      word: uiTx('വേഡ് ബൈ വേഡ് ഫ്ലോ', 'Word-by-Word Flow', 'modeWordFlow'),
+      fluid: uiTx('ഫ്ലൂയിഡ് ഫ്ലോ', 'Fluid Flow', 'modeFluidFlow'),
+      color: uiTx('കളർ ഹൈലൈറ്റ് (Color Tint)', 'Color Highlight (Color Tint)', 'modeColorWord')
+    };
+    showToast(labels[next] || next);
+  }
+  if (typeof updateAutoscrollModeUI === 'function') updateAutoscrollModeUI();
 }
 
 function updateAutoscrollModeUI() {
@@ -18056,27 +18252,48 @@ function isInsideIndia(lat, lon) {
 function getSunniMethodForLocation(lat, lon) {
   const school = getAsrSchool();
   const presets = {
-    kerala:  { key: 'kerala',  method: 1,  school, fajrAngle: 19.2, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: true,  labelMl: 'ഇ.കെ. സമസ്ത സുന്നി (കേരളം)', labelEn: 'EK Samastha Sunni (Kerala)' },
-    gulf:    { key: 'gulf',    method: 16, school, fajrAngle: 18.2, ishaAngle: 18.2, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ഗൾഫ് സുന്നി', labelEn: 'Gulf Sunni (Dubai/GCC)' },
-    makkah:  { key: 'makkah',  method: 4,  school, fajrAngle: 18.5, ishaAngle: 18.0, ishaOffsetMin: 90, isKerala: false, labelMl: 'ഉമ്മുൽ ഖുറാ സുന്നി', labelEn: 'Umm al-Qura (Sunni)' },
-    mabims:  { key: 'mabims',  method: 11, school, fajrAngle: 20.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ജാക്കിം / സുന്നി', labelEn: 'JAKIM / MUIS (Sunni)' },
-    karachi: { key: 'karachi', method: 1,  school, fajrAngle: 18.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'സുന്നി (ഇന്ത്യ / ശാഫിഈ)', labelEn: 'Sunni (India / Shafi\'i)' },
-    diyanet: { key: 'diyanet', method: 13, school, fajrAngle: 18.0, ishaAngle: 17.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ദിയാനത്ത് (തുർക്കി സുന്നി)', labelEn: 'Diyanet (Turkey Sunni)' },
-    egypt:   { key: 'egypt',   method: 5,  school, fajrAngle: 19.5, ishaAngle: 17.5, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ഈജിപ്ഷ്യൻ അതോറിറ്റി (സുന്നി)', labelEn: 'Egyptian Authority (Sunni)' },
-    isna:    { key: 'isna',    method: 2,  school, fajrAngle: 15.0, ishaAngle: 15.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ഇസ്ന (അമേരിക്ക സുന്നി)', labelEn: 'ISNA (North America Sunni)' },
-    mwl:     { key: 'mwl',     method: 3,  school, fajrAngle: 18.0, ishaAngle: 17.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'വേൾഡ് മുസ്‌ലിം ലീഗ് (സുന്നി)', labelEn: 'Muslim World League (Sunni)' }
+    kerala:    { key: 'kerala',    method: 1,  school, fajrAngle: 19.2, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: true,  labelMl: 'ഇ.കെ. സമസ്ത സുന്നി (കേരളം)', labelEn: 'EK Samastha Sunni (Kerala)' },
+    dubai:     { key: 'dubai',     method: 16, school, fajrAngle: 18.2, ishaAngle: 18.2, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ദുബായ് / യു.എ.ഇ (IACAD)', labelEn: 'Dubai / UAE (IACAD)' },
+    kuwait:    { key: 'kuwait',    method: 9,  school, fajrAngle: 18.0, ishaAngle: 17.5, ishaOffsetMin: 0,  isKerala: false, labelMl: 'കുവൈത്ത് ഔഖാഫ് (സുന്നി)', labelEn: 'Kuwait Awqaf (Sunni)' },
+    qatar:     { key: 'qatar',     method: 10, school, fajrAngle: 18.0, ishaAngle: 18.0, ishaOffsetMin: 90, isKerala: false, labelMl: 'ഖത്തർ (സുന്നി)', labelEn: 'Qatar (Sunni)' },
+    oman:      { key: 'oman',      method: 1,  school, fajrAngle: 18.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ഒമാൻ (സുന്നി)', labelEn: 'Oman (Sunni)' },
+    makkah:    { key: 'makkah',    method: 4,  school, fajrAngle: 18.5, ishaAngle: 18.0, ishaOffsetMin: 90, isKerala: false, labelMl: 'ഉമ്മുൽ ഖുറാ സുന്നി', labelEn: 'Umm al-Qura (Saudi Arabia)' },
+    jordan:    { key: 'jordan',    method: 23, school, fajrAngle: 18.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ജോർദാൻ ഔഖാഫ്', labelEn: 'Jordan Awqaf' },
+    singapore: { key: 'singapore', method: 11, school, fajrAngle: 20.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'മുയിസ് (സിംഗപ്പൂർ)', labelEn: 'MUIS (Singapore)' },
+    malaysia:  { key: 'malaysia',  method: 17, school, fajrAngle: 20.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ജാക്കിം (മലേഷ്യ)', labelEn: 'JAKIM (Malaysia)' },
+    indonesia: { key: 'indonesia', method: 20, school, fajrAngle: 20.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'കെമെനാഗ് (ഇന്തോനേഷ്യ)', labelEn: 'Kemenag (Indonesia)' },
+    mabims:    { key: 'mabims',    method: 11, school, fajrAngle: 20.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ജാക്കിം / സുന്നി', labelEn: 'MABIMS (Southeast Asia)' },
+    karachi:   { key: 'karachi',   method: 1,  school, fajrAngle: 18.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'സുന്നി (ഇന്ത്യ / ശാഫിഈ)', labelEn: 'Karachi (India / South Asia)' },
+    diyanet:   { key: 'diyanet',   method: 13, school, fajrAngle: 18.0, ishaAngle: 17.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ദിയാനത്ത് (തുർക്കി സുന്നി)', labelEn: 'Diyanet (Turkey)' },
+    egypt:     { key: 'egypt',     method: 5,  school, fajrAngle: 19.5, ishaAngle: 17.5, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ഈജിപ്ഷ്യൻ അതോറിറ്റി (സുന്നി)', labelEn: 'Egyptian General Authority' },
+    morocco:   { key: 'morocco',   method: 21, school, fajrAngle: 19.0, ishaAngle: 17.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'മൊറോക്കോ (സുന്നി)', labelEn: 'Morocco Ministry of Awqaf' },
+    algeria:   { key: 'algeria',   method: 19, school, fajrAngle: 18.0, ishaAngle: 17.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'അൾജീരിയ (സുന്നി)', labelEn: 'Algeria Ministry' },
+    tunisia:   { key: 'tunisia',   method: 18, school, fajrAngle: 18.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ടുണീഷ്യ (സുന്നി)', labelEn: 'Tunisia Ministry' },
+    france:    { key: 'france',    method: 12, school, fajrAngle: 12.0, ishaAngle: 12.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ഫ്രാൻസ് (UOIF)', labelEn: 'UOIF (France)' },
+    russia:    { key: 'russia',    method: 14, school, fajrAngle: 16.0, ishaAngle: 15.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'റഷ്യ (SAMR)', labelEn: 'SAMR (Russia)' },
+    uk:        { key: 'uk',        method: 15, school, fajrAngle: 18.0, ishaAngle: 18.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'യുകെ (മൂൺസൈറ്റിംഗ്)', labelEn: 'Moonsighting Committee (UK)' },
+    isna:      { key: 'isna',      method: 2,  school, fajrAngle: 15.0, ishaAngle: 15.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'ഇസ്ന (അമേരിക്ക സുന്നി)', labelEn: 'ISNA (North America)' },
+    mwl:       { key: 'mwl',       method: 3,  school, fajrAngle: 18.0, ishaAngle: 17.0, ishaOffsetMin: 0,  isKerala: false, labelMl: 'വേൾഡ് മുസ്‌ലിം ലീഗ് (സുന്നി)', labelEn: 'Muslim World League (Global)' }
   };
   if (isInsideKerala(lat, lon)) return presets.kerala;
-  if (
-    (lat >= 22.5 && lat <= 26.5 && lon >= 50.4 && lon <= 56.5) ||
-    (lat >= 28.5 && lat <= 30.2 && lon >= 46.5 && lon <= 48.6) ||
-    (lat >= 16.5 && lat <= 26.4 && lon >= 52.0 && lon <= 60.0)
-  ) return presets.gulf;
+  if (lat >= 22.5 && lat <= 26.5 && lon >= 51.5 && lon <= 56.5) return presets.dubai;
+  if (lat >= 28.5 && lat <= 30.2 && lon >= 46.5 && lon <= 48.6) return presets.kuwait;
+  if (lat >= 24.4 && lat <= 26.3 && lon >= 50.7 && lon <= 51.7) return presets.qatar;
+  if (lat >= 16.5 && lat <= 26.4 && lon >= 52.0 && lon <= 60.0) return presets.oman;
+  if (lat >= 29.1 && lat <= 33.4 && lon >= 34.9 && lon <= 39.3) return presets.jordan;
   if (lat >= 16 && lat <= 32.5 && lon >= 34 && lon <= 55.7) return presets.makkah;
-  if (lat >= -11 && lat <= 8 && lon >= 95 && lon <= 141) return presets.mabims;
+  if (lat >= 1.1 && lat <= 1.5 && lon >= 103.5 && lon <= 104.1) return presets.singapore;
+  if (lat >= 0.8 && lat <= 7.4 && lon >= 99.6 && lon <= 119.3) return presets.malaysia;
+  if (lat >= -11 && lat <= 6 && lon >= 95 && lon <= 141) return presets.indonesia;
   if (lat >= 5 && lat <= 37 && lon >= 60 && lon <= 98) return presets.karachi;
   if (lat >= 35.8 && lat <= 42.2 && lon >= 25.8 && lon <= 44.9) return presets.diyanet;
   if (lat >= 22 && lat <= 31.8 && lon >= 24.7 && lon <= 36.9) return presets.egypt;
+  if (lat >= 27.6 && lat <= 36.0 && lon >= -13.2 && lon <= -1.0) return presets.morocco;
+  if (lat >= 18.9 && lat <= 37.1 && lon >= -8.7 && lon <= 12.0) return presets.algeria;
+  if (lat >= 30.2 && lat <= 37.6 && lon >= 7.5 && lon <= 11.6) return presets.tunisia;
+  if (lat >= 41.3 && lat <= 51.2 && lon >= -5.2 && lon <= 9.6) return presets.france;
+  if (lat >= 41.2 && lat <= 81.9 && lon >= 19.6 && lon <= 180.0) return presets.russia;
+  if (lat >= 49.8 && lat <= 60.9 && lon >= -8.7 && lon <= 1.8) return presets.uk;
   if (lat >= 15 && lat <= 75 && lon >= -170 && lon <= -50) return presets.isna;
   return presets.mwl;
 }
@@ -20473,7 +20690,7 @@ function renderNotificationsModalContent() {
             <th style="padding:0.44rem 0.35rem;text-align:right;white-space:nowrap;overflow:hidden;">${tx('ഖളാ സമയം', 'Qaza Time', 'qazaCol')}</th>
           </tr>
         </thead>
-        <tbody>${fardRowsHtml}</tbody>
+        <tbody onclick="forceRefreshKeralaAzanTable()" style="cursor:pointer;" title="${uiTx('കേരള സമയം പുതുക്കാൻ തൊടുക', 'Tap to refresh Kerala prayer times', 'tapRefreshAzan')}">${fardRowsHtml}</tbody>
       </table>
     </div>
     <div style="margin-bottom:0.72rem; border-radius: 14px; background: var(--card-bg, #ffffff); border: 1.2px solid rgba(212, 175, 55, 0.48); box-shadow: 0 4px 14px rgba(15, 23, 20, 0.06); overflow: hidden; width:100%; box-sizing:border-box;">
@@ -20620,29 +20837,29 @@ function renderNotificationsModalContent() {
     }
   } catch (e) {}
 
-  const widgetCardHtml = `
-    <div style="margin-top:0.85rem;padding:0.85rem 0.9rem;border-radius:18px;background:linear-gradient(135deg,#0D3B2E 0%,#14533E 55%,#0A2D23 100%);border:1.2px solid rgba(212,175,55,0.58);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 18px rgba(6,78,59,0.18);">
-      <div style="min-width:0;flex:1;">
-        <div style="font-size:0.95rem;font-weight:800;color:#F4D06F;display:flex;align-items:center;gap:6px;">
-          <span>${uiTx('ഹോം സ്‌ക്രീൻ വിഡ്‌ജറ്റ്', 'Home Screen Widget', 'homeWidgetTitle')}</span>
-        </div>
-        <div style="font-size:0.78rem;color:rgba(226,239,234,0.9);margin-top:3px;line-height:1.35;">
-          ${uiTx('നിസ്കാര സമയവും ദിക്‌റുകളും ഹോം സ്‌ക്രീനിൽ വളഞ്ഞ ബോർഡറുള്ള വിഡ്‌ജറ്റായി ചേർക്കാം. വലുപ്പം മാറ്റാനുമാകും.', 'Add a curved, resizable Sanctuary widget to your Home Screen that updates even when the app is closed.', 'homeWidgetDesc')}
-        </div>
-      </div>
-      <button onclick="requestAddHomeWidget()" style="flex-shrink:0;border:1px solid #F4D06F;background:linear-gradient(135deg,#D4AF37,#F4D06F);color:#063225;font-weight:800;font-size:0.8rem;padding:0.55rem 0.9rem;border-radius:999px;cursor:pointer;white-space:nowrap;">
-        ${uiTx('ചേർക്കുക', 'Add', 'homeWidgetAddBtn')}
-      </button>
-    </div>
-  `;
-
-  body.innerHTML = headerCard + cardsHtml + upcomingHtml + widgetCardHtml + syncAlertHtml;
+  const quranTargetsHtml = (typeof getQuranTargetsListHtml === 'function') ? getQuranTargetsListHtml() : '';
+  body.innerHTML = headerCard + quranTargetsHtml + cardsHtml + upcomingHtml + syncAlertHtml;
   body.scrollTop = savedNotifScroll;
   initLucide();
   requestAnimationFrame(() => {
     body.scrollTop = savedNotifScroll;
     if (typeof fitResponsiveTextBoxes === 'function') fitResponsiveTextBoxes();
   });
+}
+
+function forceRefreshKeralaAzanTable() {
+  try {
+    localStorage.removeItem('dheen_last_kerala_sync_ts');
+    if (typeof syncLocationAndPrayerTimes === 'function') {
+      syncLocationAndPrayerTimes(true);
+    }
+    if (typeof renderNotificationsModalContent === 'function') {
+      renderNotificationsModalContent();
+    }
+    if (typeof showToast === 'function') {
+      showToast(uiTx('കേരള നിസ്കാര സമയം പുതുക്കുന്നു...', 'Refreshing Kerala prayer times...', 'refreshingPrayerTimes'));
+    }
+  } catch (e) {}
 }
 
 function requestAddHomeWidget() {
@@ -21470,11 +21687,40 @@ async function deleteItem(itemId) {
 }
 
 function restoreDefaultItems() {
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('sunnah_') || k.startsWith('dheen_') || k.startsWith('quran_') || k.startsWith('tafsir_'))) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+
   state.deletedIds.clear();
-  localStorage.removeItem('sunnah_deleted_ids');
+  if (state.likedIds && typeof state.likedIds.clear === 'function') state.likedIds.clear();
+  if (state.bookmarks && typeof state.bookmarks.clear === 'function') state.bookmarks.clear();
+  state.theme = 'light';
+  state.uiScale = 110;
+  state.uiPinchEnabled = true;
+  state.allowDelete = false;
+  state.allowEdit = false;
+  state.fixWeirdFiles = true;
+  state.liveNotif = true;
+  state.autoscrollMode = 'scroll';
+
+  try {
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.documentElement.style.setProperty('--ui-scale', '1.1');
+    localStorage.setItem('dheen_theme', 'light');
+    localStorage.setItem('dheen_ui_scale', '110');
+    localStorage.setItem('dheen_ui_pinch', '1');
+    localStorage.setItem('dheen_autoscroll_mode', 'scroll');
+  } catch (e) {}
+
   alert(t('restoredSuccess'));
-  renderApp();
-  if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+  location.reload();
 }
 
 function saveCustomCategoriesToStorage(cats) {
@@ -24501,5 +24747,243 @@ function fitHeroBannerToBox() {
     pEl.style.fontSize = tFs + 'px';
     uEl.style.fontSize = sFs + 'px';
     guard++;
+  }
+}
+
+
+// === QURAN RECITATION ALARM (DAY / WAQT TARGETS) ===
+function getQuranAlarmConfig() {
+  try {
+    return JSON.parse(localStorage.getItem('dheen_quran_alarm_cfg') || 'null');
+  } catch (e) { return null; }
+}
+
+function getQuranTargets() {
+  try {
+    return JSON.parse(localStorage.getItem('dheen_quran_targets') || '[]');
+  } catch (e) { return []; }
+}
+
+function saveQuranTargets(list) {
+  try { localStorage.setItem('dheen_quran_targets', JSON.stringify(list || [])); } catch (e) {}
+}
+
+function openQuranRecitationAlarmModal() {
+  const cfg = getQuranAlarmConfig() || { enabled: false, pages: 4, mode: 'day', nextPage: 1, lastPeriodKey: '' };
+  let modal = document.getElementById('quran-alarm-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'quran-alarm-modal';
+    modal.className = 'modal-overlay';
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML = `
+    <div class="modal-sheet" onclick="event.stopPropagation()" style="max-width:92vw;width:380px;padding:1rem;border:1.5px solid rgba(212,175,55,0.55);">
+      <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+        <h3 style="margin:0;font-size:1.05rem;font-weight:800;">⏰ ${uiTx('ഖുർആൻ പാരായണ അലാറം', 'Quran Recitation Alarm', 'quranAlarmTitle')}</h3>
+        <button class="icon-btn" onclick="document.getElementById('quran-alarm-modal').classList.remove('active')"><i data-lucide="x" style="width:1.1rem;height:1.1rem;"></i></button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div>
+          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.35rem;">${uiTx('ഒരു തവണ ഓതേണ്ട പേജുകൾ', 'Pages per target', 'quranAlarmPages')}</label>
+          <input id="qa-pages-input" type="number" min="1" max="50" value="${cfg.pages || 4}" style="width:100%;padding:0.6rem 0.75rem;border-radius:10px;border:1px solid rgba(212,175,55,0.5);font-size:1rem;font-weight:700;background:var(--bg-card,#fff);color:var(--text-primary,#111);" />
+        </div>
+        <div>
+          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.35rem;">${uiTx('അറിയിപ്പ് രീതി', 'Schedule Mode', 'quranAlarmMode')}</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button id="qa-mode-day" onclick="selectQuranAlarmMode('day')" style="padding:0.6rem;border-radius:10px;border:1.5px solid ${cfg.mode !== 'waqt' ? '#047857' : 'rgba(128,128,128,0.35)'};background:${cfg.mode !== 'waqt' ? 'rgba(4,120,87,0.14)' : 'transparent'};font-weight:700;cursor:pointer;">${uiTx('ദിവസവും (Day)', 'Daily (Day)', 'quranAlarmDay')}</button>
+            <button id="qa-mode-waqt" onclick="selectQuranAlarmMode('waqt')" style="padding:0.6rem;border-radius:10px;border:1.5px solid ${cfg.mode === 'waqt' ? '#047857' : 'rgba(128,128,128,0.35)'};background:${cfg.mode === 'waqt' ? 'rgba(4,120,87,0.14)' : 'transparent'};font-weight:700;cursor:pointer;">${uiTx('ഓരോ വഖ്തും (Waqt)', 'Every Waqt', 'quranAlarmWaqt')}</button>
+          </div>
+          <input type="hidden" id="qa-mode-val" value="${cfg.mode === 'waqt' ? 'waqt' : 'day'}" />
+        </div>
+        <div style="display:flex;gap:8px;margin-top:0.25rem;">
+          <button onclick="saveQuranRecitationAlarm()" class="btn-primary" style="flex:1;height:2.6rem;font-weight:800;">${uiTx('സേവ് & തുടങ്ങുക', 'Save & Start', 'quranAlarmSave')}</button>
+          <button onclick="resetQuranRecitationAlarm()" style="padding:0 1rem;height:2.6rem;border-radius:12px;border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);color:#dc2626;font-weight:800;cursor:pointer;">${uiTx('റീസെറ്റ്', 'Reset', 'reset')}</button>
+        </div>
+      </div>
+    </div>
+  `;
+  modal.classList.add('active');
+  if (typeof initLucide === 'function') initLucide();
+}
+
+function selectQuranAlarmMode(mode) {
+  const inp = document.getElementById('qa-mode-val');
+  if (inp) inp.value = mode;
+  const bDay = document.getElementById('qa-mode-day');
+  const bWaqt = document.getElementById('qa-mode-waqt');
+  if (bDay) {
+    bDay.style.borderColor = mode === 'day' ? '#047857' : 'rgba(128,128,128,0.35)';
+    bDay.style.background = mode === 'day' ? 'rgba(4,120,87,0.14)' : 'transparent';
+  }
+  if (bWaqt) {
+    bWaqt.style.borderColor = mode === 'waqt' ? '#047857' : 'rgba(128,128,128,0.35)';
+    bWaqt.style.background = mode === 'waqt' ? 'rgba(4,120,87,0.14)' : 'transparent';
+  }
+}
+
+function saveQuranRecitationAlarm() {
+  const pages = Math.max(1, Math.min(50, parseInt((document.getElementById('qa-pages-input') || {}).value || '4', 10) || 4));
+  const mode = ((document.getElementById('qa-mode-val') || {}).value === 'waqt') ? 'waqt' : 'day';
+  const prev = getQuranAlarmConfig() || {};
+  const cfg = {
+    enabled: true,
+    pages: pages,
+    mode: mode,
+    nextPage: prev.nextPage || 1,
+    lastPeriodKey: ''
+  };
+  localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(cfg));
+  syncQuranRecitationTargets(true);
+  const modal = document.getElementById('quran-alarm-modal');
+  if (modal) modal.classList.remove('active');
+  if (typeof showToast === 'function') {
+    showToast(uiTx('ഖുർആൻ പാരായണ അലാറം സജ്ജമാക്കി', 'Quran recitation alarm saved', 'quranAlarmSaved'));
+  }
+}
+
+function resetQuranRecitationAlarm() {
+  localStorage.removeItem('dheen_quran_alarm_cfg');
+  localStorage.removeItem('dheen_quran_targets');
+  const modal = document.getElementById('quran-alarm-modal');
+  if (modal) modal.classList.remove('active');
+  if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+  if (typeof showToast === 'function') {
+    showToast(uiTx('ഖുർആൻ പാരായണ അലാറം റീസെറ്റ് ചെയ്തു', 'Quran recitation alarm reset', 'quranAlarmReset'));
+  }
+}
+
+function getCurrentPeriodKey(mode) {
+  const now = new Date();
+  const dKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+  if (mode !== 'waqt') return dKey;
+  try {
+    const info = getActiveIslamicOccasions(now);
+    const pt = info.prayerTimes;
+    const m = now.getHours() * 60 + now.getMinutes();
+    let w = 'isha';
+    if (m >= pt.fajr && m < pt.dhuhr) w = 'fajr';
+    else if (m >= pt.dhuhr && m < pt.asr) w = 'dhuhr';
+    else if (m >= pt.asr && m < pt.maghrib) w = 'asr';
+    else if (m >= pt.maghrib && m < pt.isha) w = 'maghrib';
+    return dKey + '_' + w;
+  } catch (e) {
+    return dKey + '_' + now.getHours();
+  }
+}
+
+function syncQuranRecitationTargets(forceNew) {
+  const cfg = getQuranAlarmConfig();
+  if (!cfg || !cfg.enabled) return;
+  const periodKey = getCurrentPeriodKey(cfg.mode);
+  if (!forceNew && cfg.lastPeriodKey === periodKey) return;
+
+  const startPage = Math.max(1, Math.min(604, cfg.nextPage || 1));
+  const endPage = Math.min(604, startPage + (cfg.pages || 4) - 1);
+  const targets = getQuranTargets();
+  const id = 'qt_' + Date.now();
+  const label = uiTx(`പേജ് ${startPage}–${endPage}`, `Pages ${startPage}–${endPage}`, 'quranTargetPages') + ' • ' + (cfg.mode === 'waqt' ? uiTx('വഖ്ത് ലക്ഷ്യം', 'Waqt Target', 'waqtTarget') : uiTx('ഇന്നത്തെ ലക്ഷ്യം', 'Daily Target', 'dayTarget'));
+
+  targets.push({
+    id: id,
+    startPage: startPage,
+    endPage: endPage,
+    label: label,
+    createdAt: Date.now()
+  });
+  saveQuranTargets(targets);
+
+  cfg.lastPeriodKey = periodKey;
+  cfg.nextPage = (endPage >= 604) ? 1 : (endPage + 1);
+  localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(cfg));
+  if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+}
+
+function getQuranTargetsListHtml() {
+  syncQuranRecitationTargets(false);
+  const targets = getQuranTargets();
+  if (!targets || targets.length === 0) return '';
+  const itemsHtml = targets.map(t => `
+    <div onclick="openQuranTargetReader('${t.id}')" style="padding:0.65rem 0.75rem;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;margin-top:0.45rem;">
+      <div style="min-width:0;flex:1;">
+        <div style="font-weight:800;font-size:0.88rem;color:#fef3c7;">${t.label}</div>
+        <div style="font-size:0.74rem;color:rgba(226,239,234,0.82);margin-top:2px;">${uiTx('വായിക്കാൻ തൊടുക • അവസാനം പൂർത്തിയാക്കി അമർത്തുക', 'Tap to recite • Tap Finish at the end', 'tapToReciteTarget')}</div>
+      </div>
+      <span style="color:#F4D06F;font-weight:800;font-size:1.1rem;">›</span>
+    </div>
+  `).join('');
+
+  return `
+    <details style="margin-bottom:0.75rem;padding:0.75rem 0.85rem;border-radius:16px;background:linear-gradient(135deg,#0D3B2E,#14533E);border:1.2px solid rgba(212,175,55,0.55);color:#fff;">
+      <summary style="font-weight:800;font-size:0.95rem;color:#F4D06F;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;">
+        <span>⏰ ${uiTx('ഖുർആൻ പാരായണ ലക്ഷ്യങ്ങൾ', 'Quran Recitation Targets', 'quranTargetsGroup')} (${targets.length})</span>
+        <span style="font-size:0.8rem;">▾</span>
+      </summary>
+      <div>${itemsHtml}</div>
+    </details>
+  `;
+}
+
+async function openQuranTargetReader(targetId) {
+  const targets = getQuranTargets();
+  const target = targets.find(t => t.id === targetId);
+  if (!target) return;
+  if (typeof closeNotificationsModal === 'function') closeNotificationsModal();
+
+  // Map startPage (1..604) accurately to the matching Surah
+  let surahNum = 1;
+  try {
+    const sp = Number(target.startPage) || 1;
+    if (sp <= 1) {
+      surahNum = 1;
+    } else if (sp <= 49) {
+      surahNum = 2;
+    } else {
+      const surahs = (state && state.quranMeta && Array.isArray(state.quranMeta.surahs))
+        ? state.quranMeta.surahs
+        : ((window.SUNNAH_QURAN_META && Array.isArray(window.SUNNAH_QURAN_META.surahs)) ? window.SUNNAH_QURAN_META.surahs : []);
+      const targetJuz = Math.max(1, Math.min(30, Math.floor((sp - 1) / 20) + 1));
+      const inJuz = surahs.filter(s => (Number(s.startJuz) || 1) <= targetJuz && (Number(s.endJuz) || 30) >= targetJuz);
+      if (inJuz.length > 0) {
+        const pageInJuz = (sp - 1) % 20;
+        const idx = Math.min(inJuz.length - 1, Math.floor((pageInJuz / 20) * inJuz.length));
+        surahNum = Number(inJuz[idx].number || 1);
+      }
+    }
+  } catch (e) {}
+
+  window._activeQuranTargetId = target.id;
+  window._activeQuranTargetRange = { id: target.id, startPage: Number(target.startPage) || 1, endPage: Number(target.endPage) || 4 };
+  window._returnToNotificationsOnBack = true;
+  if (typeof openSurahReader === 'function') {
+    openSurahReader(surahNum);
+  }
+}
+
+function finishQuranTarget(targetId) {
+  const allTargets = getQuranTargets();
+  const doneTarget = allTargets.find(t => t.id === targetId);
+  const completedKhatam = !!(doneTarget && Number(doneTarget.endPage) >= 604);
+  const targets = allTargets.filter(t => t.id !== targetId);
+  saveQuranTargets(targets);
+  const overlay = document.getElementById('quran-target-reader-modal');
+  if (overlay) overlay.classList.remove('active');
+  syncQuranRecitationTargets(true);
+  if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+  if (completedKhatam) {
+    if (typeof showToast === 'function') {
+      showToast(uiTx('മാഷാ അല്ലാഹ്! ഖുർആൻ ഖത്തം പൂർത്തിയായി. ഖത്മുൽ ഖുർആൻ ദുആ തുറക്കുന്നു.', 'Masha Allah! Full Quran Khatam completed. Opening Khatam Dua.', 'khatamCompleted'));
+    }
+    setTimeout(() => {
+      if (typeof openItemReader === 'function') {
+        const khatamItem = (state.catalog && Array.isArray(state.catalog.items))
+          ? state.catalog.items.find(x => x.id === 'aurad_pdf_44')
+          : null;
+        if (khatamItem) openItemReader(khatamItem);
+      }
+    }, 350);
+  } else if (typeof showToast === 'function') {
+    showToast(uiTx('പൂർത്തിയാക്കി! അടുത്ത ലക്ഷ്യം സജ്ജമാക്കി.', 'Finished! Next recitation target started.', 'quranTargetFinished'));
   }
 }

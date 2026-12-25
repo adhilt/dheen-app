@@ -18,7 +18,10 @@
       var uiScale = 1.0;
       try {
         var saved = parseFloat(localStorage.getItem('dheen_ui_scale'));
-        if (!isNaN(saved) && saved >= 0.7 && saved <= 1.5) uiScale = saved;
+        if (!isNaN(saved)) {
+          if (saved > 10) saved = saved / 100;
+          if (saved >= 0.6 && saved <= 1.8) uiScale = saved;
+        }
       } catch (e) {}
       if (typeof window.__sunnahUiScale === 'number' && window.__sunnahUiScale >= 0.7) {
         uiScale = window.__sunnahUiScale;
