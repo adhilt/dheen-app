@@ -106,13 +106,13 @@ struct DheenWidgetEntryView: View {
     var entry: DheenProvider.Entry
 
     private var gold: Color { Color(red: 0.96, green: 0.82, blue: 0.44) }
-    private var goldBorder: Color { Color.white.opacity(0.35) }
+    private var goldBorder: Color { Color.white.opacity(0.65) }
     private var emeraldGradient: LinearGradient {
         LinearGradient(
             colors: [
-                Color(red: 0.11, green: 0.15, blue: 0.14).opacity(0.92),
-                Color(red: 0.09, green: 0.12, blue: 0.11).opacity(0.88),
-                Color(red: 0.06, green: 0.09, blue: 0.08).opacity(0.94)
+                Color(red: 0.85, green: 0.88, blue: 0.86).opacity(0.92),
+                Color(red: 0.73, green: 0.78, blue: 0.76).opacity(0.88),
+                Color(red: 0.65, green: 0.70, blue: 0.68).opacity(0.92)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing

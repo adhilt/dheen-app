@@ -145,6 +145,12 @@ final class DheenBridgeCoordinator: NSObject, WKScriptMessageHandler, WKNavigati
 
     private func handleNativeBrowser(method: String, args: [Any]) {
         switch method {
+        case "openExternalUrl":
+            if let raw = args.first as? String, let url = URL(string: raw) {
+                DispatchQueue.main.async {
+                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                }
+            }
         case "openInAppBrowser":
             let url = (args.first as? String) ?? "https://notebooklm.google.com"
             let theme = (args.dropFirst().first as? String) ?? "light"

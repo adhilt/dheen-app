@@ -56,7 +56,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/aadi_avval.txt",
       "data": "books/aadi_avval.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ الْبَدْءِ الْأَوَّلِ"
+      "title_ar": "بَيْتُ الْبَدْءِ الْأَوَّلِ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_213",
@@ -67,7 +73,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ahmad_baith.txt",
       "data": "books/ahmad_baith.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ أَحْمَدَ"
+      "title_ar": "بَيْتُ أَحْمَدَ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_214",
@@ -78,7 +90,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ajmeer_thawassul_baith.txt",
       "data": "books/ajmeer_thawassul_baith.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ التَّوَسُّلِ الْأَجْمِيرِيِّ"
+      "title_ar": "بَيْتُ التَّوَسُّلِ الْأَجْمِيرِيِّ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "aurad_pdf_5",
@@ -89,7 +107,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Allafa_Baith.txt",
       "data": "books/Allafa_Baith.txt",
       "source": "aurad",
-      "title_ar": "بَيْتُ أَلَّفَ"
+      "title_ar": "بَيْتُ أَلَّفَ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_215",
@@ -100,7 +124,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/allafal_alif.txt",
       "data": "books/allafal_alif.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ أَلَّفَ الْأَلِفَ"
+      "title_ar": "بَيْتُ أَلَّفَ الْأَلِفَ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_216",
@@ -111,7 +141,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/aqqdath_avvam_qas.txt",
       "data": "books/aqqdath_avvam_qas.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ عَقِيدَةِ الْعَوَامِ"
+      "title_ar": "قَصِيدَةُ عَقِيدَةِ الْعَوَامِ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "aurad_pdf_6",
@@ -122,7 +159,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Aqsam_Baith.txt",
       "data": "books/Aqsam_Baith.txt",
       "source": "aurad",
-      "title_ar": "بَيْتُ الْأَقْسَامِ"
+      "title_ar": "بَيْتُ الْأَقْسَامِ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "aurad_pdf_7",
@@ -133,7 +176,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Ashraqa_Baith.txt",
       "data": "books/Ashraqa_Baith.txt",
       "source": "aurad",
-      "title_ar": "بَيْتُ أَشْرَقَ"
+      "title_ar": "بَيْتُ أَشْرَقَ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "aurad_pdf_10",
@@ -144,7 +193,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Asmaul_Husna_Baith.txt",
       "data": "books/Asmaul_Husna_Baith.txt",
       "source": "aurad",
-      "title_ar": "بَيْتُ الْأَسْمَاءِ الْحُسْنَى"
+      "title_ar": "بَيْتُ الْأَسْمَاءِ الْحُسْنَى",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_220",
@@ -155,7 +210,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/baanath_suad.txt",
       "data": "books/baanath_suad.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ بَانَتْ سُعَادُ"
+      "title_ar": "قَصِيدَةُ بَانَتْ سُعَادُ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_167",
@@ -166,7 +228,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Badriyya_Hamziyya.txt",
       "data": "books/Badriyya_Hamziyya.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْهَمْزِيَّةُ الْبَدْرِيَّةُ"
+      "title_ar": "الْهَمْزِيَّةُ الْبَدْرِيَّةُ",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya"
+      ]
     },
     {
       "id": "sunni_pdf_168",
@@ -177,7 +246,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Badriyya_Manqousiyya.txt",
       "data": "books/Badriyya_Manqousiyya.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْمَنْقُوسَةُ الْبَدْرِيَّةُ"
+      "title_ar": "الْمَنْقُوسَةُ الْبَدْرِيَّةُ",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya"
+      ]
     },
     {
       "id": "sunni_pdf_226",
@@ -188,7 +264,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/basha.txt",
       "data": "books/basha.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ بَاشَا"
+      "title_ar": "بَيْتُ بَاشَا",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "aurad_pdf_16",
@@ -199,7 +281,21 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Burda_Baith.txt",
       "data": "books/Burda_Baith.txt",
       "source": "aurad",
-      "title_ar": "قَصِيدَةُ الْبُرْدَةِ"
+      "title_ar": "قَصِيدَةُ الْبُرْدَةِ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth",
+        "burda",
+        "burdah",
+        "burdha",
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_228",
@@ -221,7 +317,21 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dikrullahi_Mifthahun.txt",
       "data": "books/Dikrullahi_Mifthahun.txt",
       "source": "aurad",
-      "title_ar": "بَيْتُ ذِكْرِ اللَّهِ مِفْتَاحٌ"
+      "title_ar": "بَيْتُ ذِكْرِ اللَّهِ مِفْتَاحٌ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "bait",
+        "baith",
+        "bayth",
+        "beth",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "aurad_pdf_25",
@@ -232,7 +342,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_Ibthidau_Dars.txt",
       "data": "books/Dua_Ibthidau_Dars.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بِدَايَةِ الدَّرْسِ"
+      "title_ar": "دُعَاءُ بِدَايَةِ الدَّرْسِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_39",
@@ -243,7 +359,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Hubbunnabi_(s)_Baith.txt",
       "data": "books/Hubbunnabi_(s)_Baith.txt",
       "source": "aurad",
-      "title_ar": "بَيْتُ حُبِّ النَّبِيِّ"
+      "title_ar": "بَيْتُ حُبِّ النَّبِيِّ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_237",
@@ -254,7 +376,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ilahi_lastu.txt",
       "data": "books/ilahi_lastu.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ إِلَهِي لَسْتُ"
+      "title_ar": "بَيْتُ إِلَهِي لَسْتُ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "aurad_pdf_42",
@@ -265,7 +393,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Jaljalooth_Baith.txt",
       "data": "books/Jaljalooth_Baith.txt",
       "source": "aurad",
-      "title_ar": "بَيْتُ جَلْجَلُوتَ"
+      "title_ar": "بَيْتُ جَلْجَلُوتَ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_239",
@@ -276,7 +410,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/jelani_salam_baith.txt",
       "data": "books/jelani_salam_baith.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ سَلَامِ الْجِيلَانِيِّ"
+      "title_ar": "بَيْتُ سَلَامِ الْجِيلَانِيِّ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_243",
@@ -287,7 +427,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/konnara.txt",
       "data": "books/konnara.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ تَوَسُّلِ كُونَّارَا"
+      "title_ar": "بَيْتُ تَوَسُّلِ كُونَّارَا",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_221",
@@ -298,7 +444,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/bai_mamburam.txt",
       "data": "books/bai_mamburam.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ مَمْبُورَمْ"
+      "title_ar": "بَيْتُ مَمْبُورَمْ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_255",
@@ -309,7 +461,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/mazin.txt",
       "data": "books/mazin.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ مَازِنِ النَّبِيِّ"
+      "title_ar": "بَيْتُ مَازِنِ النَّبِيِّ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_186",
@@ -320,7 +478,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Muthupetta_thawassul_shamsul_ulama.txt",
       "data": "books/Muthupetta_thawassul_shamsul_ulama.txt",
       "source": "sunni_manzil",
-      "title_ar": "بَيْتُ تَوَسُّلِ مُتُوبِيتَّا"
+      "title_ar": "بَيْتُ تَوَسُّلِ مُتُوبِيتَّا",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_267",
@@ -342,7 +506,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/qas_fee_hubi.txt",
       "data": "books/qas_fee_hubi.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةٌ فِي حُبِّ سَيِّدِ الْبَشَرِ"
+      "title_ar": "قَصِيدَةٌ فِي حُبِّ سَيِّدِ الْبَشَرِ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_190",
@@ -353,7 +524,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/QASEEDA_JALJALOUTH.txt",
       "data": "books/QASEEDA_JALJALOUTH.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ جَلْجَلُوتَ"
+      "title_ar": "قَصِيدَةُ جَلْجَلُوتَ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_280",
@@ -364,7 +542,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/qas_kalamun.txt",
       "data": "books/qas_kalamun.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ كَلَامُنْ قَدِيمٌ"
+      "title_ar": "قَصِيدَةُ كَلَامُنْ قَدِيمٌ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "aurad_pdf_60",
@@ -375,7 +560,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Qaseeda_Muhammadiyya.txt",
       "data": "books/Qaseeda_Muhammadiyya.txt",
       "source": "aurad",
-      "title_ar": "الْقَصِيدَةُ الْمُحَمَّدِيَّةُ"
+      "title_ar": "الْقَصِيدَةُ الْمُحَمَّدِيَّةُ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_281",
@@ -386,7 +578,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/qas_mun.txt",
       "data": "books/qas_mun.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْقَصِيدَةُ الْمُنَاجَاةُ"
+      "title_ar": "الْقَصِيدَةُ الْمُنَاجَاةُ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "munajaath",
+        "munajat",
+        "munajath",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_283",
@@ -397,7 +599,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/qas_numaaniyya.txt",
       "data": "books/qas_numaaniyya.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْقَصِيدَةُ النُّعْمَانِيَّةُ"
+      "title_ar": "الْقَصِيدَةُ النُّعْمَانِيَّةُ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_284",
@@ -408,7 +617,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/qas_numaniya.txt",
       "data": "books/qas_numaniya.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْقَصِيدَةُ النُّعْمَانِيَّةُ الثَّانِيَةُ"
+      "title_ar": "الْقَصِيدَةُ النُّعْمَانِيَّةُ الثَّانِيَةُ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_192",
@@ -419,7 +635,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Qaseeda_sayidath_fatimah.txt",
       "data": "books/Qaseeda_sayidath_fatimah.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ سَيِّدَتِنَا فَاطِمَةَ الزَّهْرَاءِ"
+      "title_ar": "قَصِيدَةُ سَيِّدَتِنَا فَاطِمَةَ الزَّهْرَاءِ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_191",
@@ -430,7 +653,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/QASEEDA_VITHRIYA.txt",
       "data": "books/QASEEDA_VITHRIYA.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْقَصِيدَةُ الْوِتْرِيَّةُ"
+      "title_ar": "الْقَصِيدَةُ الْوِتْرِيَّةُ",
+      "keywords": [
+        "kaseeda",
+        "kasida",
+        "qaseeda",
+        "qaseedah",
+        "qasida"
+      ]
     },
     {
       "id": "sunni_pdf_319",
@@ -452,7 +682,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Salam_Baith.txt",
       "data": "books/Salam_Baith.txt",
       "source": "aurad",
-      "title_ar": "قَصِيدَةُ السَّلَامِ"
+      "title_ar": "قَصِيدَةُ السَّلَامِ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_296",
@@ -463,7 +699,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/shabeehuka_khair.txt",
       "data": "books/shabeehuka_khair.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ شَبِيهُكَ بَدْرُ اللَّيْلِ"
+      "title_ar": "قَصِيدَةُ شَبِيهُكَ بَدْرُ اللَّيْلِ",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya"
+      ]
     },
     {
       "id": "sunni_pdf_160",
@@ -474,7 +717,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/9-Shaliyathi_Badriyath.txt",
       "data": "books/9-Shaliyathi_Badriyath.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْبَدْرِيَّةُ الشَّالِيَاتِيَّةُ"
+      "title_ar": "الْبَدْرِيَّةُ الشَّالِيَاتِيَّةُ",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya"
+      ]
     },
     {
       "id": "aurad_pdf_85",
@@ -485,7 +735,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Swallal_Ilah_Baith.txt",
       "data": "books/Swallal_Ilah_Baith.txt",
       "source": "aurad",
-      "title_ar": "قَصِيدَةُ صَلَّى الْإِلَهُ"
+      "title_ar": "قَصِيدَةُ صَلَّى الْإِلَهُ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_313",
@@ -518,7 +774,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/thala_badru.txt",
       "data": "books/thala_badru.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ طَلَعَ الْبَدْرُ عَلَيْنَا"
+      "title_ar": "قَصِيدَةُ طَلَعَ الْبَدْرُ عَلَيْنَا",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya",
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_201",
@@ -529,7 +796,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/THAQMEES_MUNAJATH.txt",
       "data": "books/THAQMEES_MUNAJATH.txt",
       "source": "sunni_manzil",
-      "title_ar": "التَّخْمِيسُ الْمُنَاجَاةُ"
+      "title_ar": "التَّخْمِيسُ الْمُنَاجَاةُ",
+      "keywords": [
+        "munajaath",
+        "munajat",
+        "munajath"
+      ]
     },
     {
       "id": "aurad_pdf_89",
@@ -540,7 +812,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Thavassul_Bi_Shamsul_Ulama_(r).txt",
       "data": "books/Thavassul_Bi_Shamsul_Ulama_(r).txt",
       "source": "aurad",
-      "title_ar": "التَّوَسُّلُ بِشَمْسِ الْعُلَمَاءِ"
+      "title_ar": "التَّوَسُّلُ بِشَمْسِ الْعُلَمَاءِ",
+      "keywords": [
+        "tavassul",
+        "tawassul",
+        "thavassul",
+        "thawasul",
+        "thwassul"
+      ]
     },
     {
       "id": "sunni_pdf_223",
@@ -551,7 +830,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/bai_tha_thawassalna.txt",
       "data": "books/bai_tha_thawassalna.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ تَوَسَّلْنَا"
+      "title_ar": "قَصِيدَةُ تَوَسَّلْنَا",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "aurad_pdf_90",
@@ -562,7 +847,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Thawassul_Bi_Davoodul_Hakeem_(r).txt",
       "data": "books/Thawassul_Bi_Davoodul_Hakeem_(r).txt",
       "source": "aurad",
-      "title_ar": "التَّوَسُّلُ بِدَاوُودَ الْحَكِيمِ"
+      "title_ar": "التَّوَسُّلُ بِدَاوُودَ الْحَكِيمِ",
+      "keywords": [
+        "tavassul",
+        "tawassul",
+        "thavassul",
+        "thawasul",
+        "thwassul"
+      ]
     },
     {
       "id": "sunni_pdf_317",
@@ -573,7 +865,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/thavassul_nabi.txt",
       "data": "books/thavassul_nabi.txt",
       "source": "sunni_manzil",
-      "title_ar": "التَّوَسُّلُ بِالنَّبِيِّ"
+      "title_ar": "التَّوَسُّلُ بِالنَّبِيِّ",
+      "keywords": [
+        "tavassul",
+        "tawassul",
+        "thavassul",
+        "thawasul",
+        "thwassul"
+      ]
     },
     {
       "id": "aurad_pdf_93",
@@ -584,7 +883,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Twala'al_Badru_Baith.txt",
       "data": "books/Twala'al_Badru_Baith.txt",
       "source": "aurad",
-      "title_ar": "قَصِيدَةُ طَلَعَ الْبَدْرُ"
+      "title_ar": "قَصِيدَةُ طَلَعَ الْبَدْرُ",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya",
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_320",
@@ -595,7 +905,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/umar_qali.txt",
       "data": "books/umar_qali.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ عُمَرَ الْقَاضِي"
+      "title_ar": "قَصِيدَةُ عُمَرَ الْقَاضِي",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "aurad_pdf_96",
@@ -606,7 +922,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Ya_Akrama_Baith.txt",
       "data": "books/Ya_Akrama_Baith.txt",
       "source": "aurad",
-      "title_ar": "قَصِيدَةُ يَا أَكْرَمَ"
+      "title_ar": "قَصِيدَةُ يَا أَكْرَمَ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_323",
@@ -617,7 +939,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ya_sayyide.txt",
       "data": "books/ya_sayyide.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ يَا سَيِّدِي"
+      "title_ar": "قَصِيدَةُ يَا سَيِّدِي",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth"
+      ]
     },
     {
       "id": "sunni_pdf_212",
@@ -639,7 +967,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nis_after_all.txt",
       "data": "books/nis_after_all.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَذْكَارُ بَعْدَ كُلِّ صَلَاةٍ"
+      "title_ar": "الْأَذْكَارُ بَعْدَ كُلِّ صَلَاةٍ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_271",
@@ -650,7 +988,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nis_asar.txt",
       "data": "books/nis_asar.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْعَصْرِ"
+      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْعَصْرِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_273",
@@ -661,7 +1009,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nis_luhr.txt",
       "data": "books/nis_luhr.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الظُّهْرِ"
+      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الظُّهْرِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_272",
@@ -672,7 +1030,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nis_isha.txt",
       "data": "books/nis_isha.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْعِشَاءِ"
+      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْعِشَاءِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_274",
@@ -683,7 +1051,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nis_magrib.txt",
       "data": "books/nis_magrib.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْمَغْرِبِ"
+      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الْمَغْرِبِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_276",
@@ -694,7 +1072,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nis_subh.txt",
       "data": "books/nis_subh.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الصُّبْحِ"
+      "title_ar": "الْأَذْكَارُ بَعْدَ صَلَاةِ الصُّبْحِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_161",
@@ -705,7 +1093,26 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/90._Adkar_in_Salat.txt",
       "data": "books/90._Adkar_in_Salat.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَذْكَارُ الصَّلَاةِ"
+      "title_ar": "أَذْكَارُ الصَّلَاةِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_229",
@@ -716,7 +1123,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/dikr_in_wudu.txt",
       "data": "books/dikr_in_wudu.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَذْكَارُ الْوُضُوءِ"
+      "title_ar": "أَذْكَارُ الْوُضُوءِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "aurad_pdf_1",
@@ -771,7 +1188,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Auradu_Shaduliya.txt",
       "data": "books/Auradu_Shaduliya.txt",
       "source": "aurad",
-      "title_ar": "الْوِرْدُ الشَّاذِلِيُّ"
+      "title_ar": "الْوِرْدُ الشَّاذِلِيُّ",
+      "keywords": [
+        "shadhuli",
+        "shaduli",
+        "shaduly",
+        "shazuli",
+        "vird",
+        "wirad",
+        "wird",
+        "wirdh"
+      ]
     },
     {
       "id": "sunni_pdf_218",
@@ -804,7 +1231,21 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/PDF_document.txt",
       "data": "books/PDF_document.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَذْكَارُ وَالدُّعَاءُ الْإِسْلَامِيَّةُ"
+      "title_ar": "الْأَذْكَارُ وَالدُّعَاءُ الْإِسْلَامِيَّةُ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dhoa",
+        "dikar",
+        "dikr",
+        "dooa",
+        "dua",
+        "duaa",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_246",
@@ -837,7 +1278,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Majlisunnoor.txt",
       "data": "books/Majlisunnoor.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَجْلِسُ النُّورِ"
+      "title_ar": "مَجْلِسُ النُّورِ",
+      "keywords": [
+        "majlis",
+        "majlisulnoor",
+        "majlisunnoor",
+        "majlisunnur",
+        "majlisunoor"
+      ]
     },
     {
       "id": "sunni_pdf_177",
@@ -848,7 +1296,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/MUHARRAM_10_-_ASHURA_DIKR.txt",
       "data": "books/MUHARRAM_10_-_ASHURA_DIKR.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَذْكَارُ يَوْمِ عَاشُورَاءَ"
+      "title_ar": "أَذْكَارُ يَوْمِ عَاشُورَاءَ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_257",
@@ -859,7 +1317,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/muharram.txt",
       "data": "books/muharram.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَذْكَارُ شَهْرِ مُحَرَّمٍ"
+      "title_ar": "أَذْكَارُ شَهْرِ مُحَرَّمٍ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_152",
@@ -947,7 +1415,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/23_-_Virdulatheef.txt",
       "data": "books/23_-_Virdulatheef.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْوِرْدُ اللَّطِيفُ"
+      "title_ar": "الْوِرْدُ اللَّطِيفُ",
+      "keywords": [
+        "vird",
+        "wirad",
+        "wird",
+        "wirdh"
+      ]
     },
     {
       "id": "sunni_pdf_209",
@@ -958,7 +1432,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Vird_Lathif_(small).txt",
       "data": "books/Vird_Lathif_(small).txt",
       "source": "sunni_manzil",
-      "title_ar": "الْوِرْدُ اللَّطِيفُ الصَّغِيرُ"
+      "title_ar": "الْوِرْدُ اللَّطِيفُ الصَّغِيرُ",
+      "keywords": [
+        "vird",
+        "wirad",
+        "wird",
+        "wirdh"
+      ]
     },
     {
       "id": "sunni_pdf_151",
@@ -969,7 +1449,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/26_-_Wird_Navavy.txt",
       "data": "books/26_-_Wird_Navavy.txt",
       "source": "sunni_manzil",
-      "title_ar": "وِرْدُ النَّوَوِيِّ"
+      "title_ar": "وِرْدُ النَّوَوِيِّ",
+      "keywords": [
+        "vird",
+        "wirad",
+        "wird",
+        "wirdh"
+      ]
     },
     {
       "id": "aurad_txt_99",
@@ -991,7 +1477,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/barath.txt",
       "data": "books/barath.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَدْعِيَةُ لَيْلَةِ بَرَاءَةَ"
+      "title_ar": "أَدْعِيَةُ لَيْلَةِ بَرَاءَةَ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_txt_100",
@@ -1013,7 +1505,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Common_Dua.txt",
       "data": "books/Common_Dua.txt",
       "source": "aurad",
-      "title_ar": "الدُّعَاءُ الْعَامُّ"
+      "title_ar": "الدُّعَاءُ الْعَامُّ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_19",
@@ -1024,7 +1522,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dikr_After_Swalah.txt",
       "data": "books/Dikr_After_Swalah.txt",
       "source": "aurad",
-      "title_ar": "الْأَذْكَارُ بَعْدَ الصَّلَاةِ"
+      "title_ar": "الْأَذْكَارُ بَعْدَ الصَّلَاةِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "aurad_pdf_27",
@@ -1035,7 +1543,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_after_Asr.txt",
       "data": "books/Dua_after_Asr.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بَعْدِ الْعَصْرِ"
+      "title_ar": "دُعَاءُ بَعْدِ الْعَصْرِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_21",
@@ -1046,7 +1560,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_After_Azan.txt",
       "data": "books/Dua_After_Azan.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بَعْدَ الْأَذَانِ"
+      "title_ar": "دُعَاءُ بَعْدَ الْأَذَانِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_28",
@@ -1057,7 +1577,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_after_Isha.txt",
       "data": "books/Dua_after_Isha.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بَعْدَ الْعِشَاءِ"
+      "title_ar": "دُعَاءُ بَعْدَ الْعِشَاءِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_29",
@@ -1068,7 +1594,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_after_Luhr.txt",
       "data": "books/Dua_after_Luhr.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بَعْدَ الظُّهْرِ"
+      "title_ar": "دُعَاءُ بَعْدَ الظُّهْرِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_30",
@@ -1079,7 +1611,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_after_Magrib.txt",
       "data": "books/Dua_after_Magrib.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بَعْدَ الْمَغْرِبِ"
+      "title_ar": "دُعَاءُ بَعْدَ الْمَغْرِبِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_187",
@@ -1090,7 +1628,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Niskara_sheshamula_dua.txt",
       "data": "books/Niskara_sheshamula_dua.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ بَعْدَ الصَّلَاةِ"
+      "title_ar": "دُعَاءُ بَعْدَ الصَّلَاةِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_31",
@@ -1101,7 +1645,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_after_Subah.txt",
       "data": "books/Dua_after_Subah.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بَعْدَ الصُّبْحِ"
+      "title_ar": "دُعَاءُ بَعْدَ الصُّبْحِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_22",
@@ -1112,7 +1662,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_After_Wudu.txt",
       "data": "books/Dua_After_Wudu.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْوُضُوءِ"
+      "title_ar": "دُعَاءُ الْوُضُوءِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_23",
@@ -1123,7 +1679,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_Al-Karb.txt",
       "data": "books/Dua_Al-Karb.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْكَرْبِ"
+      "title_ar": "دُعَاءُ الْكَرْبِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_txt_101",
@@ -1134,7 +1696,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_before_intimacy.txt",
       "data": "books/Dua_before_intimacy.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ إِتْيَانِ الزَّوْجَةِ"
+      "title_ar": "دُعَاءُ إِتْيَانِ الزَّوْجَةِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_24",
@@ -1145,7 +1713,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_Before_Travel.txt",
       "data": "books/Dua_Before_Travel.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ السَّفَرِ"
+      "title_ar": "دُعَاءُ السَّفَرِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_166",
@@ -1156,7 +1730,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Bad_Dream.txt",
       "data": "books/Bad_Dream.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ الرُّؤْيَا السِّيِّئَةِ"
+      "title_ar": "دُعَاءُ الرُّؤْيَا السِّيِّئَةِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_180",
@@ -1167,7 +1747,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Mayyithinu_Dua.txt",
       "data": "books/Mayyithinu_Dua.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ الْمَيِّتِ"
+      "title_ar": "دُعَاءُ الْمَيِّتِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_254",
@@ -1178,7 +1764,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/mazha_labhikkan.txt",
       "data": "books/mazha_labhikkan.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ الِاسْتِسْقَاءِ"
+      "title_ar": "دُعَاءُ الِاسْتِسْقَاءِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_txt_102",
@@ -1189,7 +1781,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_for_the_first_night_of_marriage.txt",
       "data": "books/Dua_for_the_first_night_of_marriage.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ لَيْلَةِ الزِّفَافِ"
+      "title_ar": "دُعَاءُ لَيْلَةِ الزِّفَافِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_txt_103",
@@ -1200,7 +1798,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_for_traveling.txt",
       "data": "books/Dua_for_traveling.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ الْمُسَافِرِ"
+      "title_ar": "دُعَاءُ الْمُسَافِرِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_26",
@@ -1211,7 +1815,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Dua_Near_Qabar.txt",
       "data": "books/Dua_Near_Qabar.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ زِيَارَةِ الْقُبُورِ"
+      "title_ar": "دُعَاءُ زِيَارَةِ الْقُبُورِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_150",
@@ -1222,7 +1832,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/269-_Du_in_Friday.txt",
       "data": "books/269-_Du_in_Friday.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ يَوْمِ الْجُمُعَةِ"
+      "title_ar": "دُعَاءُ يَوْمِ الْجُمُعَةِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_293",
@@ -1233,7 +1849,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ruku_suju_extra.txt",
       "data": "books/ruku_suju_extra.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَدْعِيَةُ الرُّكُوعِ وَالسُّجُودِ"
+      "title_ar": "أَدْعِيَةُ الرُّكُوعِ وَالسُّجُودِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_txt_104",
@@ -1354,7 +1976,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/general_dua.txt",
       "data": "books/general_dua.txt",
       "source": "sunni_manzil",
-      "title_ar": "الدُّعَاءُ الْعَامُ"
+      "title_ar": "الدُّعَاءُ الْعَامُ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_269",
@@ -1365,7 +1993,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/new_year.txt",
       "data": "books/new_year.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ رَأْسِ السَّنَةِ الْهِجْرِيَّةِ"
+      "title_ar": "دُعَاءُ رَأْسِ السَّنَةِ الْهِجْرِيَّةِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_36",
@@ -1376,7 +2010,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Hizb_Al-Bahr.txt",
       "data": "books/Hizb_Al-Bahr.txt",
       "source": "aurad",
-      "title_ar": "حِزْبُ الْبَحْرِ"
+      "title_ar": "حِزْبُ الْبَحْرِ",
+      "keywords": [
+        "hisb",
+        "hizab",
+        "hizb"
+      ]
     },
     {
       "id": "aurad_pdf_37",
@@ -1387,7 +2026,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Hizb_Al-Nawawi.txt",
       "data": "books/Hizb_Al-Nawawi.txt",
       "source": "aurad",
-      "title_ar": "حِزْبُ النَّوَوِيِّ"
+      "title_ar": "حِزْبُ النَّوَوِيِّ",
+      "keywords": [
+        "hisb",
+        "hizab",
+        "hizb"
+      ]
     },
     {
       "id": "aurad_pdf_38",
@@ -1398,7 +2042,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Hizb_An-Nasr.txt",
       "data": "books/Hizb_An-Nasr.txt",
       "source": "aurad",
-      "title_ar": "حِزْبُ النَّصْرِ"
+      "title_ar": "حِزْبُ النَّصْرِ",
+      "keywords": [
+        "hisb",
+        "hizab",
+        "hizb"
+      ]
     },
     {
       "id": "aurad_txt_114",
@@ -1442,7 +2091,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/miraaj.txt",
       "data": "books/miraaj.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَدْعِيَةُ لَيْلَةِ الْإِسْرَاءِ وَالْمِعْرَاجِ"
+      "title_ar": "أَدْعِيَةُ لَيْلَةِ الْإِسْرَاءِ وَالْمِعْرَاجِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_43",
@@ -1508,7 +2163,15 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/malayalam_dua.txt",
       "data": "books/malayalam_dua.txt",
       "source": "sunni_manzil",
-      "title_ar": "الدُّعَاءُ الشَّامِلُ"
+      "title_ar": "الدُّعَاءُ الشَّامِلُ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa",
+        "maala",
+        "mala"
+      ]
     },
     {
       "id": "sunni_pdf_183",
@@ -1519,7 +2182,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Muharram_1st_day.txt",
       "data": "books/Muharram_1st_day.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ رَأْسِ سَنَةِ مُحَرَّمٍ"
+      "title_ar": "دُعَاءُ رَأْسِ سَنَةِ مُحَرَّمٍ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_txt_119",
@@ -1552,7 +2221,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/DUA_QABAR_ZIYARA.txt",
       "data": "books/DUA_QABAR_ZIYARA.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ زِيَارَةِ الْقُبُورِ"
+      "title_ar": "دُعَاءُ زِيَارَةِ الْقُبُورِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_275",
@@ -1574,7 +2249,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ramadan_all_day.txt",
       "data": "books/ramadan_all_day.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَذْكَارُ شَهْرِ رَمَضَانَ الْعَامَّةُ"
+      "title_ar": "أَذْكَارُ شَهْرِ رَمَضَانَ الْعَامَّةُ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_289",
@@ -1585,7 +2270,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ram_gen.txt",
       "data": "books/ram_gen.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْأَدْعِيَةُ الْعَامَّةُ لِرَمَضَانَ"
+      "title_ar": "الْأَدْعِيَةُ الْعَامَّةُ لِرَمَضَانَ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_294",
@@ -1596,7 +2287,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/safar-last_wed.txt",
       "data": "books/safar-last_wed.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ آخِرِ أَرْبِعَاءٍ مِنْ شَهْرِ صَفَرٍ"
+      "title_ar": "دُعَاءُ آخِرِ أَرْبِعَاءٍ مِنْ شَهْرِ صَفَرٍ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_txt_122",
@@ -1618,7 +2315,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/thahajjud_dua.txt",
       "data": "books/thahajjud_dua.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ التَّهَجُّدِ وَدُعَاؤُهَا"
+      "title_ar": "صَلَاةُ التَّهَجُّدِ وَدُعَاؤُهَا",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_txt_125",
@@ -1673,7 +2376,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Vird_Al-Lateef.txt",
       "data": "books/Vird_Al-Lateef.txt",
       "source": "aurad",
-      "title_ar": "اَلْوِرْدُ اللَّطِيفُ"
+      "title_ar": "اَلْوِرْدُ اللَّطِيفُ",
+      "keywords": [
+        "vird",
+        "wirad",
+        "wird",
+        "wirdh"
+      ]
     },
     {
       "id": "aurad_txt_127",
@@ -1772,7 +2481,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ARAFA_DAY_ADKAR.txt",
       "data": "books/ARAFA_DAY_ADKAR.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَذْكَارُ يَوْمِ عَرَفَةَ"
+      "title_ar": "أَذْكَارُ يَوْمِ عَرَفَةَ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_231",
@@ -1783,7 +2502,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/dulhajj.txt",
       "data": "books/dulhajj.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَذْكَارُ عَشْرِ ذِي الْحِجَّةِ"
+      "title_ar": "أَذْكَارُ عَشْرِ ذِي الْحِجَّةِ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_172",
@@ -1794,7 +2523,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/HAJJ_ARAFA_DIKR.txt",
       "data": "books/HAJJ_ARAFA_DIKR.txt",
       "source": "sunni_manzil",
-      "title_ar": "ذِكْرُ يَوْمِ عَرَفَةَ"
+      "title_ar": "ذِكْرُ يَوْمِ عَرَفَةَ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "sunni_pdf_173",
@@ -1805,7 +2544,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/HAJJ_ARAFA_DUA.txt",
       "data": "books/HAJJ_ARAFA_DUA.txt",
       "source": "sunni_manzil",
-      "title_ar": "دُعَاءُ يَوْمِ عَرَفَةَ"
+      "title_ar": "دُعَاءُ يَوْمِ عَرَفَةَ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_251",
@@ -1860,7 +2605,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/UMRA_SAEE.txt",
       "data": "books/UMRA_SAEE.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَدْعِيَةُ السَّعْيِ فِي الْعُمْرَةِ"
+      "title_ar": "أَدْعِيَةُ السَّعْيِ فِي الْعُمْرَةِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_208",
@@ -1871,7 +2622,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Umra_THWAF.txt",
       "data": "books/Umra_THWAF.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَدْعِيَةُ الطَّوَافِ فِي الْعُمْرَةِ"
+      "title_ar": "أَدْعِيَةُ الطَّوَافِ فِي الْعُمْرَةِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_53",
@@ -1882,7 +2639,11 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Muhyidheen_Mala.txt",
       "data": "books/Muhyidheen_Mala.txt",
       "source": "aurad",
-      "title_ar": "مَالَا مُحْيِي الدِّينِ"
+      "title_ar": "مَالَا مُحْيِي الدِّينِ",
+      "keywords": [
+        "maala",
+        "mala"
+      ]
     },
     {
       "id": "sunni_pdf_182",
@@ -1893,7 +2654,11 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Muh_Mala_MALAYALAM.txt",
       "data": "books/Muh_Mala_MALAYALAM.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَالَا مُحْيِي الدِّينِ مَعَ التَّرْجَمَةِ"
+      "title_ar": "مَالَا مُحْيِي الدِّينِ مَعَ التَّرْجَمَةِ",
+      "keywords": [
+        "maala",
+        "mala"
+      ]
     },
     {
       "id": "aurad_pdf_56",
@@ -1904,7 +2669,11 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Nafeesath_Mala.txt",
       "data": "books/Nafeesath_Mala.txt",
       "source": "aurad",
-      "title_ar": "مَالَا نَفِيسَةَ"
+      "title_ar": "مَالَا نَفِيسَةَ",
+      "keywords": [
+        "maala",
+        "mala"
+      ]
     },
     {
       "id": "aurad_pdf_63",
@@ -1915,7 +2684,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Rifaaee_Mala.txt",
       "data": "books/Rifaaee_Mala.txt",
       "source": "aurad",
-      "title_ar": "مَالَا الرِّفَاعِيِّ"
+      "title_ar": "مَالَا الرِّفَاعِيِّ",
+      "keywords": [
+        "maala",
+        "mala",
+        "rifaaee",
+        "rifaee",
+        "rifai",
+        "rifaie",
+        "rifayi"
+      ]
     },
     {
       "id": "sunni_pdf_165",
@@ -1926,7 +2704,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Ahlul_Aba_Mould.txt",
       "data": "books/Ahlul_Aba_Mould.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ أَهْلِ الْبِسَاءِ"
+      "title_ar": "مَوْلِدُ أَهْلِ الْبِسَاءِ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_4",
@@ -1937,7 +2727,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Ajmeer_Moulid.txt",
       "data": "books/Ajmeer_Moulid.txt",
       "source": "aurad",
-      "title_ar": "مَوْلِدُ أَجْمِيرَ"
+      "title_ar": "مَوْلِدُ أَجْمِيرَ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_15",
@@ -1948,7 +2750,24 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Badar_Moulid.txt",
       "data": "books/Badar_Moulid.txt",
       "source": "aurad",
-      "title_ar": "مَوْلِدُ بَدْرٍ"
+      "title_ar": "مَوْلِدُ بَدْرٍ",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya",
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_159",
@@ -1959,7 +2778,24 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/8-_Badr_Moulid_(Big).txt",
       "data": "books/8-_Badr_Moulid_(Big).txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ بَدْرٍ الْكَبِيرُ"
+      "title_ar": "مَوْلِدُ بَدْرٍ الْكَبِيرُ",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya",
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_170",
@@ -1970,7 +2806,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Cm_moulid.txt",
       "data": "books/Cm_moulid.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ سِي. إِمْ. مَدَوُور"
+      "title_ar": "مَوْلِدُ سِي. إِمْ. مَدَوُور",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_154",
@@ -1981,7 +2829,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/341._CM_Waliyulla_Moulid.txt",
       "data": "books/341._CM_Waliyulla_Moulid.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ سِي. إِمْ. وَلِيُّ اللَّهِ"
+      "title_ar": "مَوْلِدُ سِي. إِمْ. وَلِيُّ اللَّهِ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_18",
@@ -1992,7 +2852,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Davoodul_Hakeem_(r)_Moulid.txt",
       "data": "books/Davoodul_Hakeem_(r)_Moulid.txt",
       "source": "aurad",
-      "title_ar": "مَوْلِدُ دَاوُودَ الْحَكِيمِ"
+      "title_ar": "مَوْلِدُ دَاوُودَ الْحَكِيمِ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_140",
@@ -2003,7 +2875,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/11._ERVADI_MOULID.txt",
       "data": "books/11._ERVADI_MOULID.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ إِرْوَادِي"
+      "title_ar": "مَوْلِدُ إِرْوَادِي",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_234",
@@ -2014,7 +2898,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/fathima_beevi.txt",
       "data": "books/fathima_beevi.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ فَاطِمَةَ الزَّهْرَاءِ"
+      "title_ar": "مَوْلِدُ فَاطِمَةَ الزَّهْرَاءِ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_141",
@@ -2025,7 +2921,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/12._KAVARATHI_MOULID.txt",
       "data": "books/12._KAVARATHI_MOULID.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ كَوَرَاتِي"
+      "title_ar": "مَوْلِدُ كَوَرَاتِي",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_242",
@@ -2036,7 +2944,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/khadeeja_beevi.txt",
       "data": "books/khadeeja_beevi.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ خَدِيجَةَ رَضِيَ اللَّهُ عَنْهَا"
+      "title_ar": "مَوْلِدُ خَدِيجَةَ رَضِيَ اللَّهُ عَنْهَا",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_47",
@@ -2047,7 +2967,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Madavoor_Moulid.txt",
       "data": "books/Madavoor_Moulid.txt",
       "source": "aurad",
-      "title_ar": "مَوْلِدُ مَدَاوُور"
+      "title_ar": "مَوْلِدُ مَدَاوُور",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_48",
@@ -2058,7 +2990,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Mamburam_Moulid.txt",
       "data": "books/Mamburam_Moulid.txt",
       "source": "aurad",
-      "title_ar": "مَوْلِدُ مَمْبُورَم"
+      "title_ar": "مَوْلِدُ مَمْبُورَم",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_49",
@@ -2080,7 +3024,28 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Manqoos_Moulid.txt",
       "data": "books/Manqoos_Moulid.txt",
       "source": "aurad",
-      "title_ar": "الْمَوْلِدُ الْمَنْقُوسُ"
+      "title_ar": "الْمَوْلِدُ الْمَنْقُوسُ",
+      "keywords": [
+        "mankoos",
+        "mankus",
+        "manqoos",
+        "manqoosh",
+        "manqus",
+        "manqush",
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "monkus",
+        "monqoos",
+        "monqus",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_158",
@@ -2091,7 +3056,32 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/600.txt",
       "data": "books/600.txt",
       "source": "sunni_manzil",
-      "title_ar": "الْمَوْلِدُ الْمَنْقُوسُ وَالْأَدْعِيَةُ"
+      "title_ar": "الْمَوْلِدُ الْمَنْقُوسُ وَالْأَدْعِيَةُ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa",
+        "mankoos",
+        "mankus",
+        "manqoos",
+        "manqoosh",
+        "manqus",
+        "manqush",
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "monkus",
+        "monqoos",
+        "monqus",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_252",
@@ -2102,7 +3092,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/mariyam_beevi.txt",
       "data": "books/mariyam_beevi.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ مَرْيَمَ رَضِيَ اللَّهُ عَنْهَا"
+      "title_ar": "مَوْلِدُ مَرْيَمَ رَضِيَ اللَّهُ عَنْهَا",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_156",
@@ -2113,7 +3115,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/344_Mohiyaddin_Moulid.txt",
       "data": "books/344_Mohiyaddin_Moulid.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ مُحْيِي الدِّينِ"
+      "title_ar": "مَوْلِدُ مُحْيِي الدِّينِ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_259",
@@ -2124,7 +3138,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/mulariya.txt",
       "data": "books/mulariya.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ مُلَارِيَّا"
+      "title_ar": "مَوْلِدُ مُلَارِيَّا",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_262",
@@ -2135,7 +3161,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/muthuppetta_moulid.txt",
       "data": "books/muthuppetta_moulid.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ مُثُبِّيطَّا"
+      "title_ar": "مَوْلِدُ مُثُبِّيطَّا",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_265",
@@ -2146,7 +3184,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nagoor_moulid.txt",
       "data": "books/nagoor_moulid.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ نَاجُور"
+      "title_ar": "مَوْلِدُ نَاجُور",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_179",
@@ -2157,7 +3207,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Maoulid_Omanoor.txt",
       "data": "books/Maoulid_Omanoor.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ شُهَدَاءِ عُمَانُور"
+      "title_ar": "مَوْلِدُ شُهَدَاءِ عُمَانُور",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_193",
@@ -2168,7 +3230,24 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Rifae_Moulid.txt",
       "data": "books/Rifae_Moulid.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ الرِّفَاعِيِّ"
+      "title_ar": "مَوْلِدُ الرِّفَاعِيِّ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood",
+        "rifaaee",
+        "rifaee",
+        "rifai",
+        "rifaie",
+        "rifayi"
+      ]
     },
     {
       "id": "aurad_pdf_69",
@@ -2179,7 +3258,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Shamsul_Ulama_Moulid.txt",
       "data": "books/Shamsul_Ulama_Moulid.txt",
       "source": "aurad",
-      "title_ar": "مَوْلِدُ شَمْسِ الْعُلَمَاءِ"
+      "title_ar": "مَوْلِدُ شَمْسِ الْعُلَمَاءِ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_70",
@@ -2190,7 +3281,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Sharafal_Anam_Moulid.txt",
       "data": "books/Sharafal_Anam_Moulid.txt",
       "source": "aurad",
-      "title_ar": "مَوْلِدُ شَرَفِ الْأَنَامِ"
+      "title_ar": "مَوْلِدُ شَرَفِ الْأَنَامِ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_71",
@@ -2201,7 +3304,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Subhana_Moulid.txt",
       "data": "books/Subhana_Moulid.txt",
       "source": "aurad",
-      "title_ar": "الْمَوْلِدُ السُّبْحَانِيُّ"
+      "title_ar": "الْمَوْلِدُ السُّبْحَانِيُّ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_72",
@@ -2212,7 +3327,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Sulaiman_(a)_Moulid.txt",
       "data": "books/Sulaiman_(a)_Moulid.txt",
       "source": "aurad",
-      "title_ar": "مَوْلِدُ سُلَيْمَانَ عَلَيْهِ السَّلَامُ"
+      "title_ar": "مَوْلِدُ سُلَيْمَانَ عَلَيْهِ السَّلَامُ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_196",
@@ -2223,7 +3350,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Sulaiman.txt",
       "data": "books/Sulaiman.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ سُلَيْمَانَ النَّبِيِّ عَلَيْهِ السَّلَامُ"
+      "title_ar": "مَوْلِدُ سُلَيْمَانَ النَّبِيِّ عَلَيْهِ السَّلَامُ",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "sunni_pdf_205",
@@ -2234,7 +3373,19 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Thathoor_Shuhada_Moulid.txt",
       "data": "books/Thathoor_Shuhada_Moulid.txt",
       "source": "sunni_manzil",
-      "title_ar": "مَوْلِدُ شُهَدَاءِ تَثُور"
+      "title_ar": "مَوْلِدُ شُهَدَاءِ تَثُور",
+      "keywords": [
+        "maulid",
+        "maulood",
+        "mawlid",
+        "mawlood",
+        "meelad",
+        "milad",
+        "moulid",
+        "moulood",
+        "mowlid",
+        "mowlood"
+      ]
     },
     {
       "id": "aurad_pdf_8",
@@ -2245,7 +3396,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Asmaul_Badr.txt",
       "data": "books/Asmaul_Badr.txt",
       "source": "aurad",
-      "title_ar": "أَسْمَاءُ أَهْلِ بَدْرٍ"
+      "title_ar": "أَسْمَاءُ أَهْلِ بَدْرٍ",
+      "keywords": [
+        "badar",
+        "badr",
+        "badri",
+        "badriya",
+        "badriyya"
+      ]
     },
     {
       "id": "aurad_pdf_9",
@@ -2278,7 +3436,22 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/jumua.txt",
       "data": "books/jumua.txt",
       "source": "sunni_manzil",
-      "title_ar": "أَذْكَارُ يَوْمِ الْجُمُعَةِ وَسُنَنُهُ"
+      "title_ar": "أَذْكَارُ يَوْمِ الْجُمُعَةِ وَسُنَنُهُ",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dhikar",
+        "dhikr",
+        "dikar",
+        "dikr",
+        "juma",
+        "jumah",
+        "jumua",
+        "velliyazcha",
+        "velliyazhcha",
+        "zikar",
+        "zikr"
+      ]
     },
     {
       "id": "aurad_pdf_46",
@@ -2333,7 +3506,11 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ramalan_kapusthakam.txt",
       "data": "books/ramalan_kapusthakam.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلِيلُ شَهْرِ رَمَضَانَ"
+      "title_ar": "دَلِيلُ شَهْرِ رَمَضَانَ",
+      "keywords": [
+        "maala",
+        "mala"
+      ]
     },
     {
       "id": "aurad_pdf_68",
@@ -2366,7 +3543,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Swalathu_Thasbeeh.txt",
       "data": "books/Swalathu_Thasbeeh.txt",
       "source": "aurad",
-      "title_ar": "صَلَاةُ التَّسْبِيحِ"
+      "title_ar": "صَلَاةُ التَّسْبِيحِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "aurad_pdf_83",
@@ -2377,7 +3565,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Swalathul_Janaza.txt",
       "data": "books/Swalathul_Janaza.txt",
       "source": "aurad",
-      "title_ar": "صَلَاةُ الْجَنَازَةِ"
+      "title_ar": "صَلَاةُ الْجَنَازَةِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_287",
@@ -2399,7 +3598,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ram_tharaveh.txt",
       "data": "books/ram_tharaveh.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ التَّرَاوِيحِ وَأَدْعِيَتُهَا"
+      "title_ar": "صَلَاةُ التَّرَاوِيحِ وَأَدْعِيَتُهَا",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "aurad_pdf_87",
@@ -2443,7 +3648,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/nis_vithr.txt",
       "data": "books/nis_vithr.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الْوِتْرِ وَأَدْعِيَتُهَا"
+      "title_ar": "صَلَاةُ الْوِتْرِ وَأَدْعِيَتُهَا",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa"
+      ]
     },
     {
       "id": "sunni_pdf_210",
@@ -2454,7 +3665,14 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Zumra.txt",
       "data": "books/Zumra.txt",
       "source": "sunni_manzil",
-      "title_ar": "خُطْبَةُ الْجُمُعَةِ"
+      "title_ar": "خُطْبَةُ الْجُمُعَةِ",
+      "keywords": [
+        "juma",
+        "jumah",
+        "jumua",
+        "velliyazcha",
+        "velliyazhcha"
+      ]
     },
     {
       "id": "aurad_pdf_11",
@@ -2465,7 +3683,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Asmaul_Husna_Ratheeb.txt",
       "data": "books/Asmaul_Husna_Ratheeb.txt",
       "source": "aurad",
-      "title_ar": "رَاتِبُ الْأَسْمَاءِ الْحُسْنَى"
+      "title_ar": "رَاتِبُ الْأَسْمَاءِ الْحُسْنَى",
+      "keywords": [
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib"
+      ]
     },
     {
       "id": "aurad_pdf_35",
@@ -2476,7 +3700,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Haddad_Ratheeb.txt",
       "data": "books/Haddad_Ratheeb.txt",
       "source": "aurad",
-      "title_ar": "رَاتِبُ الْحَدَّادِ"
+      "title_ar": "رَاتِبُ الْحَدَّادِ",
+      "keywords": [
+        "hadad",
+        "haddad",
+        "hadhad",
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib"
+      ]
     },
     {
       "id": "aurad_pdf_41",
@@ -2487,7 +3720,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Jalaliya_Ratheeb.txt",
       "data": "books/Jalaliya_Ratheeb.txt",
       "source": "aurad",
-      "title_ar": "رَاتِبُ الْجَلَالِيَّةِ"
+      "title_ar": "رَاتِبُ الْجَلَالِيَّةِ",
+      "keywords": [
+        "jalalia",
+        "jalaliya",
+        "jalaliyya",
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib"
+      ]
     },
     {
       "id": "sunni_pdf_155",
@@ -2498,7 +3740,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/342_Jalaliyya_Ratheeb.txt",
       "data": "books/342_Jalaliyya_Ratheeb.txt",
       "source": "sunni_manzil",
-      "title_ar": "رَاتِبُ الْجَلَالِيَّةِ"
+      "title_ar": "رَاتِبُ الْجَلَالِيَّةِ",
+      "keywords": [
+        "jalalia",
+        "jalaliya",
+        "jalaliyya",
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib"
+      ]
     },
     {
       "id": "sunni_pdf_184",
@@ -2509,7 +3760,21 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Muhyudeen_Ratheeb.txt",
       "data": "books/Muhyudeen_Ratheeb.txt",
       "source": "sunni_manzil",
-      "title_ar": "رَاتِبُ مُحْيِي الدِّينِ"
+      "title_ar": "رَاتِبُ مُحْيِي الدِّينِ",
+      "keywords": [
+        "mohiyudeen",
+        "mohyideen",
+        "muhiyudeen",
+        "muhiyudheen",
+        "muhyiddeen",
+        "muhyideen",
+        "muhyudeen",
+        "muhyudheen",
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib"
+      ]
     },
     {
       "id": "sunni_pdf_185",
@@ -2520,7 +3785,21 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Muhyudheen_Ratheeb2.txt",
       "data": "books/Muhyudheen_Ratheeb2.txt",
       "source": "sunni_manzil",
-      "title_ar": "رَاتِبُ مُحْيِي الدِّينِ الْقِسْمُ الثَّانِي"
+      "title_ar": "رَاتِبُ مُحْيِي الدِّينِ الْقِسْمُ الثَّانِي",
+      "keywords": [
+        "mohiyudeen",
+        "mohyideen",
+        "muhiyudeen",
+        "muhiyudheen",
+        "muhyiddeen",
+        "muhyideen",
+        "muhyudeen",
+        "muhyudheen",
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib"
+      ]
     },
     {
       "id": "aurad_pdf_59",
@@ -2531,7 +3810,13 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Pookkoyathangal_Ratheeb.txt",
       "data": "books/Pookkoyathangal_Ratheeb.txt",
       "source": "aurad",
-      "title_ar": "رَاتِبُ بُوكُويَا تَنْغَل"
+      "title_ar": "رَاتِبُ بُوكُويَا تَنْغَل",
+      "keywords": [
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib"
+      ]
     },
     {
       "id": "aurad_pdf_62",
@@ -2553,7 +3838,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Rifaaee_Ratheeb.txt",
       "data": "books/Rifaaee_Ratheeb.txt",
       "source": "aurad",
-      "title_ar": "رَاتِبُ الرِّفَاعِيَّةِ"
+      "title_ar": "رَاتِبُ الرِّفَاعِيَّةِ",
+      "keywords": [
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib",
+        "rifaaee",
+        "rifaee",
+        "rifai",
+        "rifaie",
+        "rifayi"
+      ]
     },
     {
       "id": "sunni_pdf_297",
@@ -2564,7 +3860,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/shaduli_ratheeb.txt",
       "data": "books/shaduli_ratheeb.txt",
       "source": "sunni_manzil",
-      "title_ar": "رَاتِبُ الشَّاذِلِيَّةِ"
+      "title_ar": "رَاتِبُ الشَّاذِلِيَّةِ",
+      "keywords": [
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib",
+        "shadhuli",
+        "shaduli",
+        "shaduly",
+        "shazuli"
+      ]
     },
     {
       "id": "aurad_pdf_3",
@@ -2575,7 +3881,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Aelamu_Swalath.txt",
       "data": "books/Aelamu_Swalath.txt",
       "source": "aurad",
-      "title_ar": "الصَّلَاةُ الْأَعْظَمُ"
+      "title_ar": "الصَّلَاةُ الْأَعْظَمُ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_163",
@@ -2586,7 +3903,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/ALBHUTHA_SWALATH.txt",
       "data": "books/ALBHUTHA_SWALATH.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الْأَعْجُوبَةِ"
+      "title_ar": "صَلَاةُ الْأَعْجُوبَةِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_153",
@@ -2608,7 +3936,23 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Aurad_Majlis_Swalath.txt",
       "data": "books/Aurad_Majlis_Swalath.txt",
       "source": "aurad",
-      "title_ar": "صَلَاةُ مَجْلِسِ الْأَوْرَادِ"
+      "title_ar": "صَلَاةُ مَجْلِسِ الْأَوْرَادِ",
+      "keywords": [
+        "majlis",
+        "majlisulnoor",
+        "majlisunnoor",
+        "majlisunnur",
+        "majlisunoor",
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_145",
@@ -2619,7 +3963,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/15-Friday.txt",
       "data": "books/15-Friday.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْجُمُعَةِ"
+      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْجُمُعَةِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "sunni_pdf_139",
@@ -2630,7 +3983,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/11-_Monday.txt",
       "data": "books/11-_Monday.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْإِثْنَيْنِ"
+      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْإِثْنَيْنِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "sunni_pdf_146",
@@ -2641,7 +4003,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/16_Saturday.txt",
       "data": "books/16_Saturday.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ السَّبْتِ"
+      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ السَّبْتِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "sunni_pdf_197",
@@ -2652,7 +4023,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Sunday.txt",
       "data": "books/Sunday.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْأَحَدِ"
+      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْأَحَدِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "sunni_pdf_144",
@@ -2663,7 +4043,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/14_Thursday.txt",
       "data": "books/14_Thursday.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْخَمِيسِ"
+      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْخَمِيسِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "sunni_pdf_142",
@@ -2674,7 +4063,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/12_Tuesday.txt",
       "data": "books/12_Tuesday.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الثُّلَاثَاءِ"
+      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الثُّلَاثَاءِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "sunni_pdf_143",
@@ -2685,7 +4083,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/13Wednesday.txt",
       "data": "books/13Wednesday.txt",
       "source": "sunni_manzil",
-      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْأَرْبِعَاءِ"
+      "title_ar": "دَلَائِلُ الْخَيْرَاتِ - يَوْمُ الْأَرْبِعَاءِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "aurad_pdf_32",
@@ -2696,7 +4103,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/First_Dua_Dalalilul_Khairath.txt",
       "data": "books/First_Dua_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ بِدَايَةِ دَلَائِلِ الْخَيْرَاتِ"
+      "title_ar": "دُعَاءُ بِدَايَةِ دَلَائِلِ الْخَيْرَاتِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "aurad_pdf_33",
@@ -2707,7 +4124,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Friday_Dalalilul_Khairath.txt",
       "data": "books/Friday_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "يَوْمُ الْجُمُعَةِ : دَلَائِلُ الْخَيْرَاتِ"
+      "title_ar": "يَوْمُ الْجُمُعَةِ : دَلَائِلُ الْخَيْرَاتِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "aurad_pdf_34",
@@ -2718,13 +4144,39 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Friday_Swalath.txt",
       "data": "books/Friday_Swalath.txt",
       "source": "aurad",
-      "title_ar": "صَلَاةُ الْجُمُعَةِ"
+      "title_ar": "صَلَاةُ الْجُمُعَةِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "velliyazhcha_raav_swalath",
       "title_en": "Eve of Jumu'ah Masjid Salawat",
       "title_ml": "വെള്ളിയാഴ്ച രാവ് പള്ളിയിലെ സ്വലാത്ത്",
-      "keywords": [],
+      "keywords": [
+        "juma",
+        "jumah",
+        "jumua",
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath",
+        "velliyazcha",
+        "velliyazhcha"
+      ],
       "category": "swalath",
       "type": "text",
       "file_url": "books/Velliyazhcha_Raav_Swalath.txt",
@@ -2741,7 +4193,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Ibrahimiya_Swalath.txt",
       "data": "books/Ibrahimiya_Swalath.txt",
       "source": "sunni_manzil",
-      "title_ar": "الصَّلَاةُ الإِبْرَاهِيمِيَّةُ"
+      "title_ar": "الصَّلَاةُ الإِبْرَاهِيمِيَّةُ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_175",
@@ -2752,7 +4215,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Kibreethul_Ahmed_Swalath.txt",
       "data": "books/Kibreethul_Ahmed_Swalath.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الْكِبْرِيتِ الْأَحْمَرِ"
+      "title_ar": "صَلَاةُ الْكِبْرِيتِ الْأَحْمَرِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "aurad_pdf_45",
@@ -2763,7 +4237,17 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Last_Dua_Dalalilul_Khairath.txt",
       "data": "books/Last_Dua_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "دُعَاءُ خِتَامِ دَلَائِلِ الْخَيْرَاتِ"
+      "title_ar": "دُعَاءُ خِتَامِ دَلَائِلِ الْخَيْرَاتِ",
+      "keywords": [
+        "dhoa",
+        "dooa",
+        "dua",
+        "duaa",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "aurad_pdf_51",
@@ -2774,7 +4258,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Monday_Dalalilul_Khairath.txt",
       "data": "books/Monday_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "يَوْمُ الْإِثْنَيْنِ : دَلَائِلُ الْخَيْرَاتِ"
+      "title_ar": "يَوْمُ الْإِثْنَيْنِ : دَلَائِلُ الْخَيْرَاتِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "aurad_pdf_55",
@@ -2785,7 +4278,12 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Munajath.txt",
       "data": "books/Munajath.txt",
       "source": "aurad",
-      "title_ar": "الْمُنَاجَاةُ"
+      "title_ar": "الْمُنَاجَاةُ",
+      "keywords": [
+        "munajaath",
+        "munajat",
+        "munajath"
+      ]
     },
     {
       "id": "aurad_pdf_57",
@@ -2796,7 +4294,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Nariyath_Swalath.txt",
       "data": "books/Nariyath_Swalath.txt",
       "source": "aurad",
-      "title_ar": "الصَّلَاةُ النَّارِيَّةُ"
+      "title_ar": "الصَّلَاةُ النَّارِيَّةُ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "aurad_pdf_67",
@@ -2807,7 +4316,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Saturday_Dalalilul_Khairath.txt",
       "data": "books/Saturday_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "يَوْمُ السَّبْتِ : دَلَائِلُ الْخَيْرَاتِ"
+      "title_ar": "يَوْمُ السَّبْتِ : دَلَائِلُ الْخَيْرَاتِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "aurad_pdf_73",
@@ -2818,7 +4336,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Sunday_Dalalilul_Khairath.txt",
       "data": "books/Sunday_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "يَوْمُ الْأَحَدِ : دَلَائِلُ الْخَيْرَاتِ"
+      "title_ar": "يَوْمُ الْأَحَدِ : دَلَائِلُ الْخَيْرَاتِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "sunni_pdf_200",
@@ -2829,7 +4356,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Swalth_salam_with_Asmaul_Usna.txt",
       "data": "books/Swalth_salam_with_Asmaul_Usna.txt",
       "source": "sunni_manzil",
-      "title_ar": "الصَّلَاةُ وَالسَّلَامُ بِالْأَسْمَاءِ الْحُسْنَى"
+      "title_ar": "الصَّلَاةُ وَالسَّلَامُ بِالْأَسْمَاءِ الْحُسْنَى",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_311",
@@ -2840,7 +4378,22 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swalath_baith.txt",
       "data": "books/swalath_baith.txt",
       "source": "sunni_manzil",
-      "title_ar": "قَصِيدَةُ الصَّلَاةِ"
+      "title_ar": "قَصِيدَةُ الصَّلَاةِ",
+      "keywords": [
+        "bait",
+        "baith",
+        "bayth",
+        "beth",
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_198",
@@ -2851,7 +4404,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Swalath_Gasnawi_(2).txt",
       "data": "books/Swalath_Gasnawi_(2).txt",
       "source": "sunni_manzil",
-      "title_ar": "الصَّلَاةُ الْغَزْنَوِيَّةُ"
+      "title_ar": "الصَّلَاةُ الْغَزْنَوِيَّةُ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_304",
@@ -2862,7 +4426,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_hudor.txt",
       "data": "books/swa_hudor.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الْحُضُورِ"
+      "title_ar": "صَلَاةُ الْحُضُورِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "aurad_txt_123",
@@ -2873,7 +4448,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Swalathu_Thwibb.txt",
       "data": "books/Swalathu_Thwibb.txt",
       "source": "aurad",
-      "title_ar": "صَلَاةُ الطِّبِّ"
+      "title_ar": "صَلَاةُ الطِّبِّ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_301",
@@ -2884,7 +4470,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_ahzam.txt",
       "data": "books/swa_ahzam.txt",
       "source": "sunni_manzil",
-      "title_ar": "الصَّلَاةُ الْأَعْظَمُ"
+      "title_ar": "الصَّلَاةُ الْأَعْظَمُ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_302",
@@ -2895,7 +4492,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_faraj.txt",
       "data": "books/swa_faraj.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الْفَرَجِ"
+      "title_ar": "صَلَاةُ الْفَرَجِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_303",
@@ -2906,7 +4514,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_fathih.txt",
       "data": "books/swa_fathih.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الْفَاتِحِ"
+      "title_ar": "صَلَاةُ الْفَاتِحِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_199",
@@ -2917,7 +4536,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Swalath_Kubra.txt",
       "data": "books/Swalath_Kubra.txt",
       "source": "sunni_manzil",
-      "title_ar": "الصَّلَاةُ الْكُبْرَى"
+      "title_ar": "الصَّلَاةُ الْكُبْرَى",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_306",
@@ -2928,7 +4558,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_munjiyath.txt",
       "data": "books/swa_munjiyath.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الْمُنْجِيَةِ"
+      "title_ar": "صَلَاةُ الْمُنْجِيَةِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_307",
@@ -2939,7 +4580,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_nariya.txt",
       "data": "books/swa_nariya.txt",
       "source": "sunni_manzil",
-      "title_ar": "الصَّلَاةُ النَّارِيَّةُ"
+      "title_ar": "الصَّلَاةُ النَّارِيَّةُ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_308",
@@ -2950,7 +4602,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_nooraniy.txt",
       "data": "books/swa_nooraniy.txt",
       "source": "sunni_manzil",
-      "title_ar": "الصَّلَاةُ النُّورَانِيَّةُ"
+      "title_ar": "الصَّلَاةُ النُّورَانِيَّةُ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_309",
@@ -2961,7 +4624,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_taj.txt",
       "data": "books/swa_taj.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ التَّاجِ"
+      "title_ar": "صَلَاةُ التَّاجِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_310",
@@ -2972,7 +4646,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/swa_thibb.txt",
       "data": "books/swa_thibb.txt",
       "source": "sunni_manzil",
-      "title_ar": "صَلَاةُ الطِّبِّ"
+      "title_ar": "صَلَاةُ الطِّبِّ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "sunni_pdf_312",
@@ -2994,7 +4679,18 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Thaju_Swalath.txt",
       "data": "books/Thaju_Swalath.txt",
       "source": "aurad",
-      "title_ar": "تَاجُ الصَّلَوَاتِ"
+      "title_ar": "تَاجُ الصَّلَوَاتِ",
+      "keywords": [
+        "salat",
+        "salath",
+        "salavath",
+        "salawat",
+        "solath",
+        "solawat",
+        "swalaat",
+        "swalat",
+        "swalath"
+      ]
     },
     {
       "id": "aurad_pdf_91",
@@ -3005,7 +4701,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Thursday_Dalalilul_Khairath.txt",
       "data": "books/Thursday_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "يَوْمُ الْخَمِيسِ : دَلَائِلُ الْخَيْرَاتِ"
+      "title_ar": "يَوْمُ الْخَمِيسِ : دَلَائِلُ الْخَيْرَاتِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "aurad_pdf_92",
@@ -3016,7 +4721,16 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Tuesday_Dalalilul_Khairath.txt",
       "data": "books/Tuesday_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "يَوْمُ الثُّلَاثَاءِ : دَلَائِلُ الْخَيْرَاتِ"
+      "title_ar": "يَوْمُ الثُّلَاثَاءِ : دَلَائِلُ الْخَيْرَاتِ",
+      "keywords": [
+        "dalael",
+        "dalail",
+        "dalailul",
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
     },
     {
       "id": "aurad_pdf_95",
@@ -3027,7 +4741,1441 @@ window.SUNNAH_CATALOG = {
       "file_url": "books/Wednesday_Dalalilul_Khairath.txt",
       "data": "books/Wednesday_Dalalilul_Khairath.txt",
       "source": "aurad",
-      "title_ar": "دَلَائِلُ الْخَيْرَاتِ لِيَوْمِ الْأَرْبِعَاءِ"
+      "title_ar": "دَلَائِلُ الْخَيْرَاتِ لِيَوْمِ الْأَرْبِعَاءِ",
+      "keywords": [
+        "khairaat",
+        "khairat",
+        "khairath",
+        "khayrat"
+      ]
+    },
+    {
+      "id": "wird_al_latif",
+      "title_en": "Wird al-Latif",
+      "title_ml": "വിർദുൽ ലത്വീഫ്",
+      "title_ar": "الورد اللطيف",
+      "category": "adhkar",
+      "type": "text",
+      "file_url": "books/Wird_al_Latif.txt",
+      "data": "books/Wird_al_Latif.txt",
+      "source": "Sunni Awrad (Yemen / Ba Alawi)",
+      "keywords": [
+        "adhkar",
+        "azkar",
+        "dikr",
+        "evening",
+        "hadad",
+        "haddad",
+        "latheef",
+        "latif",
+        "morning",
+        "tarim",
+        "vird",
+        "virdü'l-latîf",
+        "wird",
+        "wird al-latif",
+        "wirdul latif",
+        "yemen",
+        "zikr",
+        "الورد اللطيف",
+        "ورد اللطیف",
+        "विर्दुल लतीफ़",
+        "উইরদুল লতিফ",
+        "விர்துல் லத்தீப்",
+        "ವಿರ್ದುಲ್ ಲತೀಫ್",
+        "വിർദുൽ ലത്വീഫ്",
+        "维尔杜勒·拉蒂夫"
+      ],
+      "title_i18n": {
+        "ml": "വിർദുൽ ലത്വീഫ്",
+        "en": "Wird al-Latif",
+        "ar": "الورد اللطيف",
+        "ta": "விர்துல் லத்தீப்",
+        "hi": "विर्दुल लतीफ़",
+        "kn": "ವಿರ್ದುಲ್ ಲತೀಫ್",
+        "bn": "উইরদুল লতিফ",
+        "id": "Wirdul Latif",
+        "ms": "Wirdul Latif",
+        "tr": "Virdü'l-Latîf",
+        "fa": "ورد اللطیف",
+        "fr": "Wird al-Latif",
+        "es": "Wird al-Latif",
+        "zh": "维尔杜勒·拉蒂夫",
+        "la": "Wird al-Latif"
+      }
+    },
+    {
+      "id": "salat_al_mashishiyya",
+      "title_en": "Al-Salat al-Mashishiyya",
+      "title_ml": "സ്വലാത്തുൽ മശീശിയ്യ",
+      "title_ar": "الصلاة المشيشية",
+      "category": "salawat",
+      "type": "text",
+      "file_url": "books/Salat_al_Mashishiyya.txt",
+      "data": "books/Salat_al_Mashishiyya.txt",
+      "source": "Sunni Awrad (Morocco / Shadhili)",
+      "keywords": [
+        "al-salat al-mashishiyya",
+        "egypt",
+        "masheeshiyya",
+        "mashish",
+        "mashishiyya",
+        "morocco",
+        "salat",
+        "salat al-machichiyya",
+        "salat al-mashishiyya",
+        "salawat",
+        "salât-ı meşîşiyye",
+        "selawat mashishiyyah",
+        "shadhili",
+        "shaduli",
+        "shalawat masyisyiyah",
+        "solath",
+        "swalath",
+        "الصلاة المشيشية",
+        "صلوات مشیشیه",
+        "सलातुल मशीशिया",
+        "সালাতুল মাশিশিয়্যা",
+        "ஸலாத்துல் மஷீஷிய்யா",
+        "ಸಲಾತುಲ್ ಮಶೀಶಿಯ್ಯ",
+        "സ്വലാത്തുൽ മശീശിയ്യ",
+        "麦希希耶赞圣词"
+      ],
+      "title_i18n": {
+        "ml": "സ്വലാത്തുൽ മശീശിയ്യ",
+        "en": "Al-Salat al-Mashishiyya",
+        "ar": "الصلاة المشيشية",
+        "ta": "ஸலாத்துல் மஷீஷிய்யா",
+        "hi": "सलातुल मशीशिया",
+        "kn": "ಸಲಾತುಲ್ ಮಶೀಶಿಯ್ಯ",
+        "bn": "সালাতুল মাশিশিয়্যা",
+        "id": "Shalawat Masyisyiyah",
+        "ms": "Selawat Mashishiyyah",
+        "tr": "Salât-ı Meşîşiyye",
+        "fa": "صلوات مشیشیه",
+        "fr": "Salat al-Machichiyya",
+        "es": "Salat al-Mashishiyya",
+        "zh": "麦希希耶赞圣词",
+        "la": "Salat al-Mashishiyya"
+      }
+    },
+    {
+      "id": "salat_al_tunjina",
+      "title_en": "Salat al-Tunjina",
+      "title_ml": "സ്വലാത്ത് തുൻജീന (മുൻജിയ)",
+      "title_ar": "صلاة تنجينا",
+      "category": "salawat",
+      "type": "text",
+      "file_url": "books/Salat_al_Tunjina.txt",
+      "data": "books/Salat_al_Tunjina.txt",
+      "source": "Traditional Sunni Salawat",
+      "keywords": [
+        "hanafi",
+        "munjiya",
+        "munjiyah",
+        "salat",
+        "salat al-tunjina",
+        "salawat",
+        "salât-ı tüncînâ",
+        "selawat munjiyat",
+        "shafii",
+        "shalawat munjiyat",
+        "solath",
+        "swalath",
+        "thunjeena",
+        "tunjina",
+        "turkey",
+        "صلاة تنجينا",
+        "صلوات تنجینا",
+        "सलातुल तुन्जीना",
+        "সালাতুত্তুনজিনা",
+        "ஸலாத்துத் துன்ஜீனா",
+        "ಸಲಾತುತ್ ತುಂಜೀನಾ",
+        "സ്വലാത്ത് തുൻജീന",
+        "屯吉纳赞圣词"
+      ],
+      "title_i18n": {
+        "ml": "സ്വലാത്ത് തുൻജീന",
+        "en": "Salat al-Tunjina",
+        "ar": "صلاة تنجينا",
+        "ta": "ஸலாத்துத் துன்ஜீனா",
+        "hi": "सलातुल तुन्जीना",
+        "kn": "ಸಲಾತುತ್ ತುಂಜೀನಾ",
+        "bn": "সালাতুত্তুনজিনা",
+        "id": "Shalawat Munjiyat",
+        "ms": "Selawat Munjiyat",
+        "tr": "Salât-ı Tüncînâ",
+        "fa": "صلوات تنجینا",
+        "fr": "Salat al-Tunjina",
+        "es": "Salat al-Tunjina",
+        "zh": "屯吉纳赞圣词",
+        "la": "Salat al-Tunjina"
+      }
+    },
+    {
+      "id": "salat_al_fatih",
+      "title_en": "Salat al-Fatih",
+      "title_ml": "സ്വലാത്തുൽ ഫാതിഹ്",
+      "title_ar": "صلاة الفاتح",
+      "category": "salawat",
+      "type": "text",
+      "file_url": "books/Salat_al_Fatih.txt",
+      "data": "books/Salat_al_Fatih.txt",
+      "source": "Traditional Sunni Salawat",
+      "keywords": [
+        "fathih",
+        "fatih",
+        "mauritania",
+        "morocco",
+        "salat",
+        "salat al-fatih",
+        "salatul fatih",
+        "salawat",
+        "salât-ı fâtih",
+        "selawat al-fatih",
+        "shalawat al-fatih",
+        "solath",
+        "swalath",
+        "صلاة الفاتح",
+        "صلوات فاتح",
+        "सलातुल फ़ातिह",
+        "সালাতুল ফাতিহ",
+        "ஸலாத்துல் ஃபாத்திஹ்",
+        "ಸಲಾತುಲ್ ಫಾತಿಹ್",
+        "സ്വലാത്തുൽ ഫാതിഹ്",
+        "法提赫赞圣词"
+      ],
+      "title_i18n": {
+        "ml": "സ്വലാത്തുൽ ഫാതിഹ്",
+        "en": "Salat al-Fatih",
+        "ar": "صلاة الفاتح",
+        "ta": "ஸலாத்துல் ஃபாத்திஹ்",
+        "hi": "सलातुल फ़ातिह",
+        "kn": "ಸಲಾತುಲ್ ಫಾತಿಹ್",
+        "bn": "সালাতুল ফাতিহ",
+        "id": "Shalawat al-Fatih",
+        "ms": "Selawat al-Fatih",
+        "tr": "Salât-ı Fâtih",
+        "fa": "صلوات فاتح",
+        "fr": "Salat al-Fatih",
+        "es": "Salat al-Fatih",
+        "zh": "法提赫赞圣词",
+        "la": "Salat al-Fatih"
+      }
+    },
+    {
+      "id": "qad_kafani",
+      "title_en": "Qad Kafani",
+      "title_ml": "ഖദ് കഫാനീ ഇൽമു റബ്ബീ",
+      "title_ar": "قد كفاني علم ربي",
+      "category": "qaseeda",
+      "type": "text",
+      "file_url": "books/Qad_Kafani.txt",
+      "data": "books/Qad_Kafani.txt",
+      "source": "Imam Abdullah al-Haddad (Yemen)",
+      "keywords": [
+        "baith",
+        "bayth",
+        "hadad",
+        "haddad",
+        "ilmu rabbi",
+        "kad kafani",
+        "kad kefânî",
+        "kafani",
+        "kaseeda",
+        "qad kafani",
+        "qaseeda",
+        "qasida",
+        "yemen",
+        "قد كفاني علم ربي",
+        "قد کفانی علم ربی",
+        "क़द कफ़ानी इल्मु रब्बी",
+        "কাদ কাফানি",
+        "கத் கஃபானீ",
+        "ಖದ್ ಕಫಾನೀ",
+        "ഖദ് കഫാനീ ഇൽമു റബ്ബീ",
+        "卡德·卡法尼赞诗"
+      ],
+      "title_i18n": {
+        "ml": "ഖദ് കഫാനീ ഇൽമു റബ്ബീ",
+        "en": "Qad Kafani",
+        "ar": "قد كفاني علم ربي",
+        "ta": "கத் கஃபானீ",
+        "hi": "क़द कफ़ानी इल्मु रब्बी",
+        "kn": "ಖದ್ ಕಫಾನೀ",
+        "bn": "কাদ কাফানি",
+        "id": "Qad Kafani",
+        "ms": "Qad Kafani",
+        "tr": "Kad Kefânî",
+        "fa": "قد کفانی علم ربی",
+        "fr": "Qad Kafani",
+        "es": "Qad Kafani",
+        "zh": "卡德·卡法尼赞诗",
+        "la": "Qad Kafani"
+      }
+    },
+    {
+      "id": "qasidat_al_mudariyya",
+      "title_en": "Qasidat al-Mudariyya",
+      "title_ml": "ഖസ്വീദത്തുൽ മുളരിയ്യ",
+      "title_ar": "القصيدة المضرية",
+      "category": "qaseeda",
+      "type": "text",
+      "file_url": "books/Qasidat_al_Mudariyya.txt",
+      "data": "books/Qasidat_al_Mudariyya.txt",
+      "source": "Imam al-Busiri (Egypt)",
+      "keywords": [
+        "baith",
+        "bayth",
+        "boosiri",
+        "burda",
+        "busiri",
+        "egypt",
+        "kaseeda",
+        "kaside-i mudariyye",
+        "mudaria",
+        "mudariyya",
+        "mudhariyya",
+        "qaseeda",
+        "qasida",
+        "qasida al-mudariyya",
+        "qasidah mudariyyah",
+        "qasidah mudhariyah",
+        "qasidat al-mudariyya",
+        "salawat",
+        "swalath",
+        "القصيدة المضرية",
+        "قصیده مضریه",
+        "क़सीदा मुदरिया",
+        "কাসিদায়ে মুদারিয়্যা",
+        "கஸீதத்துல் முளரிய்யா",
+        "ಖಸೀದತುಲ್ ಮುಳರಿಯ್ಯ",
+        "ഖസ്വീദത്തുൽ മുളരിയ്യ",
+        "穆达里耶赞诗"
+      ],
+      "title_i18n": {
+        "ml": "ഖസ്വീദത്തുൽ മുളരിയ്യ",
+        "en": "Qasidat al-Mudariyya",
+        "ar": "القصيدة المضرية",
+        "ta": "கஸீதத்துல் முளரிய்யா",
+        "hi": "क़सीदा मुदरिया",
+        "kn": "ಖಸೀದತುಲ್ ಮುಳರಿಯ್ಯ",
+        "bn": "কাসিদায়ে মুদারিয়্যা",
+        "id": "Qasidah Mudhariyah",
+        "ms": "Qasidah Mudariyyah",
+        "tr": "Kaside-i Mudariyye",
+        "fa": "قصیده مضریه",
+        "fr": "Qasida al-Mudariyya",
+        "es": "Qasida al-Mudariyya",
+        "zh": "穆达里耶赞诗",
+        "la": "Qasidat al-Mudariyya"
+      }
+    },
+    {
+      "id": "qasida_munfarija",
+      "title_en": "Al-Qasida al-Munfarija",
+      "title_ml": "അൽ-ഖസ്വീദത്തുൽ മുൻഫരിജ",
+      "title_ar": "القصيدة المنفرجة",
+      "category": "qaseeda",
+      "type": "text",
+      "file_url": "books/Qasida_Munfarija.txt",
+      "data": "books/Qasida_Munfarija.txt",
+      "source": "Imam Ibn al-Nahwi (North Africa / Turkey)",
+      "keywords": [
+        "al-qasida al-munfarija",
+        "baith",
+        "bayth",
+        "hanafi",
+        "ishtaddi azmatu",
+        "kaseeda",
+        "kaside-i münferice",
+        "maliki",
+        "munfarija",
+        "munfarijah",
+        "qaseeda",
+        "qasida",
+        "qasida al-munfarija",
+        "qasidah munfarijah",
+        "relief",
+        "turkey",
+        "القصيدة المنفرجة",
+        "قصیده منفرجه",
+        "क़सीदा मुन्फ़रिजा",
+        "কাসিদায়ে মুনফারিজা",
+        "கஸீதத்துல் முன்ஃபரிஜா",
+        "ಖಸೀದತುಲ್ ಮುನ್‌ಫರಿಜ",
+        "അൽ-ഖസ്വീദത്തുൽ മുൻഫരിജ",
+        "蒙法里杰赞诗"
+      ],
+      "title_i18n": {
+        "ml": "അൽ-ഖസ്വീദത്തുൽ മുൻഫരിജ",
+        "en": "Al-Qasida al-Munfarija",
+        "ar": "القصيدة المنفرجة",
+        "ta": "கஸீதத்துல் முன்ஃபரிஜா",
+        "hi": "क़सीदा मुन्फ़रिजा",
+        "kn": "ಖಸೀದತುಲ್ ಮುನ್‌ಫರಿಜ",
+        "bn": "কাসিদায়ে মুনফারিজা",
+        "id": "Qasidah Munfarijah",
+        "ms": "Qasidah Munfarijah",
+        "tr": "Kaside-i Münferice",
+        "fa": "قصیده منفرجه",
+        "fr": "Qasida al-Munfarija",
+        "es": "Qasida al-Munfarija",
+        "zh": "蒙法里杰赞诗",
+        "la": "Qasida al-Munfarija"
+      }
+    },
+    {
+      "id": "ratib_al_attas",
+      "title_en": "Ratib al-Attas",
+      "title_ml": "റാത്തീബുൽ അത്താസ്",
+      "title_ar": "راتب العطاس",
+      "category": "adhkar",
+      "type": "text",
+      "file_url": "books/Ratib_al_Attas.txt",
+      "data": "books/Ratib_al_Attas.txt",
+      "source": "Sunni Awrad (Yemen / Ba Alawi)",
+      "keywords": [
+        "adhkar",
+        "al attas",
+        "athas",
+        "attas",
+        "azkar",
+        "dikr",
+        "haddad",
+        "rateeb",
+        "ratheeb",
+        "rathib",
+        "ratib",
+        "ratib al-attas",
+        "ratibü'l-attâs",
+        "tarim",
+        "yemen",
+        "zikr",
+        "راتب العطاس",
+        "रातिबुल अत्तास",
+        "রাতিবুল আত্তাস",
+        "ராத்திபுல் அத்தாஸ்",
+        "ರಾತಿಬುಲ್ ಅತ್ತಾಸ್",
+        "റാത്തീബുൽ അത്താസ്",
+        "阿塔斯赞词"
+      ],
+      "title_i18n": {
+        "ml": "റാത്തീബുൽ അത്താസ്",
+        "en": "Ratib al-Attas",
+        "ar": "راتب العطاس",
+        "ta": "ராத்திபுல் அத்தாஸ்",
+        "hi": "रातिबुल अत्तास",
+        "kn": "ರಾತಿಬುಲ್ ಅತ್ತಾಸ್",
+        "bn": "রাতিবুল আত্তাস",
+        "id": "Ratib al-Attas",
+        "ms": "Ratib al-Attas",
+        "tr": "Ratibü'l-Attâs",
+        "fa": "راتب العطاس",
+        "fr": "Ratib al-Attas",
+        "es": "Ratib al-Attas",
+        "zh": "阿塔斯赞词",
+        "la": "Ratib al-Attas"
+      }
+    },
+    {
+      "id": "wazifa_al_zaruqiyya",
+      "title_en": "Wazifa al-Zaruqiyya",
+      "title_ml": "വളീഫത്തു സറൂഖിയ്യ",
+      "title_ar": "الوظيفة الزروقية",
+      "category": "adhkar",
+      "type": "text",
+      "file_url": "books/Wazifa_al_Zaruqiyya.txt",
+      "data": "books/Wazifa_al_Zaruqiyya.txt",
+      "source": "Imam Ahmad Zarruq (Morocco / Maliki)",
+      "keywords": [
+        "adhkar",
+        "evening",
+        "maliki",
+        "mauritania",
+        "morning",
+        "morocco",
+        "safinatun naja",
+        "shadhili",
+        "shaduli",
+        "vazeefa",
+        "vazife-i zerrûkıyye",
+        "wazifa",
+        "wazifa al-zaruqiyya",
+        "wazifah zarruqiyah",
+        "wazifah zarruqiyyah",
+        "zarruq",
+        "zaruq",
+        "zaruqiyya",
+        "الوظيفة الزروقية",
+        "وظیفه زروقیه",
+        "वज़ीफ़ा ज़रूक़िया",
+        "ওজিফায়ে জারুকিয়্যা",
+        "வளீஃபத்து ஸரூக்கிய்யா",
+        "ವಳೀಫತು ಝರೂಖಿಯ್ಯ",
+        "വളീഫത്തു സറൂഖിയ്യ",
+        "扎鲁基耶赞词"
+      ],
+      "title_i18n": {
+        "ml": "വളീഫത്തു സറൂഖിയ്യ",
+        "en": "Wazifa al-Zaruqiyya",
+        "ar": "الوظيفة الزروقية",
+        "ta": "வளீஃபத்து ஸரூக்கிய்யா",
+        "hi": "वज़ीफ़ा ज़रूक़िया",
+        "kn": "ವಳೀಫತು ಝರೂಖಿಯ್ಯ",
+        "bn": "ওজিফায়ে জারুকিয়্যা",
+        "id": "Wazifah Zarruqiyah",
+        "ms": "Wazifah Zarruqiyyah",
+        "tr": "Vazife-i Zerrûkıyye",
+        "fa": "وظیفه زروقیه",
+        "fr": "Wazifa al-Zaruqiyya",
+        "es": "Wazifa al-Zaruqiyya",
+        "zh": "扎鲁基耶赞词",
+        "la": "Wazifa al-Zaruqiyya"
+      }
+    },
+    {
+      "id": "wird_al_sakran",
+      "title_en": "Wird al-Sakran",
+      "title_ml": "വിർദുൽ സഖ്റാൻ (ഹിസ്ബുസ്സഖ്റാൻ)",
+      "title_ar": "حزب السكران",
+      "category": "adhkar",
+      "type": "text",
+      "file_url": "books/Wird_al_Sakran.txt",
+      "data": "books/Wird_al_Sakran.txt",
+      "source": "Imam Abu Bakr al-Sakran (Yemen / Ba Alawi)",
+      "keywords": [
+        "adhkar",
+        "dikr",
+        "hisb",
+        "hizb",
+        "hizbul sakran",
+        "hizbü's-sekrân",
+        "hizib sakran",
+        "protection",
+        "sakhraan",
+        "sakran",
+        "saqaf",
+        "tarim",
+        "vird",
+        "wird",
+        "wird al-sakran",
+        "yemen",
+        "zikr",
+        "حزب السكران",
+        "حزب السکران",
+        "विर्दुल सक़रान",
+        "উইরদুস সাকরান",
+        "விர்துல் சக்ரான்",
+        "ವಿರ್ದುಲ್ ಸಕ್ರಾನ್",
+        "വിർദുൽ സഖ്റാൻ",
+        "萨克兰护佑赞词"
+      ],
+      "title_i18n": {
+        "ml": "വിർദുൽ സഖ്റാൻ",
+        "en": "Wird al-Sakran",
+        "ar": "حزب السكران",
+        "ta": "விர்துல் சக்ரான்",
+        "hi": "विर्दुल सक़रान",
+        "kn": "ವಿರ್ದುಲ್ ಸಕ್ರಾನ್",
+        "bn": "উইরদুস সাকরান",
+        "id": "Hizib Sakran",
+        "ms": "Hizib Sakran",
+        "tr": "Hizbü's-Sekrân",
+        "fa": "حزب السکران",
+        "fr": "Wird al-Sakran",
+        "es": "Wird al-Sakran",
+        "zh": "萨克兰护佑赞词",
+        "la": "Wird al-Sakran"
+      }
+    },
+    {
+      "id": "tahlil_arwah_dua",
+      "title_en": "Tahlil & Arwah Dua",
+      "title_ml": "തഹ്‌ലീൽ, അർവാഹ് ദുആ",
+      "title_ar": "دعاء التهليل والأرواح",
+      "category": "dua",
+      "type": "text",
+      "file_url": "books/Tahlil_Arwah_Dua.txt",
+      "data": "books/Tahlil_Arwah_Dua.txt",
+      "source": "Traditional Sunni Shafi'i",
+      "keywords": [
+        "arvaah",
+        "arwah",
+        "doa tahlil & arwah",
+        "dooa",
+        "dua",
+        "dua tahlil et arwah",
+        "dua tahlil y arwah",
+        "duaa",
+        "fatiha",
+        "indonesia",
+        "kerala",
+        "malaysia",
+        "mayyith",
+        "tahleel",
+        "tahlil",
+        "tahlil & arwah dua",
+        "tahlil aur arwah dua",
+        "tehlîl ve ervâh duası",
+        "thursday",
+        "velliyazhcha",
+        "دعاء التهليل والأرواح",
+        "دعای تهلیل و ارواح",
+        "तहलील व अरवाह दुआ",
+        "তাহলিল ও আরওয়াহ দোয়া",
+        "தஹ்லீல் & அர்வாஹ் துஆ",
+        "ತಹ್ಲೀಲ್ ಮತ್ತು ಅರ್ವಾಹ್ ದುಆ",
+        "തഹ്‌ലീൽ, അർവാഹ് ദുആ",
+        "泰赫利勒祈祷"
+      ],
+      "title_i18n": {
+        "ml": "തഹ്‌ലീൽ, അർവാഹ് ദുആ",
+        "en": "Tahlil & Arwah Dua",
+        "ar": "دعاء التهليل والأرواح",
+        "ta": "தஹ்லீல் & அர்வாஹ் துஆ",
+        "hi": "तहलील व अरवाह दुआ",
+        "kn": "ತಹ್ಲೀಲ್ ಮತ್ತು ಅರ್ವಾಹ್ ದುಆ",
+        "bn": "তাহলিল ও আরওয়াহ দোয়া",
+        "id": "Doa Tahlil & Arwah",
+        "ms": "Doa Tahlil & Arwah",
+        "tr": "Tehlîl ve Ervâh Duası",
+        "fa": "دعای تهلیل و ارواح",
+        "fr": "Dua Tahlil et Arwah",
+        "es": "Dua Tahlil y Arwah",
+        "zh": "泰赫利勒祈祷",
+        "la": "Tahlil aur Arwah Dua"
+      }
+    },
+    {
+      "id": "mawlid_al_daybai",
+      "title_en": "Mawlid al-Dayba'i",
+      "title_ml": "ദൈബഈ മൗലിദ്",
+      "title_ar": "مولد الديبعي",
+      "category": "moulid",
+      "type": "text",
+      "file_url": "books/Mawlid_al_Daybai.txt",
+      "data": "books/Mawlid_al_Daybai.txt",
+      "source": "Imam 'Abd al-Rahman al-Dayba'i (Yemen / Shafi'i)",
+      "title_i18n": {
+        "ml": "ദൈബഈ മൗലിദ്",
+        "en": "Mawlid al-Dayba'i",
+        "ar": "مولد الديبعي",
+        "ta": "தைபஈ மௌலித்",
+        "hi": "मौलिद अल-दैबई",
+        "kn": "ಮೌಲಿದ್ ಅಲ್-ದೈಬಈ",
+        "bn": "মাওলিদুদ দাইবাঈ",
+        "id": "Maulid ad-Diba'i",
+        "ms": "Maulid ad-Diba'i",
+        "tr": "Mevlid-i Deybaî",
+        "fa": "مولد الدیبعی",
+        "fr": "Mawlid al-Dayba'i",
+        "es": "Mawlid al-Dayba'i",
+        "zh": "代巴伊圣纪颂",
+        "la": "Mawlid al-Dayba'i"
+      },
+      "keywords": [
+        "abd al-rahman al-daybai",
+        "ahlussunna",
+        "ashraqal badru",
+        "baith",
+        "barakah",
+        "daibai",
+        "daibayi moulood",
+        "dayba'i",
+        "daybaee",
+        "daybai",
+        "deibai",
+        "deybai",
+        "dhibai",
+        "diba'i",
+        "dibaee",
+        "dibai",
+        "imam daybai",
+        "mahallul qiyam",
+        "maulid",
+        "maulid ad-dibai",
+        "maulid diba'i",
+        "maulid dibai",
+        "maulood sharif",
+        "mawlid",
+        "mawlid al daybai",
+        "mawlid al-daybai",
+        "mawlid daybai",
+        "mawlid dibayi",
+        "meelad",
+        "mevlid deybaî",
+        "mevlid-i deybai",
+        "milad",
+        "milad un nabi",
+        "moulid",
+        "moulood",
+        "nabi",
+        "rabi al awwal",
+        "rabiul awwal",
+        "salawat",
+        "samastha",
+        "shafii",
+        "sunni",
+        "ya rabbi salli",
+        "yemen",
+        "zabid",
+        "أشرق البدر علينا",
+        "الديبعي",
+        "المولد النبوي",
+        "دیبعی",
+        "محل القيام",
+        "مولد الديبعي",
+        "مولد ديبعي",
+        "مولد دیبعی",
+        "يا رب صل على محمد",
+        "दैबई",
+        "मिलाद",
+        "मीलाद",
+        "मौलिद अल-दैबई",
+        "मौलूद",
+        "দাইবাঈ",
+        "মাওলিদ",
+        "মাওলিদুদ দাইবাঈ",
+        "মীলাদ",
+        "திபஈ",
+        "தைபஈ",
+        "தைபஈ மௌலித்",
+        "மௌலித்",
+        "ದೈಬಈ",
+        "ಮೌಲಿದ್",
+        "ಮೌಲಿದ್ ಅಲ್-ದೈಬಈ",
+        "ദിബഈ",
+        "ദിബൈ",
+        "ദെയ്ബഈ",
+        "ദൈബഇ",
+        "ദൈബഈ",
+        "ദൈബഈ മൗലിദ്",
+        "നബിദിനം",
+        "മൗലിദ്",
+        "മൗലൂദ്",
+        "യാ റബ്ബി സ്വല്ലി",
+        "റബീഉൽ അവ്വൽ",
+        "代巴伊圣纪颂",
+        "圣纪",
+        "圣纪颂"
+      ]
+    },
+    {
+      "id": "simt_al_durar",
+      "title_en": "Simt al-Durar",
+      "title_ml": "സിംതുദ്ദുറർ മൗലിദ്",
+      "title_ar": "سمط الدرر",
+      "category": "moulid",
+      "type": "text",
+      "file_url": "books/Simt_al_Durar.txt",
+      "data": "books/Simt_al_Durar.txt",
+      "source": "Habib 'Ali ibn Muhammad al-Habshi (Yemen / Ba 'Alawi)",
+      "title_i18n": {
+        "ml": "സിംതുദ്ദുറർ മൗലിദ്",
+        "en": "Simt al-Durar",
+        "ar": "سمط الدرر",
+        "ta": "சிம்துத் துரர் மௌலித்",
+        "hi": "सिम्तुद दुरर (मौलिद अल-हब्शी)",
+        "kn": "ಸಿಮ್ಟುದ್ ದುರರ್ ಮೌಲಿದ್",
+        "bn": "সিমতুদ দুরার (মাওলিদুল হাবশী)",
+        "id": "Simtudduror (Maulid Habsyi)",
+        "ms": "Simtudduror (Maulid Habsyi)",
+        "tr": "Simtü'd-Dürer (Mevlid-i Habeşî)",
+        "fa": "سمط الدرر",
+        "fr": "Simt al-Durar (Mawlid al-Habshi)",
+        "es": "Simt al-Durar (Mawlid al-Habshi)",
+        "zh": "珍珠串圣纪颂（哈布希圣纪）",
+        "la": "Simt al-Durar (Mawlid al-Habshi)"
+      },
+      "keywords": [
+        "al habshi",
+        "ashraqal kawn",
+        "ba alawi",
+        "durar",
+        "duror",
+        "habib ali",
+        "habib ali al-habshi",
+        "habshi",
+        "habshi moulood",
+        "habsyi",
+        "hadhramaut",
+        "mahallul qiyam",
+        "maulid",
+        "maulid habsyi",
+        "mawlid",
+        "mawlid al-habshi",
+        "mawlid habshi",
+        "milad",
+        "moulid",
+        "moulood",
+        "rabi al awwal",
+        "samastha",
+        "seiyun",
+        "shafii",
+        "simt",
+        "simt al durar",
+        "simt al durrar",
+        "simt al-durar",
+        "simth",
+        "simthud durar",
+        "simthuddurar",
+        "simthudduror",
+        "simtud durar",
+        "simtud dürer",
+        "simtuddurar",
+        "simtuddurer",
+        "simtudduror",
+        "simtü'd-dürer",
+        "sunni",
+        "tarim",
+        "yemen",
+        "أشرق الكون",
+        "الحبشي",
+        "الحبيب علي الحبشي",
+        "المولد",
+        "سمط الدرر",
+        "محل القيام",
+        "مولد الحبشي",
+        "मौलिद अल-हब्शी",
+        "मौलुद",
+        "सिम्तुद दुरर",
+        "हब्शी",
+        "মাওলিদুল হাবশী",
+        "সিমতুদ দুরার",
+        "হাবশী",
+        "சிம்துத் துரர்",
+        "மௌலித்",
+        "ஹப்ஷி மௌலித்",
+        "ಮೌಲಿದುಲ್ ಹಬ್ಶಿ",
+        "ಸಿಮ್ಟುದ್ ದುರರ್",
+        "അഷ്റഖൽ കൗനു",
+        "നബിദിനം",
+        "മൗലിദ്",
+        "മൗലൂദ്",
+        "റബീഉൽ അവ്വൽ",
+        "സിംതുദ്ദുറർ",
+        "സിംതുദ്ദുറർ മൗലിദ്",
+        "സിംത്തുദ്ദുറർ",
+        "ഹബീബ് അലി",
+        "ഹബ്ശി മൗലിദ്",
+        "哈布希圣纪",
+        "圣纪",
+        "珍珠串圣纪颂"
+      ]
+    },
+    {
+      "id": "mawlid_al_barzanji",
+      "title_en": "Mawlid al-Barzanji (Prose)",
+      "title_ml": "ബർസൻജി മൗലിദ് (നസ്റ്)",
+      "title_ar": "مولد البرزنجي (نثر)",
+      "category": "moulid",
+      "type": "text",
+      "file_url": "books/Mawlid_al_Barzanji.txt",
+      "data": "books/Mawlid_al_Barzanji.txt",
+      "source": "Imam Ja'far ibn Hasan al-Barzanji (Madinah / Shafi'i)",
+      "title_i18n": {
+        "ml": "ബർസൻജി മൗലിദ് (നസ്റ്)",
+        "en": "Mawlid al-Barzanji (Prose)",
+        "ar": "مولد البرزنجي (نثر)",
+        "ta": "பர்ஸன்ஜி மௌலித் (உரைநடை)",
+        "hi": "मौलिद अल-बरज़ंजी (गद्य)",
+        "kn": "ಬರ್ಜಂಜಿ ಮೌಲಿದ್ (ಗದ್ಯ)",
+        "bn": "মাওলিদুল বারজাঞ্জী (গদ্য)",
+        "id": "Maulid al-Barzanji (Natsar)",
+        "ms": "Maulid al-Barzanji (Nathar)",
+        "tr": "Mevlid-i Berzencî (Nesir)",
+        "fa": "مولد البرزنجی (نثر)",
+        "fr": "Mawlid al-Barzanji (Prose)",
+        "es": "Mawlid al-Barzanji (Prosa)",
+        "zh": "巴尔赞吉圣纪颂（散文版）",
+        "la": "Mawlid al-Barzanji (Nasr)"
+      },
+      "keywords": [
+        "abtadiul imla",
+        "al barzanji",
+        "al-barzanji",
+        "attirillahumma",
+        "barasanji",
+        "barasanji moulid",
+        "barzanchi",
+        "barzanjee",
+        "barzanji",
+        "barzanji moulood",
+        "barzanji nathr",
+        "barzanji natsar",
+        "barzanji prose",
+        "barzinji",
+        "berzanji",
+        "berzenci",
+        "berzenji",
+        "imam barzanji",
+        "iqd al-jawhar",
+        "ja'far barzanji",
+        "jafar barzanji",
+        "kerala",
+        "maulid",
+        "maulid barzanji",
+        "mawlid",
+        "mawlid al barzanji",
+        "mawlid al-barzanji",
+        "meelad",
+        "mevlid-i berzenci",
+        "milad",
+        "moulid",
+        "moulood",
+        "nasr",
+        "nathr",
+        "nesir",
+        "nusantara",
+        "rabi al awwal",
+        "samastha",
+        "shafii",
+        "sunni",
+        "أبتدئ الإملاء",
+        "البرزنجي",
+        "المولد البرزنجي",
+        "برزنجي",
+        "عطر اللهم قبره الكريم",
+        "عقد الجوهر",
+        "مولد البرزنجي",
+        "مولد برزنجی",
+        "نثر",
+        "बरजंजी",
+        "बरज़ंजी",
+        "मौलिद बरज़ंजी",
+        "मौलुद",
+        "বারজাঞ্জী",
+        "মাওলিদুল বারজাঞ্জী",
+        "মীলাদ",
+        "பர்ஸன்ஜி",
+        "பர்ஸன்ஜி மௌலித்",
+        "மௌலித்",
+        "ಬರ್ಜಂಜಿ",
+        "ಬರ್ಜಂಜಿ ಮೌಲಿದ್",
+        "ಮೌಲಿದ್",
+        "അത്തിരില്ലാഹുമ്മ",
+        "അബ്തദിഉൽ ഇംലാഅ",
+        "നബിദിനം",
+        "നസ്റ്",
+        "ബർസഞ്ചി",
+        "ബർസഞ്ചി മൗലിദ്",
+        "ബർസൻജി",
+        "ബർസൻജി നസ്റ്",
+        "ബർസൻജി മൗലിദ്",
+        "മൗലിദ്",
+        "മൗലൂദ്",
+        "റബീഉൽ അവ്വൽ",
+        "圣纪",
+        "巴尔赞吉圣纪颂",
+        "散文版"
+      ]
+    },
+    {
+      "id": "mawlid_al_barzanji_nazm",
+      "title_en": "Mawlid al-Barzanji (Nazm)",
+      "title_ml": "ബർസൻജി മൗലിദ് (നള്മ്)",
+      "title_ar": "مولد البرزنجي (نظم)",
+      "category": "moulid",
+      "type": "text",
+      "file_url": "books/Mawlid_al_Barzanji_Nazm.txt",
+      "data": "books/Mawlid_al_Barzanji_Nazm.txt",
+      "source": "Imam Ja'far ibn Hasan al-Barzanji (Madinah / Shafi'i)",
+      "title_i18n": {
+        "ml": "ബർസൻജി മൗലിദ് (നള്മ്)",
+        "en": "Mawlid al-Barzanji (Nazm)",
+        "ar": "مولد البرزنجي (نظم)",
+        "ta": "பர்ஸன்ஜி மௌலித் (கவிதை)",
+        "hi": "मौलिद अल-बरज़ंजी (नज़्म)",
+        "kn": "ಬರ್ಜಂಜಿ ಮೌಲಿದ್ (ನಜ್ಮ್)",
+        "bn": "মাওলিদুল বারজাঞ্জী (নজম)",
+        "id": "Maulid al-Barzanji (Nadhom)",
+        "ms": "Maulid al-Barzanji (Nazam)",
+        "tr": "Mevlid-i Berzencî (Nazım)",
+        "fa": "مولد البرزنجی (نظم)",
+        "fr": "Mawlid al-Barzanji (Poésie)",
+        "es": "Mawlid al-Barzanji (Poesía)",
+        "zh": "巴尔赞吉圣纪颂（诗歌版）",
+        "la": "Mawlid al-Barzanji (Nazm)"
+      },
+      "keywords": [
+        "al-jannatu wa naimuha",
+        "ashraqal badru",
+        "bada'tu bismi",
+        "baith",
+        "barasanji",
+        "barzanchi",
+        "barzanjee",
+        "barzanji",
+        "barzanji baith",
+        "barzanji nadhom",
+        "barzanji nazam",
+        "barzanji nazam moulood",
+        "barzanji nazm",
+        "barzanji poem",
+        "barzanji poetry",
+        "barzinji",
+        "berzanji",
+        "ilahi rawwih",
+        "mahallul qiyam",
+        "maulid",
+        "mawlid",
+        "mawlid al-barzanji nazm",
+        "mevlid-i berzenci",
+        "milad",
+        "moulid",
+        "moulood",
+        "nadhom",
+        "nazam",
+        "nazm",
+        "nazım",
+        "qaseeda",
+        "rabi al awwal",
+        "samastha",
+        "shafii",
+        "sunni",
+        "إلهي روح روحه وضريحه",
+        "البرزنجي",
+        "الجنة ونعيمها",
+        "بدأت باسم الذات",
+        "برزنچی نظم",
+        "محل القيام",
+        "مولد البرزنجي نظم",
+        "نظم البرزنجي",
+        "नज़्म",
+        "बरज़ंजी नज़्म",
+        "मौलिद",
+        "নজম",
+        "বারজাঞ্জী নজম",
+        "பர்ஸன்ஜி கவிதை",
+        "மௌலித்",
+        "ಬರ್ಜಂಜಿ ನಜ್ಮ್",
+        "ഇലാഹീ റവ്വിഹ്",
+        "നബിദിനം",
+        "നള്മ്",
+        "ബൈത്ത്",
+        "ബർസഞ്ചി നള്മ്",
+        "ബർസൻജി",
+        "ബർസൻജി നള്മ്",
+        "ബർസൻജി ബൈത്ത്",
+        "മൗലിദ്",
+        "മൗലൂദ്",
+        "圣纪",
+        "巴尔赞吉圣纪颂",
+        "诗歌版"
+      ]
+    },
+    {
+      "id": "mawlid_al_azab",
+      "title_en": "Mawlid al-'Azab",
+      "title_ml": "അസബ് മൗലിദ്",
+      "title_ar": "مولد العزب",
+      "category": "moulid",
+      "type": "text",
+      "file_url": "books/Mawlid_al_Azab.txt",
+      "data": "books/Mawlid_al_Azab.txt",
+      "source": "Imam Muhammad al-'Azab (Shafi'i / Ash'ari)",
+      "title_i18n": {
+        "ml": "അസബ് മൗലിദ്",
+        "en": "Mawlid al-'Azab",
+        "ar": "مولد العزب",
+        "ta": "அஸப் மௌலித்",
+        "hi": "मौलिद अल-अज़ब",
+        "kn": "ಮೌಲಿದ್ ಅಲ್-ಅಜಬ್",
+        "bn": "মাওলিদুল আজব",
+        "id": "Maulid al-Azab",
+        "ms": "Maulid al-Azab",
+        "tr": "Mevlid-i Azeb",
+        "fa": "مولد العزب",
+        "fr": "Mawlid al-'Azab",
+        "es": "Mawlid al-'Azab",
+        "zh": "阿宰卜圣纪颂",
+        "la": "Mawlid al-Azab"
+      },
+      "keywords": [
+        "al azab",
+        "al-azab",
+        "alhamdulillahi alladhi qad awjada",
+        "asab",
+        "azab",
+        "azab mawlid",
+        "azab moulid",
+        "azab moulood",
+        "azeb",
+        "azhab moulid",
+        "azhab moulood",
+        "baith",
+        "imam azab",
+        "indonesia",
+        "kerala",
+        "malaysia",
+        "maulid",
+        "maulid al-azab",
+        "maulid azab",
+        "mawlid",
+        "mawlid al-'azab",
+        "mawlid al-azab",
+        "mevlid-i azeb",
+        "milad",
+        "moulid",
+        "moulood",
+        "muhammad al-azab",
+        "nazm",
+        "rabi al awwal",
+        "samastha",
+        "shafii",
+        "sunni",
+        "ya rabbi attiri",
+        "الحمد لله الذي قد أوجدا",
+        "العزب",
+        "محمد العزب",
+        "مولد العزب",
+        "مولد عزب",
+        "يا رب عطر بالصلاة ضريحه",
+        "अज़ब",
+        "मौलिद अल-अज़ब",
+        "मौलुद",
+        "আজব",
+        "মাওলিদুল আজব",
+        "அஸப்",
+        "அஸப் மௌலித்",
+        "மௌலித்",
+        "ಅಜಬ್",
+        "ಮೌಲಿದ್ ಅಲ್-ಅಜಬ್",
+        "അഅ്സബ്",
+        "അസബ്",
+        "അസബ് മൗലിദ്",
+        "നബിദിനം",
+        "മൗലിദ്",
+        "മൗലൂദ്",
+        "യാ റബ്ബി അത്തിർ",
+        "റബീഉൽ അവ്വൽ",
+        "圣纪",
+        "阿宰卜圣纪颂"
+      ]
+    },
+    {
+      "id": "al_hamziyya",
+      "title_en": "Qasidat al-Hamziyya",
+      "title_ml": "ഖസ്വീദത്തുൽ ഹംസിയ്യ",
+      "title_ar": "القصيدة الهمزية",
+      "category": "baith",
+      "type": "text",
+      "file_url": "books/Al_Hamziyya.txt",
+      "data": "books/Al_Hamziyya.txt",
+      "source": "Imam Sharaf al-Din al-Busiri (Egypt / Shafi'i)",
+      "title_i18n": {
+        "ml": "ഖസ്വീദത്തുൽ ഹംസിയ്യ",
+        "en": "Qasidat al-Hamziyya",
+        "ar": "القصيدة الهمزية",
+        "ta": "கஸீதத்துல் ஹம்ஸிய்யா",
+        "hi": "क़सीदतुल हमज़िय्या",
+        "kn": "ಖಸೀದತುಲ್ ಹಮ್ಜಿಯ್ಯಾ",
+        "bn": "কাসিদাতুল হামজিয়্যা",
+        "id": "Qasidah al-Hamziyyah",
+        "ms": "Qasidah al-Hamziyyah",
+        "tr": "Kasîde-i Hemziyye",
+        "fa": "قصیده همزیه",
+        "fr": "Qasidat al-Hamziyya",
+        "es": "Qasidat al-Hamziyya",
+        "zh": "哈姆齐耶颂诗（布西里）",
+        "la": "Qasidat al-Hamziyya"
+      },
+      "keywords": [
+        "457 verses",
+        "al hamziyya",
+        "al-busiri",
+        "al-hamziyya",
+        "ashari",
+        "baith",
+        "burda",
+        "burdah",
+        "busiri",
+        "egypt",
+        "hamsiya",
+        "hamsiyya",
+        "hamziya",
+        "hamziya baith",
+        "hamziyya",
+        "hamziyyah",
+        "hamziyyah full",
+        "hemziyye",
+        "imam busiri",
+        "kaifa tarqa",
+        "kaside hemziyye",
+        "kasîde-i hemziyye",
+        "kayfa tarqa",
+        "madh",
+        "mauritania",
+        "morocco",
+        "naat",
+        "qaseeda",
+        "qaseeda hamziyya",
+        "qaseedatul hamziyya",
+        "qasidah al-hamziyyah",
+        "qasidat al-hamziyya",
+        "salawat",
+        "samastha",
+        "shafii",
+        "sunni",
+        "umm al-qura",
+        "أم القرى",
+        "الإمام البوصيري",
+        "البوصيري",
+        "القصيدة الهمزية",
+        "الهمزية",
+        "بوصیری",
+        "قصیده همزیه",
+        "كيف ترقى رقيك الأنبياء",
+        "مديح نبوي",
+        "همزية البوصيري",
+        "क़सीदतुल हमज़िय्या",
+        "बुसीरी",
+        "हमज़िय्या",
+        "हमजिया",
+        "কাসিদাতুল হামজিয়্যা",
+        "হামজিয়্যা",
+        "கஸீதத்துல் ஹம்ஸிய்யா",
+        "பூஸீரி",
+        "ஹம்ஸிய்யா",
+        "ಖಸೀದತುಲ್ ಹಮ್ಜಿಯ್ಯಾ",
+        "ಹಮ್ಜಿಯ್ಯಾ",
+        "ഇമാം ബൂസ്വീരി",
+        "കൈഫ തർഖാ",
+        "ഖസീദത്തുൽ ഹംസിയ്യ",
+        "ഖസ്വീദ",
+        "ഖസ്വീദത്തുൽ ഹംസിയ്യ",
+        "ബൂസ്വീരി",
+        "ബൈത്ത്",
+        "മദ്ഹ്",
+        "ഹംസിയ്യ",
+        "ഹംസിയ്യ ബൈത്ത്",
+        "哈姆齐耶颂诗",
+        "布西里",
+        "颂诗"
+      ]
+    },
+    {
+      "id": "hizb_al_azam",
+      "title_en": "Al-Hizb al-A'zam (Selections)",
+      "title_ml": "അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
+      "title_ar": "الحزب الأعظم",
+      "category": "adhkar",
+      "type": "text",
+      "file_url": "books/Hizb_al_Azam.txt",
+      "data": "books/Hizb_al_Azam.txt",
+      "source": "Imam Mulla 'Ali al-Qari (Makkah / Hanafi-Maturidi)",
+      "title_i18n": {
+        "ml": "അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
+        "en": "Al-Hizb al-A'zam (Selections)",
+        "ar": "الحزب الأعظم",
+        "ta": "அல்-ஹிஸ்புல் அஃழம்",
+        "hi": "अल-हिज़्बुल आज़म",
+        "kn": "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್",
+        "bn": "আল-হিযবুল আ'যম",
+        "id": "Al-Hizbul A'zham",
+        "ms": "Al-Hizbul A'zam",
+        "tr": "Hizbü'l-A'zam",
+        "fa": "حزب اعظم",
+        "fr": "Al-Hizb al-A'zam",
+        "es": "Al-Hizb al-A'zam",
+        "zh": "至大祈祷集（阿齐姆希兹卜）",
+        "la": "Al-Hizb al-Azam"
+      },
+      "keywords": [
+        "7 hizb",
+        "adhkar",
+        "ahlussunna",
+        "al-hizb al-azam",
+        "al-hizbul azam",
+        "ali al-qari",
+        "ali qari",
+        "awrad",
+        "azkar",
+        "daily dua",
+        "dua",
+        "duas",
+        "evrad",
+        "friday",
+        "hanafi",
+        "hisbul alam",
+        "hisbul azam",
+        "hizb al azam",
+        "hizb al-azam",
+        "hizb alam",
+        "hizb ul a'zam",
+        "hizb ul azam",
+        "hizbul a'zam",
+        "hizbul azam",
+        "hizbul azam dualari",
+        "hizbul azham",
+        "hizbü'l-a'zam",
+        "imam qari",
+        "maturidi",
+        "monday",
+        "mulla ali al-qari",
+        "mulla ali qari",
+        "munajat",
+        "ottoman",
+        "salawat",
+        "samastha",
+        "saturday",
+        "seven hizb",
+        "sunni",
+        "thursday",
+        "tuesday",
+        "turkey",
+        "wird",
+        "أدعية",
+        "أذكار",
+        "أوراد",
+        "الحزب الأعظم",
+        "الحزب الأول",
+        "الحزب الثالث",
+        "الحزب الرابع",
+        "الحزب السابع",
+        "الحزب السادس",
+        "حزب اعظم",
+        "حزب الأعظم",
+        "دعاء اليوم",
+        "علي القاري",
+        "ملا علي القاري",
+        "ملا علی قاری",
+        "अल-हिज़्बुल आज़म",
+        "दुआ",
+        "मुल्ला अली क़ारी",
+        "हिज़्बुल आज़म",
+        "আল-হিযবুল আ'যম",
+        "দোয়া",
+        "হিযবুল আজম",
+        "துஆ",
+        "ஹிஸ்புல் அஃழம்",
+        "ಅಲ್-ಹಿಜ್ಬುಲ್ ಅಅ್‌ಜಮ್",
+        "അൽ-ഹിസ്ബുൽ അഅ്‌ളം",
+        "ഔറാദ്",
+        "ദിക്ർ",
+        "ദുആ",
+        "മുല്ലാ അലി ഖാരി",
+        "വിർദ്",
+        "ഹിസ്ബുൽ അഅ്ളം",
+        "ഹിസ്ബുൽ അഅ്‌ളം",
+        "ഹിസ്ബുൽ അളം",
+        "ഹിസ്ബ്",
+        "祈祷",
+        "至大祈祷集"
+      ]
+    },
+    {
+      "id": "manzumat_asma_allah_al_husna",
+      "title_en": "Manzumat Asma' Allah al-Husna (Al-Dardir)",
+      "title_ml": "അസ്മാഉൽ ഹുസ്‌ന മൻളൂമ (ഇമാം ദർദീർ)",
+      "title_ar": "منظومة أسماء الله الحسنى (الدردير)",
+      "category": "baith",
+      "type": "text",
+      "file_url": "books/Manzumat_Asma_Allah_al_Husna.txt",
+      "data": "books/Manzumat_Asma_Allah_al_Husna.txt",
+      "source": "Imam Ahmad al-Dardir (Egypt / Maliki-Ash'ari)",
+      "title_i18n": {
+        "ml": "അസ്മാഉൽ ഹുസ്‌ന മൻളൂമ (ഇമാം ദർദീർ)",
+        "en": "Manzumat Asma' Allah al-Husna (Al-Dardir)",
+        "ar": "منظومة أسماء الله الحسنى (الدردير)",
+        "ta": "அஸ்மாஉல் ஹுஸ்னா மன்ழூமா (இமாம் தர்தீர்)",
+        "hi": "मंज़ूमत अस्माउल्लाहिल हुस्ना (इमाम दरदीर)",
+        "kn": "ಮಂಜೂಮತ್ ಅಸ್ಮಾಉಲ್ಲಾಹಿಲ್ ಹುಸ್ನಾ (ಇಮಾಮ್ ದರ್ದೀರ್)",
+        "bn": "মানযুমাত আসমাউল্লাহিল হুসনা (ইমাম দারদীর)",
+        "id": "Mandzumah Asmaul Husna (Imam ad-Dardir)",
+        "ms": "Manzumah Asmaul Husna (Imam al-Dardir)",
+        "tr": "Manzûmetü Esmâillâhi'l-Hüsnâ (İmam Derdîr)",
+        "fa": "منظومه اسماء الحسنی (امام دردیر)",
+        "fr": "Manzumat Asma' Allah al-Husna (Al-Dardir)",
+        "es": "Manzumat Asma' Allah al-Husna (Al-Dardir)",
+        "zh": "尊名诗篇（达尔迪尔伊玛目）",
+        "la": "Manzumat Asma' Allah al-Husna (Imam Dardir)"
+      },
+      "keywords": [
+        "99 names",
+        "99 names of allah",
+        "99 നാമങ്ങൾ",
+        "adhkar",
+        "ahlussunna",
+        "ahmad al-dardir",
+        "al-dardir",
+        "ashari",
+        "asma al-husna",
+        "asma allah",
+        "asma' al-husna",
+        "asmaul husna",
+        "asmaul husna dardir",
+        "azhar",
+        "baith",
+        "dardir",
+        "dardir 66 verses",
+        "derdir",
+        "dikr",
+        "dua",
+        "egypt",
+        "esma-i husna",
+        "esmaul husna",
+        "imam dardir",
+        "imam derdir",
+        "maliki",
+        "mandzumah",
+        "manzuma",
+        "manzumah",
+        "manzumah dardir",
+        "manzumat",
+        "manzumat asma allah al-husna",
+        "manzumat asmaul husna",
+        "manzumetu esma",
+        "mauritania",
+        "morocco",
+        "names of allah",
+        "poem",
+        "qaseeda",
+        "samastha",
+        "sunni",
+        "tabarakta ya allah",
+        "tabarakta yallahu",
+        "tawassul",
+        "zikr",
+        "أحمد الدردير",
+        "أسماء الحسنى",
+        "أسماء الله الحسنى",
+        "اسماء الحسنی",
+        "الإمام الدردير",
+        "الدردير",
+        "امام دردیر",
+        "تباركت يا الله",
+        "منظومة أسماء الله الحسنى",
+        "يا الله ربي لك الثنا",
+        "अस्माउल हुस्ना",
+        "अस्माउल्लाहिल हुस्ना",
+        "दरदीर",
+        "मंज़ूमत",
+        "আসমাউল হুসনা",
+        "দারদীর",
+        "মানযুমাত",
+        "அஸ்மாஉல் ஹுஸ்னா",
+        "தர்தீர்",
+        "மன்ழூமா",
+        "ಅಸ್ಮಾಉಲ್ಲಾಹಿಲ್ ಹುಸ್ನಾ",
+        "ದರ್ದೀರ್",
+        "ಮಂಜೂಮತ್",
+        "അല്ലാഹുവിന്റെ നാമങ്ങൾ",
+        "അസ്മാഉൽ ഹുസ്ന",
+        "അസ്മാഉൽ ഹുസ്ന ബൈത്ത്",
+        "അസ്മാഉൽ ഹുസ്‌ന",
+        "ഇമാം ദർദീർ",
+        "ഖസ്വീദ",
+        "തബാറക്ത യാ അല്ലാഹ്",
+        "ദർദീർ",
+        "ബൈത്ത്",
+        "മൻളൂമ",
+        "മൻസൂമ",
+        "九十九美名",
+        "尊名诗篇",
+        "达尔迪尔"
+      ]
     }
   ]
 };

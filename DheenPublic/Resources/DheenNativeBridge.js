@@ -153,6 +153,7 @@
   };
 
   window.AndroidHost = {
-    exitApp: function () { /* iOS apps do not programmatically exit */ }
+    exitApp: function () { /* iOS apps do not programmatically exit */ },
+    openExternalUrl: function (url) { post("NativeBrowser", "openExternalUrl", [String(url || "")]); }
   };
 })();
