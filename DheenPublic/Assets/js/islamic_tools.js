@@ -172,7 +172,26 @@
     const cb = modal.querySelector('#am-autosilent-toggle');
     if (cb) cb.onchange = () => {
       const on = !!cb.checked;
-      if (on && typeof ensureFeatureAccess === 'function' && !ensureFeatureAccess('dnd')) { cb.checked = false; return; }
+      if (on && typeof ensureFeatureAccess === 'function' && !ensureFeatureAccess('dnd')) {
+        cb.checked = false;
+        const onDndReturn = () => {
+          setTimeout(() => {
+            try {
+              if (window.NativeNotif && typeof window.NativeNotif.hasDndPermission === 'function' && window.NativeNotif.hasDndPermission()) {
+                localStorage.setItem('dheen_auto_silent', 'true');
+                const c2 = document.getElementById('am-autosilent-toggle');
+                const o2 = document.getElementById('am-autosilent-opts');
+                if (c2) c2.checked = true;
+                if (o2) { o2.style.opacity = ''; o2.style.pointerEvents = ''; }
+                resync();
+              }
+            } catch (e) {}
+            window.removeEventListener('focus', onDndReturn);
+          }, 350);
+        };
+        window.addEventListener('focus', onDndReturn);
+        return;
+      }
       localStorage.setItem('dheen_auto_silent', on ? 'true' : 'false');
       const opts = modal.querySelector('#am-autosilent-opts');
       if (opts) { opts.style.opacity = on ? '' : '0.45'; opts.style.pointerEvents = on ? '' : 'none'; }

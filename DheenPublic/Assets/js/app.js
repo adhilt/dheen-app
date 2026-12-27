@@ -23588,11 +23588,11 @@ function closeGentleAccessPopup(kind, markDismissed) {
   }
 }
 
-function showGentleAccessPopup(kind, settingsKind, customMsg) {
+function showGentleAccessPopup(kind, settingsKind, customMsg, forceShow) {
   if (!kind) return;
-  if (_isAccessPopupOnCooldown(kind)) return;
+  if (!forceShow && _isAccessPopupOnCooldown(kind)) return;
   const existing = document.getElementById('dheen-access-popup');
-  if (existing && existing.classList.contains('active')) return; // never stack popups
+  if (existing && existing.classList.contains('active') && !forceShow) return; // never stack popups
 
   window._accessPopupSessionShown.add(kind);
   let title = tx('അനുമതി ആവശ്യമാണ്', 'Access Needed', 'permLocationTitle');
@@ -23740,7 +23740,7 @@ function ensureFeatureAccess(kind) {
     }
     if (kind === 'dnd') {
       if (window.NativeNotif && typeof window.NativeNotif.hasDndPermission === 'function' && !window.NativeNotif.hasDndPermission()) {
-        showGentleAccessPopup('dnd', 'dnd');
+        showGentleAccessPopup('dnd', 'dnd', '', true);
         return false;
       }
       return true;
