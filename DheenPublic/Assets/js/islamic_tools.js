@@ -924,14 +924,14 @@
       const totKg = (dPerm ? dPerm.totalKg : 0) + (dPreg ? dPreg.totalKg : 0) + (dBf ? dBf.totalKg : 0) + delayKg + (dDec ? dDec.totalKg : 0);
       const totM = ((dPerm && dPerm.totalMudds) || 0) + ((dPreg && dPreg.totalMudds) || 0) + ((dBf && dBf.totalMudds) || 0) + delayM + ((dDec && dDec.totalMudds) || 0);
       const price = Math.max(0, Number(st.price) || 0);
+      const _fdL = _fmtNum(totKg * 1.15, 1);
       const fdItems = [];
-      if (totKg > 0) fdItems.push({ label: _itT('finalGiveGrain'), value: `${_fmtNum(totKg, 3)} kg` });
-      if (!isHa && totM > 0) fdItems.push({ label: _itT('fgMuddLbl'), value: _itT('fgMuddPairFmt', { m: totM, kg: _fmtNum(totKg, 3) }) });
-      if (price > 0 && totKg > 0) fdItems.push({ label: _itT('fidEstValue'), value: _fmtNum(totKg * price) });
+      if (totKg > 0) fdItems.push({ label: _itT('finalGiveGrain'), value: isHa ? _itT('fgFidyahHaSpec', { kg: _fmtNum(totKg, 3) }) : _itT('fgFidyahMuddSpec', { m: totM, kg: _fmtNum(totKg, 3), l: _fdL }) });
+      if (price > 0 && totKg > 0) fdItems.push({ label: _itT('fidEstValue'), value: `${_fmtNum(totKg * price)} — ${_itT('fgLocalCur')}` });
       box.innerHTML = `
         <div class="zk-summary-head">${_madhabCap(mId)}</div>
         <div class="zk-res-row"><span>${_itT('fidTotalGrain')}</span><span class="zk-res-big">${_fmtNum(totKg, 3)} kg</span></div>
-        ${!isHa ? `<div class="zk-res-row"><span>${_itT('fgMuddLbl')}</span><span>${_itT('fgMuddPairFmt', { m: totM, kg: _fmtNum(totKg, 3) })}</span></div>` : ''}
+        ${!isHa ? `<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><span>${_itT('fgMuddLbl')}</span><span>${_itT('fgFidyahMuddSpec', { m: totM, kg: _fmtNum(totKg, 3), l: _fdL })}</span></div>` : `<div class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('fgFidyahHaSpec', { kg: _fmtNum(totKg, 3) })}</div>`}
         ${delaySub ? `<div class="zk-hint" style="color:var(--zk-sum-muted);">${delaySub}</div>` : ''}
         ${price > 0 ? `<div class="zk-res-row"><span>${_itT('fidEstValue')}</span><span>${_fmtNum(totKg * price)}</span></div>` : ''}
         ${totKg > 0 ? `<div class="zk-split-pill">${_itT(isHa ? 'fdSplitHaFmt' : 'fdSplitFmt', { each: _fmtNum(isHa ? (st.hanafiGrain === 'dates' ? 3.5 : 1.75) : (Number(st.muddKg) || 0.675), 3), tot: _fmtNum(totKg, 3), n: Math.max(1, isHa ? Math.round(totKg / (st.hanafiGrain === 'dates' ? 3.5 : 1.75)) : totM) })}</div>` : ''}
@@ -1041,7 +1041,7 @@
       const oathCnt = (p.oath ? _nonNegInt(st.nOath, 100) : 0) + (p.nadhr ? _nonNegInt(st.nNadhr, 100) : 0) + ((p.ghamus && mId === 'shafii') ? _nonNegInt(st.nGhamus, 100) : 0);
       if (oathCnt > 0) {
         const totKgO = _fmtNum(10 * oathCnt * perPoorKg, 2);
-        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('fidKaffOathTitle')} (×${oathCnt})</strong><span>${_itT('kaffOathRes', { n: 10 * oathCnt, kg: totKgO, fd: 3 * oathCnt })}</span>${_inSumDetHtml('tWhoShort', _itT('kfOathWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgO }))}</div>`);
+        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('fidKaffOathTitle')} (×${oathCnt})</strong><span>${_itT('kaffOathRes', { n: 10 * oathCnt, kg: totKgO, fd: 3 * oathCnt })}</span>${_inSumDetHtml('tWhoShort', `${_itT('kfOathWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgO })}\n\n${_itT('fgGarmentSpec_' + suf)}`)}</div>`);
       }
       if (p.ghamus && mId !== 'shafii') lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffC_ghamus')}</strong><span>${_itT('kaffC_ghamusD_' + suf)}</span></div>`);
       if (p.laghv) lines.push(`<div class="zk-res-row"><span>${_itT('kaffLaghvRes')}</span></div>`);
@@ -1056,6 +1056,7 @@
       if (oathCnt > 0) {
         const totKgO = _fmtNum(10 * oathCnt * perPoorKg, 2);
         kfGive.push({ label: _itT('fidKaffOathTitle'), value: _itT(mId === 'hanafi' ? 'fgFeedHaFmt' : 'fgFeedDistinctFmt', { n: 10 * oathCnt, kg: totKgO }) });
+        kfGive.push({ label: `${_itT('finalGiveOr')}`, value: _itT('fgGarmentSpec_' + suf), alt: true });
         kfGive.push({ label: `${_itT('finalGiveOr')}`, value: _itT(mId === 'hanafi' || mId === 'hanbali' ? 'fgFast3Consec' : 'fgFast3Any', { d: 3 * oathCnt }), alt: true });
       }
       if (p.zihar) kfGive.push({ label: _itT('kaffC_zihar'), value: _itT(mId === 'hanafi' ? 'fgZiharVal_ha' : 'fgZiharVal') });
@@ -1143,18 +1144,52 @@
       return;
     }
     const p = st.picks;
+    const IHRAM_CATS = ['hair', 'nails', 'perfume', 'clothes', 'cover', 'oil'];
+    if (!st.ihramCats || typeof st.ihramCats !== 'object') {
+      st.ihramCats = (String(st.hairCnt) === '1' || String(st.hairCnt) === '2') ? { hair: true } : { perfume: true };
+    }
+    if (!st.hairQty) st.hairQty = (String(st.hairCnt) === '1' || String(st.hairCnt) === '2') ? String(st.hairCnt) : '3';
+    if (!st.nailQty) st.nailQty = '3';
+    const computeIhramTotals = () => {
+      let fullN = 0, minorMudds = 0, minorOther = 0;
+      IHRAM_CATS.forEach(c => {
+        if (!st.ihramCats[c]) return;
+        if (c === 'hair') {
+          if (String(st.hairQty) === '1' || String(st.hairQty) === '2') { if (mId === 'shafii') minorMudds += Number(st.hairQty); else minorOther += 1; }
+          else fullN += 1;
+        } else if (c === 'nails') {
+          if (String(st.nailQty) === '1' || String(st.nailQty) === '2') { if (mId === 'shafii') minorMudds += Number(st.nailQty); else minorOther += 1; }
+          else fullN += 1;
+        } else if (c === 'oil' && mId === 'hanafi') {
+          minorOther += 1;
+        } else {
+          fullN += 1;
+        }
+      });
+      return { fullN, minorMudds, minorOther };
+    };
     const drawRes = () => {
       const box = scrEl.querySelector('#it-dm-res'); if (!box) return;
       const _dmSpec = _itT('dmSheepSpec_' + suf);
       const lines = [`<div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('cmOptDamT')}</div>`];
       if (p.tam) { const n = _nonNegInt(st.nTam, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_tam')}</strong><span>${_itT('damR_tam', { n, f: 10 * n, t3: 3 * n, t7: 7 * n, spec: _dmSpec })}</span>${_inSumDetHtml('tDamDetailsBtn', `${_itT('dmWho_tam_' + suf, { spec: _dmSpec })}\n\n${_itT('damTamMissedNote_' + suf)}`)}</div>`); }
       if (p.wajib) { const n = _nonNegInt(st.nWajib, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_wajib')}</strong><span>${_itT('damR_wajib', { n, spec: _dmSpec })}</span>${_inSumDetHtml('tDamDetailsBtn', _itT('dmWho_wajib'))}</div>`); }
+      const _ihT = p.ihram ? computeIhramTotals() : { fullN: 0, minorMudds: 0, minorOther: 0 };
       if (p.ihram) {
-        if (st.hairCnt === '1' || st.hairCnt === '2') {
-          lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT(st.hairCnt === '1' ? 'damHair1' : 'damHair2')}</strong><span>${_itT('damHairRes_' + suf)}</span>${_inSumDetHtml('tDamDetailsBtn', _itT('damHairNatural'))}</div>`);
+        if (_ihT.fullN === 0 && _ihT.minorMudds === 0 && _ihT.minorOther === 0) {
+          lines.push(`<div class="zk-res-row"><span>${_itT('damIhramNoneTick')}</span></div>`);
         } else {
-          const n = _nonNegInt(st.nIhram, 50);
-          if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_ihram')}</strong><span>${_itT('damR_ihram', { n, f: 3 * n, p: 6 * n, s: 3 * n, spec: _dmSpec })}</span>${_inSumDetHtml('tDamDetailsBtn', `${_itT('dmWho_ihram', { spec: _dmSpec })}\n\n${_itT('damHairNatural')}`)}</div>`);
+          if (_ihT.minorMudds > 0) {
+            const _mKg = `${_fmtNum(_ihT.minorMudds * 0.675, 3)}–${_fmtNum(_ihT.minorMudds * 0.75, 2)}`;
+            lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damIhramMinorLine', { c: _ihT.minorMudds })}</strong><span>${_itT('fgIhramMuddSpec', { m: _ihT.minorMudds, kg: _mKg, l: _fmtNum(_ihT.minorMudds * 0.8, 1) })}</span>${_inSumDetHtml('tDamDetailsBtn', _itT('damHairNatural'))}</div>`);
+          }
+          if (_ihT.minorOther > 0) {
+            lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damIhramMinorLine', { c: _ihT.minorOther })}</strong><span>${mId === 'hanafi' ? _itT('fgIhramMinorHa', { c: _ihT.minorOther, kg: _fmtNum(_ihT.minorOther * 1.75, 2) }) : _itT('fgIhramMinorOther', { c: _ihT.minorOther })}</span>${_inSumDetHtml('tDamDetailsBtn', _itT('damHairNatural'))}</div>`);
+          }
+          if (_ihT.fullN > 0) {
+            const n = _ihT.fullN;
+            lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damIhramFullLine', { n })}</strong><span>${_itT('damR_ihram', { n, f: 3 * n, p: 6 * n, s: 3 * n, spec: _dmSpec })}</span>${_inSumDetHtml('tDamDetailsBtn', `${_itT('damIhramCountRule_' + suf)}\n\n${_itT('dmWho_ihram', { spec: _dmSpec })}\n\n${_itT('damHairNatural')}`)}</div>`);
+          }
         }
       }
       if (p.hunt) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_hunt')}</strong><span>${_itT('damR_hunt')}</span>${_inSumDetHtml('tDamDetailsBtn', _itT('damHuntExempt'))}</div>`);
@@ -1172,14 +1207,18 @@
       }
       if (p.wajib && _nonNegInt(st.nWajib, 50) > 0) { const n = _nonNegInt(st.nWajib, 50); dmGive.push({ label: _itT('damC_wajib'), value: `${n} × ${_dmSpec}` }); }
       if (p.ihram) {
-        if (st.hairCnt === '1' || st.hairCnt === '2') {
-          const _hKg = st.hairCnt === '1' ? '0.675–0.75' : '1.35–1.5';
-          dmGive.push({ label: _itT(st.hairCnt === '1' ? 'damHair1' : 'damHair2'), value: mId === 'shafii' ? _itT('fgMuddPairFmt', { m: st.hairCnt, kg: _hKg }) : _itT('fgSmallCharity') });
-        } else if (_nonNegInt(st.nIhram, 50) > 0) {
-          const n = _nonNegInt(st.nIhram, 50);
-          dmGive.push({ label: _itT('damC_ihram'), value: `${n} × ${_dmSpec}` });
-          dmGive.push({ label: _itT('finalGiveOr'), value: _itT('fgFeedDistinctFmt', { n: 6 * n, kg: `${_fmtNum(6 * n * 1.35, 1)}–${_fmtNum(6 * n * 1.5, 1)}` }), alt: true });
-          dmGive.push({ label: _itT('finalGiveOr'), value: _itT('fgFast3Any', { d: 3 * n }), alt: true });
+        if (_ihT.minorMudds > 0) {
+          const _mKg = `${_fmtNum(_ihT.minorMudds * 0.675, 3)}–${_fmtNum(_ihT.minorMudds * 0.75, 2)}`;
+          dmGive.push({ label: _itT('damIhramMinorLine', { c: _ihT.minorMudds }), value: _itT('fgIhramMuddSpec', { m: _ihT.minorMudds, kg: _mKg, l: _fmtNum(_ihT.minorMudds * 0.8, 1) }) });
+        }
+        if (_ihT.minorOther > 0) {
+          dmGive.push({ label: _itT('damIhramMinorLine', { c: _ihT.minorOther }), value: mId === 'hanafi' ? _itT('fgIhramMinorHa', { c: _ihT.minorOther, kg: _fmtNum(_ihT.minorOther * 1.75, 2) }) : _itT('fgIhramMinorOther', { c: _ihT.minorOther }) });
+        }
+        if (_ihT.fullN > 0) {
+          const n = _ihT.fullN;
+          dmGive.push({ label: _itT('damIhramFullLine', { n }), value: _itT('fgIhramFullSheep', { n, spec: _dmSpec }) });
+          dmGive.push({ label: _itT('finalGiveOr'), value: _itT(mId === 'hanafi' ? 'fgIhramFullFeed_ha' : 'fgIhramFullFeed', { n, kg: mId === 'hanafi' ? _fmtNum(6 * n * 1.75, 2) : `${_fmtNum(6 * n * 1.35, 1)}–${_fmtNum(6 * n * 1.5, 1)}` }), alt: true });
+          dmGive.push({ label: _itT('finalGiveOr'), value: _itT('fgIhramFullFast', { n }), alt: true });
         }
       }
       if (p.block && _nonNegInt(st.nBlock, 50) > 0) { const n = _nonNegInt(st.nBlock, 50); dmGive.push({ label: _itT('damC_block'), value: `${n} × ${_dmSpec}` }); }
@@ -1192,10 +1231,16 @@
     };
     const fields = [];
     if (p.ihram) {
-      fields.push(`<div class="zk-field"><label>${_itT('damHairLbl')}</label><div class="zk-seg-sm">${[['1', 'damHair1'], ['2', 'damHair2'], ['3', 'damHair3']].map(([v, lk]) => `<button type="button" class="zk-pill ${String(st.hairCnt) === v ? 'active' : ''}" data-dmhc="${v}">${_itT(lk)}</button>`).join('')}</div></div>`);
+      const catRows = IHRAM_CATS.map(c => {
+        const on = !!st.ihramCats[c];
+        const qtySeg = (c === 'hair' || c === 'nails') && on ? `<div class="zk-seg-sm" style="margin-top:6px;">${[['1', 'damIhram1'], ['2', 'damIhram2'], ['3', 'damIhram3p']].map(([v, lk]) => `<button type="button" class="zk-pill ${String(c === 'hair' ? st.hairQty : st.nailQty) === v ? 'active' : ''}" data-ihqty="${c}:${v}">${_itT(lk)}</button>`).join('')}</div>` : '';
+        return `<div style="display:flex;flex-direction:column;">${_pickRowHtml(c, on, _itT('damIhramCat_' + c), '', 'data-ihcat')}${qtySeg}</div>`;
+      }).join('');
+      fields.push(`<div class="zk-field"><label>${_itT('damIhramCatsTitle')}</label><div class="zk-list" style="margin-top:4px;">${catRows}</div></div>`);
+      fields.push(`<details class="zk-details"><summary><span>${_itT('damIhramRuleTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('damIhramCountRule_' + suf)}</div></div></details>`);
     }
-    [['tam', 'nTam'], ['wajib', 'nWajib'], ['ihram', 'nIhram'], ['block', 'nBlock']].forEach(([k, fk]) => {
-      if (p[k] && !(k === 'ihram' && (st.hairCnt === '1' || st.hairCnt === '2'))) {
+    [['tam', 'nTam'], ['wajib', 'nWajib'], ['block', 'nBlock']].forEach(([k, fk]) => {
+      if (p[k]) {
         fields.push(`<div class="zk-field"><label>${_itT('damC_' + k)} (${_itT('damCountLbl')})</label><input type="number" min="0" max="50" class="zk-input" data-dmi="${fk}" value="${st[fk]}"></div>`);
       }
     });
@@ -1206,7 +1251,22 @@
       ${_termsBoxHtml('dam')}`;
     ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
-    scrEl.querySelectorAll('[data-dmhc]').forEach(b => { b.onclick = () => { st.hairCnt = b.dataset.dmhc; _setJson('dheen_dam_v2', st); window._renderDamFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
+    scrEl.querySelectorAll('[data-ihcat]').forEach(row => {
+      row.onclick = () => {
+        const c = row.getAttribute('data-ihcat');
+        if (st.ihramCats[c]) delete st.ihramCats[c]; else st.ihramCats[c] = true;
+        _setJson('dheen_dam_v2', st);
+        window._renderDamFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl);
+      };
+    });
+    scrEl.querySelectorAll('[data-ihqty]').forEach(b => {
+      b.onclick = () => {
+        const [c, v] = b.dataset.ihqty.split(':');
+        if (c === 'hair') { st.hairQty = v; st.hairCnt = v; } else st.nailQty = v;
+        _setJson('dheen_dam_v2', st);
+        window._renderDamFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl);
+      };
+    });
     scrEl.querySelectorAll('[data-dmi]').forEach(el => { el.oninput = () => { st[el.dataset.dmi] = el.value; _setJson('dheen_dam_v2', st); drawRes(); }; });
     drawRes();
   };
@@ -1257,7 +1317,7 @@
         </div>
       </div>
       <div class="zk-summary"><div class="zk-res-row"><span>${_itT('hawlNext')}</span><span class="zk-res-big">${diff === 0 ? _itT('hawlDueNow') : _itT('hawlDueSoon', { d: diff })}</span></div></div>
-      <details class="zk-details"><summary><span>${_itT('tHawlCheckBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('hwDayChecklist')}</div></div></details>
+      <details class="zk-details"><summary><span>${_itT('tHawlCheckBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('hwDayChecklist')}\n\n${_itT('fgHawlSpec')}</div></div></details>
       <details class="zk-details"><summary><span>${_itT('tHawlDipBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('hwDipNote_' + (_madhab() === 'hanafi' ? 'ha' : _madhab() === 'maliki' ? 'ma' : _madhab() === 'hanbali' ? 'hb' : 'sh'))}</div></div></details>
       ${_termsBoxHtml('hawl')}
       <div class="zk-note">${_itT('hawlSetOk')}</div>
@@ -1909,7 +1969,14 @@
         ${res.baytAlMal > 1e-6 ? `<div class="zk-res-row"><span>${_itT('frBaytAlMal')}</span><span>${_fmtNum(res.baytAlMal * 100, 2)}%</span></div>` : ''}
         ${res.blocked.length ? `<div class="zk-res-row" style="opacity:0.78;"><span>${_itT('frBlocked')}: ${res.blocked.join(', ')}</span><span>0%</span></div>` : ''}
         ${res.notes.map(nk => `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT(nk)}</div>`).join('')}
-        ${_finalGiveHtml(res.rows.map(r => ({ label: r.label, value: r.count > 1 && r.roleKey ? `${_fmtNum(r.perPersonPct, 2)}%${r.perPersonAmt > 0 ? ` • ${_fmtNum(r.perPersonAmt)}` : ''} ${_itT('finalGiveEach')}` : `${_fmtNum(r.pct, 2)}%${r.amount > 0 ? ` • ${_fmtNum(r.amount)}` : ''}` })))}
+        ${_finalGiveHtml(res.rows.map(r => {
+          const _fCur = fxLive.total > 0 && fxLive.base ? fxLive.base : _itT('fgLocalCur');
+          const amtTxt = r.count > 1 && r.roleKey
+            ? (r.perPersonAmt > 0 ? `${_fmtNum(r.perPersonPct, 2)}% • ${_fmtNum(r.perPersonAmt)} ${_fCur} ${_itT('finalGiveEach')}` : `${_fmtNum(r.perPersonPct, 2)}% ${_itT('fgEstateShareOnly')} ${_itT('finalGiveEach')}`)
+            : (r.amount > 0 ? `${_fmtNum(r.pct, 2)}% • ${_fmtNum(r.amount)} ${_fCur}` : `${_fmtNum(r.pct, 2)}% ${_itT('fgEstateShareOnly')}`);
+          return { label: r.label, value: amtTxt };
+        }))}
+        <div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT('fgEstateUnitNote', { cur: fxLive.total > 0 && fxLive.base ? fxLive.base : _itT('fgLocalCur') })}</div>
         ${_inSumDetHtml('tPreDivBtn', _itT('frPreDivShort'))}`;
     };
     const fields = [];
