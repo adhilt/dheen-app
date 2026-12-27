@@ -9668,6 +9668,58 @@ body.dark .am-extra-card {
   border-color: #D4AF37;
   color: #fde68a;
 }
+.am-num-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.am-num-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+  min-width: 0;
+  flex: 1 1 120px;
+}
+.am-num-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.am-num-in {
+  width: 66px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(15, 92, 68, 0.35);
+  background: rgba(255, 255, 255, 0.9);
+  color: #0b2e22;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+body.dark .am-num-in {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.45);
+  color: #fef3c7;
+}
+.am-num-in:focus {
+  border-color: #0f5c44;
+  box-shadow: 0 0 0 2px rgba(15, 92, 68, 0.16);
+}
+body.dark .am-num-in:focus {
+  border-color: #D4AF37;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.22);
+}
+.am-num-unit {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
 .zakat-tab-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

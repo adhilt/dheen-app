@@ -105,10 +105,20 @@
   };
 
   // === AUTO-SILENT DURING SALAH & OEM BATTERY PROTECTION CARDS ===
+  window._getAutoSilentCfg = function () {
+    const mode = localStorage.getItem('dheen_auto_silent_mode') === 'manual' ? 'manual' : 'azan';
+    const rawS = localStorage.getItem('dheen_auto_silent_start_min');
+    const pS = (rawS === null || rawS === '') ? 1 : parseInt(rawS, 10);
+    const startMin = isNaN(pS) ? 1 : Math.max(0, Math.min(180, pS));
+    const rawD = localStorage.getItem('dheen_auto_silent_min');
+    const pD = (rawD === null || rawD === '') ? 15 : parseInt(rawD, 10);
+    const durMin = isNaN(pD) ? 15 : Math.max(1, Math.min(180, pD));
+    return { enabled: localStorage.getItem('dheen_auto_silent') === 'true', mode, startMin, durMin };
+  };
   window._renderAutoSilentAndBatteryCards = function () {
     const hasDndApi = !!(window.NativeNotif && typeof window.NativeNotif.hasDndPermission === 'function');
-    const asOn = localStorage.getItem('dheen_auto_silent') === 'true';
-    const asMins = Math.max(5, Math.min(60, parseInt(localStorage.getItem('dheen_auto_silent_min') || '15', 10) || 15));
+    const cfg = window._getAutoSilentCfg();
+    const asOn = cfg.enabled;
     const batOk = (!window.NativeNotif || typeof window.NativeNotif.isIgnoringBatteryOptimizations !== 'function') ? true : !!window.NativeNotif.isIgnoringBatteryOptimizations();
     const hasBatApi = !!(window.NativeNotif && typeof window.NativeNotif.openAccessSettings === 'function');
     return `
@@ -117,9 +127,29 @@
           <span style="font-size:0.86rem;font-weight:800;color:var(--text-primary);">${_itT('autoSilentTitle')}</span>
           ${hasDndApi ? `<label class="tracker-switch" aria-label="Auto Silent"><input type="checkbox" id="am-autosilent-toggle" ${asOn ? 'checked' : ''} /><span class="tracker-switch-slider"></span></label>` : ''}
         </div>
-        <div style="font-size:0.71rem;line-height:1.35;color:var(--text-secondary);">${hasDndApi ? _itT('autoSilentDesc') : _itT('autoSilentIosNote')}</div>
-        ${hasDndApi ? `<div class="am-pill-row" id="am-autosilent-opts" style="${asOn ? '' : 'opacity:0.45;pointer-events:none;'}">
-          ${[10, 15, 20, 30].map(m => `<button type="button" class="am-pill-btn ${asMins === m ? 'active' : ''}" data-asmin="${m}">${_itT('autoSilentMinFmt', { m })}</button>`).join('')}
+        <div style="font-size:0.71rem;line-height:1.35;color:var(--text-secondary);">${hasDndApi ? _itT('autoSilentDescNew') : _itT('autoSilentIosNote')}</div>
+        ${hasDndApi ? `<div id="am-autosilent-opts" style="display:flex;flex-direction:column;gap:7px;margin-top:2px;${asOn ? '' : 'opacity:0.45;pointer-events:none;'}">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span class="am-num-lbl">${_itT('autoSilentStartLbl')}</span>
+            <div class="am-pill-row">
+              <button type="button" class="am-pill-btn ${cfg.mode === 'azan' ? 'active' : ''}" data-asmode="azan">${_itT('autoSilentModeAzan')}</button>
+              <button type="button" class="am-pill-btn ${cfg.mode === 'manual' ? 'active' : ''}" data-asmode="manual">${_itT('autoSilentModeManual')}</button>
+            </div>
+          </div>
+          <div class="am-num-row" id="am-as-start-wrap" style="display:${cfg.mode === 'manual' ? 'flex' : 'none'};">
+            <label class="am-num-lbl" for="am-as-start-in">${_itT('autoSilentAfterMinLbl')}</label>
+            <div class="am-num-wrap">
+              <input type="number" id="am-as-start-in" class="am-num-in" min="0" max="180" inputmode="numeric" value="${cfg.startMin}" />
+              <span class="am-num-unit">${_itT('autoSilentMinUnit')}</span>
+            </div>
+          </div>
+          <div class="am-num-row">
+            <label class="am-num-lbl" for="am-as-dur-in">${_itT('autoSilentDurLbl')}</label>
+            <div class="am-num-wrap">
+              <input type="number" id="am-as-dur-in" class="am-num-in" min="1" max="180" inputmode="numeric" value="${cfg.durMin}" />
+              <span class="am-num-unit">${_itT('autoSilentMinUnit')}</span>
+            </div>
+          </div>
         </div>` : ''}
       </div>
       ${hasBatApi ? `
@@ -135,6 +165,10 @@
   };
   window._bindAutoSilentAndBatteryCards = function (modal) {
     if (!modal) return;
+    const resync = () => {
+      window._lastAzanAlarmSig = '';
+      if (typeof syncAzanAlarmSchedule === 'function') syncAzanAlarmSchedule();
+    };
     const cb = modal.querySelector('#am-autosilent-toggle');
     if (cb) cb.onchange = () => {
       const on = !!cb.checked;
@@ -142,17 +176,56 @@
       localStorage.setItem('dheen_auto_silent', on ? 'true' : 'false');
       const opts = modal.querySelector('#am-autosilent-opts');
       if (opts) { opts.style.opacity = on ? '' : '0.45'; opts.style.pointerEvents = on ? '' : 'none'; }
-      window._lastAzanAlarmSig = '';
-      if (typeof syncAzanAlarmSchedule === 'function') syncAzanAlarmSchedule();
+      resync();
     };
-    modal.querySelectorAll('[data-asmin]').forEach(btn => {
+    modal.querySelectorAll('[data-asmode]').forEach(btn => {
       btn.onclick = () => {
-        localStorage.setItem('dheen_auto_silent_min', btn.dataset.asmin);
-        modal.querySelectorAll('[data-asmin]').forEach(x => x.classList.toggle('active', x === btn));
-        window._lastAzanAlarmSig = '';
-        if (typeof syncAzanAlarmSchedule === 'function') syncAzanAlarmSchedule();
+        const m = btn.dataset.asmode === 'manual' ? 'manual' : 'azan';
+        localStorage.setItem('dheen_auto_silent_mode', m);
+        modal.querySelectorAll('[data-asmode]').forEach(x => x.classList.toggle('active', x === btn));
+        const sw = modal.querySelector('#am-as-start-wrap');
+        if (sw) sw.style.display = m === 'manual' ? 'flex' : 'none';
+        resync();
       };
     });
+    const startIn = modal.querySelector('#am-as-start-in');
+    if (startIn) {
+      startIn.oninput = () => {
+        const v = String(startIn.value || '').trim();
+        if (v === '') return;
+        const n = parseInt(v, 10);
+        if (!isNaN(n)) {
+          localStorage.setItem('dheen_auto_silent_start_min', String(Math.max(0, Math.min(180, n))));
+          resync();
+        }
+      };
+      startIn.onblur = () => {
+        const n = parseInt(String(startIn.value || '').trim(), 10);
+        const clamped = isNaN(n) ? 1 : Math.max(0, Math.min(180, n));
+        startIn.value = String(clamped);
+        localStorage.setItem('dheen_auto_silent_start_min', String(clamped));
+        resync();
+      };
+    }
+    const durIn = modal.querySelector('#am-as-dur-in');
+    if (durIn) {
+      durIn.oninput = () => {
+        const v = String(durIn.value || '').trim();
+        if (v === '') return;
+        const n = parseInt(v, 10);
+        if (!isNaN(n)) {
+          localStorage.setItem('dheen_auto_silent_min', String(Math.max(1, Math.min(180, n))));
+          resync();
+        }
+      };
+      durIn.onblur = () => {
+        const n = parseInt(String(durIn.value || '').trim(), 10);
+        const clamped = isNaN(n) ? 15 : Math.max(1, Math.min(180, n));
+        durIn.value = String(clamped);
+        localStorage.setItem('dheen_auto_silent_min', String(clamped));
+        resync();
+      };
+    }
     const batBtn = modal.querySelector('#am-battery-btn');
     if (batBtn) batBtn.onclick = () => {
       try { if (window.NativeNotif && window.NativeNotif.openAccessSettings) window.NativeNotif.openAccessSettings('battery'); } catch (e) {}

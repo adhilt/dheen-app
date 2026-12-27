@@ -22826,9 +22826,47 @@ function syncAzanAlarmSchedule() {
   if (typeof computeDailyPrayerTimes !== 'function') return;
   try {
     const enabled = localStorage.getItem('dheen_azan_alarm') !== 'false';
-    const suhoorCfg = (typeof getSuhoorAlarmCfg === 'function') ? getSuhoorAlarmCfg() : { enabled: false, offset: 45, mode: 'fast' };
+    const suhoorCfg = (typeof getSuhoorAlarmCfg === 'function') ? getSuhoorAlarmCfg() : { enabled: false, offset: 60, mode: 'fast' };
     const iftarOn = (typeof isIftarAlarmEnabled === 'function') && isIftarAlarmEnabled();
     const eclipseOn = (typeof isEclipseAlertEnabled === 'function') && isEclipseAlertEnabled();
+    const _asCfg = (typeof window._getAutoSilentCfg === 'function') ? window._getAutoSilentCfg() : { enabled: localStorage.getItem('dheen_auto_silent') === 'true', mode: 'azan', startMin: 1, durMin: 15 };
+    const _asOn = !!_asCfg.enabled;
+    const _syncAutoSilentOnly = () => {
+      const _silentEpochs = [];
+      const _sdNow = new Date();
+      const _isGps = (typeof getAzanMode === 'function' && getAzanMode() === 'precise');
+      const _seen = new Set();
+      for (let off = 0; off <= 13; off++) {
+        const dd = _isGps
+          ? new Date(_sdNow.getFullYear(), _sdNow.getMonth(), _sdNow.getDate() + off, 12, 0, 0, 0)
+          : new Date(_sdNow.getFullYear(), _sdNow.getMonth(), _sdNow.getDate() + off);
+        const p = computeDailyPrayerTimes(dd);
+        const fri = dd.getDay() === 5;
+        const mins = _asCfg.mode === 'manual'
+          ? [p.fajr + _asCfg.startMin, p.dhuhr + _asCfg.startMin, p.asr + _asCfg.startMin, p.maghrib + _asCfg.startMin, p.isha + _asCfg.startMin]
+          : [p.fajr + 20, fri ? (p.dhuhr <= 775 ? 780 : p.dhuhr + 20) : (p.dhuhr + 20), p.asr + 20, p.maghrib + 5, p.isha + 20];
+        for (const m of mins) {
+          const ep = new Date(dd.getFullYear(), dd.getMonth(), dd.getDate(), Math.floor(m / 60), m % 60, 0, 0).getTime();
+          if (_isGps) { const ek = Math.floor(ep / 60000); if (_seen.has(ek)) continue; _seen.add(ek); }
+          if (ep > _sdNow.getTime() - 10000) _silentEpochs.push(ep);
+        }
+      }
+      _silentEpochs.sort((a, b) => a - b);
+      try {
+        if (window.NativeNotif && typeof window.NativeNotif.setAutoSilentConfig === 'function') {
+          window.NativeNotif.setAutoSilentConfig(_asOn, _asCfg.durMin, JSON.stringify(_silentEpochs));
+        }
+      } catch (e) {}
+      return _silentEpochs;
+    };
+    const _silentStartEpochs = _asOn ? _syncAutoSilentOnly() : [];
+    if (!_asOn) {
+      try {
+        if (window.NativeNotif && typeof window.NativeNotif.setAutoSilentConfig === 'function') {
+          window.NativeNotif.setAutoSilentConfig(false, _asCfg.durMin, '[]');
+        }
+      } catch (e) {}
+    }
     if (!enabled && !suhoorCfg.enabled && !iftarOn && !eclipseOn) {
       window.NativeNotif.setAzanAlarmConfig('[]', false);
       return;
@@ -22993,16 +23031,8 @@ function syncAzanAlarmSchedule() {
         }
       } catch (e) {}
     }
-    // Sync Auto-Silent During Salah config natively (Android DND API)
-    const _asOn = localStorage.getItem('dheen_auto_silent') === 'true';
-    const _asMins = Math.max(5, Math.min(60, parseInt(localStorage.getItem('dheen_auto_silent_min') || '15', 10) || 15));
-    try {
-      if (window.NativeNotif && typeof window.NativeNotif.setAutoSilentConfig === 'function') {
-        window.NativeNotif.setAutoSilentConfig(_asOn, _asMins, JSON.stringify(_regularAdhanEpochs));
-      }
-    } catch (e) {}
     sched.sort((a, b) => a.t - b.t);
-    const sig = `alarm|${enabled}|${suhoorCfg.enabled}|${suhoorCfg.offset}|${suhoorCfg.mode}|${iftarOn}|${eclipseOn}|${_asOn}|${_asMins}|${JSON.stringify(sched)}`;
+    const sig = `alarm|${enabled}|${suhoorCfg.enabled}|${suhoorCfg.offset}|${suhoorCfg.mode}|${iftarOn}|${eclipseOn}|${_asOn}|${_asCfg.mode}|${_asCfg.startMin}|${_asCfg.durMin}|${JSON.stringify(_silentStartEpochs.slice(0, 6))}|${JSON.stringify(sched)}`;
     if (window._lastAzanAlarmSig === sig) return;
     window._lastAzanAlarmSig = sig;
     window.NativeNotif.setAzanAlarmConfig(JSON.stringify(sched), true);
@@ -23188,7 +23218,7 @@ function getAzanMoonAlarmSummary() {
   const cnt = keys.filter(k => map[k] !== false).length;
   const azTxt = azanOn ? `${cnt}/5` : tx('ഓഫ്', 'OFF', 'moonOffShort');
   const moonTxt = isMoonSightAlarmEnabled() ? `🌙 ${tx('ചന്ദ്രൻ ഓൺ', 'Moon ON', 'moonOnShort')}` : `🌙 ${tx('ഓഫ്', 'OFF', 'moonOffShort')}`;
-  const sCfg = (typeof getSuhoorAlarmCfg === 'function') ? getSuhoorAlarmCfg() : { enabled: false, offset: 45 };
+  const sCfg = (typeof getSuhoorAlarmCfg === 'function') ? getSuhoorAlarmCfg() : { enabled: false, offset: 60 };
   const extraParts = [];
   if (sCfg.enabled) extraParts.push(`${_f5('suhoorCallLabel')} -${sCfg.offset}m`);
   if (typeof isIftarAlarmEnabled === 'function' && isIftarAlarmEnabled()) extraParts.push(_f5('iftarCallLabel'));
@@ -23380,8 +23410,12 @@ function openAzanMoonAlarmModal() {
               </label>
             </div>
             <div style="font-size:0.71rem;line-height:1.35;color:var(--text-secondary);">${_f5('suhoorAlarmDesc')}</div>
-            <div class="am-pill-row" id="am-suhoor-opts" style="${getSuhoorAlarmCfg().enabled ? '' : 'opacity:0.45;pointer-events:none;'}">
-              ${[30, 45, 60].map(m => `<button type="button" class="am-pill-btn ${getSuhoorAlarmCfg().offset === m ? 'active' : ''}" data-suhoff="${m}">${_f5('suhoorBeforeMin', { m })}</button>`).join('')}
+            <div class="am-num-row" id="am-suhoor-opts" style="${getSuhoorAlarmCfg().enabled ? '' : 'opacity:0.45;pointer-events:none;'}">
+              <label class="am-num-lbl" for="am-suhoor-min-in">${typeof window._itT === 'function' ? window._itT('suhoorMinBeforeLbl') : 'Minutes before Subh'}</label>
+              <div class="am-num-wrap">
+                <input type="number" id="am-suhoor-min-in" class="am-num-in" min="1" max="240" inputmode="numeric" value="${getSuhoorAlarmCfg().offset}" />
+                <span class="am-num-unit">${typeof window._itT === 'function' ? window._itT('autoSilentMinUnit') : 'min'}</span>
+              </div>
             </div>
             <div class="am-pill-row" id="am-suhoor-modes" style="${getSuhoorAlarmCfg().enabled ? '' : 'opacity:0.45;pointer-events:none;'}">
               <button type="button" class="am-pill-btn ${getSuhoorAlarmCfg().mode === 'fast' ? 'active' : ''}" data-suhmode="fast">${_f5('suhoorModeFast')}</button>
@@ -23474,13 +23508,25 @@ function openAzanMoonAlarmModal() {
       if (on && typeof ensureFeatureAccess === 'function') { if (ensureFeatureAccess('overlay')) ensureFeatureAccess('exact_alarm'); }
       window._lastAzanAlarmSig = ''; syncAzanAlarmSchedule(); updateAlarmSubInPlace();
     };
-    modal.querySelectorAll('[data-suhoff]').forEach(btn => {
-      btn.onclick = () => {
-        localStorage.setItem('dheen_suhoor_offset', btn.dataset.suhoff);
-        modal.querySelectorAll('[data-suhoff]').forEach(x => x.classList.toggle('active', x === btn));
+    const suhIn = document.getElementById('am-suhoor-min-in');
+    if (suhIn) {
+      suhIn.oninput = () => {
+        const v = String(suhIn.value || '').trim();
+        if (v === '') return;
+        const n = parseInt(v, 10);
+        if (!isNaN(n)) {
+          localStorage.setItem('dheen_suhoor_offset', String(Math.max(1, Math.min(240, n))));
+          window._lastAzanAlarmSig = ''; syncAzanAlarmSchedule(); updateAlarmSubInPlace();
+        }
+      };
+      suhIn.onblur = () => {
+        const n = parseInt(String(suhIn.value || '').trim(), 10);
+        const clamped = isNaN(n) ? 60 : Math.max(1, Math.min(240, n));
+        suhIn.value = String(clamped);
+        localStorage.setItem('dheen_suhoor_offset', String(clamped));
         window._lastAzanAlarmSig = ''; syncAzanAlarmSchedule(); updateAlarmSubInPlace();
       };
-    });
+    }
     modal.querySelectorAll('[data-suhmode]').forEach(btn => {
       btn.onclick = () => {
         localStorage.setItem('dheen_suhoor_mode', btn.dataset.suhmode);
@@ -28186,9 +28232,11 @@ function _f5(key, vars) {
 }
 
 function getSuhoorAlarmCfg() {
+  const raw = localStorage.getItem('dheen_suhoor_offset');
+  const p = (raw === null || raw === '') ? 60 : parseInt(raw, 10);
   return {
     enabled: localStorage.getItem('dheen_suhoor_alarm') === 'true',
-    offset: Math.max(15, Math.min(90, parseInt(localStorage.getItem('dheen_suhoor_offset') || '45', 10) || 45)),
+    offset: isNaN(p) ? 60 : Math.max(1, Math.min(240, p)),
     mode: localStorage.getItem('dheen_suhoor_mode') === 'daily' ? 'daily' : 'fast'
   };
 }
