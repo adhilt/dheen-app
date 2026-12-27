@@ -7658,6 +7658,67 @@ body.dark .baith-sep {
 body.dark .doc-section-dotted-sep {
   border-top-color: rgba(248, 113, 113, 0.92);
 }
+
+/* Flowing justified prose groups (merges PDF-wrapped lines outside colored Baith sections at every text size & UI scale) */
+.text-document-reader .doc-prose-group {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 0 1.25rem 0 !important;
+  padding: 2px 2px !important;
+  text-align: justify !important;
+  text-justify: auto !important;
+  text-wrap: pretty !important;
+  -webkit-text-wrap: pretty !important;
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+.text-document-reader .doc-prose-group.doc-prose-rtl {
+  direction: rtl !important;
+  text-align-last: right !important;
+  -webkit-text-align-last: right !important;
+  font-family: var(--doc-ar-font-family);
+  font-size: var(--doc-ar-font-size, 28px);
+  line-height: var(--doc-line-height, 2.2);
+  word-spacing: 2px;
+}
+.text-document-reader .doc-prose-group.doc-prose-ltr {
+  direction: ltr !important;
+  text-align-last: start !important;
+  -webkit-text-align-last: start !important;
+  font-family: var(--ml-font-family, sans-serif);
+  font-size: var(--doc-font-size, 18px);
+  line-height: 1.85;
+  margin-bottom: 0.95rem !important;
+}
+.text-document-reader .doc-prose-group.doc-section-dotted-sep {
+  border-top: 6px double rgba(127, 29, 29, 0.92) !important;
+  padding-top: 0.85rem !important;
+  margin-top: 0.85rem !important;
+}
+body.dark .text-document-reader .doc-prose-group.doc-section-dotted-sep {
+  border-top-color: rgba(248, 113, 113, 0.92) !important;
+}
+.text-document-reader .doc-prose-group > .doc-ar-line,
+.text-document-reader .doc-prose-group > .doc-ml-line,
+.text-document-reader .doc-prose-group > .doc-paragraph,
+.text-document-reader .doc-prose-group > p,
+.text-document-reader .doc-prose-group > .doc-prose-inline {
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  text-align: inherit !important;
+  line-height: inherit !important;
+  vertical-align: baseline !important;
+}
+.text-document-reader .doc-prose-group > .doc-prose-sp {
+  display: inline !important;
+  white-space: normal !important;
+}
 .doc-accent-colored-line {
   color: inherit !important;
   background: transparent !important;

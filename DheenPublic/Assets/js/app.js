@@ -1729,6 +1729,167 @@ function _unwrapBaithSegments(rootEl) {
   });
 }
 
+function _unwrapProseGroups(rootEl) {
+  if (!rootEl) return;
+  rootEl.querySelectorAll('.doc-prose-group').forEach(grp => {
+    const parent = grp.parentNode;
+    if (!parent) return;
+    grp.querySelectorAll('.doc-prose-sp').forEach(sp => sp.remove());
+    while (grp.firstChild) {
+      const ch = grp.firstChild;
+      if (ch.nodeType === 1 && ch.dataset && ch.dataset.origSep === '1') {
+        ch.classList.add('doc-section-dotted-sep');
+        delete ch.dataset.origSep;
+      }
+      if (ch.nodeType === 1 && ch.classList) {
+        ch.classList.remove('doc-prose-inline');
+      }
+      parent.insertBefore(ch, grp);
+    }
+    parent.removeChild(grp);
+  });
+}
+
+function _stripArDiacriticsLite(s) {
+  return String(s || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u034F]/g, '').trim();
+}
+
+function _isStandaloneHeadingOrBreak(el, raw, baseText, blockIdx) {
+  if (!raw || !baseText) return true;
+  if (el.classList.contains('doc-header-banner') ||
+      el.classList.contains('doc-title') ||
+      el.classList.contains('doc-section-heading') ||
+      el.classList.contains('doc-callout') ||
+      el.classList.contains('doc-baith-line') ||
+      el.classList.contains('doc-baith-red') ||
+      el.classList.contains('doc-baith-blue') ||
+      el.classList.contains('doc-accent-colored-line') ||
+      el.classList.contains('doc-repeat-line')) return true;
+  // Explicit hemistich / poem / ornament separators
+  if (/[|۞★☆✦✧❖═─]|\*{2,}|<br\s*\/?>/i.test(el.innerHTML || '')) return true;
+  if (/^\s*#{1,6}\s/.test(raw)) return true;
+  // Bullet or numbered list items
+  if (/^\s*([•◦▪▸►\-–—]|(\(?[\d٠-٩]{1,3}[\.\)\-:])\s+)/.test(raw)) return true;
+  // Structural headings / standalone formulas
+  const compact = baseText.replace(/[إأآٱ]/g, 'ا').replace(/[\s\.,:!؟،؛«»()\[\]{}۝﴿﴾"'\-–—]+/g, ' ').trim();
+  const words = compact ? compact.split(/\s+/).length : 0;
+  if (/^بسم الله الرحمن الرحيم$/.test(compact)) return true;
+  if (/^(الدعاء|دعاء|امین|آمين|الفاتحة|فاتحة|فصل|باب|تتمة|خاتمة|تنبيه|ملاحظة|تمت|محل القيام|انتهى|المؤلف|تأليف|التأليف|നന്ദി|ദുആ)/.test(compact) && words <= 5) return true;
+  // Book title / author header lines at very top of document
+  if (blockIdx <= 2 && words <= 7 && !/[.،,؛]/.test(raw)) return true;
+  if (el.querySelector('div, p, table, ul, ol, h1, h2, h3, h4, h5, h6, br')) return true;
+  return false;
+}
+
+function _reflowProseBlocks(rootEl, item, hasCuratedMarkers) {
+  if (!rootEl || state.activeSurah || state.activeJuz || state.activeTafsirSurah) return;
+  if ((rootEl.classList && rootEl.classList.contains('tafsir-container')) ||
+      (rootEl.closest && rootEl.closest('.tafsir-container, .tafsir-body-content'))) return;
+  const cat = String((item && item.category) || '').toLowerCase();
+  const isPoemCat = (cat === 'baith' || cat === 'qaseeda' || cat === 'malapatt');
+  // Never collapse pure poetry categories into prose when coloring is disabled or uncurated
+  if (isPoemCat && !state.fixWeirdFiles) return;
+
+  const isProseChild = (el) => {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.tagName !== 'P' && !(el.tagName === 'DIV' && (el.classList.contains('doc-ar-line') || el.classList.contains('doc-ml-line') || el.classList.contains('doc-paragraph')))) return false;
+    return el.parentNode === rootEl;
+  };
+  const getDir = (el) => {
+    const d = (el.getAttribute && el.getAttribute('dir')) || '';
+    if (d === 'rtl' || d === 'ltr') return d;
+    if (el.classList.contains('doc-ar-line')) return 'rtl';
+    if (el.classList.contains('doc-ml-line')) return 'ltr';
+    const txt = el.textContent || '';
+    const arCnt = (txt.match(/[\u0600-\u06FF]/g) || []).length;
+    const otherCnt = (txt.match(/[\u0D00-\u0D7FA-Za-z]/g) || []).length;
+    return arCnt >= otherCnt && arCnt > 0 ? 'rtl' : 'ltr';
+  };
+  const hasEndPunct = (s) => /[.!؟?।۝]\s*$/.test(String(s || '').trim());
+
+  const children = Array.from(rootEl.children);
+  let run = [];
+  let runDir = '';
+
+  const flushRun = () => {
+    if (run.length >= 2) {
+      // Safety for pure poem categories: only merge a run if lines clearly look like wrapped prose
+      const allowMerge = !isPoemCat || run.some((x, idx) => idx < run.length - 1 && x.baseLen >= 42 && !hasEndPunct(x.raw));
+      if (allowMerge) {
+        const grp = document.createElement('div');
+        grp.className = 'doc-prose-group ' + (runDir === 'rtl' ? 'doc-prose-rtl' : 'doc-prose-ltr');
+        grp.setAttribute('dir', runDir);
+        const firstEl = run[0].el;
+        if (firstEl.classList.contains('doc-section-dotted-sep')) {
+          grp.classList.add('doc-section-dotted-sep');
+          firstEl.classList.remove('doc-section-dotted-sep');
+          firstEl.dataset.origSep = '1';
+        }
+        rootEl.insertBefore(grp, firstEl);
+        for (let ri = 0; ri < run.length; ri++) {
+          const itemEl = run[ri].el;
+          itemEl.classList.add('doc-prose-inline');
+          grp.appendChild(itemEl);
+          if (ri < run.length - 1) {
+            const sp = document.createElement('span');
+            sp.className = 'doc-prose-sp';
+            sp.textContent = ' ';
+            grp.appendChild(sp);
+          }
+        }
+      }
+    }
+    run = [];
+    runDir = '';
+  };
+
+  let pIdx = 0;
+  for (let i = 0; i < children.length; i++) {
+    const el = children[i];
+    if (!isProseChild(el)) { flushRun(); continue; }
+    const raw = (el.textContent || '').trim();
+    const baseText = _stripArDiacriticsLite(raw);
+    const curIdx = pIdx++;
+    if (_isStandaloneHeadingOrBreak(el, raw, baseText, curIdx)) {
+      flushRun();
+      continue;
+    }
+    const dir = getDir(el);
+    const words = baseText.split(/\s+/).filter(Boolean).length;
+    const baseLen = baseText.length;
+    const hasSep = el.classList.contains('doc-section-dotted-sep');
+
+    // A dotted divider always begins a fresh paragraph
+    if (hasSep && run.length > 0) flushRun();
+
+    // Standalone short lines (<= 2 words) only attach to an already-open paragraph if they clearly finish it
+    if (run.length === 0 && words <= 2 && baseLen < 16 && !hasEndPunct(raw)) {
+      continue;
+    }
+    if (run.length > 0 && dir !== runDir) {
+      flushRun();
+    }
+    if (run.length > 0) {
+      const prev = run[run.length - 1];
+      // Preserve intentional paragraph breaks for LTR languages (Malayalam/English articles)
+      if (dir === 'ltr' && hasEndPunct(prev.raw)) {
+        flushRun();
+      } else if (dir === 'rtl' && prev.baseLen > 95 && hasEndPunct(prev.raw)) {
+        flushRun();
+      } else if (!isPoemCat && !hasCuratedMarkers && !state.fixWeirdFiles && prev.baseLen < 24 && hasEndPunct(prev.raw)) {
+        flushRun();
+      }
+    }
+    // Re-check if flushed just now and line is too short to open a new paragraph
+    if (run.length === 0 && words <= 2 && baseLen < 16 && !hasEndPunct(raw)) {
+      continue;
+    }
+    run.push({ el, raw, baseLen, words });
+    runDir = dir;
+  }
+  flushRun();
+}
+
 function getBaithBoldSpec(level) {
   const lv = Number.isFinite(Number(level)) ? Math.max(0, Math.min(10, Math.round(Number(level)))) : 3;
   const table = [
@@ -1870,6 +2031,7 @@ function applyDocumentColoredLines(rootEl, item) {
   if (!rootEl || !item || state.activeSurah || state.activeJuz || state.activeTafsirSurah) return;
   if ((rootEl.classList && rootEl.classList.contains('tafsir-container')) ||
       (rootEl.closest && rootEl.closest('.tafsir-container, .tafsir-body-content'))) return;
+  _unwrapProseGroups(rootEl);
   _unwrapBaithSegments(rootEl);
   rootEl.querySelectorAll('.doc-accent-colored-line,.doc-baith-line,.doc-baith-red,.doc-baith-blue,.doc-repeat-line,.doc-section-dotted-sep').forEach(el => {
     el.classList.remove('doc-accent-colored-line', 'doc-baith-line', 'doc-baith-red', 'doc-baith-blue', 'doc-repeat-line', 'doc-section-dotted-sep');
@@ -1884,7 +2046,10 @@ function applyDocumentColoredLines(rootEl, item) {
       ch.style.removeProperty('-webkit-text-stroke-color');
     });
   });
-  if (!state.fixWeirdFiles) return;
+  if (!state.fixWeirdFiles) {
+    _reflowProseBlocks(rootEl, item, false);
+    return;
+  }
 
   const effNow = (typeof getEffectiveBaithColors === 'function')
     ? getEffectiveBaithColors()
@@ -1931,8 +2096,14 @@ function applyDocumentColoredLines(rootEl, item) {
     }
   }
 
-  if (!entry) return;
-  if (hasStarLines) return; // Avoid double-coloring files that already use explicit *** baith markers
+  if (!entry) {
+    _reflowProseBlocks(rootEl, item, hasStarLines);
+    return;
+  }
+  if (hasStarLines) {
+    _reflowProseBlocks(rootEl, item, true);
+    return; // Avoid double-coloring files that already use explicit *** baith markers
+  }
   if (hasNewSchema) {
     const blockNorms = allBlocks.map(el => _normArKey(el.textContent || ''));
     const len = blockNorms.length;
@@ -2032,6 +2203,7 @@ function applyDocumentColoredLines(rootEl, item) {
       if (endIdx + 1 < len) allBlocks[endIdx + 1].classList.add('doc-section-dotted-sep');
       if (endIdx + 1 > cursor) cursor = endIdx + 1;
     }
+    _reflowProseBlocks(rootEl, item, true);
     return;
   }
 
@@ -2082,6 +2254,7 @@ function applyDocumentColoredLines(rootEl, item) {
       if (i + 1 < blocks.length) blocks[i + 1].classList.add('doc-section-dotted-sep');
     }
   }
+  _reflowProseBlocks(rootEl, item, true);
 }
 
 function _getActiveCatalogItemForColors() {
