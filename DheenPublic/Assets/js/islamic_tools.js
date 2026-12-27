@@ -159,46 +159,6 @@
     };
   };
 
-  // === HAID / NIFAS ENGINE ===
-  const HAID_LIMITS = {
-    shafii: { hMin: 1, hMax: 15, tuhrMin: 15, nMax: 60 },
-    hanafi: { hMin: 3, hMax: 10, tuhrMin: 15, nMax: 40 },
-    maliki: { hMin: 1, hMax: 15, tuhrMin: 15, nMax: 60 },
-    hanbali: { hMin: 1, hMax: 15, tuhrMin: 13, nMax: 40 }
-  };
-  function _getHaidState() {
-    const def = { active: null, logs: [] };
-    const st = _getJson('dheen_haid_state_v1', def);
-    return (st && Array.isArray(st.logs)) ? st : def;
-  }
-  function _saveHaidState(st) { _setJson('dheen_haid_state_v1', st); }
-
-  window._dheenIsPrayerPausedByHaid = function (ymd) {
-    try {
-      const iso = _ymdCompactToIso(ymd);
-      const st = _getHaidState();
-      if (st.active && iso >= st.active.start) {
-        const lim = HAID_LIMITS[_madhab()] || HAID_LIMITS.shafii;
-        const maxD = st.active.kind === 'nifas' ? lim.nMax : lim.hMax;
-        const dayNum = _daysBetweenIso(st.active.start, iso) + 1;
-        if (dayNum >= 1 && dayNum <= maxD) return true;
-      }
-      for (const l of st.logs) { if (l.start && l.end && iso >= l.start && iso <= l.end) return true; }
-    } catch (e) {}
-    return false;
-  };
-  function _countRamadanFastsInRange(startIso, endIso) {
-    if (typeof getHijriForGregDate !== 'function') return 0;
-    let cnt = 0;
-    const endD = new Date(endIso + 'T12:00:00');
-    const cur = new Date(startIso + 'T12:00:00');
-    for (let i = 0; i < 65 && cur <= endD; i++) {
-      try { const h = getHijriForGregDate(cur); if (h && h.hm === 9) cnt++; } catch (e) {}
-      cur.setDate(cur.getDate() + 1);
-    }
-    return cnt;
-  }
-
   // === FIDYAH & FARA'ID PURE ENGINES (Node-tested) ===
   function _computeFidyah(madhab, days, yearsDelayed, muddKg, grainPrice, hanafiGrain) {
     const m = madhab || _madhab();
@@ -850,124 +810,10 @@
     draw();
   };
 
-  // === REMINDERS HUB (Clean 2-Tile Row: Haid/Nifas + Qaza-e-Umri only) ===
-  window._renderIslamicToolsHubHtml = function () {
-    const hSt = _getHaidState();
-    const haidActive = !!hSt.active;
-    const tiles = [
-      ['haid', 'droplet', 'is-rose', _itT('toolHaid'), haidActive ? _itT(hSt.active.kind === 'nifas' ? 'haidStatusNifas' : 'haidStatusHaid') : _itT('toolHaidSub')],
-      ['qaza', 'list-checks', '', _itT('toolQaza'), _itT('toolQazaSub')]
-    ];
-    return `
-      <div class="it-hub-card" dir="ltr">
-        <div class="it-hub-head">
-          <div class="it-hub-title"><i data-lucide="compass" style="width:15px;height:15px;color:#D4AF37;"></i><span>${_itT('hubTitle')}</span></div>
-          <span class="zk-madhab-chip">${_madhabCap()}</span>
-        </div>
-        <div class="it-hub-grid">
-          ${tiles.map(([id, ico, cls, name, sub]) => `
-            <button type="button" class="it-hub-tile ${cls}" onclick="window.openIslamicTool('${id}')">
-              <span class="it-hub-ico"><i data-lucide="${ico}" style="width:15px;height:15px;"></i></span>
-              <span style="min-width:0;flex:1;"><div class="it-hub-name">${name}</div><div class="it-hub-sub">${sub}</div></span>
-            </button>`).join('')}
-        </div>
-      </div>`;
-  };
-
-  // === HAID / NIFAS & QAZA-E-UMRI MODAL ===
-  let _activeTool = null;
-  function _closeToolModal() {
-    const m = document.getElementById('islamic-tool-modal'); if (m) m.classList.remove('active');
-    try { if (history.state && history.state.view === 'modal' && history.state.name === 'islamic-tool') { window._ignoreNextPopstate = true; history.back(); } } catch (e) {}
-    if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
-  }
-  window._closeIslamicToolModal = _closeToolModal;
-
-  function _ensureModal() {
-    let m = document.getElementById('islamic-tool-modal');
-    if (!m) {
-      m = document.createElement('div'); m.id = 'islamic-tool-modal'; m.className = 'modal-overlay';
-      m.onclick = (e) => { if (e.target === m) _closeToolModal(); };
-      m.innerHTML = `<div class="modal-sheet zakat-sheet" dir="ltr" onclick="event.stopPropagation()"><div class="zk-header" id="it-header"></div><div class="zk-controls" id="it-controls"></div><div class="zk-scroll" id="it-scroll"></div><div class="zk-footer" id="it-footer"></div></div>`;
-      document.body.appendChild(m);
-    }
-    const uiS = Number((typeof state !== 'undefined' && state.uiScale) || 1);
-    m.classList.toggle('zk-large-ui', uiS >= 1.2);
-    return m;
-  }
-
-  function _renderActive() {
-    const hdr = document.getElementById('it-header'), ctrl = document.getElementById('it-controls'), scr = document.getElementById('it-scroll'), ftr = document.getElementById('it-footer');
-    if (!hdr || !ctrl || !scr || !ftr) return;
-    const prevScroll = scr.scrollTop, doneLbl = typeof txExt === 'function' ? txExt('doneBtn') : 'Done', mId = _madhab();
-    ftr.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="window._closeIslamicToolModal()">${doneLbl}</button>`;
-    const setHdr = (tk) => {
-      hdr.innerHTML = `<h3 class="zk-title"><span class="zk-title-text">${_itT(tk)}</span><span class="zk-madhab-chip">${_madhabCap(mId)}</span></h3><button type="button" class="zk-close-btn" onclick="window._closeIslamicToolModal()" aria-label="Close"><i data-lucide="x" style="width:16px;height:16px;"></i></button>`;
-    };
-    ctrl.innerHTML = '';
-    if (_activeTool === 'haid') {
-      setHdr('toolHaid');
-      const st = _getHaidState(), lim = HAID_LIMITS[mId] || HAID_LIMITS.shafii, startVal = (st.active && st.active.start) || _todayYmd();
-      const activeDays = st.active ? Math.max(1, _daysBetweenIso(st.active.start, _todayYmd()) + 1) : 0;
-      const maxD = st.active ? (st.active.kind === 'nifas' ? lim.nMax : lim.hMax) : lim.hMax, exceeded = !!(st.active && activeDays > maxD);
-      const ramTotal = st.logs.reduce((s, l) => s + (Number(l.ramadanMissed) || 0), 0) + (st.active ? _countRamadanFastsInRange(st.active.start, _todayYmd()) : 0);
-      scr.innerHTML = `
-        <div class="zk-banner">${_itT('haidPrivacy')}</div>
-        <div class="zk-summary">
-          <div class="zk-summary-head">${_itT(st.active ? (st.active.kind === 'nifas' ? 'haidStatusNifas' : 'haidStatusHaid') : 'haidStatusPure')}</div>
-          ${st.active ? `<div class="zk-res-row"><span>${_itT('haidStartDate')}: ${st.active.start}</span><span class="zk-res-big">${_itT('haidDayCount', { n: activeDays })}</span></div>` : ''}
-          <div class="zk-res-row"><span>${_itT('haidRamadanMissed')}</span><span>${ramTotal}</span></div>
-        </div>
-        ${exceeded ? `<div class="zk-callout" style="border-color:var(--zk-crimson);color:var(--zk-crimson-ink);">${_itT('haidIstihadaWarn', { m: _madhabCap(mId), kind: _itT(st.active.kind === 'nifas' ? 'haidStatusNifas' : 'haidStatusHaid'), max: maxD })}</div>` : ''}
-        <div class="zk-group">${st.active ? `<div class="zk-note">${_itT('haidGhuslNote')}</div><button type="button" class="zk-primary-btn" id="it-haid-end">${_itT('haidEndBtn')}</button>` : `<div class="zk-field"><label>${_itT('haidStartDate')}</label><input type="date" id="it-haid-date" class="zk-input" value="${startVal}"></div><div class="zk-grid-2"><button type="button" class="zk-primary-btn" id="it-haid-start-h">${_itT('haidStartHaid')}</button><button type="button" class="zk-secondary-btn" id="it-haid-start-n">${_itT('haidStartNifas')}</button></div>`}</div>
-        <div class="zk-note">${_itT('haidNightStopNote')}</div>
-        <div class="zk-group"><div class="zk-group-title"><span>${_itT('haidLimitsTitle')}</span></div><div class="zk-note">${_itT(mId === 'hanafi' ? 'haidLimHanafi' : mId === 'maliki' ? 'haidLimMaliki' : mId === 'hanbali' ? 'haidLimHanbali' : 'haidLimShafii')}</div></div>
-        ${st.logs.length ? `<div class="zk-group"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:750;font-size:0.88em;">${_itT('haidHistory')}</span><button type="button" class="zk-link-btn" id="it-haid-clear">${_itT('haidClearLog')}</button></div>${st.logs.slice(0, 12).map(l => `<div class="zk-res-row"><span>${_itT(l.kind === 'nifas' ? 'haidKindN' : 'haidKindH')}: ${l.start} → ${l.end}</span><span>${l.days}d${l.ramadanMissed ? ` • R:${l.ramadanMissed}` : ''}</span></div>`).join('')}</div>` : ''}`;
-      const bH = document.getElementById('it-haid-start-h'), bN = document.getElementById('it-haid-start-n'), bE = document.getElementById('it-haid-end'), bC = document.getElementById('it-haid-clear');
-      if (bH) bH.onclick = () => { st.active = { kind: 'haid', start: (document.getElementById('it-haid-date') || {}).value || _todayYmd() }; _saveHaidState(st); _renderActive(); };
-      if (bN) bN.onclick = () => { st.active = { kind: 'nifas', start: (document.getElementById('it-haid-date') || {}).value || _todayYmd() }; _saveHaidState(st); _renderActive(); };
-      if (bE) bE.onclick = () => { const endIso = _todayYmd(), sIso = st.active.start <= endIso ? st.active.start : endIso; st.logs.unshift({ kind: st.active.kind, start: sIso, end: endIso, days: Math.max(1, _daysBetweenIso(sIso, endIso) + 1), ramadanMissed: _countRamadanFastsInRange(sIso, endIso) }); st.logs = st.logs.slice(0, 60); st.active = null; _saveHaidState(st); _renderActive(); };
-      if (bC) bC.onclick = () => { st.logs = []; _saveHaidState(st); _renderActive(); };
-    } else if (_activeTool === 'qaza') {
-      setHdr('qazaTitle');
-      const def = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0, fasts: 0 };
-      const st = { ...def, ...(_getJson('dheen_qaza_umri_v1', def) || {}) };
-      const totalPrayers = st.fajr + st.dhuhr + st.asr + st.maghrib + st.isha + (mId === 'hanafi' ? st.witr : 0);
-      const estDays = Math.ceil((st.fajr + st.dhuhr + st.asr + st.maghrib + st.isha) / 5);
-      const rows = [['fajr', _itT('qazaFajr')], ['dhuhr', _itT('qazaDhuhr')], ['asr', _itT('qazaAsr')], ['maghrib', _itT('qazaMaghrib')], ['isha', _itT('qazaIsha')], ['witr', `${_itT('qazaWitr')} • ${_itT(mId === 'hanafi' ? 'qazaWitrWajib' : 'qazaWitrSunnah')}`], ['fasts', _itT('qazaFasts')]];
-      scr.innerHTML = `
-        <div class="zk-summary"><div class="zk-res-row"><span>${_itT('qazaRemaining')}</span><span class="zk-res-big">${totalPrayers}</span></div><div class="zk-res-row"><span>${_itT('qazaEstDays', { d: estDays })}</span><span>${_itT('qazaFasts')}: ${st.fasts}</span></div></div>
-        <button type="button" class="zk-primary-btn" id="it-qaza-day">${_itT('qazaDayBtn')}</button>
-        <div class="zk-group"><div class="zk-field"><label>${_itT('qazaAddYears')}</label><div style="display:flex;gap:6px;"><input type="number" min="1" max="80" id="it-qaza-yrs" class="zk-input" value="1" style="max-width:110px;"><button type="button" class="zk-secondary-btn" id="it-qaza-add-yrs" style="flex:1;">${_itT('qazaYearsBtn')}</button></div></div></div>
-        ${rows.map(([k, lbl]) => `<div class="it-qaza-row"><div class="it-qaza-top"><span style="font-weight:750;font-size:0.88em;">${lbl}</span><span style="font-weight:800;font-size:1.05em;color:var(--zk-emerald-ink);">${st[k] || 0}</span></div><div class="it-qaza-btns"><button type="button" class="it-mini-btn" data-qk="${k}" data-qd="-1">−1</button><button type="button" class="it-mini-btn is-plus" data-qk="${k}" data-qd="1">+1</button><button type="button" class="it-mini-btn" data-qk="${k}" data-qd="5">+5</button><button type="button" class="it-mini-btn" data-qk="${k}" data-qd="10">+10</button></div></div>`).join('')}
-        ${mId === 'shafii' ? `<div class="zk-note">${_itT('qazaPriorityNote')}</div>` : ''}
-        <button type="button" class="zk-link-btn" id="it-qaza-reset">${_itT('qazaReset')}</button>`;
-      scr.querySelectorAll('[data-qk]').forEach(b => { b.onclick = () => { const k = b.dataset.qk, d = parseInt(b.dataset.qd, 10) || 0; st[k] = Math.max(0, (Number(st[k]) || 0) + d); _setJson('dheen_qaza_umri_v1', st); _renderActive(); }; });
-      const bDay = document.getElementById('it-qaza-day'), bYr = document.getElementById('it-qaza-add-yrs'), bRs = document.getElementById('it-qaza-reset');
-      if (bDay) bDay.onclick = () => { ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => { st[k] = Math.max(0, (st[k] || 0) - 1); }); if (mId === 'hanafi') st.witr = Math.max(0, (st.witr || 0) - 1); _setJson('dheen_qaza_umri_v1', st); _renderActive(); };
-      if (bYr) bYr.onclick = () => { const n = Math.max(1, Math.min(80, parseInt((document.getElementById('it-qaza-yrs') || {}).value || '1', 10) || 1)) * 365; ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr'].forEach(k => { st[k] = (Number(st[k]) || 0) + n; }); _setJson('dheen_qaza_umri_v1', st); _renderActive(); };
-      if (bRs) bRs.onclick = () => { _setJson('dheen_qaza_umri_v1', def); _renderActive(); };
-    }
-    scr.scrollTop = prevScroll;
-    if (typeof initLucide === 'function') initLucide();
-  }
-
   window.openIslamicTool = function (toolId, subTab) {
     if (toolId === 'khatam') { if (typeof openQuranRecitationAlarmModal === 'function') openQuranRecitationAlarmModal('khatam'); return; }
     if (['fitr', 'annual', 'fidyah', 'kaffarah', 'dam', 'hawl', 'fx', 'faraid'].includes(toolId)) {
       if (typeof openZakatCalculatorModal === 'function') openZakatCalculatorModal(toolId, subTab);
-      return;
     }
-    if (toolId !== 'haid' && toolId !== 'qaza') return;
-    _activeTool = toolId;
-    const m = _ensureModal(); m.classList.remove('zk-no-anim'); _renderActive();
-    const s = document.getElementById('it-scroll'); if (s) s.scrollTop = 0;
-    if (!m.classList.contains('active')) { try { history.pushState({ view: 'modal', name: 'islamic-tool' }, ''); } catch (e) {} }
-    m.classList.add('active');
-    setTimeout(() => { m.classList.add('zk-no-anim'); }, 320);
-  };
-  window._refreshIslamicToolModal = function () {
-    const m = document.getElementById('islamic-tool-modal');
-    if (m && m.classList.contains('active') && _activeTool) _renderActive();
   };
 })();

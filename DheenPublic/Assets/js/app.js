@@ -3915,8 +3915,6 @@ function applyAppStyles() {
   if (_zm) _zm.classList.toggle('zk-large-ui', _lg);
   const _hm = document.getElementById('hajj-mode-modal');
   if (_hm) _hm.classList.toggle('zk-large-ui', _lg);
-  const _im = document.getElementById('islamic-tool-modal');
-  if (_im) _im.classList.toggle('zk-large-ui', _lg);
   if (typeof fitResponsiveTextBoxes === 'function') requestAnimationFrame(fitResponsiveTextBoxes);
 }
 
@@ -19449,7 +19447,6 @@ window.setFiqhMadhab = function(val) {
     if (typeof syncLocationAndPrayerTimes === 'function') syncLocationAndPrayerTimes(true);
     const zm = document.getElementById('zakat-calc-modal');
     if (zm && zm.classList.contains('active') && typeof window._refreshZakatModal === 'function') window._refreshZakatModal();
-    if (typeof window._refreshIslamicToolModal === 'function') window._refreshIslamicToolModal();
   }, 0);
 };
 
@@ -26615,7 +26612,7 @@ window.navigateAppBack = function() {
   }
 
   // 2. If any modal dialog is active, close it
-  const modals = ['islamic-tool-modal', 'hajj-mode-modal', 'dheen-access-popup', 'azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
+  const modals = ['hajj-mode-modal', 'dheen-access-popup', 'azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
   for (const id of modals) {
     if (id === 'notifications-modal' && window._notifPausedForReader) continue;
     const el = document.getElementById(id);
@@ -27518,7 +27515,6 @@ function syncPrayerTrackerPending() {
     } catch (e) { continue; }
     const ymd = _toYmd(d);
     for (const k of _PRAYER_ORDER) {
-      if (typeof window._dheenIsPrayerPausedByHaid === 'function' && window._dheenIsPrayerPausedByHaid(ymd, k)) continue;
       const pMin = pt[_PRAYER_PT_FIELD[k]];
       if (typeof pMin !== 'number' || !isFinite(pMin)) continue;
       const pEpoch = dayBaseMs + Math.round(pMin) * 60000;
@@ -27976,7 +27972,6 @@ function renderTrackerView() {
           </div>
         </div>
       </div>
-      ${typeof window._renderIslamicToolsHubHtml === 'function' ? window._renderIslamicToolsHubHtml() : ''}
     </div>
   `;
 }
