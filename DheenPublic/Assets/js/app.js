@@ -22852,9 +22852,18 @@ function syncAzanAlarmSchedule() {
         }
       }
       _silentEpochs.sort((a, b) => a - b);
+      const _spT = (k, v, fb) => (typeof window._itT === 'function' ? window._itT(k, v) : fb);
+      const _silentPayload = JSON.stringify({
+        times: _silentEpochs,
+        badge: _spT('silentPopupBadge', undefined, 'DHEEN • AUTO-SILENT'),
+        title: _spT('silentPopupTitle', undefined, 'Silencing phone'),
+        sub: _spT('silentPopupSubFmt', { m: _asCfg.durMin }, `Phone will be silent for ${_asCfg.durMin} min`),
+        hint: _spT('silentPopupHint', undefined, 'Auto-silencing after 4 sec alert'),
+        cancel: _spT('silentPopupBtn', undefined, 'SILENCE NOW')
+      });
       try {
         if (window.NativeNotif && typeof window.NativeNotif.setAutoSilentConfig === 'function') {
-          window.NativeNotif.setAutoSilentConfig(_asOn, _asCfg.durMin, JSON.stringify(_silentEpochs));
+          window.NativeNotif.setAutoSilentConfig(_asOn, _asCfg.durMin, _silentPayload);
         }
       } catch (e) {}
       return _silentEpochs;
