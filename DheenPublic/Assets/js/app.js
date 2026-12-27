@@ -29017,7 +29017,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       if (_gRawG > 0 && nis.gRate <= 0) _rateWarns.push((typeof window._itT === 'function') ? window._itT('zkWarnGoldRate') : 'Enter gold rate per gram to calculate gold Zakat.');
       if (_sRawG > 0 && nis.sRate <= 0) _rateWarns.push((typeof window._itT === 'function') ? window._itT('zkWarnSilverRate') : 'Enter silver rate per gram to calculate silver Zakat.');
       const minorExemptNow = has('21') && rule.minorExempt;
-      const _pctDisp = st.solarYear ? '2.577%' : '2.5%';
+      const _moneyTag = (st.solarYear ? ' [2.577%]' : '') + (_qazaYrs > 1 ? ` × ${_qazaYrs}` : '');
       if (rule.id === 'shafii' && (_gRawG > 0 || _sRawG > 0)) {
         // Shafi'i (Minhaj / Tuhfah): Gold & Silver do NOT combine (no damm) to meet each other's Nisab! Pure metal vs 85g / 595g.
         const gDue = !minorExemptNow && nis.gRate > 0 && _gGrams >= rule.goldG;
@@ -29029,7 +29029,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const totalAmt = gAmt + sAmt + cAmt + _badDue;
         const anyDue = gDue || sDue || cDue || _badDue > 0;
         blocks.push(`
-          <div class="zk-res-row"><span>${_zv2('moneySub')} (${_pctDisp}${_qazaYrs > 1 ? ` × ${_qazaYrs}` : ''})</span><span class="zk-badge ${anyDue ? 'is-due' : 'is-exempt'}">${anyDue ? _f5('zakatStatusYes') : _f5('zakatStatusNo')}</span></div>
+          <div class="zk-res-row"><span>${_zv2('moneySub')}${_moneyTag}</span><span class="zk-badge ${anyDue ? 'is-due' : 'is-exempt'}">${anyDue ? _f5('zakatStatusYes') : _f5('zakatStatusNo')}</span></div>
           ${_gRawG > 0 ? `<div class="zk-res-row"><span>${_f5('zGoldGrams')} (${fmt(_gGrams)}g / ${rule.goldG}g)</span><span>${gDue ? fmt(gAmt) : _f5('zBelowNisab')}</span></div>` : ''}
           ${_sRawG > 0 ? `<div class="zk-res-row"><span>${_f5('zSilverGrams')} (${fmt(_sGrams)}g / ${rule.silverG}g)</span><span>${sDue ? fmt(sAmt) : _f5('zBelowNisab')}</span></div>` : ''}
           ${_fxInfo.total > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fxRowLabel') : 'Foreign Currencies'} (${_fxInfo.codes.join(', ')})</span><span>+ ${fmt(_fxInfo.total)} ${_fxInfo.base}</span></div>` : ''}
@@ -29049,7 +29049,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const due = !minorExemptNow && nis.rate > 0 && net >= nis.val;
         const amt = (due ? net * _zRate * _qazaYrs : 0) + _badDue;
         blocks.push(`
-          <div class="zk-res-row"><span>${_zv2('moneySub')} (${_pctDisp}${_qazaYrs > 1 ? ` × ${_qazaYrs}` : ''})</span><span class="zk-badge ${(due || _badDue > 0) ? 'is-due' : 'is-exempt'}">${minorExemptNow ? _zv2('stExempt') : ((due || _badDue > 0) ? _f5('zakatStatusYes') : _f5('zakatStatusNo'))}</span></div>
+          <div class="zk-res-row"><span>${_zv2('moneySub')}${_moneyTag}</span><span class="zk-badge ${(due || _badDue > 0) ? 'is-due' : 'is-exempt'}">${minorExemptNow ? _zv2('stExempt') : ((due || _badDue > 0) ? _f5('zakatStatusYes') : _f5('zakatStatusNo'))}</span></div>
           ${_fxInfo.total > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fxRowLabel') : 'Foreign Currencies'} (${_fxInfo.codes.join(', ')})</span><span>+ ${fmt(_fxInfo.total)} ${_fxInfo.base}</span></div>` : ''}
           <div class="zk-res-row"><span>${_zv2('grossLabel')}</span><span>${fmt(gross)}</span></div>
           ${debt > 0 ? `<div class="zk-res-row"><span>${_zv2('deductLabel')}</span><span>− ${fmt(debt)}</span></div>` : ''}
@@ -29413,7 +29413,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           </div>
           <div class="zk-field">
             <label>${_itLbl('zkGoldKaratLbl', 'Gold Purity (Karat)')}</label>
-            <div class="zk-seg-sm">${[24, 22, 21, 18, 14, 9].map(k => `<button type="button" class="zk-pill ${_curK === k ? 'active' : ''}" data-gkarat="${k}">${k}K</button>`).join('')}</div>
+            <div class="zk-seg-sm" style="display:grid;grid-template-columns:repeat(3,1fr);">${[24, 22, 21, 18, 14, 9].map(k => `<button type="button" class="zk-pill ${_curK === k ? 'active' : ''}" data-gkarat="${k}">${k}K</button>`).join('')}</div>
             <div class="zk-hint" id="zk-gold-pure-line" style="font-weight:700;color:var(--zk-emerald-ink);"></div>
           </div>
           <div class="zk-field">

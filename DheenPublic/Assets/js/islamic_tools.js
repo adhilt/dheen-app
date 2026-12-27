@@ -318,10 +318,10 @@
     if (isAkdariyyah) {
       const sisIsFull = (sisters === 1);
       const akRows = [
-        { key: 'husband', count: 1, fixed: 1 / 2, asabah: false, share: 9 / 27, isSpouse: true, label: _itT('frSpouseF').replace(/\s*\(.*?\)/, ''), fracStr: '9/27', reasonStr: _itT('frAkdariyyah'), roleKey: '' },
-        { key: 'mother', count: 1, fixed: 1 / 3, asabah: false, share: 6 / 27, isSpouse: false, label: _itT('frMother'), fracStr: '6/27', reasonStr: _itT('frAkdariyyah'), roleKey: '' },
-        { key: 'grandFather', count: 1, fixed: 1 / 6, asabah: false, share: 8 / 27, isSpouse: false, label: _itT('frGrandFather'), fracStr: '8/27', reasonStr: _itT('frAkdariyyah'), roleKey: '' },
-        { key: sisIsFull ? 'sisters' : 'patSisters', count: 1, fixed: 1 / 2, asabah: false, share: 4 / 27, isSpouse: false, label: _l(sisIsFull ? 'frSisters' : 'frPatSisters', 1), fracStr: '4/27', reasonStr: _itT('frAkdariyyah'), roleKey: sisIsFull ? 'frRoleSister' : 'frRolePatSister' }
+        { key: 'husband', count: 1, fixed: 1 / 2, asabah: false, share: 9 / 27, isSpouse: true, label: _itT('frSpouseF').replace(/\s*\(.*?\)/, ''), fracStr: '9/27', reasonStr: 'Al-Akdariyyah', roleKey: '' },
+        { key: 'mother', count: 1, fixed: 1 / 3, asabah: false, share: 6 / 27, isSpouse: false, label: _itT('frMother'), fracStr: '6/27', reasonStr: 'Al-Akdariyyah', roleKey: '' },
+        { key: 'grandFather', count: 1, fixed: 1 / 6, asabah: false, share: 8 / 27, isSpouse: false, label: _itT('frGrandFather'), fracStr: '8/27', reasonStr: 'Al-Akdariyyah', roleKey: '' },
+        { key: sisIsFull ? 'sisters' : 'patSisters', count: 1, fixed: 1 / 2, asabah: false, share: 4 / 27, isSpouse: false, label: _l(sisIsFull ? 'frSisters' : 'frPatSisters', 1), fracStr: '4/27', reasonStr: 'Al-Akdariyyah', roleKey: sisIsFull ? 'frRoleSister' : 'frRolePatSister' }
       ];
       akRows.forEach(r => { r.pct = r.share * 100; r.perPersonPct = r.pct; r.amount = estate * r.share; r.perPersonAmt = r.amount; });
       if (paternalUncle > 0) _blk(_itT('frPaternalUncle'), paternalUncle);
@@ -333,9 +333,9 @@
     if (isMusharrakah) {
       const totalShared = utSibs + brothers + sisters;
       const each = (1 / 3) / totalShared;
-      addRow('utSibs', utSibs, each * utSibs, false, _l('frUtSibs', utSibs), `${utSibs}/${3 * totalShared}`, _itT('frMusharrakah'), 'frRoleUtSib');
-      addRow('brothers', brothers, each * brothers, false, _l('frBrothers', brothers), `${brothers}/${3 * totalShared}`, _itT('frMusharrakah'), 'frRoleBrother');
-      if (sisters > 0) addRow('sisters', sisters, each * sisters, false, _l('frSisters', sisters), `${sisters}/${3 * totalShared}`, _itT('frMusharrakah'), 'frRoleSister');
+      addRow('utSibs', utSibs, each * utSibs, false, _l('frUtSibs', utSibs), `${utSibs}/${3 * totalShared}`, 'Al-Musharrakah', 'frRoleUtSib');
+      addRow('brothers', brothers, each * brothers, false, _l('frBrothers', brothers), `${brothers}/${3 * totalShared}`, 'Al-Musharrakah', 'frRoleBrother');
+      if (sisters > 0) addRow('sisters', sisters, each * sisters, false, _l('frSisters', sisters), `${sisters}/${3 * totalShared}`, 'Al-Musharrakah', 'frRoleSister');
       if (patBrothers > 0) _blk(_itT('frPatBrothers'), patBrothers);
       if (patSisters > 0) _blk(_itT('frPatSisters'), patSisters);
       if (paternalUncle > 0) _blk(_itT('frPaternalUncle'), paternalUncle);
@@ -988,7 +988,7 @@
       if (ramInc > 0) {
         const effKaff = mId === 'hanafi' ? 1 : ramInc;
         const totKgR = _fmtNum(60 * effKaff * perPoorKg, 2);
-        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffRamRes')} (×${effKaff})</strong><span>${_itT('kaffFast60', { d: 60 * effKaff, n: 60 * effKaff, kg: totKgR })}</span><div class="zk-split-pill" style="white-space:pre-line;">${_itT('kfRamWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgR })}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffJimaCond_' + suf)}</span><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHaydNote_' + suf)}</span>${mId === 'hanafi' && ramInc > 1 ? `<span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHanafiMergeNote')}</span>` : ''}</div>`);
+        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffRamRes')} (×${effKaff})</strong><span>${_itT('kaffFast60', { d: 60 * effKaff, n: 60 * effKaff, kg: totKgR })}</span><div class="zk-split-pill" style="white-space:pre-line;">${_itT('kfRamWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgR })}</div><span class="zk-hint" style="color:var(--zk-sum-muted);text-align:left;">${_itT('kaffJimaCond_' + suf)}</span><span class="zk-hint" style="color:var(--zk-sum-muted);text-align:left;">${_itT('kaffHaydNote_' + suf)}</span>${mId === 'hanafi' && ramInc > 1 ? `<span class="zk-hint" style="color:var(--zk-sum-muted);text-align:left;">${_itT('kaffHanafiMergeNote')}</span>` : ''}</div>`);
       }
       if (p.eat && isShHb) lines.push(`<div class="zk-res-row"><span>${_itT('kaffC_eatD_' + suf)}</span></div>`);
       const oathCnt = (p.oath ? _nonNegInt(st.nOath, 100) : 0) + (p.nadhr ? _nonNegInt(st.nNadhr, 100) : 0) + ((p.ghamus && mId === 'shafii') ? _nonNegInt(st.nGhamus, 100) : 0);
@@ -998,7 +998,7 @@
       }
       if (p.ghamus && mId !== 'shafii') lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffC_ghamus')}</strong><span>${_itT('kaffC_ghamusD_' + suf)}</span></div>`);
       if (p.laghv) lines.push(`<div class="zk-res-row"><span>${_itT('kaffLaghvRes')}</span></div>`);
-      if (p.zihar) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffC_zihar')}</strong><div class="zk-split-pill" style="white-space:pre-line;">${_itT(mId === 'hanafi' ? 'kfZiharWho_ha' : 'kfZiharWho')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHaydNote_' + suf)}</span></div>`);
+      if (p.zihar) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffC_zihar')}</strong><div class="zk-split-pill" style="white-space:pre-line;">${_itT(mId === 'hanafi' ? 'kfZiharWho_ha' : 'kfZiharWho')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);text-align:left;">${_itT('kaffHaydNote_' + suf)}</span></div>`);
       if (lines.length === 1) lines.push(`<div class="zk-res-row"><span>${_itT('kaffZeroMsg')}</span></div>`);
       box.innerHTML = lines.join('<div class="zk-summary-divider"></div>');
     };
@@ -1086,17 +1086,17 @@
     const drawRes = () => {
       const box = scrEl.querySelector('#it-dm-res'); if (!box) return;
       const lines = [`<div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('cmOptDamT')}</div>`];
-      if (p.tam) { const n = _nonNegInt(st.nTam, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_tam')}</strong><span>${_itT('damR_tam', { n, f: 10 * n, t3: 3 * n, t7: 7 * n })}</span><div class="zk-split-pill">${_itT('dmWho_tam')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('damTamMissedNote_' + suf)}</span></div>`); }
+      if (p.tam) { const n = _nonNegInt(st.nTam, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_tam')}</strong><span>${_itT('damR_tam', { n, f: 10 * n, t3: 3 * n, t7: 7 * n })}</span><div class="zk-split-pill">${_itT('dmWho_tam')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);text-align:left;">${_itT('damTamMissedNote_' + suf)}</span></div>`); }
       if (p.wajib) { const n = _nonNegInt(st.nWajib, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_wajib')}</strong><span>${_itT('damR_wajib', { n })}</span><div class="zk-split-pill">${_itT('dmWho_wajib')}</div></div>`); }
       if (p.ihram) {
         if (st.hairCnt === '1' || st.hairCnt === '2') {
-          lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT(st.hairCnt === '1' ? 'damHair1' : 'damHair2')}</strong><div class="zk-split-pill">${_itT('damHairRes_' + suf)}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('damHairNatural')}</span></div>`);
+          lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT(st.hairCnt === '1' ? 'damHair1' : 'damHair2')}</strong><div class="zk-split-pill">${_itT('damHairRes_' + suf)}</div><span class="zk-hint" style="color:var(--zk-sum-muted);text-align:left;">${_itT('damHairNatural')}</span></div>`);
         } else {
           const n = _nonNegInt(st.nIhram, 50);
-          if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_ihram')}</strong><span>${_itT('damR_ihram', { n, f: 3 * n, p: 6 * n, s: 3 * n })}</span><div class="zk-split-pill">${_itT('dmWho_ihram')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('damHairNatural')}</span></div>`);
+          if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_ihram')}</strong><span>${_itT('damR_ihram', { n, f: 3 * n, p: 6 * n, s: 3 * n })}</span><div class="zk-split-pill">${_itT('dmWho_ihram')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);text-align:left;">${_itT('damHairNatural')}</span></div>`);
         }
       }
-      if (p.hunt) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_hunt')}</strong><span>${_itT('damR_hunt')}</span><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('damHuntExempt')}</span></div>`);
+      if (p.hunt) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_hunt')}</strong><span>${_itT('damR_hunt')}</span><span class="zk-hint" style="color:var(--zk-sum-muted);text-align:left;">${_itT('damHuntExempt')}</span></div>`);
       if (p.block) { const n = _nonNegInt(st.nBlock, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_block')}</strong><span>${_itT('damR_block', { n })}</span><div class="zk-split-pill">${_itT('dmWho_block')}</div></div>`); }
       if (p.inter) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;color:#fecdd3;"><strong>${_itT('damC_inter')}</strong><span>${_itT('damR_inter')}</span><div class="zk-split-pill">${_itT('dmWho_inter')}</div></div>`);
       if (p.after1) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_after1')}</strong><div class="zk-split-pill">${_itT('damR_after1')}</div></div>`);
@@ -1812,7 +1812,7 @@
           <div class="zk-fr-row">
             <div class="zk-fr-top">
               <span style="font-weight:700;">${r.label}</span>
-              <span style="font-weight:800;">${_fmtNum(r.pct, 2)}%${r.amount > 0 ? ` • ${_fmtNum(r.amount)}` : ''}</span>
+              <span style="font-weight:800;white-space:nowrap;flex-shrink:0;">${_fmtNum(r.pct, 2)}%${r.amount > 0 ? ` • ${_fmtNum(r.amount)}` : ''}</span>
             </div>
             ${(r.fracStr || r.reasonStr) ? `<div class="zk-fr-meta">${r.fracStr ? `<strong>${r.fracStr}</strong>` : ''}${r.fracStr && r.reasonStr ? ' • ' : ''}${r.reasonStr || ''}</div>` : ''}
             ${r.count > 1 && r.roleKey ? `<div class="zk-fr-each">↳ ${_itT('frEachFmt', { role: _itT(r.roleKey), pct: _fmtNum(r.perPersonPct, 2), amt: r.perPersonAmt > 0 ? ` • ${_fmtNum(r.perPersonAmt)}` : '' })}</div>` : ''}
