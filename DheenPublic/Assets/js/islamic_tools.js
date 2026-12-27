@@ -1,4 +1,4 @@
-// === DHEEN ISLAMIC TOOLS SUITE (All 7 Modules, Live-Linked to getFiqhMadhab()) ===
+// === DHEEN ISLAMIC TOOLS SUITE (Integrated cleanly with Reminders, Quran Alarm & Calculator) ===
 (function () {
   'use strict';
 
@@ -256,14 +256,12 @@
       addRow('daughters', daughters, daughters === 1 ? 1 / 2 : 2 / 3, false, _l('frDaughters', daughters));
     }
 
-    // Siblings blocked by Father OR Son (Hajb)
     const sibsBlocked = (father || hasMaleDesc);
     if (sibsBlocked && (brothers > 0 || sisters > 0)) {
       if (brothers > 0) blocked.push(_l('frBrothers', brothers));
       if (sisters > 0) blocked.push(_l('frSisters', sisters));
     } else if (brothers > 0 || sisters > 0) {
       if (daughters > 0 && brothers === 0) {
-        // Asabah ma'a al-Ghayr: Full sisters inherit residue alongside daughters
         addRow('sisters', sisters, 0, true, _l('frSisters', sisters));
       } else if (brothers > 0) {
         addRow('brothers', brothers, 0, true, _l('frBrothers', brothers));
@@ -350,24 +348,304 @@
     }];
   };
 
-  window._renderFxButtonHtml = function () {
-    return `<button type="button" class="it-fx-btn" onclick="window.openIslamicTool('hawl','fx')"><i data-lucide="arrow-left-right" style="width:14px;height:14px;"></i><span>${_itT('zkFxBtn')}</span></button>`;
+  window._getKhatamDoneCount = function () {
+    const kh = _getJson('dheen_khatam_v1', { done: {} });
+    return Array.from({ length: 30 }, (_, i) => !!(kh && kh.done && kh.done[i + 1])).filter(Boolean).length;
   };
 
-  // === ISLAMIC TOOLS HUB HTML (Rendered inside Reminders view) ===
+  // Opens Hawl/FX directly inside the Calculator modal
+  window._renderFxButtonHtml = function () {
+    return `<button type="button" class="it-fx-btn" onclick="if(typeof window._switchZakatSection==='function') window._switchZakatSection('hawl','fx'); else if(typeof openZakatCalculatorModal==='function') openZakatCalculatorModal('hawl','fx');"><i data-lucide="arrow-left-right" style="width:14px;height:14px;"></i><span>${_itT('zkFxBtn')}</span></button>`;
+  };
+
+  // === EMBEDDABLE PANELS (Used inside Quran Alarm & Calculator modals!) ===
+  window._renderKhatamPanel = function (container, onChange) {
+    if (!container) return;
+    const draw = () => {
+      const kh = _getJson('dheen_khatam_v1', { label: '', names: {}, done: {} });
+      kh.names = kh.names || {}; kh.done = kh.done || {};
+      const doneCnt = Array.from({ length: 30 }, (_, i) => !!kh.done[i + 1]).filter(Boolean).length;
+      const pct = Math.round((doneCnt / 30) * 100);
+      container.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="zk-field"><label>${_itT('khSession')}</label><input type="text" id="it-kh-lbl" class="zk-input" value="${_esc(kh.label)}" placeholder="Ramadan Family Khatam"></div>
+          <div class="zk-summary">
+            <div class="zk-res-row"><span>${_itT('khProgress', { done: doneCnt, pct })}</span></div>
+            <div class="it-progress-bar" style="margin-top:6px;"><div class="it-progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="it-khatam-grid">
+            ${Array.from({ length: 30 }, (_, i) => {
+              const j = i + 1, isD = !!kh.done[j];
+              return `<div class="it-juz-cell ${isD ? 'is-done' : ''}">
+                <label class="it-juz-top"><span>Juz ${j}</span><input type="checkbox" data-khd="${j}" ${isD ? 'checked' : ''}></label>
+                <input type="text" class="it-juz-name" data-khn="${j}" value="${_esc(kh.names[j] || '')}" placeholder="${_itT('khNamePh')}">
+              </div>`;
+            }).join('')}
+          </div>
+          <button type="button" class="zk-link-btn" id="it-kh-reset" data-armed="0">${_itT('khReset')}</button>
+        </div>`;
+      const lblEl = container.querySelector('#it-kh-lbl');
+      if (lblEl) lblEl.oninput = () => { kh.label = lblEl.value; _setJson('dheen_khatam_v1', kh); };
+      container.querySelectorAll('[data-khd]').forEach(cb => {
+        cb.onchange = () => {
+          kh.done[cb.dataset.khd] = !!cb.checked;
+          _setJson('dheen_khatam_v1', kh);
+          draw();
+          if (typeof onChange === 'function') onChange();
+        };
+      });
+      container.querySelectorAll('[data-khn]').forEach(inp => {
+        inp.oninput = () => { kh.names[inp.dataset.khn] = inp.value; _setJson('dheen_khatam_v1', kh); };
+      });
+      const rBtn = container.querySelector('#it-kh-reset');
+      if (rBtn) rBtn.onclick = () => {
+        if (rBtn.dataset.armed !== '1') {
+          rBtn.dataset.armed = '1';
+          rBtn.textContent = _itT('khConfirmReset');
+          return;
+        }
+        _setJson('dheen_khatam_v1', { label: kh.label, names: {}, done: {} });
+        draw();
+        if (typeof onChange === 'function') onChange();
+      };
+    };
+    draw();
+  };
+
+  window._renderFidyahPanel = function (container, subTab, onSubTab) {
+    if (!container) return;
+    const mId = _madhab();
+    const tab = subTab || 'fidyah';
+    const st = { days: 1, years: 0, muddKg: 0.675, price: '', hanafiGrain: 'wheat', ...(_getJson('dheen_fidyah_state_v1', {}) || {}) };
+    const subBar = `<div class="zk-seg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px;">
+      <button type="button" class="zk-seg-btn ${tab === 'fidyah' ? 'active' : ''}" data-ftab="fidyah">${_itT('fidTabFidyah')}</button>
+      <button type="button" class="zk-seg-btn ${tab === 'kaffarah' ? 'active' : ''}" data-ftab="kaffarah">${_itT('fidTabKaffarah')}</button>
+      <button type="button" class="zk-seg-btn ${tab === 'dam' ? 'active' : ''}" data-ftab="dam">${_itT('fidTabDam')}</button>
+    </div>`;
+    let inner = '';
+    if (tab === 'fidyah') {
+      inner = `
+        <div class="zk-group">
+          <div class="zk-field"><label>${_itT('fidDays')}</label><input type="number" min="0" max="3650" id="it-fid-days" class="zk-input" value="${st.days}"></div>
+          ${mId === 'shafii' ? `<div class="zk-field"><label>${_itT('fidYears')}</label><input type="number" min="0" max="40" id="it-fid-years" class="zk-input" value="${st.years}"></div>` : ''}
+          ${mId === 'hanafi' ? `<div class="zk-seg-sm">
+            <button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-fhg="wheat">${_itT('fhgWheat')}</button>
+            <button type="button" class="zk-pill ${st.hanafiGrain === 'dates' ? 'active' : ''}" data-fhg="dates">${_itT('fhgDates')}</button>
+          </div>` : `<div class="zk-field"><label>${_itT('fidMuddKg')}</label>
+            <div class="zk-seg-sm" style="margin-bottom:4px;">
+              ${[0.675, 0.70, 0.75].map(v => `<button type="button" class="zk-pill ${Math.abs(Number(st.muddKg) - v) < 0.005 ? 'active' : ''}" data-fmudd="${v}">${v} kg</button>`).join('')}
+            </div>
+          </div>`}
+          <div class="zk-field"><label>${_itT('fidGrainPrice')}</label><input type="number" step="any" min="0" id="it-fid-price" class="zk-input" value="${st.price}" placeholder="0"></div>
+        </div>
+        <div class="zk-summary" id="it-fid-res"></div>
+        <div class="zk-note">${_itT(mId === 'hanafi' ? 'fidHanafiNote' : mId === 'maliki' ? 'fidMalikiNote' : mId === 'hanbali' ? 'fidHanbaliNote' : 'fidShafiiNote')}</div>`;
+    } else if (tab === 'kaffarah') {
+      inner = `
+        <div class="zk-group">
+          <div class="zk-group-title"><span>${_itT('fidKaffRamTitle')}</span></div>
+          <div class="zk-note" style="white-space:pre-line;">${_itT('fidKaffRamBody')}</div>
+          <div class="zk-callout">${_itT(mId === 'shafii' ? 'fidKaffRamShafii' : 'fidKaffRamHanafi')}</div>
+        </div>
+        <div class="zk-group">
+          <div class="zk-group-title"><span>${_itT('fidKaffOathTitle')}</span></div>
+          <div class="zk-note">${_itT('fidKaffOathBody')}</div>
+        </div>`;
+    } else {
+      inner = `
+        <div class="zk-group">
+          <div class="zk-group-title"><span>${_itT('fidDamTitle')}</span></div>
+          <div class="zk-note">${_itT('fidDamBody')}</div>
+        </div>`;
+    }
+    container.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;">${subBar}${inner}</div>`;
+    const drawFidRes = () => {
+      const r = _computeFidyah(mId, st.days, st.years, st.muddKg, st.price, st.hanafiGrain);
+      const box = container.querySelector('#it-fid-res');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="zk-summary-head">${_madhabCap(mId)}</div>
+        <div class="zk-res-row"><span>${_itT('fidTotalGrain')}</span><span class="zk-res-big">${_fmtNum(r.totalKg, 3)} kg</span></div>
+        ${r.totalMudds !== null ? `<div class="zk-res-row"><span>Mudd (${st.days} × ${r.multiplier})</span><span>${r.totalMudds} Mudd</span></div>` : ''}
+        ${r.cashEst > 0 ? `<div class="zk-res-row"><span>${_itT('fidEstValue')}</span><span>${_fmtNum(r.cashEst)}</span></div>` : ''}`;
+    };
+    if (tab === 'fidyah') {
+      drawFidRes();
+      const bd = container.querySelector('#it-fid-days'), by = container.querySelector('#it-fid-years'), bp = container.querySelector('#it-fid-price');
+      if (bd) bd.oninput = () => { st.days = bd.value; _setJson('dheen_fidyah_state_v1', st); drawFidRes(); };
+      if (by) by.oninput = () => { st.years = by.value; _setJson('dheen_fidyah_state_v1', st); drawFidRes(); };
+      if (bp) bp.oninput = () => { st.price = bp.value; _setJson('dheen_fidyah_state_v1', st); drawFidRes(); };
+      container.querySelectorAll('[data-fhg]').forEach(b => { b.onclick = () => { st.hanafiGrain = b.dataset.fhg; _setJson('dheen_fidyah_state_v1', st); window._renderFidyahPanel(container, 'fidyah', onSubTab); }; });
+      container.querySelectorAll('[data-fmudd]').forEach(b => { b.onclick = () => { st.muddKg = Number(b.dataset.fmudd); _setJson('dheen_fidyah_state_v1', st); window._renderFidyahPanel(container, 'fidyah', onSubTab); }; });
+    }
+    container.querySelectorAll('[data-ftab]').forEach(b => {
+      b.onclick = () => {
+        if (typeof onSubTab === 'function') onSubTab(b.dataset.ftab);
+        window._renderFidyahPanel(container, b.dataset.ftab, onSubTab);
+      };
+    });
+  };
+
+  window._renderHawlFxPanel = function (container, subTab, onSubTab, onJumpZakatAnnual) {
+    if (!container) return;
+    const tab = subTab || 'hawl';
+    const subBar = `<div class="zk-seg" style="margin-bottom:10px;">
+      <button type="button" class="zk-seg-btn ${tab === 'hawl' ? 'active' : ''}" data-htab="hawl">${_itT('hawlTab')}</button>
+      <button type="button" class="zk-seg-btn ${tab === 'fx' ? 'active' : ''}" data-htab="fx">${_itT('fxTab')}</button>
+    </div>`;
+    if (tab === 'hawl') {
+      const hw = _getHawlState();
+      const curH = (typeof getHijriForGregDate === 'function') ? getHijriForGregDate(new Date()) : null;
+      const diff = _daysUntilHijri(curH, Number(hw.hm) || 9, Number(hw.hd) || 1);
+      const months = (typeof HIJRI_MONTHS_I18N !== 'undefined' && HIJRI_MONTHS_I18N[state.lang]) || (typeof HIJRI_MONTH_NAMES_EN !== 'undefined' ? HIJRI_MONTH_NAMES_EN : ['', 'Muharram', 'Safar', 'Rabi I', 'Rabi II', 'Jumada I', 'Jumada II', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah']);
+      container.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;">${subBar}
+        <div class="zk-group">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <span style="font-weight:800;">${_itT('hawlEnable')}</span>
+            <label class="tracker-switch"><input type="checkbox" id="it-hw-en" ${hw.enabled ? 'checked' : ''}><span class="tracker-switch-slider"></span></label>
+          </div>
+          <div class="zk-field"><label>${_itT('hawlLabel')}</label><input type="text" id="it-hw-lbl" class="zk-input" value="${_esc(hw.label)}"></div>
+          <div class="zk-grid-2">
+            <div class="zk-field"><label>${_itT('hawlMonth')}</label>
+              <select id="it-hw-hm" class="zk-input">${[1,2,3,4,5,6,7,8,9,10,11,12].map(i => `<option value="${i}" ${Number(hw.hm) === i ? 'selected' : ''}>${i}. ${months[i] || i}</option>`).join('')}</select>
+            </div>
+            <div class="zk-field"><label>${_itT('hawlDay')}</label>
+              <input type="number" min="1" max="30" id="it-hw-hd" class="zk-input" value="${hw.hd}">
+            </div>
+          </div>
+        </div>
+        <div class="zk-summary">
+          <div class="zk-res-row"><span>${_itT('hawlNext')}</span><span class="zk-res-big">${diff === 0 ? _itT('hawlDueNow') : _itT('hawlDueSoon', { d: diff })}</span></div>
+        </div>
+        <div class="zk-note">${_itT('hawlSetOk')}</div>
+        <button type="button" class="zk-primary-btn" id="it-hw-zk">${_itT('hawlOpenZakat')}</button>
+      </div>`;
+      const saveHw = () => {
+        hw.enabled = !!((container.querySelector('#it-hw-en') || {}).checked);
+        hw.label = ((container.querySelector('#it-hw-lbl') || {}).value || '').trim() || 'Annual Zakat';
+        hw.hm = Math.max(1, Math.min(12, parseInt((container.querySelector('#it-hw-hm') || {}).value || '9', 10) || 9));
+        hw.hd = Math.max(1, Math.min(30, parseInt((container.querySelector('#it-hw-hd') || {}).value || '1', 10) || 1));
+        _setJson('dheen_hawl_v1', hw);
+        try { if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge(); } catch (e) {}
+      };
+      ['#it-hw-en', '#it-hw-lbl', '#it-hw-hm', '#it-hw-hd'].forEach(sel => {
+        const el = container.querySelector(sel);
+        if (el) el.onchange = () => { saveHw(); window._renderHawlFxPanel(container, 'hawl', onSubTab, onJumpZakatAnnual); };
+      });
+      const zkBtn = container.querySelector('#it-hw-zk');
+      if (zkBtn) zkBtn.onclick = () => { if (typeof onJumpZakatAnnual === 'function') onJumpZakatAnnual(false); };
+    } else {
+      const fx = _getJson('dheen_fx_rows_v1', [{ code: 'USD', amt: '', rate: '' }, { code: 'AED', amt: '', rate: '' }]);
+      const calcTotal = () => fx.reduce((s, r) => s + (Math.max(0, parseFloat(r.amt) || 0) * Math.max(0, parseFloat(r.rate) || 0)), 0);
+      container.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;">${subBar}
+        <div class="zk-note">${_itT('fxHelp')}</div>
+        ${fx.map((r, i) => `
+          <div class="zk-group" style="gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <input type="text" class="zk-input" style="max-width:90px;font-weight:800;" data-fxi="${i}" data-fxf="code" value="${_esc(r.code)}" placeholder="USD">
+              <button type="button" class="zk-link-btn" data-fxdel="${i}">×</button>
+            </div>
+            <div class="zk-grid-2">
+              <div class="zk-field"><label>${_itT('fxAmt')}</label><input type="number" step="any" min="0" class="zk-input" data-fxi="${i}" data-fxf="amt" value="${_esc(r.amt)}" placeholder="0"></div>
+              <div class="zk-field"><label>${_itT('fxRate')}</label><input type="number" step="any" min="0" class="zk-input" data-fxi="${i}" data-fxf="rate" value="${_esc(r.rate)}" placeholder="0"></div>
+            </div>
+          </div>
+        `).join('')}
+        <button type="button" class="it-fx-btn" id="it-fx-add">${_itT('fxAdd')}</button>
+        <div class="zk-summary"><div class="zk-res-row"><span>${_itT('fxTotal')}</span><span class="zk-res-big" id="it-fx-tot">${_fmtNum(calcTotal())}</span></div></div>
+        <button type="button" class="zk-primary-btn" id="it-fx-apply">${_itT('fxApplyBtn')}</button>
+      </div>`;
+      container.querySelectorAll('[data-fxi]').forEach(el => {
+        el.oninput = () => {
+          fx[Number(el.dataset.fxi)][el.dataset.fxf] = el.value;
+          _setJson('dheen_fx_rows_v1', fx);
+          const tot = container.querySelector('#it-fx-tot');
+          if (tot) tot.textContent = _fmtNum(calcTotal());
+        };
+      });
+      container.querySelectorAll('[data-fxdel]').forEach(b => {
+        b.onclick = () => { fx.splice(Number(b.dataset.fxdel), 1); _setJson('dheen_fx_rows_v1', fx); window._renderHawlFxPanel(container, 'fx', onSubTab, onJumpZakatAnnual); };
+      });
+      const addB = container.querySelector('#it-fx-add');
+      if (addB) addB.onclick = () => { fx.push({ code: 'SAR', amt: '', rate: '' }); _setJson('dheen_fx_rows_v1', fx); window._renderHawlFxPanel(container, 'fx', onSubTab, onJumpZakatAnnual); };
+      const appB = container.querySelector('#it-fx-apply');
+      if (appB) appB.onclick = () => {
+        const total = Math.round(calcTotal() * 100) / 100;
+        if (typeof onJumpZakatAnnual === 'function') onJumpZakatAnnual(true, total);
+      };
+    }
+    container.querySelectorAll('[data-htab]').forEach(b => {
+      b.onclick = () => {
+        if (typeof onSubTab === 'function') onSubTab(b.dataset.htab);
+        window._renderHawlFxPanel(container, b.dataset.htab, onSubTab, onJumpZakatAnnual);
+      };
+    });
+  };
+
+  window._renderFaraidPanel = function (container) {
+    if (!container) return;
+    const mId = _madhab();
+    const def = { estate: '', deceased: 'male', wives: 1, husband: 0, father: 1, mother: 1, sons: 1, daughters: 1, brothers: 0, sisters: 0, shafiiRadd: true };
+    const st = { ...def, ...(_getJson('dheen_faraid_v1', def) || {}) };
+    container.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="zk-group">
+          <div class="zk-field"><label>${_itT('frDeceased')}</label>
+            <div class="zk-seg-sm">
+              <button type="button" class="zk-pill ${st.deceased !== 'female' ? 'active' : ''}" data-frdec="male">${_itT('frMale')}</button>
+              <button type="button" class="zk-pill ${st.deceased === 'female' ? 'active' : ''}" data-frdec="female">${_itT('frFemale')}</button>
+            </div>
+          </div>
+          <div class="zk-field"><label>${_itT('frEstate')}</label><input type="number" step="any" min="0" id="it-fr-est" class="zk-input" value="${_esc(st.estate)}" placeholder="0"></div>
+          <div class="zk-grid-2">
+            ${st.deceased === 'female'
+              ? `<div class="zk-field"><label>${_itT('frSpouseF')}</label><select id="it-fr-hus" class="zk-input"><option value="0" ${!st.husband ? 'selected' : ''}>0</option><option value="1" ${st.husband ? 'selected' : ''}>1</option></select></div>`
+              : `<div class="zk-field"><label>${_itT('frSpouseM')}</label><input type="number" min="0" max="4" id="it-fr-wv" class="zk-input" value="${st.wives}"></div>`}
+            <div class="zk-field"><label>${_itT('frFather')}</label><select id="it-fr-fa" class="zk-input"><option value="0" ${!st.father ? 'selected' : ''}>0</option><option value="1" ${st.father ? 'selected' : ''}>1</option></select></div>
+            <div class="zk-field"><label>${_itT('frMother')}</label><select id="it-fr-mo" class="zk-input"><option value="0" ${!st.mother ? 'selected' : ''}>0</option><option value="1" ${st.mother ? 'selected' : ''}>1</option></select></div>
+            <div class="zk-field"><label>${_itT('frSons')}</label><input type="number" min="0" max="20" id="it-fr-so" class="zk-input" value="${st.sons}"></div>
+            <div class="zk-field"><label>${_itT('frDaughters')}</label><input type="number" min="0" max="20" id="it-fr-da" class="zk-input" value="${st.daughters}"></div>
+            <div class="zk-field"><label>${_itT('frBrothers')}</label><input type="number" min="0" max="20" id="it-fr-br" class="zk-input" value="${st.brothers}"></div>
+            <div class="zk-field"><label>${_itT('frSisters')}</label><input type="number" min="0" max="20" id="it-fr-si" class="zk-input" value="${st.sisters}"></div>
+          </div>
+          ${mId === 'shafii' ? `<label class="zk-check-row"><input type="checkbox" id="it-fr-sradd" ${st.shafiiRadd !== false ? 'checked' : ''}><span>${_itT('frShafiiRadd')}</span></label>` : ''}
+        </div>
+        <div class="zk-summary" id="it-fr-res"></div>
+        <div class="zk-note">${_itT('frDisclaimer')}</div>
+      </div>`;
+    const drawFr = () => {
+      const res = _computeFaraid(st, mId);
+      const box = container.querySelector('#it-fr-res');
+      if (!box) return;
+      const rowsHtml = res.rows.map(r => `
+        <div class="zk-res-row">
+          <span>${r.label}</span>
+          <span style="font-weight:800;">${_fmtNum(r.pct, 2)}%${r.amount > 0 ? ` • ${_fmtNum(r.amount)}` : ''}</span>
+        </div>`).join('');
+      box.innerHTML = `
+        <div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('frTotalCheck')}: ${_fmtNum(res.totalFrac * 100, 1)}%</div>
+        ${rowsHtml}
+        ${res.baytAlMal > 1e-6 ? `<div class="zk-res-row"><span>${_itT('frBaytAlMal')}</span><span>${_fmtNum(res.baytAlMal * 100, 2)}%</span></div>` : ''}
+        ${res.blocked.length ? `<div class="zk-res-row" style="opacity:0.78;"><span>${_itT('frBlocked')}: ${res.blocked.join(', ')}</span><span>0%</span></div>` : ''}
+        ${res.notes.map(nk => `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT(nk)}</div>`).join('')}`;
+    };
+    drawFr();
+    container.querySelectorAll('[data-frdec]').forEach(b => { b.onclick = () => { st.deceased = b.dataset.frdec; _setJson('dheen_faraid_v1', st); window._renderFaraidPanel(container); }; });
+    [['#it-fr-est', 'estate', false], ['#it-fr-hus', 'husband', true], ['#it-fr-wv', 'wives', true], ['#it-fr-fa', 'father', true], ['#it-fr-mo', 'mother', true], ['#it-fr-so', 'sons', true], ['#it-fr-da', 'daughters', true], ['#it-fr-br', 'brothers', true], ['#it-fr-si', 'sisters', true]].forEach(([sel, k, isN]) => {
+      const el = container.querySelector(sel);
+      if (el) el.oninput = () => { st[k] = isN ? (parseInt(el.value, 10) || 0) : el.value; _setJson('dheen_faraid_v1', st); drawFr(); };
+    });
+    const cbR = container.querySelector('#it-fr-sradd');
+    if (cbR) cbR.onchange = () => { st.shafiiRadd = !!cbR.checked; _setJson('dheen_faraid_v1', st); drawFr(); };
+  };
+
+  // === REMINDERS HUB (Clean 2-Tile Row: Haid/Nifas + Qaza-e-Umri only!) ===
   window._renderIslamicToolsHubHtml = function () {
     const hSt = _getHaidState();
     const haidActive = !!hSt.active;
-    const kh = _getJson('dheen_khatam_v1', { done: {} });
-    const khDone = Object.values((kh && kh.done) || {}).filter(Boolean).length;
     const tiles = [
       ['haid', 'droplet', 'is-rose', _itT('toolHaid'), haidActive ? _itT(hSt.active.kind === 'nifas' ? 'haidStatusNifas' : 'haidStatusHaid') : _itT('toolHaidSub')],
-      ['fidyah', 'scale', 'is-gold', _itT('toolFidyah'), _itT('toolFidyahSub')],
-      ['qaza', 'list-checks', '', _itT('toolQaza'), _itT('toolQazaSub')],
-      ['hawl', 'calendar-clock', 'is-gold', _itT('toolHawl'), _itT('toolHawlSub')],
-      ['khatam', 'book-open-check', '', _itT('toolKhatam'), `${khDone}/30 • ${_itT('toolKhatamSub')}`],
-      ['faraid', 'pie-chart', 'is-rose', _itT('toolFaraid'), _itT('toolFaraidSub')],
-      ['guide', 'sparkles', '', _itT('toolGuide'), _itT('toolGuideSub')]
+      ['qaza', 'list-checks', '', _itT('toolQaza'), _itT('toolQazaSub')]
     ];
     return `
       <div class="it-hub-card" dir="ltr">
@@ -379,8 +657,8 @@
           <span class="zk-madhab-chip">${_madhabCap()}</span>
         </div>
         <div class="it-hub-grid">
-          ${tiles.map(([id, ico, cls, name, sub], idx) => `
-            <button type="button" class="it-hub-tile ${cls}" style="${idx === 6 ? 'grid-column:span 2;flex-direction:row;align-items:center;gap:10px;' : ''}" onclick="window.openIslamicTool('${id}')">
+          ${tiles.map(([id, ico, cls, name, sub]) => `
+            <button type="button" class="it-hub-tile ${cls}" onclick="window.openIslamicTool('${id}')">
               <span class="it-hub-ico"><i data-lucide="${ico}" style="width:15px;height:15px;"></i></span>
               <span style="min-width:0;flex:1;">
                 <div class="it-hub-name">${name}</div>
@@ -393,9 +671,8 @@
     `;
   };
 
-  // === SHARED MODAL SHELL ===
+  // === SHARED MODAL SHELL (For Haid/Nifas & Qaza-e-Umri; others route to Alarm / Calculator!) ===
   let _activeTool = null;
-  let _activeSubTab = null;
 
   function _closeToolModal() {
     const m = document.getElementById('islamic-tool-modal');
@@ -489,8 +766,7 @@
             <button type="button" class="zk-link-btn" id="it-haid-clear">${_itT('haidClearLog')}</button>
           </div>
           ${st.logs.slice(0, 12).map(l => `<div class="zk-res-row"><span>${_itT(l.kind === 'nifas' ? 'haidKindN' : 'haidKindH')}: ${l.start} → ${l.end}</span><span>${l.days}d${l.ramadanMissed ? ` • R:${l.ramadanMissed}` : ''}</span></div>`).join('')}
-        </div>` : ''}
-      `;
+        </div>` : ''}`;
       const bH = document.getElementById('it-haid-start-h');
       const bN = document.getElementById('it-haid-start-n');
       const bE = document.getElementById('it-haid-end');
@@ -509,72 +785,6 @@
         _renderActive();
       };
       if (bC) bC.onclick = () => { st.logs = []; _saveHaidState(st); _renderActive(); };
-    } else if (_activeTool === 'fidyah') {
-      setHdr('toolFidyah');
-      const tab = _activeSubTab || 'fidyah';
-      ctrl.innerHTML = `<div class="zk-seg" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-        <button type="button" class="zk-seg-btn ${tab === 'fidyah' ? 'active' : ''}" data-ftab="fidyah">${_itT('fidTabFidyah')}</button>
-        <button type="button" class="zk-seg-btn ${tab === 'kaffarah' ? 'active' : ''}" data-ftab="kaffarah">${_itT('fidTabKaffarah')}</button>
-        <button type="button" class="zk-seg-btn ${tab === 'dam' ? 'active' : ''}" data-ftab="dam">${_itT('fidTabDam')}</button>
-      </div>`;
-      const st = { days: 1, years: 0, muddKg: 0.675, price: '', hanafiGrain: 'wheat', ...(_getJson('dheen_fidyah_state_v1', {}) || {}) };
-      const drawFidRes = () => {
-        const r = _computeFidyah(mId, st.days, st.years, st.muddKg, st.price, st.hanafiGrain);
-        const box = document.getElementById('it-fid-res');
-        if (!box) return;
-        box.innerHTML = `
-          <div class="zk-summary-head">${_madhabCap(mId)}</div>
-          <div class="zk-res-row"><span>${_itT('fidTotalGrain')}</span><span class="zk-res-big">${_fmtNum(r.totalKg, 3)} kg</span></div>
-          ${r.totalMudds !== null ? `<div class="zk-res-row"><span>Mudd (${st.days} × ${r.multiplier})</span><span>${r.totalMudds} Mudd</span></div>` : ''}
-          ${r.cashEst > 0 ? `<div class="zk-res-row"><span>${_itT('fidEstValue')}</span><span>${_fmtNum(r.cashEst)}</span></div>` : ''}
-        `;
-      };
-      if (tab === 'fidyah') {
-        scr.innerHTML = `
-          <div class="zk-group">
-            <div class="zk-field"><label>${_itT('fidDays')}</label><input type="number" min="0" max="3650" id="it-fid-days" class="zk-input" value="${st.days}"></div>
-            ${mId === 'shafii' ? `<div class="zk-field"><label>${_itT('fidYears')}</label><input type="number" min="0" max="40" id="it-fid-years" class="zk-input" value="${st.years}"></div>` : ''}
-            ${mId === 'hanafi' ? `<div class="zk-seg-sm">
-              <button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-fhg="wheat">${_itT('fhgWheat')}</button>
-              <button type="button" class="zk-pill ${st.hanafiGrain === 'dates' ? 'active' : ''}" data-fhg="dates">${_itT('fhgDates')}</button>
-            </div>` : `<div class="zk-field"><label>${_itT('fidMuddKg')}</label>
-              <div class="zk-seg-sm" style="margin-bottom:4px;">
-                ${[0.675, 0.70, 0.75].map(v => `<button type="button" class="zk-pill ${Math.abs(Number(st.muddKg) - v) < 0.005 ? 'active' : ''}" data-fmudd="${v}">${v} kg</button>`).join('')}
-              </div>
-            </div>`}
-            <div class="zk-field"><label>${_itT('fidGrainPrice')}</label><input type="number" step="any" min="0" id="it-fid-price" class="zk-input" value="${st.price}" placeholder="0"></div>
-          </div>
-          <div class="zk-summary" id="it-fid-res"></div>
-          <div class="zk-note">${_itT(mId === 'hanafi' ? 'fidHanafiNote' : mId === 'maliki' ? 'fidMalikiNote' : mId === 'hanbali' ? 'fidHanbaliNote' : 'fidShafiiNote')}</div>
-        `;
-        drawFidRes();
-        const bd = document.getElementById('it-fid-days'), by = document.getElementById('it-fid-years'), bp = document.getElementById('it-fid-price');
-        if (bd) bd.oninput = () => { st.days = bd.value; _setJson('dheen_fidyah_state_v1', st); drawFidRes(); };
-        if (by) by.oninput = () => { st.years = by.value; _setJson('dheen_fidyah_state_v1', st); drawFidRes(); };
-        if (bp) bp.oninput = () => { st.price = bp.value; _setJson('dheen_fidyah_state_v1', st); drawFidRes(); };
-        scr.querySelectorAll('[data-fhg]').forEach(b => { b.onclick = () => { st.hanafiGrain = b.dataset.fhg; _setJson('dheen_fidyah_state_v1', st); _renderActive(); }; });
-        scr.querySelectorAll('[data-fmudd]').forEach(b => { b.onclick = () => { st.muddKg = Number(b.dataset.fmudd); _setJson('dheen_fidyah_state_v1', st); _renderActive(); }; });
-      } else if (tab === 'kaffarah') {
-        scr.innerHTML = `
-          <div class="zk-group">
-            <div class="zk-group-title"><span>${_itT('fidKaffRamTitle')}</span></div>
-            <div class="zk-note" style="white-space:pre-line;">${_itT('fidKaffRamBody')}</div>
-            <div class="zk-callout">${_itT(mId === 'shafii' ? 'fidKaffRamShafii' : 'fidKaffRamHanafi')}</div>
-          </div>
-          <div class="zk-group">
-            <div class="zk-group-title"><span>${_itT('fidKaffOathTitle')}</span></div>
-            <div class="zk-note">${_itT('fidKaffOathBody')}</div>
-          </div>
-        `;
-      } else {
-        scr.innerHTML = `
-          <div class="zk-group">
-            <div class="zk-group-title"><span>${_itT('fidDamTitle')}</span></div>
-            <div class="zk-note">${_itT('fidDamBody')}</div>
-          </div>
-        `;
-      }
-      ctrl.querySelectorAll('[data-ftab]').forEach(b => { b.onclick = () => { _activeSubTab = b.dataset.ftab; _renderActive(); }; });
     } else if (_activeTool === 'qaza') {
       setHdr('qazaTitle');
       ctrl.innerHTML = '';
@@ -618,8 +828,7 @@
           </div>
         `).join('')}
         ${mId === 'shafii' ? `<div class="zk-note">${_itT('qazaPriorityNote')}</div>` : ''}
-        <button type="button" class="zk-link-btn" id="it-qaza-reset">${_itT('qazaReset')}</button>
-      `;
+        <button type="button" class="zk-link-btn" id="it-qaza-reset">${_itT('qazaReset')}</button>`;
       scr.querySelectorAll('[data-qk]').forEach(b => {
         b.onclick = () => {
           const k = b.dataset.qk, d = parseInt(b.dataset.qd, 10) || 0;
@@ -645,247 +854,6 @@
       };
       const bRs = document.getElementById('it-qaza-reset');
       if (bRs) bRs.onclick = () => { _setJson('dheen_qaza_umri_v1', def); _renderActive(); };
-    } else if (_activeTool === 'hawl') {
-      setHdr('toolHawl');
-      const tab = _activeSubTab || 'hawl';
-      ctrl.innerHTML = `<div class="zk-seg">
-        <button type="button" class="zk-seg-btn ${tab === 'hawl' ? 'active' : ''}" data-htab="hawl">${_itT('hawlTab')}</button>
-        <button type="button" class="zk-seg-btn ${tab === 'fx' ? 'active' : ''}" data-htab="fx">${_itT('fxTab')}</button>
-      </div>`;
-      if (tab === 'hawl') {
-        const hw = _getHawlState();
-        const curH = (typeof getHijriForGregDate === 'function') ? getHijriForGregDate(new Date()) : null;
-        const diff = _daysUntilHijri(curH, Number(hw.hm) || 9, Number(hw.hd) || 1);
-        const months = (typeof HIJRI_MONTHS_I18N !== 'undefined' && HIJRI_MONTHS_I18N[state.lang]) || (typeof HIJRI_MONTH_NAMES_EN !== 'undefined' ? HIJRI_MONTH_NAMES_EN : ['', 'Muharram', 'Safar', 'Rabi I', 'Rabi II', 'Jumada I', 'Jumada II', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah']);
-        scr.innerHTML = `
-          <div class="zk-group">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <span style="font-weight:800;">${_itT('hawlEnable')}</span>
-              <label class="tracker-switch"><input type="checkbox" id="it-hw-en" ${hw.enabled ? 'checked' : ''}><span class="tracker-switch-slider"></span></label>
-            </div>
-            <div class="zk-field"><label>${_itT('hawlLabel')}</label><input type="text" id="it-hw-lbl" class="zk-input" value="${_esc(hw.label)}"></div>
-            <div class="zk-grid-2">
-              <div class="zk-field"><label>${_itT('hawlMonth')}</label>
-                <select id="it-hw-hm" class="zk-input">${[1,2,3,4,5,6,7,8,9,10,11,12].map(i => `<option value="${i}" ${Number(hw.hm) === i ? 'selected' : ''}>${i}. ${months[i] || i}</option>`).join('')}</select>
-              </div>
-              <div class="zk-field"><label>${_itT('hawlDay')}</label>
-                <input type="number" min="1" max="30" id="it-hw-hd" class="zk-input" value="${hw.hd}">
-              </div>
-            </div>
-          </div>
-          <div class="zk-summary">
-            <div class="zk-res-row"><span>${_itT('hawlNext')}</span><span class="zk-res-big">${diff === 0 ? _itT('hawlDueNow') : _itT('hawlDueSoon', { d: diff })}</span></div>
-          </div>
-          <div class="zk-note">${_itT('hawlSetOk')}</div>
-          <button type="button" class="zk-primary-btn" id="it-hw-zk">${_itT('hawlOpenZakat')}</button>
-        `;
-        const saveHw = () => {
-          hw.enabled = !!((document.getElementById('it-hw-en') || {}).checked);
-          hw.label = ((document.getElementById('it-hw-lbl') || {}).value || '').trim() || 'Annual Zakat';
-          hw.hm = Math.max(1, Math.min(12, parseInt((document.getElementById('it-hw-hm') || {}).value || '9', 10) || 9));
-          hw.hd = Math.max(1, Math.min(30, parseInt((document.getElementById('it-hw-hd') || {}).value || '1', 10) || 1));
-          _setJson('dheen_hawl_v1', hw);
-          try { if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge(); } catch (e) {}
-        };
-        ['it-hw-en', 'it-hw-lbl', 'it-hw-hm', 'it-hw-hd'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.onchange = () => { saveHw(); _renderActive(); };
-        });
-        const zkBtn = document.getElementById('it-hw-zk');
-        if (zkBtn) zkBtn.onclick = () => { _closeToolModal(); if (typeof openZakatCalculatorModal === 'function') openZakatCalculatorModal('annual'); };
-      } else {
-        const fx = _getJson('dheen_fx_rows_v1', [{ code: 'USD', amt: '', rate: '' }, { code: 'AED', amt: '', rate: '' }]);
-        const calcTotal = () => fx.reduce((s, r) => s + (Math.max(0, parseFloat(r.amt) || 0) * Math.max(0, parseFloat(r.rate) || 0)), 0);
-        scr.innerHTML = `
-          <div class="zk-note">${_itT('fxHelp')}</div>
-          ${fx.map((r, i) => `
-            <div class="zk-group" style="gap:6px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <input type="text" class="zk-input" style="max-width:90px;font-weight:800;" data-fxi="${i}" data-fxf="code" value="${_esc(r.code)}" placeholder="USD">
-                <button type="button" class="zk-link-btn" data-fxdel="${i}">×</button>
-              </div>
-              <div class="zk-grid-2">
-                <div class="zk-field"><label>${_itT('fxAmt')}</label><input type="number" step="any" min="0" class="zk-input" data-fxi="${i}" data-fxf="amt" value="${_esc(r.amt)}" placeholder="0"></div>
-                <div class="zk-field"><label>${_itT('fxRate')}</label><input type="number" step="any" min="0" class="zk-input" data-fxi="${i}" data-fxf="rate" value="${_esc(r.rate)}" placeholder="0"></div>
-              </div>
-            </div>
-          `).join('')}
-          <button type="button" class="it-fx-btn" id="it-fx-add">${_itT('fxAdd')}</button>
-          <div class="zk-summary"><div class="zk-res-row"><span>${_itT('fxTotal')}</span><span class="zk-res-big" id="it-fx-tot">${_fmtNum(calcTotal())}</span></div></div>
-          <button type="button" class="zk-primary-btn" id="it-fx-apply">${_itT('fxApplyBtn')}</button>
-        `;
-        scr.querySelectorAll('[data-fxi]').forEach(el => {
-          el.oninput = () => {
-            fx[Number(el.dataset.fxi)][el.dataset.fxf] = el.value;
-            _setJson('dheen_fx_rows_v1', fx);
-            const tot = document.getElementById('it-fx-tot');
-            if (tot) tot.textContent = _fmtNum(calcTotal());
-          };
-        });
-        scr.querySelectorAll('[data-fxdel]').forEach(b => {
-          b.onclick = () => { fx.splice(Number(b.dataset.fxdel), 1); _setJson('dheen_fx_rows_v1', fx); _renderActive(); };
-        });
-        const addB = document.getElementById('it-fx-add');
-        if (addB) addB.onclick = () => { fx.push({ code: 'SAR', amt: '', rate: '' }); _setJson('dheen_fx_rows_v1', fx); _renderActive(); };
-        const appB = document.getElementById('it-fx-apply');
-        if (appB) appB.onclick = () => {
-          const total = Math.round(calcTotal() * 100) / 100;
-          const zst = _getJson('dheen_zakat_state', {});
-          zst.cash = String((parseFloat(zst.cash) || 0) + total);
-          zst.selItems = zst.selItems || {};
-          zst.selItems['01'] = true;
-          zst.section = 'annual';
-          zst.annualStep = 'calc';
-          _setJson('dheen_zakat_state', zst);
-          if (typeof showAppToast === 'function') showAppToast(_itT('fxAppliedToast'));
-          _closeToolModal();
-          if (typeof openZakatCalculatorModal === 'function') openZakatCalculatorModal('wealth');
-        };
-      }
-      ctrl.querySelectorAll('[data-htab]').forEach(b => { b.onclick = () => { _activeSubTab = b.dataset.htab; _renderActive(); }; });
-    } else if (_activeTool === 'khatam') {
-      setHdr('toolKhatam');
-      ctrl.innerHTML = '';
-      const kh = _getJson('dheen_khatam_v1', { label: '', names: {}, done: {} });
-      kh.names = kh.names || {}; kh.done = kh.done || {};
-      const doneCnt = Array.from({ length: 30 }, (_, i) => !!kh.done[i + 1]).filter(Boolean).length;
-      const pct = Math.round((doneCnt / 30) * 100);
-      scr.innerHTML = `
-        <div class="zk-field"><label>${_itT('khSession')}</label><input type="text" id="it-kh-lbl" class="zk-input" value="${_esc(kh.label)}" placeholder="Ramadan Family Khatam"></div>
-        <div class="zk-summary">
-          <div class="zk-res-row"><span>${_itT('khProgress', { done: doneCnt, pct })}</span></div>
-          <div class="it-progress-bar" style="margin-top:6px;"><div class="it-progress-fill" style="width:${pct}%"></div></div>
-        </div>
-        <div class="it-khatam-grid">
-          ${Array.from({ length: 30 }, (_, i) => {
-            const j = i + 1, isD = !!kh.done[j];
-            return `<div class="it-juz-cell ${isD ? 'is-done' : ''}">
-              <label class="it-juz-top"><span>Juz ${j}</span><input type="checkbox" data-khd="${j}" ${isD ? 'checked' : ''}></label>
-              <input type="text" class="it-juz-name" data-khn="${j}" value="${_esc(kh.names[j] || '')}" placeholder="${_itT('khNamePh')}">
-            </div>`;
-          }).join('')}
-        </div>
-        <button type="button" class="zk-link-btn" id="it-kh-reset" data-armed="0">${_itT('khReset')}</button>
-      `;
-      const lblEl = document.getElementById('it-kh-lbl');
-      if (lblEl) lblEl.oninput = () => { kh.label = lblEl.value; _setJson('dheen_khatam_v1', kh); };
-      scr.querySelectorAll('[data-khd]').forEach(cb => {
-        cb.onchange = () => { kh.done[cb.dataset.khd] = !!cb.checked; _setJson('dheen_khatam_v1', kh); _renderActive(); };
-      });
-      scr.querySelectorAll('[data-khn]').forEach(inp => {
-        inp.oninput = () => { kh.names[inp.dataset.khn] = inp.value; _setJson('dheen_khatam_v1', kh); };
-      });
-      const rBtn = document.getElementById('it-kh-reset');
-      if (rBtn) rBtn.onclick = () => {
-        if (rBtn.dataset.armed !== '1') {
-          rBtn.dataset.armed = '1';
-          rBtn.textContent = _itT('khConfirmReset');
-          return;
-        }
-        _setJson('dheen_khatam_v1', { label: kh.label, names: {}, done: {} });
-        _renderActive();
-      };
-    } else if (_activeTool === 'faraid') {
-      setHdr('toolFaraid');
-      ctrl.innerHTML = '';
-      const def = { estate: '', deceased: 'male', wives: 1, husband: 0, father: 1, mother: 1, sons: 1, daughters: 1, brothers: 0, sisters: 0, shafiiRadd: true };
-      const st = { ...def, ...(_getJson('dheen_faraid_v1', def) || {}) };
-      const drawFr = () => {
-        const res = _computeFaraid(st, mId);
-        const box = document.getElementById('it-fr-res');
-        if (!box) return;
-        const rowsHtml = res.rows.map(r => `
-          <div class="zk-res-row">
-            <span>${r.label}</span>
-            <span style="font-weight:800;">${_fmtNum(r.pct, 2)}%${r.amount > 0 ? ` • ${_fmtNum(r.amount)}` : ''}</span>
-          </div>
-        `).join('');
-        box.innerHTML = `
-          <div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('frTotalCheck')}: ${_fmtNum(res.totalFrac * 100, 1)}%</div>
-          ${rowsHtml}
-          ${res.baytAlMal > 1e-6 ? `<div class="zk-res-row"><span>${_itT('frBaytAlMal')}</span><span>${_fmtNum(res.baytAlMal * 100, 2)}%</span></div>` : ''}
-          ${res.blocked.length ? `<div class="zk-res-row" style="opacity:0.78;"><span>${_itT('frBlocked')}: ${res.blocked.join(', ')}</span><span>0%</span></div>` : ''}
-          ${res.notes.map(nk => `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT(nk)}</div>`).join('')}
-        `;
-      };
-      scr.innerHTML = `
-        <div class="zk-group">
-          <div class="zk-field"><label>${_itT('frDeceased')}</label>
-            <div class="zk-seg-sm">
-              <button type="button" class="zk-pill ${st.deceased !== 'female' ? 'active' : ''}" data-frdec="male">${_itT('frMale')}</button>
-              <button type="button" class="zk-pill ${st.deceased === 'female' ? 'active' : ''}" data-frdec="female">${_itT('frFemale')}</button>
-            </div>
-          </div>
-          <div class="zk-field"><label>${_itT('frEstate')}</label><input type="number" step="any" min="0" id="it-fr-est" class="zk-input" value="${_esc(st.estate)}" placeholder="0"></div>
-          <div class="zk-grid-2">
-            ${st.deceased === 'female'
-              ? `<div class="zk-field"><label>${_itT('frSpouseF')}</label><select id="it-fr-hus" class="zk-input"><option value="0" ${!st.husband ? 'selected' : ''}>0</option><option value="1" ${st.husband ? 'selected' : ''}>1</option></select></div>`
-              : `<div class="zk-field"><label>${_itT('frSpouseM')}</label><input type="number" min="0" max="4" id="it-fr-wv" class="zk-input" value="${st.wives}"></div>`}
-            <div class="zk-field"><label>${_itT('frFather')}</label><select id="it-fr-fa" class="zk-input"><option value="0" ${!st.father ? 'selected' : ''}>0</option><option value="1" ${st.father ? 'selected' : ''}>1</option></select></div>
-            <div class="zk-field"><label>${_itT('frMother')}</label><select id="it-fr-mo" class="zk-input"><option value="0" ${!st.mother ? 'selected' : ''}>0</option><option value="1" ${st.mother ? 'selected' : ''}>1</option></select></div>
-            <div class="zk-field"><label>${_itT('frSons')}</label><input type="number" min="0" max="20" id="it-fr-so" class="zk-input" value="${st.sons}"></div>
-            <div class="zk-field"><label>${_itT('frDaughters')}</label><input type="number" min="0" max="20" id="it-fr-da" class="zk-input" value="${st.daughters}"></div>
-            <div class="zk-field"><label>${_itT('frBrothers')}</label><input type="number" min="0" max="20" id="it-fr-br" class="zk-input" value="${st.brothers}"></div>
-            <div class="zk-field"><label>${_itT('frSisters')}</label><input type="number" min="0" max="20" id="it-fr-si" class="zk-input" value="${st.sisters}"></div>
-          </div>
-          ${mId === 'shafii' ? `<label class="zk-check-row"><input type="checkbox" id="it-fr-sradd" ${st.shafiiRadd !== false ? 'checked' : ''}><span>${_itT('frShafiiRadd')}</span></label>` : ''}
-        </div>
-        <div class="zk-summary" id="it-fr-res"></div>
-        <div class="zk-note">${_itT('frDisclaimer')}</div>
-      `;
-      drawFr();
-      scr.querySelectorAll('[data-frdec]').forEach(b => { b.onclick = () => { st.deceased = b.dataset.frdec; _setJson('dheen_faraid_v1', st); _renderActive(); }; });
-      [['it-fr-est', 'estate', false], ['it-fr-hus', 'husband', true], ['it-fr-wv', 'wives', true], ['it-fr-fa', 'father', true], ['it-fr-mo', 'mother', true], ['it-fr-so', 'sons', true], ['it-fr-da', 'daughters', true], ['it-fr-br', 'brothers', true], ['it-fr-si', 'sisters', true]].forEach(([id, k, isN]) => {
-        const el = document.getElementById(id);
-        if (el) el.oninput = () => { st[k] = isN ? (parseInt(el.value, 10) || 0) : el.value; _setJson('dheen_faraid_v1', st); drawFr(); };
-      });
-      const cbR = document.getElementById('it-fr-sradd');
-      if (cbR) cbR.onchange = () => { st.shafiiRadd = !!cbR.checked; _setJson('dheen_faraid_v1', st); drawFr(); };
-    } else if (_activeTool === 'guide') {
-      setHdr('toolGuide');
-      const tab = _activeSubTab || 'wudu';
-      ctrl.innerHTML = `<div class="zk-seg" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-        <button type="button" class="zk-seg-btn ${tab === 'wudu' ? 'active' : ''}" data-gtab="wudu">${_itT('gTabWudu')}</button>
-        <button type="button" class="zk-seg-btn ${tab === 'salah' ? 'active' : ''}" data-gtab="salah">${_itT('gTabSalah')}</button>
-        <button type="button" class="zk-seg-btn ${tab === 'janazah' ? 'active' : ''}" data-gtab="janazah">${_itT('gTabJanazah')}</button>
-      </div>`;
-      const tagHtml = (kind) => `<span class="it-step-tag is-${kind}">${_itT(kind === 'fard' ? 'gFard' : kind === 'wajib' ? 'gWajib' : 'gSunnah')}</span>`;
-      const wuduSteps = [
-        [mId === 'hanafi' ? 'sunnah' : 'fard', _itT('gw1T'), 'نَوَيْتُ رَفْعَ الْحَدَثِ لِلَّهِ تَعَالَى', _itT('gw1D')],
-        ['sunnah', _itT('gw2T'), 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', _itT('gw2D')],
-        ['fard', _itT('gw3T'), '', _itT('gw3D')],
-        ['fard', _itT('gw4T'), '', _itT('gw4D')],
-        ['fard', _itT('gw5T'), '', _itT(mId === 'hanafi' ? 'gw5D_ha' : (mId === 'shafii' ? 'gw5D_sh' : 'gw5D_mh'))],
-        ['fard', _itT('gw6T'), '', _itT('gw6D')],
-        [(mId === 'shafii' || mId === 'hanbali') ? 'fard' : 'sunnah', _itT('gw7T'), '', _itT('gw7D')],
-        [(mId === 'maliki' || mId === 'hanbali') ? 'fard' : 'sunnah', _itT('gw8T'), '', _itT('gw8D')]
-      ];
-      const salahSteps = [
-        ['fard', _itT('gs1T'), 'اللَّهُ أَكْبَرُ', _itT('gs1D')],
-        [mId === 'hanafi' ? 'wajib' : 'fard', _itT('gs2T'), 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', _itT(mId === 'shafii' ? 'gs2D_sh' : (mId === 'hanafi' ? 'gs2D_ha' : 'gs2D_mh'))],
-        ['fard', _itT('gs3T'), 'سُبْحَانَ رَبِّيَ الْعَظِيمِ', _itT('gs3D')],
-        ['fard', _itT('gs4T'), 'سُبْحَانَ رَبِّيَ الْأَعْلَى', _itT('gs4D')],
-        [mId === 'hanafi' ? 'wajib' : 'fard', _itT('gs5T'), 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ', _itT('gs5D')],
-        [mId === 'hanafi' ? 'wajib' : 'fard', _itT('gs6T'), 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', _itT('gs6D')]
-      ];
-      const janazahSteps = [
-        ['fard', _itT('gj1T'), mId === 'hanafi' ? 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ' : 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ الرَّحْمَٰنِ الرَّحِيمِ ...', _itT(mId === 'hanafi' ? 'gj1D_ha' : 'gj1D_ot')],
-        ['fard', _itT('gj2T'), 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ', _itT('gj2D')],
-        ['fard', _itT('gj3T'), 'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ', _itT('gj3D')],
-        ['fard', _itT('gj4T'), 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', _itT('gj4D')]
-      ];
-      const list = tab === 'salah' ? salahSteps : (tab === 'janazah' ? janazahSteps : wuduSteps);
-      scr.innerHTML = list.map(([kind, title, ar, desc]) => `
-        <div class="zk-group" style="gap:6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-weight:800;font-size:0.9em;">${title}</span>
-            ${tagHtml(kind)}
-          </div>
-          ${ar ? `<div class="it-ar-box">${ar}</div>` : ''}
-          <div class="zk-hint">${desc}</div>
-        </div>
-      `).join('');
-      ctrl.querySelectorAll('[data-gtab]').forEach(b => { b.onclick = () => { _activeSubTab = b.dataset.gtab; _renderActive(); }; });
     }
 
     scr.scrollTop = prevScroll;
@@ -893,8 +861,16 @@
   }
 
   window.openIslamicTool = function (toolId, subTab) {
+    if (toolId === 'khatam') {
+      if (typeof openQuranRecitationAlarmModal === 'function') openQuranRecitationAlarmModal('khatam');
+      return;
+    }
+    if (toolId === 'fidyah' || toolId === 'hawl' || toolId === 'faraid') {
+      if (typeof openZakatCalculatorModal === 'function') openZakatCalculatorModal(toolId, subTab);
+      return;
+    }
+    if (toolId !== 'haid' && toolId !== 'qaza') return;
     _activeTool = toolId;
-    _activeSubTab = subTab || null;
     const m = _ensureModal();
     m.classList.remove('zk-no-anim');
     _renderActive();

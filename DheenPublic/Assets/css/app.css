@@ -11057,12 +11057,14 @@ body.dark #hajj-mode-modal,
 }
 
 /* === ISLAMIC TOOLS HUB & MODALS (Dheen-Native Emerald / Gold / Crimson) === */
-#islamic-tool-modal.zk-no-anim .modal-sheet {
+#islamic-tool-modal.zk-no-anim .modal-sheet,
+#quran-alarm-modal.zk-no-anim .modal-sheet {
   animation: none !important;
   transition: none !important;
 }
 
-#islamic-tool-modal {
+#islamic-tool-modal,
+#quran-alarm-modal {
   --zk-sheet: #F5F3EC;
   --zk-surface: #FFFFFF;
   --zk-well: #FFFFFF;
@@ -11099,7 +11101,9 @@ body.dark #hajj-mode-modal,
 }
 
 body.dark #islamic-tool-modal,
-[data-theme="dark"] #islamic-tool-modal {
+[data-theme="dark"] #islamic-tool-modal,
+body.dark #quran-alarm-modal,
+[data-theme="dark"] #quran-alarm-modal {
   --zk-sheet: #07100D;
   --zk-surface: #0E1D17;
   --zk-well: #0E1D17;
@@ -11135,7 +11139,8 @@ body.dark #islamic-tool-modal,
   --zk-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
-#islamic-tool-modal .zakat-sheet {
+#islamic-tool-modal .zakat-sheet,
+#quran-alarm-modal .zakat-sheet {
   width: min(95vw, 444px);
   max-width: 95vw;
   max-height: 90vh;
@@ -11364,6 +11369,24 @@ body.dark .it-hub-tile {
   font-weight: 750;
   text-align: center;
   cursor: pointer;
+}
+.zk-tools-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--zk-seg-bg);
+  border: 1px solid var(--zk-border);
+}
+.zk-tools-strip .zk-pill {
+  flex: 1 1 auto;
+  min-height: clamp(28px, calc(31px * var(--ui-scale, 1)), 40px);
+  padding: 4px 8px;
+  font-size: clamp(10.5px, calc(11.6px * var(--ui-scale, 1)), 15.5px);
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
 }
 body.dark .it-fx-btn {
   border-color: rgba(43, 212, 150, 0.28);

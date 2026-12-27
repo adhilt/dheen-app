@@ -27630,7 +27630,7 @@ function toggleQuranReminderEnabled() {
   refreshTrackerViewIfOpen();
 }
 
-function openQuranRecitationAlarmModal() {
+function openQuranRecitationAlarmModal(tabOverride) {
   const cfg = getQuranAlarmConfig() || { enabled: false, pages: 4, mode: 'day', nextPage: 1, lastPeriodKey: '' };
   let modal = document.getElementById('quran-alarm-modal');
   if (!modal) {
@@ -27640,35 +27640,76 @@ function openQuranRecitationAlarmModal() {
     modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
     document.body.appendChild(modal);
   }
-  modal.innerHTML = `
-    <div class="modal-sheet" onclick="event.stopPropagation()" style="max-width:92vw;width:380px;padding:1rem;border:1.5px solid rgba(212,175,55,0.55);">
-      <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
-        <h3 style="margin:0;font-size:1.05rem;font-weight:800;">⏰ ${uiTx('ഖുർആൻ പാരായണ അലാറം', 'Quran Recitation Alarm', 'quranAlarmTitle')}</h3>
-        <button class="icon-btn" onclick="document.getElementById('quran-alarm-modal').classList.remove('active')"><i data-lucide="x" style="width:1.1rem;height:1.1rem;"></i></button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:0.85rem;">
-        <div>
-          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.35rem;">${uiTx('ഒരു തവണ ഓതേണ്ട പേജുകൾ', 'Pages per target', 'quranAlarmPages')}</label>
-          <input id="qa-pages-input" type="number" min="1" max="50" value="${cfg.pages || 4}" style="width:100%;padding:0.6rem 0.75rem;border-radius:10px;border:1px solid rgba(212,175,55,0.5);font-size:1rem;font-weight:700;background:var(--bg-card,#fff);color:var(--text-primary,#111);" />
+  const uiS = Number((typeof state !== 'undefined' && state.uiScale) || 1);
+  modal.classList.toggle('zk-large-ui', uiS >= 1.2);
+  let activeQaTab = tabOverride === 'khatam' ? 'khatam' : (window._quranAlarmActiveTab === 'khatam' && tabOverride !== 'alarm' ? 'khatam' : 'alarm');
+  const khT = (k) => (typeof window._itT === 'function' ? window._itT(k) : k);
+  const doneLbl = typeof txExt === 'function' ? txExt('doneBtn') : 'Done';
+
+  const drawQaModal = () => {
+    window._quranAlarmActiveTab = activeQaTab;
+    const khCnt = (typeof window._getKhatamDoneCount === 'function') ? window._getKhatamDoneCount() : 0;
+    const alarmLbl = khT('qaTabAlarm') !== 'qaTabAlarm' ? khT('qaTabAlarm') : tx('അലാറം', 'Alarm', 'alarmShort');
+    const khLbl = `${khT('toolKhatam')} (${khCnt}/30)`;
+    modal.innerHTML = `
+      <div class="modal-sheet zakat-sheet" dir="ltr" onclick="event.stopPropagation()">
+        <div class="zk-header">
+          <h3 class="zk-title"><span class="zk-title-text">${uiTx('ഖുർആൻ പാരായണ അലാറം', 'Quran Recitation Alarm', 'quranAlarmTitle')}</span></h3>
+          <button type="button" class="zk-close-btn" onclick="document.getElementById('quran-alarm-modal').classList.remove('active')" aria-label="Close"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
         </div>
-        <div>
-          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.35rem;">${uiTx('അറിയിപ്പ് രീതി', 'Schedule Mode', 'quranAlarmMode')}</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button id="qa-mode-day" onclick="selectQuranAlarmMode('day')" style="padding:0.6rem;border-radius:10px;border:1.5px solid ${cfg.mode !== 'waqt' ? '#047857' : 'rgba(128,128,128,0.35)'};background:${cfg.mode !== 'waqt' ? 'rgba(4,120,87,0.14)' : 'transparent'};font-weight:700;cursor:pointer;">${uiTx('ദിവസവും (Day)', 'Daily (Day)', 'quranAlarmDay')}</button>
-            <button id="qa-mode-waqt" onclick="selectQuranAlarmMode('waqt')" style="padding:0.6rem;border-radius:10px;border:1.5px solid ${cfg.mode === 'waqt' ? '#047857' : 'rgba(128,128,128,0.35)'};background:${cfg.mode === 'waqt' ? 'rgba(4,120,87,0.14)' : 'transparent'};font-weight:700;cursor:pointer;">${uiTx('ഓരോ വഖ്തും (Waqt)', 'Every Waqt', 'quranAlarmWaqt')}</button>
+        <div class="zk-controls">
+          <div class="zk-seg" role="tablist">
+            <button type="button" role="tab" aria-selected="${activeQaTab === 'alarm'}" class="zk-seg-btn ${activeQaTab === 'alarm' ? 'active' : ''}" data-qatab="alarm">${alarmLbl}</button>
+            <button type="button" role="tab" aria-selected="${activeQaTab === 'khatam'}" class="zk-seg-btn ${activeQaTab === 'khatam' ? 'active' : ''}" data-qatab="khatam" id="qa-khatam-tab-btn">${khLbl}</button>
           </div>
-          <input type="hidden" id="qa-mode-val" value="${cfg.mode === 'waqt' ? 'waqt' : 'day'}" />
         </div>
-        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:0.25rem;">
-          <button onclick="saveQuranRecitationAlarm()" class="btn-primary" style="padding:0 0.9rem;height:2.65rem;border-radius:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${uiTx('സേവ് & തുടങ്ങുക', 'Save & Start', 'quranAlarmSave')}</button>
-          <button onclick="resetQuranRecitationAlarm()" style="padding:0 0.75rem;height:2.65rem;border-radius:12px;border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);color:#dc2626;font-weight:800;cursor:pointer;">${uiTx('റീസെറ്റ്', 'Reset', 'reset')}</button>
+        <div class="zk-scroll" id="qa-body-scroll"></div>
+        <div class="zk-footer">
+          <button type="button" class="zk-secondary-btn" onclick="document.getElementById('quran-alarm-modal').classList.remove('active')">${doneLbl}</button>
         </div>
-        <div style="font-size:0.72rem;line-height:1.38;color:var(--text-secondary);opacity:0.86;">${tx('റീസെറ്റ് ചെയ്താൽ ബാക്കി ഭാഗങ്ങൾ മാറി പേജ് 1-ൽ എത്തി ഓഫ് ആകും.', 'Reset clears pending portions, returns to Page 1, and turns off.', 'quranAlarmResetNote')}</div>
-      </div>
-    </div>
-  `;
+      </div>`;
+    const bodyEl = document.getElementById('qa-body-scroll');
+    if (activeQaTab === 'alarm') {
+      bodyEl.innerHTML = `
+        <div class="zk-group" style="gap:0.85rem;">
+          <div class="zk-field">
+            <label>${uiTx('ഒരു തവണ ഓതേണ്ട പേജുകൾ', 'Pages per target', 'quranAlarmPages')}</label>
+            <input id="qa-pages-input" type="number" min="1" max="50" value="${cfg.pages || 4}" class="zk-input" />
+          </div>
+          <div class="zk-field">
+            <label>${uiTx('അറിയിപ്പ് രീതി', 'Schedule Mode', 'quranAlarmMode')}</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button id="qa-mode-day" onclick="selectQuranAlarmMode('day')" style="padding:0.6rem;border-radius:10px;border:1.5px solid ${cfg.mode !== 'waqt' ? '#047857' : 'rgba(128,128,128,0.35)'};background:${cfg.mode !== 'waqt' ? 'rgba(4,120,87,0.14)' : 'transparent'};font-weight:700;cursor:pointer;color:var(--zk-ink);">${uiTx('ദിവസവും (Day)', 'Daily (Day)', 'quranAlarmDay')}</button>
+              <button id="qa-mode-waqt" onclick="selectQuranAlarmMode('waqt')" style="padding:0.6rem;border-radius:10px;border:1.5px solid ${cfg.mode === 'waqt' ? '#047857' : 'rgba(128,128,128,0.35)'};background:${cfg.mode === 'waqt' ? 'rgba(4,120,87,0.14)' : 'transparent'};font-weight:700;cursor:pointer;color:var(--zk-ink);">${uiTx('ഓരോ വഖ്തും (Waqt)', 'Every Waqt', 'quranAlarmWaqt')}</button>
+            </div>
+            <input type="hidden" id="qa-mode-val" value="${cfg.mode === 'waqt' ? 'waqt' : 'day'}" />
+          </div>
+          <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:0.15rem;">
+            <button onclick="saveQuranRecitationAlarm()" class="zk-primary-btn" style="min-height:2.65rem;">${uiTx('സേവ് & തുടങ്ങുക', 'Save & Start', 'quranAlarmSave')}</button>
+            <button onclick="resetQuranRecitationAlarm()" style="padding:0 0.75rem;height:2.65rem;border-radius:12px;border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);color:#dc2626;font-weight:800;cursor:pointer;">${uiTx('റീസെറ്റ്', 'Reset', 'reset')}</button>
+          </div>
+          <div class="zk-note">${tx('റീസെറ്റ് ചെയ്താൽ ബാക്കി ഭാഗങ്ങൾ മാറി പേജ് 1-ൽ എത്തി ഓഫ് ആകും.', 'Reset clears pending portions, returns to Page 1, and turns off.', 'quranAlarmResetNote')}</div>
+        </div>`;
+    } else if (typeof window._renderKhatamPanel === 'function') {
+      window._renderKhatamPanel(bodyEl, () => {
+        const tb = document.getElementById('qa-khatam-tab-btn');
+        if (tb) tb.textContent = `${khT('toolKhatam')} (${window._getKhatamDoneCount()}/30)`;
+      });
+    }
+    modal.querySelectorAll('[data-qatab]').forEach(btn => {
+      btn.onclick = () => {
+        modal.classList.add('zk-no-anim');
+        activeQaTab = btn.dataset.qatab;
+        drawQaModal();
+      };
+    });
+    if (typeof initLucide === 'function') initLucide();
+  };
+
+  modal.classList.remove('zk-no-anim');
+  drawQaModal();
   modal.classList.add('active');
-  if (typeof initLucide === 'function') initLucide();
+  setTimeout(() => { modal.classList.add('zk-no-anim'); }, 320);
 }
 
 function selectQuranAlarmMode(mode) {
@@ -28606,7 +28647,7 @@ function _getZakatState() {
         merged.section = raw.tab === 'fitr' ? 'fitr' : 'annual';
         merged.annualStep = 'pick';
       }
-      if (!['fitr', 'annual'].includes(merged.section)) merged.section = 'fitr';
+      if (!['fitr', 'annual', 'fidyah', 'hawl', 'faraid'].includes(merged.section)) merged.section = 'fitr';
       if (!['pick', 'calc'].includes(merged.annualStep)) merged.annualStep = 'pick';
       if (raw.selItems && typeof raw.selItems === 'object') {
         const clean = {};
@@ -28645,7 +28686,7 @@ function _saveZakatState(st) {
   try { localStorage.setItem('dheen_zakat_state', JSON.stringify(st)); } catch (e) {}
 }
 
-function openZakatCalculatorModal(tabOverride) {
+function openZakatCalculatorModal(tabOverride, subTabOverride) {
   let modal = document.getElementById('zakat-calc-modal');
   if (!modal) {
     modal = document.createElement('div');
@@ -28665,6 +28706,9 @@ function openZakatCalculatorModal(tabOverride) {
   const getLiveMadhab = () => (typeof getFiqhMadhab === 'function') ? getFiqhMadhab() : 'shafii';
   if (tabOverride === 'fitr') {
     st.section = 'fitr';
+  } else if (tabOverride === 'fidyah' || tabOverride === 'hawl' || tabOverride === 'faraid') {
+    st.section = tabOverride;
+    if (subTabOverride) window._zkToolSubTab = subTabOverride;
   } else if (tabOverride === 'annual' || tabOverride === 'guide') {
     st.section = 'annual';
     if (tabOverride === 'guide') st.annualStep = 'pick';
@@ -28926,15 +28970,56 @@ function openZakatCalculatorModal(tabOverride) {
       <button type="button" class="zk-close-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')" aria-label="Close"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
     `;
 
+    const _itLbl = (k, fb) => (typeof window._itT === 'function' ? window._itT(k) : fb);
     ctrlEl.innerHTML = `
       <div class="zk-seg" role="tablist">
         <button type="button" role="tab" aria-selected="${st.section === 'fitr'}" class="zk-seg-btn ${st.section === 'fitr' ? 'active' : ''}" data-zksec="fitr">${_zv2('tabFitr')}</button>
         <button type="button" role="tab" aria-selected="${st.section === 'annual'}" class="zk-seg-btn ${st.section === 'annual' ? 'active' : ''}" data-zksec="annual">${_zv2('tabAnnual')}</button>
       </div>
+      <div class="zk-tools-strip" role="tablist">
+        <button type="button" role="tab" aria-selected="${st.section === 'fidyah'}" class="zk-pill ${st.section === 'fidyah' ? 'active' : ''}" data-zksec="fidyah">${_itLbl('toolFidyah', 'Fidyah & Kaffarah')}</button>
+        <button type="button" role="tab" aria-selected="${st.section === 'hawl'}" class="zk-pill ${st.section === 'hawl' ? 'active' : ''}" data-zksec="hawl">${_itLbl('toolHawl', 'Hawl & FX')}</button>
+        <button type="button" role="tab" aria-selected="${st.section === 'faraid'}" class="zk-pill ${st.section === 'faraid' ? 'active' : ''}" data-zksec="faraid">${_itLbl('toolFaraid', "Fara'id")}</button>
+      </div>
     `;
 
     let bodyHtml = '';
     let footerHtml = '';
+
+    if (st.section === 'fidyah' || st.section === 'hawl' || st.section === 'faraid') {
+      ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${gx('doneBtn')}</button>`;
+      if (st.section === 'fidyah' && typeof window._renderFidyahPanel === 'function') {
+        window._renderFidyahPanel(scrEl, window._zkToolSubTab || 'fidyah', (t) => { window._zkToolSubTab = t; });
+      } else if (st.section === 'hawl' && typeof window._renderHawlFxPanel === 'function') {
+        window._renderHawlFxPanel(scrEl, window._zkToolSubTab || 'hawl', (t) => { window._zkToolSubTab = t; }, (addToCash, totalAmt) => {
+          if (addToCash && totalAmt > 0) {
+            st.cash = String((parseFloat(st.cash) || 0) + totalAmt);
+            st.selItems = st.selItems || {};
+            st.selItems['01'] = true;
+            if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
+          }
+          modal.classList.add('zk-no-anim');
+          st.section = 'annual';
+          st.annualStep = 'calc';
+          _saveZakatState(st);
+          render(true);
+        });
+      } else if (st.section === 'faraid' && typeof window._renderFaraidPanel === 'function') {
+        window._renderFaraidPanel(scrEl);
+      }
+      scrEl.scrollTop = resetScroll ? 0 : prevScroll;
+      ctrlEl.querySelectorAll('[data-zksec]').forEach(btn => {
+        btn.onclick = () => {
+          modal.classList.add('zk-no-anim');
+          st.section = btn.dataset.zksec;
+          window._zkToolSubTab = null;
+          _saveZakatState(st);
+          render(true);
+        };
+      });
+      if (typeof initLucide === 'function') initLucide();
+      return;
+    }
 
     if (st.section === 'fitr') {
       const saVal = Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
@@ -29464,6 +29549,13 @@ function openZakatCalculatorModal(tabOverride) {
       return true;
     }
     return false;
+  };
+  window._switchZakatSection = (sec, sub) => {
+    modal.classList.add('zk-no-anim');
+    st.section = sec;
+    if (sub) window._zkToolSubTab = sub;
+    _saveZakatState(st);
+    render(true);
   };
   window._refreshZakatModal = () => render(false);
   modal.classList.remove('zk-no-anim');
