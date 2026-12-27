@@ -1670,7 +1670,7 @@ function normDocLineForColor(s) {
 
 function _normArKey(s) {
   return String(s || '')
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\s\u200c\u200d\u200e\u200f\u034f\.,:!؟،؛«»()\[\]{}*۞۝○●\|\t/\\\-–—_…0-9\u0660-\u0669"'’`~]/g, '')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\s\u200c\u200d\u200e\u200f\u034f\.,:!؟،؛«»()\[\]{}*۞۝○●\|\t/\\\-–—_…0-9\u0660-\u0669"'’`~★☆✦✧◆◇•·]/g, '')
     .replace(/[إأآٱ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')
@@ -1896,41 +1896,43 @@ function applyDocumentColoredLines(rootEl, item) {
       };
   const allBlocks = Array.from(rootEl.querySelectorAll('p, .doc-ar-line, .doc-paragraph, .doc-ml-line, blockquote'));
 
+  const entry = _findBaithEntryForItem(window._pdfVisualMarkers, item);
+  const hasNewSchema = Boolean(entry && (Array.isArray(entry.baith_sections) || Array.isArray(entry.divider_only_before) || Array.isArray(entry.divider_only_after)));
+
   // Alternating color strictly for lines containing *** (baith verses in classical Mawlid/Qasida texts).
-  // Lines without *** stay uncolored; each new *** run starts with red then alternates blue, red, blue...
+  // Skip star-mode when curated baith_sections exist so stray decorative *** lines never suppress PVM sections.
   let starIdx = 0;
   let prevHadStars = false;
   let hasStarLines = false;
-  for (let i = 0; i < allBlocks.length; i++) {
-    const el = allBlocks[i];
-    const raw = (el.textContent || '').trim();
-    if (!raw) continue;
-    if (raw.includes('***')) {
-      if (!prevHadStars) starIdx = 0;
-      const isRed = (starIdx % 2 === 0);
-      const cls = isRed ? 'doc-baith-red' : 'doc-baith-blue';
-      const col = isRed ? effNow.red : effNow.blue;
-      el.classList.add('doc-baith-line', cls);
-      if (typeof _applyBaithElStyle === 'function') {
-        _applyBaithElStyle(el, col, effNow);
-        el.querySelectorAll('*').forEach(ch => _applyBaithElStyle(ch, col, effNow));
+  if (!hasNewSchema) {
+    for (let i = 0; i < allBlocks.length; i++) {
+      const el = allBlocks[i];
+      const raw = (el.textContent || '').trim();
+      if (!raw) continue;
+      if (raw.includes('***')) {
+        if (!prevHadStars) starIdx = 0;
+        const isRed = (starIdx % 2 === 0);
+        const cls = isRed ? 'doc-baith-red' : 'doc-baith-blue';
+        const col = isRed ? effNow.red : effNow.blue;
+        el.classList.add('doc-baith-line', cls);
+        if (typeof _applyBaithElStyle === 'function') {
+          _applyBaithElStyle(el, col, effNow);
+          el.querySelectorAll('*').forEach(ch => _applyBaithElStyle(ch, col, effNow));
+        } else {
+          el.style.setProperty('color', col, 'important');
+          el.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', col, 'important'));
+        }
+        starIdx++;
+        prevHadStars = true;
+        hasStarLines = true;
       } else {
-        el.style.setProperty('color', col, 'important');
-        el.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', col, 'important'));
+        prevHadStars = false;
       }
-      starIdx++;
-      prevHadStars = true;
-      hasStarLines = true;
-    } else {
-      prevHadStars = false;
     }
   }
 
-  const entry = _findBaithEntryForItem(window._pdfVisualMarkers, item);
   if (!entry) return;
   if (hasStarLines) return; // Avoid double-coloring files that already use explicit *** baith markers
-
-  const hasNewSchema = Array.isArray(entry.baith_sections) || Array.isArray(entry.divider_only_before) || Array.isArray(entry.divider_only_after);
   if (hasNewSchema) {
     const blockNorms = allBlocks.map(el => _normArKey(el.textContent || ''));
     const len = blockNorms.length;
