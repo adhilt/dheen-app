@@ -10744,3 +10744,40 @@ body.dark .zk-badge.is-rule, [data-theme="dark"] .zk-badge.is-rule { background:
   font-weight: 600;
   cursor: pointer;
 }
+/* === ZAKAT V4: UNIFIED 23-ITEM CHECKLIST ROW POLISH === */
+.zk-pick-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.zk-pick-head .zk-pick-title {
+  flex: 1 1 130px;
+}
+.zk-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.zk-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--zk-surface);
+  border: 1px solid var(--zk-border);
+}
+.zk-info-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: clamp(11.5px, calc(12.6px * var(--ui-scale, 1)), 17px);
+  font-weight: 700;
+  color: var(--zk-ink);
+}
