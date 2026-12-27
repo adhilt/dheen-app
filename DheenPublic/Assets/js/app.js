@@ -29483,7 +29483,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
               </div>
             </div>
             ${has('10') ? `<div class="zk-note">${_zpr('r10', activeMadhab)}</div>` : ''}
-            <div class="zk-note">${(typeof window._itT === 'function') ? window._itT('zkKhultahNote') : "Partnership (Khultah): Shared herds pooled across partners can reach Nisab together (Shafi'i / Maliki / Hanbali); Hanafi counts each owner's share separately."}</div>
+            <div class="zk-note">${(typeof window._itT === 'function') ? window._itT('zkKhultahNote_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh')) : ''}</div>
           </div>
         `);
       }

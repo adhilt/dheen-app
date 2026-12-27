@@ -363,17 +363,17 @@
     return `<button type="button" class="it-fx-btn" onclick="if(typeof window._switchZakatSection==='function') window._switchZakatSection('fx','pick'); else if(typeof openZakatCalculatorModal==='function') openZakatCalculatorModal('fx');"><i data-lucide="arrow-left-right" style="width:14px;height:14px;"></i><span>${_itT('zkFxBtn')}</span></button>`;
   };
 
-  // === DETAILED KITAB & MODERN RULES ACCORDION ===
+  // === DETAILED KITAB & MODERN RULES ACCORDION (100% PURE MADHHAB) ===
   window._renderDetailedKitabModernRulesHtml = function (madhab) {
     const m = madhab || _madhab();
-    const suf = m === 'hanafi' ? 'ha' : (m === 'shafii' ? 'sh' : 'mh');
+    const suf = m === 'hanafi' ? 'ha' : (m === 'maliki' ? 'ma' : (m === 'hanbali' ? 'hb' : 'sh'));
     const sections = [
-      ['kmA_T', _itT('kmA_B')],
-      ['kmB_T', _itT('kmB_B')],
+      ['kmA_T', _itT('kmA_B_' + suf)],
+      ['kmB_T', _itT('kmB_B_' + suf)],
       ['kmC_T', _itT('kmC_B')],
       ['kmD_T', _itT('kmD_B')],
-      ['kmE_T', _itT('kmE_B')],
-      ['kmF_T', _itT('kmF_' + suf) + '\n' + _itT('kmF_mod')],
+      ['kmE_T', _itT('kmE_B_' + suf)],
+      ['kmF_T', _itT('kmF_' + suf) + '\n' + _itT('kmF_mod_' + suf)],
       ['kmG_T', _itT('kmG_' + suf)]
     ];
     return `
@@ -536,21 +536,22 @@
     };
   };
 
-  // === 3. STANDALONE FIDYAH FLOW (pick -> calc, strictly single non-conflicting reason!) ===
+  // === 3. STANDALONE FIDYAH FLOW (pick -> calc, pure 4-madhhab Sunni fiqh!) ===
   window._renderFidyahFlow = function (scrEl, ftrEl, step, onBackMenu, onSetStep, doneLbl) {
     const mId = _madhab();
+    const suf = mId === 'hanafi' ? 'ha' : (mId === 'maliki' ? 'ma' : (mId === 'hanbali' ? 'hb' : 'sh'));
     const st = { picks: { perm: true }, daysPerm: 1, daysPreg: 1, daysDelay: 1, yearsDelay: 1, daysDec: 1, muddKg: 0.675, price: '', hanafiGrain: 'wheat', ...(_getJson('dheen_fidyah_v2', {}) || {}) };
     st.picks = st.picks || {};
     const isSh = (mId === 'shafii');
-    const isShHb = (mId === 'shafii' || mId === 'hanbali');
+    const isHa = (mId === 'hanafi');
     const validKeys = ['perm', 'preg', 'delay', 'dec', 'temp'];
     const firstActive = validKeys.find(k => !!st.picks[k]) || 'perm';
     st.picks = { [firstActive]: true };
     if (step === 'pick') {
       const items = [
         ['perm', 'fidC_perm', 'fidC_permD'],
-        ['preg', 'fidC_preg', isShHb ? 'fidC_pregD_sh' : 'fidC_pregD_hm'],
-        ['delay', 'fidC_delay', isSh ? 'fidC_delayD_sh' : 'fidC_delayD_ot'],
+        ['preg', 'fidC_preg', 'fidC_pregD_' + suf],
+        ['delay', 'fidC_delay', isSh ? 'fidC_delayD_sh' : ('fidC_delayD_' + suf)],
         ['dec', 'fidC_dec', 'fidC_decD'],
         ['temp', 'fidC_temp', 'fidC_tempD']
       ];
@@ -568,17 +569,20 @@
       return;
     }
     const p = st.picks;
-    const isQazaOnly = !!p.temp || (!!p.preg && !isShHb) || (!!p.delay && !isSh);
+    // Exact classical Sunni fiqh: ONLY Hanafi has NO Fidyah for both pregnancy/breastfeeding & delayed Qaza!
+    const isQazaOnly = !!p.temp || (!!p.preg && isHa) || (!!p.delay && isHa);
     const drawRes = () => {
       const box = scrEl.querySelector('#it-fd-res'); if (!box) return;
       if (isQazaOnly) {
-        const qMsg = p.temp ? _itT('fidNoDueMsg') : (p.preg ? _itT('fidC_pregD_hm') : _itT('fidC_delayD_ot'));
+        const qMsg = p.temp ? _itT('fidNoDueMsg') : (p.preg ? _itT('fidC_pregD_ha') : _itT('fidC_delayD_ha'));
         box.innerHTML = `<div class="zk-summary-head">${_madhabCap(mId)}</div><div class="zk-res-row"><span>${qMsg}</span></div>`;
         return;
       }
       const dPerm = p.perm ? _computeFidyah(mId, _nonNegInt(st.daysPerm, 3650), 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      const dPreg = (p.preg && isShHb) ? _computeFidyah(mId, _nonNegInt(st.daysPreg, 365), 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      const dDelay = (p.delay && isSh) ? _computeFidyah(mId, _nonNegInt(st.daysDelay, 3650), Math.max(1, _nonNegInt(st.yearsDelay, 40)), st.muddKg, st.price, st.hanafiGrain) : null;
+      const dPreg = (p.preg && !isHa) ? _computeFidyah(mId, _nonNegInt(st.daysPreg, 365), 0, st.muddKg, st.price, st.hanafiGrain) : null;
+      // Shafi'i compounds 1 Mudd/day PER Ramadan delayed (1 yr delayed = 1 Mudd, 2 yrs = 2 Mudds...); Maliki/Hanbali = flat 1 Mudd/day!
+      const shExtraYrs = isSh ? Math.max(0, _nonNegInt(st.yearsDelay, 40) - 1) : 0;
+      const dDelay = (p.delay && !isHa) ? _computeFidyah(mId, _nonNegInt(st.daysDelay, 3650), shExtraYrs, st.muddKg, st.price, st.hanafiGrain) : null;
       const dDec = p.dec ? _computeFidyah(mId, _nonNegInt(st.daysDec, 3650), 0, st.muddKg, st.price, st.hanafiGrain) : null;
       const totKg = (dPerm ? dPerm.totalKg : 0) + (dPreg ? dPreg.totalKg : 0) + (dDelay ? dDelay.totalKg : 0) + (dDec ? dDec.totalKg : 0);
       const totM = ((dPerm && dPerm.totalMudds) || 0) + ((dPreg && dPreg.totalMudds) || 0) + ((dDelay && dDelay.totalMudds) || 0) + ((dDec && dDec.totalMudds) || 0);
@@ -586,27 +590,27 @@
       box.innerHTML = `
         <div class="zk-summary-head">${_madhabCap(mId)}</div>
         <div class="zk-res-row"><span>${_itT('fidTotalGrain')}</span><span class="zk-res-big">${_fmtNum(totKg, 3)} kg</span></div>
-        ${mId !== 'hanafi' ? `<div class="zk-res-row"><span>Mudd</span><span>${totM} Mudd</span></div>` : ''}
+        ${!isHa ? `<div class="zk-res-row"><span>Mudd</span><span>${totM} Mudd</span></div>` : ''}
         ${price > 0 ? `<div class="zk-res-row"><span>${_itT('fidEstValue')}</span><span>${_fmtNum(totKg * price)}</span></div>` : ''}`;
     };
     const fields = [];
     if (p.perm) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPerm')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysPerm" value="${st.daysPerm}"></div>`);
-    if (p.preg && isShHb) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPreg')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysPreg" value="${st.daysPreg}"></div>`);
-    if (p.delay && isSh) {
+    if (p.preg && !isHa) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPreg')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysPreg" value="${st.daysPreg}"></div>`);
+    if (p.delay && !isHa) {
       fields.push(`<div class="zk-field"><label>${_itT('fidDaysDelay')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysDelay" value="${st.daysDelay}"></div>`);
-      fields.push(`<div class="zk-field"><label>${_itT('fidYears')}</label><input type="number" min="1" max="40" class="zk-input" data-fdi="yearsDelay" value="${st.yearsDelay}"></div>`);
+      if (isSh) fields.push(`<div class="zk-field"><label>${_itT('fidYears')}</label><input type="number" min="1" max="40" class="zk-input" data-fdi="yearsDelay" value="${st.yearsDelay}"></div>`);
     }
     if (p.dec) fields.push(`<div class="zk-field"><label>${_itT('fidDaysDec')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysDec" value="${st.daysDec}"></div>`);
-    const qCalloutMsg = p.temp ? _itT('fidNoDueMsg') : (p.preg ? _itT('fidC_pregD_hm') : _itT('fidC_delayD_ot'));
+    const qCalloutMsg = p.temp ? _itT('fidNoDueMsg') : (p.preg ? _itT('fidC_pregD_ha') : _itT('fidC_delayD_ha'));
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
       ${isQazaOnly ? `<div class="zk-callout">${qCalloutMsg}</div>` : `<div class="zk-group">${fields.join('')}
-        ${mId === 'hanafi' ? `<div class="zk-seg-sm"><button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-fhg="wheat">${_itT('fhgWheat')}</button><button type="button" class="zk-pill ${st.hanafiGrain === 'dates' ? 'active' : ''}" data-fhg="dates">${_itT('fhgDates')}</button></div>`
+        ${isHa ? `<div class="zk-seg-sm"><button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-fhg="wheat">${_itT('fhgWheat')}</button><button type="button" class="zk-pill ${st.hanafiGrain === 'dates' ? 'active' : ''}" data-fhg="dates">${_itT('fhgDates')}</button></div>`
         : `<div class="zk-field"><label>${_itT('fidMuddKg')}</label><div class="zk-seg-sm">${[0.675, 0.70, 0.75].map(v => `<button type="button" class="zk-pill ${Math.abs(Number(st.muddKg) - v) < 0.005 ? 'active' : ''}" data-fmudd="${v}">${v} kg</button>`).join('')}</div></div>`}
         <div class="zk-field"><label>${_itT('fidGrainPrice')}</label><input type="number" step="any" min="0" class="zk-input" data-fdi="price" value="${st.price}" placeholder="0"></div>
       </div>`}
       <div class="zk-summary" id="it-fd-res"></div>
-      <div class="zk-note">${_itT(mId === 'hanafi' ? 'fidHanafiNote' : mId === 'maliki' ? 'fidMalikiNote' : mId === 'hanbali' ? 'fidHanbaliNote' : 'fidShafiiNote')}</div>`;
+      <div class="zk-note">${_itT(isHa ? 'fidHanafiNote' : mId === 'maliki' ? 'fidMalikiNote' : mId === 'hanbali' ? 'fidHanbaliNote' : 'fidShafiiNote')}</div>`;
     ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     scrEl.querySelectorAll('[data-fdi]').forEach(el => { el.oninput = () => { st[el.dataset.fdi] = el.value; _setJson('dheen_fidyah_v2', st); drawRes(); }; });
@@ -615,16 +619,17 @@
     drawRes();
   };
 
-  // === 4. STANDALONE KAFFARAH FLOW (pick -> calc) ===
+  // === 4. STANDALONE KAFFARAH FLOW (pick -> calc, pure 4-madhhab Sunni fiqh!) ===
   window._renderKaffarahFlow = function (scrEl, ftrEl, step, onBackMenu, onSetStep, doneLbl) {
     const mId = _madhab();
+    const suf = mId === 'hanafi' ? 'ha' : (mId === 'maliki' ? 'ma' : (mId === 'hanbali' ? 'hb' : 'sh'));
     const isShHb = (mId === 'shafii' || mId === 'hanbali');
     const st = { picks: { oath: true }, nSex: 1, nEat: 1, nOath: 1, muddKg: 0.675, price: '', ...(_getJson('dheen_kaff_v2', {}) || {}) };
     st.picks = st.picks || {};
     if (step === 'pick') {
       const items = [
         ['sex', 'kaffC_sex', ''],
-        ['eat', 'kaffC_eat', isShHb ? 'kaffC_eatD_sh' : 'kaffC_eatD_hm'],
+        ['eat', 'kaffC_eat', 'kaffC_eatD_' + suf],
         ['oath', 'kaffC_oath', ''],
         ['zihar', 'kaffC_zihar', '']
       ];
@@ -656,9 +661,9 @@
       const ramInc = nSex + nEat;
       if (ramInc > 0) {
         const effKaff = mId === 'hanafi' ? 1 : ramInc;
-        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffRamRes')} (×${effKaff})</strong><span>${_itT('kaffFast60', { d: 60 * effKaff, n: 60 * effKaff, kg: _fmtNum(60 * effKaff * perPoorKg, 2) })}</span>${mId === 'hanafi' && ramInc > 1 ? `<span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHanafiMergeNote')}</span>` : ''}</div>`);
+        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffRamRes')} (×${effKaff})</strong><span>${_itT('kaffFast60', { d: 60 * effKaff, n: 60 * effKaff, kg: _fmtNum(60 * effKaff * perPoorKg, 2) })}</span><span class="zk-hint" style="color:var(--zk-sum-muted);white-space:pre-line;">${_itT('fidKaffRamBody_' + suf)}</span>${mId === 'hanafi' && ramInc > 1 ? `<span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHanafiMergeNote')}</span>` : ''}</div>`);
       }
-      if (p.eat && isShHb) lines.push(`<div class="zk-res-row"><span>${_itT('kaffNoRamKaff')}</span></div>`);
+      if (p.eat && isShHb) lines.push(`<div class="zk-res-row"><span>${_itT('kaffC_eatD_' + suf)}</span></div>`);
       if (p.oath) {
         const no = _nonNegInt(st.nOath, 100);
         if (no > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('fidKaffOathTitle')} (×${no})</strong><span>${_itT('kaffOathRes', { n: 10 * no, kg: _fmtNum(10 * no * perPoorKg, 2), fd: 3 * no })}</span></div>`);
@@ -674,11 +679,13 @@
     if (mId !== 'hanafi' && (p.sex || p.oath || (p.eat && !isShHb))) {
       fields.push(`<div class="zk-field"><label>${_itT('fidMuddKg')}</label><div class="zk-seg-sm">${[0.675, 0.70, 0.75].map(v => `<button type="button" class="zk-pill ${Math.abs(Number(st.muddKg) - v) < 0.005 ? 'active' : ''}" data-kmudd="${v}">${v} kg</button>`).join('')}</div></div>`);
     }
+    const ramNoteKey = mId === 'hanafi' ? 'fidKaffRamHanafi' : mId === 'maliki' ? 'fidKaffRamMaliki' : mId === 'hanbali' ? 'fidKaffRamHanbali' : 'fidKaffRamShafii';
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
       ${fields.length ? `<div class="zk-group">${fields.join('')}</div>` : ''}
       <div class="zk-summary" id="it-kf-res"></div>
-      <div class="zk-note">${_itT('fidKaffOathBody')}</div>
+      <div class="zk-note">${_itT('fidKaffOathBody_' + suf)}</div>
+      ${(p.sex || p.eat) ? `<div class="zk-note">${_itT(ramNoteKey)}</div>` : ''}
       ${mId === 'hanafi' && (p.sex || p.eat) ? `<div class="zk-note">${_itT('kaffHanafiMergeNote')}</div>` : ''}`;
     ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
