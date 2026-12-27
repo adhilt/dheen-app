@@ -193,6 +193,23 @@
   }
   window._computeFidyah = _computeFidyah;
 
+  // === EXACT RATIONAL HELPERS (for Fara'id Asl al-Mas'alah) ===
+  function _gcd(a, b) { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  function _lcm(a, b) { return (!a || !b) ? (a || b || 1) : Math.abs(Math.round(a / _gcd(a, b) * b)); }
+  function _toFrac(val, maxDen) {
+    if (val <= 1e-9) return '0';
+    if (val >= 1 - 1e-9) return '1';
+    const md = maxDen || 1080;
+    let bestN = Math.round(val), bestD = 1, bestErr = Math.abs(val - bestN);
+    for (let d = 2; d <= md; d++) {
+      const n = Math.round(val * d);
+      const err = Math.abs(val - n / d);
+      if (err < bestErr - 1e-9) { bestN = n; bestD = d; bestErr = err; if (err < 1e-9) break; }
+    }
+    const g = _gcd(bestN, bestD);
+    return `${bestN / g}/${bestD / g}`;
+  }
+
   function _computeFaraid(inp, madhab) {
     const m = madhab || _madhab();
     const estate = Math.max(0, Number(inp.estate) || 0);
@@ -201,21 +218,53 @@
     const wives = deceased === 'male' ? Math.max(0, Math.min(4, Math.floor(Number(inp.wives) || 0))) : 0;
     const father = inp.father ? 1 : 0;
     const mother = inp.mother ? 1 : 0;
+    const grandFather = inp.grandFather ? 1 : 0;
+    const matGm = inp.matGm ? 1 : 0;
+    const patGm = inp.patGm ? 1 : 0;
     const sons = Math.max(0, Math.floor(Number(inp.sons) || 0));
     const daughters = Math.max(0, Math.floor(Number(inp.daughters) || 0));
+    const sonSons = Math.max(0, Math.floor(Number(inp.sonSons) || 0));
+    const sonDaughters = Math.max(0, Math.floor(Number(inp.sonDaughters) || 0));
     const brothers = Math.max(0, Math.floor(Number(inp.brothers) || 0));
     const sisters = Math.max(0, Math.floor(Number(inp.sisters) || 0));
+    const patBrothers = Math.max(0, Math.floor(Number(inp.patBrothers) || 0));
+    const patSisters = Math.max(0, Math.floor(Number(inp.patSisters) || 0));
+    const utSibs = Math.max(0, Math.floor(Number(inp.utSibs) || 0));
+    const paternalUncle = Math.max(0, Math.floor(Number(inp.paternalUncle) || 0));
     const shafiiMutaakhkhirin = inp.shafiiRadd !== false;
-    const hasDesc = (sons + daughters) > 0;
-    const hasMaleDesc = sons > 0;
-    const hasTwoPlusSibs = (brothers + sisters) >= 2;
+
+    const effGf = (grandFather && !father) ? 1 : 0;
+    const hasMaleDesc = (sons > 0 || sonSons > 0);
+    const hasFemaleDesc = (daughters > 0 || (sons === 0 && sonDaughters > 0));
+    const hasDesc = (sons + daughters + (sons === 0 ? (sonSons + sonDaughters) : 0)) > 0;
+    const effMatGm = (matGm && !mother) ? 1 : 0;
+    // Hanbali (Al-Mughni): father does NOT block paternal grandmother (father's mother)! Shafi'i/Hanafi/Maliki DO block her by father.
+    const effPatGm = (patGm && !mother && (m === 'hanbali' || !father)) ? 1 : 0;
+    const gmCount = effMatGm + effPatGm;
+    const hasTwoPlusSibs = (brothers + sisters + patBrothers + patSisters + utSibs) >= 2;
+
     const rows = [], notes = [], blocked = [];
     const addRow = (key, count, fixed, asabah, label, fracStr, reasonStr, roleKey) => {
+      if (count <= 0) return;
       rows.push({ key, count, fixed: fixed || 0, asabah: !!asabah, share: fixed || 0, isSpouse: (key === 'husband' || key === 'wives'), label, fracStr: fracStr || '', reasonStr: reasonStr || '', roleKey: roleKey || '' });
     };
     const _l = (k, cnt) => (cnt !== undefined ? `${_itT(k)} (${cnt})` : _itT(k));
+    const _blk = (lbl, cnt) => { if (cnt > 0) blocked.push(cnt > 1 ? `${lbl} (${cnt})` : lbl); };
+
+    // Record blocked ascendants / grandmothers / grandchildren
+    if (grandFather && father) _blk(_itT('frGrandFather'), 1);
+    if (matGm && mother) _blk(_itT('frMatGm'), 1);
+    if (patGm && (mother || (father && m !== 'hanbali'))) _blk(_itT('frPatGm'), 1);
+    if (sons > 0) {
+      if (sonSons > 0) _blk(_itT('frSonSons'), sonSons);
+      if (sonDaughters > 0) _blk(_itT('frSonDaughters'), sonDaughters);
+    }
+
+    // 1. Spouse
     if (husband) addRow('husband', 1, hasDesc ? 1 / 4 : 1 / 2, false, _itT('frSpouseF').replace(/\s*\(.*?\)/, ''), hasDesc ? '1/4' : '1/2', _itT(hasDesc ? 'frReasonSpouseDesc' : 'frReasonSpouseNoDesc'), '');
     if (wives > 0) addRow('wives', wives, hasDesc ? 1 / 8 : 1 / 4, false, `${_itT('frSpouseM').replace(/\s*\(.*?\)/, '')} (${wives})`, hasDesc ? '1/8' : '1/4', _itT(hasDesc ? 'frReasonSpouseDesc' : 'frReasonSpouseNoDesc'), 'frRoleWife');
+
+    // 2. Mother & Grandmothers
     const isUmariyyatan = (husband || wives > 0) && father && mother && !hasDesc && !hasTwoPlusSibs;
     if (mother) {
       if (isUmariyyatan) {
@@ -225,42 +274,223 @@
       } else {
         addRow('mother', 1, (hasDesc || hasTwoPlusSibs) ? 1 / 6 : 1 / 3, false, _itT('frMother'), (hasDesc || hasTwoPlusSibs) ? '1/6' : '1/3', _itT((hasDesc || hasTwoPlusSibs) ? 'frReasonParents' : 'frReasonNoParents'), '');
       }
+    } else if (gmCount > 0) {
+      if (effMatGm && effPatGm) {
+        addRow('grandmothers', 2, 1 / 6, false, `${_itT('frMatGm')} + ${_itT('frPatGm')}`, '1/6', _itT('frFixedLbl'), 'frRoleGm');
+      } else if (effMatGm) {
+        addRow('matGm', 1, 1 / 6, false, _itT('frMatGm'), '1/6', _itT('frFixedLbl'), '');
+      } else {
+        addRow('patGm', 1, 1 / 6, false, _itT('frPatGm'), '1/6', _itT('frFixedLbl'), '');
+      }
     }
+
+    // 3. Father (and Hanbali paternal grandmother coexistence already handled above)
     if (father) {
       if (hasMaleDesc) addRow('father', 1, 1 / 6, false, _itT('frFather'), '1/6', _itT('frFixedLbl'), '');
-      else if (daughters > 0) addRow('father', 1, 1 / 6, true, _itT('frFather'), '1/6+', _itT('frResidueWithD'), '');
+      else if (hasFemaleDesc) addRow('father', 1, 1 / 6, true, _itT('frFather'), '1/6+', _itT('frResidueWithD'), '');
       else addRow('father', 1, 0, true, _itT('frFather'), 'Asabah', _itT('frResidueLbl'), '');
     }
+
+    // 4. Descendants (Children & Agnatic Grandchildren)
+    const effSonSons = (sons === 0) ? sonSons : 0;
+    const effSonDaughters = (sons === 0) ? sonDaughters : 0;
     if (sons > 0) {
       addRow('sons', sons, 0, true, _l('frSons', sons), 'Asabah', _itT('frResidueLbl'), 'frRoleSon');
       if (daughters > 0) addRow('daughters', daughters, 0, true, _l('frDaughters', daughters), 'Asabah', _itT('frResidueLbl'), 'frRoleDaughter');
-    } else if (daughters > 0) {
-      addRow('daughters', daughters, daughters === 1 ? 1 / 2 : 2 / 3, false, _l('frDaughters', daughters), daughters === 1 ? '1/2' : '2/3', _itT('frFixedLbl'), 'frRoleDaughter');
+    } else {
+      if (daughters > 0) {
+        addRow('daughters', daughters, daughters === 1 ? 1 / 2 : 2 / 3, false, _l('frDaughters', daughters), daughters === 1 ? '1/2' : '2/3', _itT('frFixedLbl'), 'frRoleDaughter');
+      }
+      if (effSonSons > 0) {
+        if (effSonDaughters > 0 && daughters >= 2) notes.push('frBlessedBro');
+        addRow('sonSons', effSonSons, 0, true, _l('frSonSons', effSonSons), 'Asabah', _itT('frResidueLbl'), 'frRoleSonSon');
+        if (effSonDaughters > 0) addRow('sonDaughters', effSonDaughters, 0, true, _l('frSonDaughters', effSonDaughters), 'Asabah', _itT('frResidueLbl'), 'frRoleSonDaughter');
+      } else if (effSonDaughters > 0) {
+        if (daughters === 0) addRow('sonDaughters', effSonDaughters, effSonDaughters === 1 ? 1 / 2 : 2 / 3, false, _l('frSonDaughters', effSonDaughters), effSonDaughters === 1 ? '1/2' : '2/3', _itT('frFixedLbl'), 'frRoleSonDaughter');
+        else if (daughters === 1) addRow('sonDaughters', effSonDaughters, 1 / 6, false, _l('frSonDaughters', effSonDaughters), '1/6', _itT('frComp23'), 'frRoleSonDaughter');
+        else _blk(_itT('frSonDaughters'), effSonDaughters);
+      }
     }
-    const sibsBlocked = (father || hasMaleDesc);
-    if (sibsBlocked && (brothers > 0 || sisters > 0)) {
-      if (brothers > 0) blocked.push(_l('frBrothers', brothers));
-      if (sisters > 0) blocked.push(_l('frSisters', sisters));
-    } else if (brothers > 0 || sisters > 0) {
-      if (daughters > 0 && brothers === 0) addRow('sisters', sisters, 0, true, _l('frSisters', sisters), 'Asabah', _itT('frResidueWithD'), 'frRoleSister');
-      else if (brothers > 0) {
+
+    // 5. SPECIAL CASE: AL-AKDARIYYAH (Shafi'i / Maliki / Hanbali — Zayd ibn Thabit)
+    const isAkdariyyah = (m !== 'hanafi') && husband && mother && effGf && !hasDesc && !utSibs &&
+      brothers === 0 && patBrothers === 0 && ((sisters === 1 && patSisters === 0) || (sisters === 0 && patSisters === 1));
+    if (isAkdariyyah) {
+      const sisIsFull = (sisters === 1);
+      const akRows = [
+        { key: 'husband', count: 1, fixed: 1 / 2, asabah: false, share: 9 / 27, isSpouse: true, label: _itT('frSpouseF').replace(/\s*\(.*?\)/, ''), fracStr: '9/27', reasonStr: _itT('frAkdariyyah'), roleKey: '' },
+        { key: 'mother', count: 1, fixed: 1 / 3, asabah: false, share: 6 / 27, isSpouse: false, label: _itT('frMother'), fracStr: '6/27', reasonStr: _itT('frAkdariyyah'), roleKey: '' },
+        { key: 'grandFather', count: 1, fixed: 1 / 6, asabah: false, share: 8 / 27, isSpouse: false, label: _itT('frGrandFather'), fracStr: '8/27', reasonStr: _itT('frAkdariyyah'), roleKey: '' },
+        { key: sisIsFull ? 'sisters' : 'patSisters', count: 1, fixed: 1 / 2, asabah: false, share: 4 / 27, isSpouse: false, label: _l(sisIsFull ? 'frSisters' : 'frPatSisters', 1), fracStr: '4/27', reasonStr: _itT('frAkdariyyah'), roleKey: sisIsFull ? 'frRoleSister' : 'frRolePatSister' }
+      ];
+      akRows.forEach(r => { r.pct = r.share * 100; r.perPersonPct = r.pct; r.amount = estate * r.share; r.perPersonAmt = r.amount; });
+      if (paternalUncle > 0) _blk(_itT('frPaternalUncle'), paternalUncle);
+      return { rows: akRows, blocked, notes: ['frAkdariyyah'], totalFrac: 1, baytAlMal: 0, awl: true, radd: false, hasBloodRemainder: false, asl: 27, aslTag: '27 (Akdariyyah)' };
+    }
+
+    // 6. SPECIAL CASE: AL-MUSHARRAKAH / AL-HIMARIYYAH (Shafi'i / Maliki)
+    const isMusharrakah = (m === 'shafii' || m === 'maliki') && husband && (mother || gmCount > 0) && !hasDesc && !father && !effGf && utSibs >= 2 && brothers > 0;
+    if (isMusharrakah) {
+      const totalShared = utSibs + brothers + sisters;
+      const each = (1 / 3) / totalShared;
+      addRow('utSibs', utSibs, each * utSibs, false, _l('frUtSibs', utSibs), `${utSibs}/${3 * totalShared}`, _itT('frMusharrakah'), 'frRoleUtSib');
+      addRow('brothers', brothers, each * brothers, false, _l('frBrothers', brothers), `${brothers}/${3 * totalShared}`, _itT('frMusharrakah'), 'frRoleBrother');
+      if (sisters > 0) addRow('sisters', sisters, each * sisters, false, _l('frSisters', sisters), `${sisters}/${3 * totalShared}`, _itT('frMusharrakah'), 'frRoleSister');
+      if (patBrothers > 0) _blk(_itT('frPatBrothers'), patBrothers);
+      if (patSisters > 0) _blk(_itT('frPatSisters'), patSisters);
+      if (paternalUncle > 0) _blk(_itT('frPaternalUncle'), paternalUncle);
+      notes.push('frMusharrakah');
+      const asl = _lcm(6, 3 * totalShared);
+      rows.forEach(r => { r.pct = r.share * 100; r.perPersonPct = r.pct / r.count; r.amount = estate * r.share; r.perPersonAmt = r.amount / r.count; });
+      return { rows, blocked, notes, totalFrac: 1, baytAlMal: 0, awl: false, radd: false, hasBloodRemainder: false, asl, aslTag: `${asl} (Musharrakah)` };
+    }
+
+    // 7. Uterine Siblings (blocked by any descendant, father, or grandfather)
+    if (utSibs > 0) {
+      if (hasDesc || father || effGf) _blk(_itT('frUtSibs'), utSibs);
+      else addRow('utSibs', utSibs, utSibs === 1 ? 1 / 6 : 1 / 3, false, _l('frUtSibs', utSibs), utSibs === 1 ? '1/6' : '1/3', _itT('frUtEqual'), 'frRoleUtSib');
+    }
+
+    // 8. Full & Paternal Siblings + Grandfather (Zayd ibn Thabit in Shafi'i / Maliki / Hanbali vs Hanafi blocking)
+    let sibsHandledByGf = false;
+    let uncleBlocked = false;
+    const allSibsBlocked = father || hasMaleDesc || (effGf && m === 'hanafi');
+    if (allSibsBlocked) {
+      _blk(_itT('frBrothers'), brothers); _blk(_itT('frSisters'), sisters);
+      _blk(_itT('frPatBrothers'), patBrothers); _blk(_itT('frPatSisters'), patSisters);
+      if (effGf) {
+        if (hasMaleDesc) addRow('grandFather', 1, 1 / 6, false, _itT('frGrandFather'), '1/6', _itT('frFixedLbl'), '');
+        else if (hasFemaleDesc) addRow('grandFather', 1, 1 / 6, true, _itT('frGrandFather'), '1/6+', _itT('frResidueWithD'), '');
+        else addRow('grandFather', 1, 0, true, _itT('frGrandFather'), 'Asabah', _itT('frResidueLbl'), '');
+      }
+      uncleBlocked = true;
+    } else if (effGf && m !== 'hanafi') {
+      const hasFullOrPat = (brothers + sisters + patBrothers + patSisters) > 0;
+      if (!hasFullOrPat) {
+        if (hasFemaleDesc) addRow('grandFather', 1, 1 / 6, true, _itT('frGrandFather'), '1/6+', _itT('frResidueWithD'), '');
+        else addRow('grandFather', 1, 0, true, _itT('frGrandFather'), 'Asabah', _itT('frResidueLbl'), '');
+        uncleBlocked = true;
+      } else {
+        // Zayd ibn Thabit: Grandfather takes best of Muqasamah (counting full + paternal via Mu'addah!), 1/3 remainder, or 1/6 total!
+        sibsHandledByGf = true;
+        uncleBlocked = true;
+        const fixedBefore = rows.reduce((s, r) => s + r.fixed, 0);
+        const remBefore = Math.max(0, 1 - fixedBefore);
+        const countAllFull = brothers + sisters;
+        const countAllPat = patBrothers + patSisters;
+        const useMuaddah = (countAllFull > 0 && countAllPat > 0 && !hasFemaleDesc);
+        const gfW = 2;
+        const sibW = useMuaddah ? (2 * brothers + sisters + 2 * patBrothers + patSisters) : (brothers > 0 ? 2 * brothers + sisters : (2 * brothers + sisters + 2 * patBrothers + patSisters));
+        const optMuq = remBefore * gfW / (gfW + (2 * brothers + sisters + 2 * patBrothers + patSisters));
+        const optThirdRem = remBefore / 3;
+        const optSixth = 1 / 6;
+        const gfShare = Math.max(optSixth, fixedBefore > 1e-9 ? optThirdRem : (1 / 3), optMuq);
+        if (useMuaddah) notes.push('frMuaddah');
+        notes.push('frMuqasamah');
+        if (remBefore <= 1 / 6 + 1e-9) {
+          addRow('grandFather', 1, 1 / 6, false, _itT('frGrandFather'), '1/6', _itT('frMuqasamah'), '');
+          _blk(_itT('frBrothers'), brothers); _blk(_itT('frSisters'), sisters);
+          _blk(_itT('frPatBrothers'), patBrothers); _blk(_itT('frPatSisters'), patSisters);
+        } else {
+          // Give grandfather his optimal exact share directly, split rest among siblings
+          const gfRow = { key: 'grandFather', count: 1, fixed: gfShare, asabah: false, share: gfShare, isSpouse: false, label: _itT('frGrandFather'), fracStr: _toFrac(gfShare), reasonStr: _itT('frMuqasamah'), roleKey: '' };
+          rows.push(gfRow);
+          let sibRem = Math.max(0, remBefore - gfShare);
+          if (hasFemaleDesc && (sisters > 0 || brothers > 0)) {
+            if (brothers > 0) {
+              const tw = 2 * brothers + sisters;
+              addRow('brothers', brothers, sibRem * (2 * brothers / tw), false, _l('frBrothers', brothers), _toFrac(sibRem * (2 * brothers / tw)), _itT('frResidueLbl'), 'frRoleBrother');
+              if (sisters > 0) addRow('sisters', sisters, sibRem * (sisters / tw), false, _l('frSisters', sisters), _toFrac(sibRem * (sisters / tw)), _itT('frResidueLbl'), 'frRoleSister');
+            } else {
+              addRow('sisters', sisters, sibRem, false, _l('frSisters', sisters), _toFrac(sibRem), _itT('frResidueWithD'), 'frRoleSister');
+            }
+            _blk(_itT('frPatBrothers'), patBrothers); _blk(_itT('frPatSisters'), patSisters);
+          } else if (brothers > 0) {
+            const tw = 2 * brothers + sisters;
+            addRow('brothers', brothers, sibRem * (2 * brothers / tw), false, _l('frBrothers', brothers), _toFrac(sibRem * (2 * brothers / tw)), _itT('frResidueLbl'), 'frRoleBrother');
+            if (sisters > 0) addRow('sisters', sisters, sibRem * (sisters / tw), false, _l('frSisters', sisters), _toFrac(sibRem * (sisters / tw)), _itT('frResidueLbl'), 'frRoleSister');
+            _blk(_itT('frPatBrothers'), patBrothers); _blk(_itT('frPatSisters'), patSisters);
+          } else if (sisters > 0) {
+            const fullCap = sisters === 1 ? 1 / 2 : 2 / 3;
+            const fullTake = Math.min(sibRem, fullCap);
+            addRow('sisters', sisters, fullTake, false, _l('frSisters', sisters), _toFrac(fullTake), _itT('frFixedLbl'), 'frRoleSister');
+            const afterFull = Math.max(0, sibRem - fullTake);
+            if (afterFull > 1e-9 && (patBrothers > 0 || patSisters > 0)) {
+              if (patBrothers > 0) {
+                const tw = 2 * patBrothers + patSisters;
+                addRow('patBrothers', patBrothers, afterFull * (2 * patBrothers / tw), false, _l('frPatBrothers', patBrothers), _toFrac(afterFull * (2 * patBrothers / tw)), _itT('frResidueLbl'), 'frRolePatBrother');
+                if (patSisters > 0) addRow('patSisters', patSisters, afterFull * (patSisters / tw), false, _l('frPatSisters', patSisters), _toFrac(afterFull * (patSisters / tw)), _itT('frResidueLbl'), 'frRolePatSister');
+              } else if (sisters === 1) {
+                const takePs = Math.min(afterFull, 1 / 6);
+                addRow('patSisters', patSisters, takePs, false, _l('frPatSisters', patSisters), _toFrac(takePs), _itT('frComp23'), 'frRolePatSister');
+              } else _blk(_itT('frPatSisters'), patSisters);
+            } else {
+              _blk(_itT('frPatBrothers'), patBrothers); _blk(_itT('frPatSisters'), patSisters);
+            }
+          } else if (patBrothers > 0) {
+            const tw = 2 * patBrothers + patSisters;
+            addRow('patBrothers', patBrothers, sibRem * (2 * patBrothers / tw), false, _l('frPatBrothers', patBrothers), _toFrac(sibRem * (2 * patBrothers / tw)), _itT('frResidueLbl'), 'frRolePatBrother');
+            if (patSisters > 0) addRow('patSisters', patSisters, sibRem * (patSisters / tw), false, _l('frPatSisters', patSisters), _toFrac(sibRem * (patSisters / tw)), _itT('frResidueLbl'), 'frRolePatSister');
+          } else if (patSisters > 0) {
+            const pCap = patSisters === 1 ? 1 / 2 : 2 / 3;
+            const pTake = Math.min(sibRem, pCap);
+            addRow('patSisters', patSisters, pTake, false, _l('frPatSisters', patSisters), _toFrac(pTake), _itT('frFixedLbl'), 'frRolePatSister');
+          }
+        }
+      }
+    } else if (brothers > 0 || sisters > 0 || patBrothers > 0 || patSisters > 0) {
+      if (hasFemaleDesc && brothers === 0 && sisters > 0) {
+        addRow('sisters', sisters, 0, true, _l('frSisters', sisters), 'Asabah', _itT('frResidueWithD'), 'frRoleSister');
+        _blk(_itT('frPatBrothers'), patBrothers); _blk(_itT('frPatSisters'), patSisters);
+        uncleBlocked = true;
+      } else if (hasFemaleDesc && brothers === 0 && sisters === 0 && patBrothers === 0 && patSisters > 0) {
+        addRow('patSisters', patSisters, 0, true, _l('frPatSisters', patSisters), 'Asabah', _itT('frResidueWithD'), 'frRolePatSister');
+        uncleBlocked = true;
+      } else if (brothers > 0) {
         addRow('brothers', brothers, 0, true, _l('frBrothers', brothers), 'Asabah', _itT('frResidueLbl'), 'frRoleBrother');
         if (sisters > 0) addRow('sisters', sisters, 0, true, _l('frSisters', sisters), 'Asabah', _itT('frResidueLbl'), 'frRoleSister');
-      } else addRow('sisters', sisters, sisters === 1 ? 1 / 2 : 2 / 3, false, _l('frSisters', sisters), sisters === 1 ? '1/2' : '2/3', _itT('frFixedLbl'), 'frRoleSister');
+        _blk(_itT('frPatBrothers'), patBrothers); _blk(_itT('frPatSisters'), patSisters);
+        uncleBlocked = true;
+      } else if (sisters > 0) {
+        addRow('sisters', sisters, sisters === 1 ? 1 / 2 : 2 / 3, false, _l('frSisters', sisters), sisters === 1 ? '1/2' : '2/3', _itT('frFixedLbl'), 'frRoleSister');
+        if (patBrothers > 0) {
+          addRow('patBrothers', patBrothers, 0, true, _l('frPatBrothers', patBrothers), 'Asabah', _itT('frResidueLbl'), 'frRolePatBrother');
+          if (patSisters > 0) addRow('patSisters', patSisters, 0, true, _l('frPatSisters', patSisters), 'Asabah', _itT('frResidueLbl'), 'frRolePatSister');
+          uncleBlocked = true;
+        } else if (patSisters > 0) {
+          if (sisters === 1) addRow('patSisters', patSisters, 1 / 6, false, _l('frPatSisters', patSisters), '1/6', _itT('frComp23'), 'frRolePatSister');
+          else _blk(_itT('frPatSisters'), patSisters);
+        }
+      } else if (patBrothers > 0) {
+        addRow('patBrothers', patBrothers, 0, true, _l('frPatBrothers', patBrothers), 'Asabah', _itT('frResidueLbl'), 'frRolePatBrother');
+        if (patSisters > 0) addRow('patSisters', patSisters, 0, true, _l('frPatSisters', patSisters), 'Asabah', _itT('frResidueLbl'), 'frRolePatSister');
+        uncleBlocked = true;
+      } else if (patSisters > 0) {
+        addRow('patSisters', patSisters, patSisters === 1 ? 1 / 2 : 2 / 3, false, _l('frPatSisters', patSisters), patSisters === 1 ? '1/2' : '2/3', _itT('frFixedLbl'), 'frRolePatSister');
+      }
     }
-    if (!rows.length) return { rows: [], blocked, notes: ['frNoHeirs'], totalFrac: 0, baytAlMal: 0, awl: false, radd: false, hasBloodRemainder: false };
+
+    // 9. Full Paternal Uncle (fallback agnatic residuary)
+    if (paternalUncle > 0) {
+      if (uncleBlocked || father || effGf || hasMaleDesc || brothers > 0 || patBrothers > 0) _blk(_itT('frPaternalUncle'), paternalUncle);
+      else addRow('paternalUncle', paternalUncle, 0, true, _l('frPaternalUncle', paternalUncle), 'Asabah', _itT('frResidueLbl'), '');
+    }
+
+    if (!rows.length) return { rows: [], blocked, notes: ['frNoHeirs'], totalFrac: 0, baytAlMal: 0, awl: false, radd: false, hasBloodRemainder: false, asl: 1, aslTag: '—' };
+
     const fixedSum = rows.reduce((s, r) => s + r.fixed, 0);
     const asabahRows = rows.filter(r => r.asabah);
     const bloodHeirs0 = rows.filter(r => !r.isSpouse);
-    const hasBloodRemainder = (fixedSum < 1 - 1e-9) && asabahRows.length === 0 && bloodHeirs0.length > 0;
+    const hasBloodRemainder = !sibsHandledByGf && (fixedSum < 1 - 1e-9) && asabahRows.length === 0 && bloodHeirs0.length > 0;
     let awl = false, radd = false, baytAlMal = 0;
+
     if (fixedSum > 1 + 1e-9) {
       awl = true; notes.push('frAwlApplied');
       rows.forEach(r => { r.share = r.fixed / fixedSum; });
     } else {
-      let rem = Math.max(0, 1 - fixedSum);
+      const rem = Math.max(0, 1 - fixedSum);
       if (rem > 1e-9 && asabahRows.length > 0) {
-        const w = (r) => (r.key === 'sons' || r.key === 'brothers') ? 2 * r.count : r.count;
+        const w = (r) => (r.key === 'sons' || r.key === 'sonSons' || r.key === 'brothers' || r.key === 'patBrothers') ? 2 * r.count : r.count;
         const totalW = asabahRows.reduce((s, r) => s + w(r), 0);
         asabahRows.forEach(r => { r.share = r.fixed + rem * (w(r) / totalW); });
       } else if (rem > 1e-9) {
@@ -272,14 +502,31 @@
         } else { baytAlMal = rem; notes.push('frBaytAlMal'); }
       }
     }
+
+    // Compute exact Asl al-Mas'alah (common denominator from final shares)
+    let asl = 1;
+    rows.forEach(r => {
+      const fStr = _toFrac(r.share, 360);
+      r.finalFrac = fStr;
+      const d = fStr.includes('/') ? Number(fStr.split('/')[1]) : 1;
+      if (d > 0 && d <= 360) asl = _lcm(asl, d);
+    });
+    if (asl > 360) asl = 0;
     const totalFrac = rows.reduce((s, r) => s + r.share, 0);
     rows.forEach(r => {
       r.pct = r.share * 100;
       r.perPersonPct = r.count > 0 ? r.pct / r.count : 0;
       r.amount = estate > 0 ? estate * r.share : 0;
       r.perPersonAmt = r.count > 0 ? r.amount / r.count : 0;
+      if (asl > 0) {
+        const sahm = Math.round(r.share * asl);
+        r.fracStr = `${sahm}/${asl}` + (r.fracStr && r.fracStr !== `${sahm}/${asl}` && !r.fracStr.includes('/') ? ` (${r.fracStr})` : '');
+      } else if (!r.fracStr) {
+        r.fracStr = r.finalFrac;
+      }
     });
-    return { rows, blocked, notes, totalFrac, baytAlMal, awl, radd, hasBloodRemainder };
+    const aslTag = asl > 0 ? `${asl}${awl ? ' (Awl)' : radd ? ' (Radd)' : ''}` : '—';
+    return { rows, blocked, notes, totalFrac, baytAlMal, awl, radd, hasBloodRemainder, asl, aslTag };
   }
   window._computeFaraid = _computeFaraid;
 
@@ -557,23 +804,29 @@
     };
   };
 
-  // === 3. STANDALONE FIDYAH FLOW (pick -> calc, pure 4-madhhab Sunni fiqh!) ===
+  // === 3. STANDALONE FIDYAH FLOW (pick -> calc, pure 4-madhhab Sunni fiqh + multi-Ramadan delay + bf/preg split + muttasil!) ===
   window._renderFidyahFlow = function (scrEl, ftrEl, step, onBackMenu, onSetStep, doneLbl) {
     const mId = _madhab();
     const suf = mId === 'hanafi' ? 'ha' : (mId === 'maliki' ? 'ma' : (mId === 'hanbali' ? 'hb' : 'sh'));
-    const st = { picks: { perm: true }, daysPerm: 1, daysPreg: 1, daysDelay: 1, yearsDelay: 1, daysDec: 1, muddKg: 0.675, price: '', hanafiGrain: 'wheat', ...(_getJson('dheen_fidyah_v2', {}) || {}) };
+    const st = { picks: { perm: true }, daysPerm: 1, daysPreg: 1, daysBf: 1, fearMode: 'baby', daysDelay: 1, yearsDelay: 1, delayRows: null, daysDec: 1, muddKg: 0.675, price: '', hanafiGrain: 'wheat', ...(_getJson('dheen_fidyah_v2', {}) || {}) };
     st.picks = st.picks || {};
+    if (!Array.isArray(st.delayRows) || !st.delayRows.length) {
+      st.delayRows = [{ d: _nonNegInt(st.daysDelay, 3650), y: Math.max(1, _nonNegInt(st.yearsDelay, 40) || 1) }];
+    }
     const isSh = (mId === 'shafii');
     const isHa = (mId === 'hanafi');
-    const validKeys = ['perm', 'preg', 'delay', 'dec', 'temp'];
+    const isMa = (mId === 'maliki');
+    const validKeys = ['perm', 'preg', 'bf', 'delay', 'dec', 'muttasil', 'temp'];
     const firstActive = validKeys.find(k => !!st.picks[k]) || 'perm';
     st.picks = { [firstActive]: true };
     if (step === 'pick') {
       const items = [
         ['perm', 'fidC_perm', 'fidC_permD'],
         ['preg', 'fidC_preg', 'fidC_pregD_' + suf],
+        ['bf', 'fidC_bf', 'fidC_bfD_' + suf],
         ['delay', 'fidC_delay', isSh ? 'fidC_delayD_sh' : ('fidC_delayD_' + suf)],
         ['dec', 'fidC_dec', 'fidC_decD'],
+        ['muttasil', 'fidC_muttasil', 'fidC_muttasilD'],
         ['temp', 'fidC_temp', 'fidC_tempD']
       ];
       scrEl.innerHTML = `
@@ -590,42 +843,83 @@
       return;
     }
     const p = st.picks;
-    // Exact classical Sunni fiqh: ONLY Hanafi has NO Fidyah for both pregnancy/breastfeeding & delayed Qaza!
-    const isQazaOnly = !!p.temp || (!!p.preg && isHa) || (!!p.delay && isHa);
+    const isFearSelf = (p.preg || p.bf) && !isHa && st.fearMode === 'self';
+    // Exact classical Sunni fiqh:
+    // - Hanafi: NO Fidyah for pregnancy, breastfeeding, or delayed Qaza.
+    // - Maliki: Pregnancy = Qaza only; Breastfeeding fearing for baby = Qaza + 1 Mudd/day.
+    // - Shafi'i / Hanbali: Pregnancy or Breastfeeding fearing for self/both = Qaza only; fearing for baby ONLY = Qaza + 1 Mudd/day.
+    // - Muttasil (continuous illness with no chance to make up) = 0 Fidyah across ALL 4 madhhabs (even from estate!).
+    const isQazaOnly = !!p.temp || !!p.muttasil ||
+      (isHa && (!!p.preg || !!p.bf || !!p.delay)) ||
+      (isMa && !!p.preg) ||
+      ((p.preg || p.bf) && !isHa && !(isMa && p.preg) && isFearSelf);
     const drawRes = () => {
       const box = scrEl.querySelector('#it-fd-res'); if (!box) return;
       if (isQazaOnly) {
-        const qMsg = p.temp ? _itT('fidNoDueMsg') : (p.preg ? _itT('fidC_pregD_ha') : _itT('fidC_delayD_ha'));
+        const qMsg = p.muttasil ? _itT('fidMuttasilMsg')
+          : p.temp ? _itT('fidNoDueMsg')
+          : (p.preg ? _itT('fidC_pregD_' + suf) : p.bf ? _itT('fidC_bfD_' + suf) : _itT('fidC_delayD_ha'));
         box.innerHTML = `<div class="zk-summary-head">${_madhabCap(mId)}</div><div class="zk-res-row"><span>${qMsg}</span></div>`;
         return;
       }
       const dPerm = p.perm ? _computeFidyah(mId, _nonNegInt(st.daysPerm, 3650), 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      const dPreg = (p.preg && !isHa) ? _computeFidyah(mId, _nonNegInt(st.daysPreg, 365), 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      // Shafi'i compounds 1 Mudd/day PER Ramadan delayed (1 yr delayed = 1 Mudd, 2 yrs = 2 Mudds...); Maliki/Hanbali = flat 1 Mudd/day!
-      const shExtraYrs = isSh ? Math.max(0, _nonNegInt(st.yearsDelay, 40) - 1) : 0;
-      const dDelay = (p.delay && !isHa) ? _computeFidyah(mId, _nonNegInt(st.daysDelay, 3650), shExtraYrs, st.muddKg, st.price, st.hanafiGrain) : null;
+      const dPreg = (p.preg && !isHa && !isMa) ? _computeFidyah(mId, _nonNegInt(st.daysPreg, 365), 0, st.muddKg, st.price, st.hanafiGrain) : null;
+      const dBf = (p.bf && !isHa) ? _computeFidyah(mId, _nonNegInt(st.daysBf, 365), 0, st.muddKg, st.price, st.hanafiGrain) : null;
+      let delayKg = 0, delayM = 0, delaySub = '';
+      if (p.delay && !isHa) {
+        if (isSh) {
+          const lines = [];
+          st.delayRows.forEach(rw => {
+            const dN = _nonNegInt(rw.d, 3650), yN = Math.max(1, _nonNegInt(rw.y, 40) || 1);
+            const sub = _computeFidyah('shafii', dN, Math.max(0, yN - 1), st.muddKg, st.price, st.hanafiGrain);
+            delayKg += sub.totalKg; delayM += (sub.totalMudds || 0);
+            if (dN > 0) lines.push(_itT('fidDelaySubFmt', { d: dN, y: yN, m: sub.totalMudds }));
+          });
+          delaySub = lines.join(' • ');
+        } else {
+          const sub = _computeFidyah(mId, _nonNegInt(st.daysDelay, 3650), 0, st.muddKg, st.price, st.hanafiGrain);
+          delayKg = sub.totalKg; delayM = sub.totalMudds || 0;
+        }
+      }
       const dDec = p.dec ? _computeFidyah(mId, _nonNegInt(st.daysDec, 3650), 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      const totKg = (dPerm ? dPerm.totalKg : 0) + (dPreg ? dPreg.totalKg : 0) + (dDelay ? dDelay.totalKg : 0) + (dDec ? dDec.totalKg : 0);
-      const totM = ((dPerm && dPerm.totalMudds) || 0) + ((dPreg && dPreg.totalMudds) || 0) + ((dDelay && dDelay.totalMudds) || 0) + ((dDec && dDec.totalMudds) || 0);
+      const totKg = (dPerm ? dPerm.totalKg : 0) + (dPreg ? dPreg.totalKg : 0) + (dBf ? dBf.totalKg : 0) + delayKg + (dDec ? dDec.totalKg : 0);
+      const totM = ((dPerm && dPerm.totalMudds) || 0) + ((dPreg && dPreg.totalMudds) || 0) + ((dBf && dBf.totalMudds) || 0) + delayM + ((dDec && dDec.totalMudds) || 0);
       const price = Math.max(0, Number(st.price) || 0);
       box.innerHTML = `
         <div class="zk-summary-head">${_madhabCap(mId)}</div>
         <div class="zk-res-row"><span>${_itT('fidTotalGrain')}</span><span class="zk-res-big">${_fmtNum(totKg, 3)} kg</span></div>
         ${!isHa ? `<div class="zk-res-row"><span>Mudd</span><span>${totM} Mudd</span></div>` : ''}
+        ${delaySub ? `<div class="zk-hint" style="color:var(--zk-sum-muted);">${delaySub}</div>` : ''}
         ${price > 0 ? `<div class="zk-res-row"><span>${_itT('fidEstValue')}</span><span>${_fmtNum(totKg * price)}</span></div>` : ''}
         ${totKg > 0 ? `<div class="zk-split-pill">${_itT(isHa ? 'fdSplitHaFmt' : 'fdSplitFmt', { each: _fmtNum(isHa ? (st.hanafiGrain === 'dates' ? 3.5 : 1.75) : (Number(st.muddKg) || 0.675), 3), tot: _fmtNum(totKg, 3), n: Math.max(1, isHa ? Math.round(totKg / (st.hanafiGrain === 'dates' ? 3.5 : 1.75)) : totM) })}</div>` : ''}`;
     };
     const fields = [];
+    if ((p.preg && !isHa && !isMa) || (p.bf && !isHa)) {
+      fields.push(`<div class="zk-field"><label>${_itT('fidFearLbl')}</label><div class="zk-seg-sm"><button type="button" class="zk-pill ${st.fearMode !== 'self' ? 'active' : ''}" data-ffear="baby">${_itT('fidFearBaby')}</button><button type="button" class="zk-pill ${st.fearMode === 'self' ? 'active' : ''}" data-ffear="self">${_itT('fidFearSelf')}</button></div></div>`);
+    }
     if (p.perm) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPerm')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysPerm" value="${st.daysPerm}"></div>`);
-    if (p.preg && !isHa) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPreg')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysPreg" value="${st.daysPreg}"></div>`);
+    if (p.preg && !isHa && !isMa && !isFearSelf) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPreg')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysPreg" value="${st.daysPreg}"></div>`);
+    if (p.bf && !isHa && !isFearSelf) fields.push(`<div class="zk-field"><label>${_itT('fidDaysBf')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysBf" value="${st.daysBf}"></div>`);
     if (p.delay && !isHa) {
-      fields.push(`<div class="zk-field"><label>${_itT('fidDaysDelay')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysDelay" value="${st.daysDelay}"></div>`);
-      if (isSh) fields.push(`<div class="zk-field"><label>${_itT('fidYears')}</label><input type="number" min="1" max="40" class="zk-input" data-fdi="yearsDelay" value="${st.yearsDelay}"></div>`);
+      if (isSh) {
+        st.delayRows.forEach((rw, idx) => {
+          fields.push(`<div class="zk-grid-2" style="align-items:end;">
+            <div class="zk-field"><label>${_itT('fidDaysDelay')} #${idx + 1}</label><input type="number" min="0" max="3650" class="zk-input" data-fdr-d="${idx}" value="${rw.d}"></div>
+            <div class="zk-field"><label>${_itT('fidYears')} #${idx + 1}</label><div style="display:flex;gap:5px;align-items:center;"><input type="number" min="1" max="40" class="zk-input" data-fdr-y="${idx}" value="${rw.y}">${st.delayRows.length > 1 ? `<button type="button" class="zk-link-btn" data-fdr-rm="${idx}" style="color:#dc2626;padding:4px 6px;">✕</button>` : ''}</div></div>
+          </div>`);
+        });
+        fields.push(`<button type="button" class="zk-link-btn" id="it-fd-add-yr" style="align-self:flex-start;">${_itT('fidAddYearRow')}</button>`);
+      } else {
+        fields.push(`<div class="zk-field"><label>${_itT('fidDaysDelay')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysDelay" value="${st.daysDelay}"></div>`);
+      }
     }
     if (p.dec) fields.push(`<div class="zk-field"><label>${_itT('fidDaysDec')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysDec" value="${st.daysDec}"></div>`);
-    const qCalloutMsg = p.temp ? _itT('fidNoDueMsg') : (p.preg ? _itT('fidC_pregD_ha') : _itT('fidC_delayD_ha'));
+    const qCalloutMsg = p.muttasil ? _itT('fidMuttasilMsg')
+      : p.temp ? _itT('fidNoDueMsg')
+      : (p.preg ? _itT('fidC_pregD_' + suf) : p.bf ? _itT('fidC_bfD_' + suf) : _itT('fidC_delayD_ha'));
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
+      ${fields.length && ((p.preg && !isHa && !isMa) || (p.bf && !isHa)) && isQazaOnly ? `<div class="zk-group">${fields[0]}</div>` : ''}
       ${isQazaOnly ? `<div class="zk-callout">${qCalloutMsg}</div>` : `<div class="zk-group">${fields.join('')}
         ${isHa ? `<div class="zk-seg-sm"><button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-fhg="wheat">${_itT('fhgWheat')}</button><button type="button" class="zk-pill ${st.hanafiGrain === 'dates' ? 'active' : ''}" data-fhg="dates">${_itT('fhgDates')}</button></div>`
         : `<div class="zk-field"><label>${_itT('fidMuddKg')}</label><div class="zk-seg-sm">${[0.675, 0.70, 0.75].map(v => `<button type="button" class="zk-pill ${Math.abs(Number(st.muddKg) - v) < 0.005 ? 'active' : ''}" data-fmudd="${v}">${v} kg</button>`).join('')}</div></div>`}
@@ -637,23 +931,32 @@
     ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     scrEl.querySelectorAll('[data-fdi]').forEach(el => { el.oninput = () => { st[el.dataset.fdi] = el.value; _setJson('dheen_fidyah_v2', st); drawRes(); }; });
+    scrEl.querySelectorAll('[data-ffear]').forEach(b => { b.onclick = () => { st.fearMode = b.dataset.ffear; _setJson('dheen_fidyah_v2', st); window._renderFidyahFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
+    scrEl.querySelectorAll('[data-fdr-d]').forEach(el => { el.oninput = () => { const i = Number(el.dataset.fdrD); st.delayRows[i].d = _nonNegInt(el.value, 3650); _setJson('dheen_fidyah_v2', st); drawRes(); }; });
+    scrEl.querySelectorAll('[data-fdr-y]').forEach(el => { el.oninput = () => { const i = Number(el.dataset.fdrY); st.delayRows[i].y = Math.max(1, _nonNegInt(el.value, 40) || 1); _setJson('dheen_fidyah_v2', st); drawRes(); }; });
+    scrEl.querySelectorAll('[data-fdr-rm]').forEach(b => { b.onclick = () => { st.delayRows.splice(Number(b.dataset.fdrRm), 1); _setJson('dheen_fidyah_v2', st); window._renderFidyahFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
+    const addYr = scrEl.querySelector('#it-fd-add-yr');
+    if (addYr) addYr.onclick = () => { st.delayRows.push({ d: 1, y: 1 }); _setJson('dheen_fidyah_v2', st); window._renderFidyahFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); };
     scrEl.querySelectorAll('[data-fhg]').forEach(b => { b.onclick = () => { st.hanafiGrain = b.dataset.fhg; _setJson('dheen_fidyah_v2', st); window._renderFidyahFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
     scrEl.querySelectorAll('[data-fmudd]').forEach(b => { b.onclick = () => { st.muddKg = Number(b.dataset.fmudd); _setJson('dheen_fidyah_v2', st); window._renderFidyahFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
     drawRes();
   };
 
-  // === 4. STANDALONE KAFFARAH FLOW (pick -> calc, pure 4-madhhab Sunni fiqh!) ===
+  // === 4. STANDALONE KAFFARAH FLOW (pick -> calc, pure 4-madhhab Sunni fiqh + Ghamus/Laghv/Nadhr + Hayd/Eid continuity!) ===
   window._renderKaffarahFlow = function (scrEl, ftrEl, step, onBackMenu, onSetStep, doneLbl) {
     const mId = _madhab();
     const suf = mId === 'hanafi' ? 'ha' : (mId === 'maliki' ? 'ma' : (mId === 'hanbali' ? 'hb' : 'sh'));
     const isShHb = (mId === 'shafii' || mId === 'hanbali');
-    const st = { picks: { oath: true }, nSex: 1, nEat: 1, nOath: 1, muddKg: 0.675, price: '', ...(_getJson('dheen_kaff_v2', {}) || {}) };
+    const st = { picks: { oath: true }, nSex: 1, nEat: 1, nOath: 1, nGhamus: 1, nNadhr: 1, muddKg: 0.675, price: '', ...(_getJson('dheen_kaff_v2', {}) || {}) };
     st.picks = st.picks || {};
     if (step === 'pick') {
       const items = [
         ['sex', 'kaffC_sex', ''],
         ['eat', 'kaffC_eat', 'kaffC_eatD_' + suf],
         ['oath', 'kaffC_oath', ''],
+        ['ghamus', 'kaffC_ghamus', 'kaffC_ghamusD_' + suf],
+        ['laghv', 'kaffC_laghv', 'kaffC_laghvD'],
+        ['nadhr', 'kaffC_nadhr', 'kaffC_nadhrD'],
         ['zihar', 'kaffC_zihar', '']
       ];
       const cnt = () => items.filter(([k]) => !!st.picks[k]).length;
@@ -685,17 +988,17 @@
       if (ramInc > 0) {
         const effKaff = mId === 'hanafi' ? 1 : ramInc;
         const totKgR = _fmtNum(60 * effKaff * perPoorKg, 2);
-        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffRamRes')} (×${effKaff})</strong><span>${_itT('kaffFast60', { d: 60 * effKaff, n: 60 * effKaff, kg: totKgR })}</span><div class="zk-split-pill" style="white-space:pre-line;">${_itT('kfRamWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgR })}</div>${mId === 'hanafi' && ramInc > 1 ? `<span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHanafiMergeNote')}</span>` : ''}</div>`);
+        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffRamRes')} (×${effKaff})</strong><span>${_itT('kaffFast60', { d: 60 * effKaff, n: 60 * effKaff, kg: totKgR })}</span><div class="zk-split-pill" style="white-space:pre-line;">${_itT('kfRamWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgR })}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffJimaCond_' + suf)}</span><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHaydNote_' + suf)}</span>${mId === 'hanafi' && ramInc > 1 ? `<span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHanafiMergeNote')}</span>` : ''}</div>`);
       }
       if (p.eat && isShHb) lines.push(`<div class="zk-res-row"><span>${_itT('kaffC_eatD_' + suf)}</span></div>`);
-      if (p.oath) {
-        const no = _nonNegInt(st.nOath, 100);
-        if (no > 0) {
-          const totKgO = _fmtNum(10 * no * perPoorKg, 2);
-          lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('fidKaffOathTitle')} (×${no})</strong><span>${_itT('kaffOathRes', { n: 10 * no, kg: totKgO, fd: 3 * no })}</span><div class="zk-split-pill" style="white-space:pre-line;">${_itT('kfOathWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgO })}</div></div>`);
-        }
+      const oathCnt = (p.oath ? _nonNegInt(st.nOath, 100) : 0) + (p.nadhr ? _nonNegInt(st.nNadhr, 100) : 0) + ((p.ghamus && mId === 'shafii') ? _nonNegInt(st.nGhamus, 100) : 0);
+      if (oathCnt > 0) {
+        const totKgO = _fmtNum(10 * oathCnt * perPoorKg, 2);
+        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('fidKaffOathTitle')} (×${oathCnt})</strong><span>${_itT('kaffOathRes', { n: 10 * oathCnt, kg: totKgO, fd: 3 * oathCnt })}</span><div class="zk-split-pill" style="white-space:pre-line;">${_itT('kfOathWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgO })}</div></div>`);
       }
-      if (p.zihar) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffC_zihar')}</strong><div class="zk-split-pill" style="white-space:pre-line;">${_itT(mId === 'hanafi' ? 'kfZiharWho_ha' : 'kfZiharWho')}</div></div>`);
+      if (p.ghamus && mId !== 'shafii') lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffC_ghamus')}</strong><span>${_itT('kaffC_ghamusD_' + suf)}</span></div>`);
+      if (p.laghv) lines.push(`<div class="zk-res-row"><span>${_itT('kaffLaghvRes')}</span></div>`);
+      if (p.zihar) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffC_zihar')}</strong><div class="zk-split-pill" style="white-space:pre-line;">${_itT(mId === 'hanafi' ? 'kfZiharWho_ha' : 'kfZiharWho')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHaydNote_' + suf)}</span></div>`);
       if (lines.length === 1) lines.push(`<div class="zk-res-row"><span>${_itT('kaffZeroMsg')}</span></div>`);
       box.innerHTML = lines.join('<div class="zk-summary-divider"></div>');
     };
@@ -703,7 +1006,9 @@
     if (p.sex) fields.push(`<div class="zk-field"><label>${_itT('kaffC_sex')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nSex" value="${st.nSex}"></div>`);
     if (p.eat && !isShHb) fields.push(`<div class="zk-field"><label>${_itT('kaffC_eat')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nEat" value="${st.nEat}"></div>`);
     if (p.oath) fields.push(`<div class="zk-field"><label>${_itT('kaffC_oath')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nOath" value="${st.nOath}"></div>`);
-    if (mId !== 'hanafi' && (p.sex || p.oath || (p.eat && !isShHb))) {
+    if (p.ghamus && mId === 'shafii') fields.push(`<div class="zk-field"><label>${_itT('kaffC_ghamus')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nGhamus" value="${st.nGhamus}"></div>`);
+    if (p.nadhr) fields.push(`<div class="zk-field"><label>${_itT('kaffC_nadhr')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nNadhr" value="${st.nNadhr}"></div>`);
+    if (mId !== 'hanafi' && (p.sex || p.oath || p.nadhr || (p.ghamus && mId === 'shafii') || (p.eat && !isShHb))) {
       fields.push(`<div class="zk-field"><label>${_itT('fidMuddKg')}</label><div class="zk-seg-sm">${[0.675, 0.70, 0.75].map(v => `<button type="button" class="zk-pill ${Math.abs(Number(st.muddKg) - v) < 0.005 ? 'active' : ''}" data-kmudd="${v}">${v} kg</button>`).join('')}</div></div>`);
     }
     const ramNoteKey = mId === 'hanafi' ? 'fidKaffRamHanafi' : mId === 'maliki' ? 'fidKaffRamMaliki' : mId === 'hanbali' ? 'fidKaffRamHanbali' : 'fidKaffRamShafii';
@@ -721,14 +1026,15 @@
     drawRes();
   };
 
-  // === 5. STANDALONE HAJJ DAM FLOW (pick -> calc) ===
+  // === 5. STANDALONE HAJJ DAM FLOW (pick -> calc + 1/2/3+ hair/nail + after1 + umrahInt + fawat + hunting exemptions!) ===
   window._renderDamFlow = function (scrEl, ftrEl, step, onBackMenu, onSetStep, doneLbl) {
-    const st = { picks: { tam: true }, nTam: 1, nWajib: 1, nIhram: 1, nBlock: 1, ...(_getJson('dheen_dam_v2', {}) || {}) };
+    const mId = _madhab();
+    const suf = mId === 'hanafi' ? 'ha' : (mId === 'maliki' ? 'ma' : (mId === 'hanbali' ? 'hb' : 'sh'));
+    const st = { picks: { tam: true }, nTam: 1, nWajib: 1, nIhram: 1, nBlock: 1, hairCnt: '3', ...(_getJson('dheen_dam_v2', {}) || {}) };
     st.picks = st.picks || {};
-    const items = ['tam', 'wajib', 'ihram', 'hunt', 'block', 'inter'];
-    // Prevent conflicting Ihsar (blocked before Makkah) with Makkah-inside Hajj cases (tam, wajib, inter)
-    if (st.picks.block && (st.picks.tam || st.picks.wajib || st.picks.inter)) {
-      delete st.picks.tam; delete st.picks.wajib; delete st.picks.inter;
+    const items = ['tam', 'wajib', 'ihram', 'hunt', 'block', 'inter', 'after1', 'umrahInt', 'fawat'];
+    if (st.picks.block && (st.picks.tam || st.picks.wajib || st.picks.inter || st.picks.after1 || st.picks.fawat)) {
+      delete st.picks.tam; delete st.picks.wajib; delete st.picks.inter; delete st.picks.after1; delete st.picks.fawat;
     }
     if (step === 'pick') {
       const cnt = () => items.filter(k => !!st.picks[k]).length;
@@ -758,8 +1064,8 @@
             st.picks[id] = true;
             let conflicted = false;
             if (id === 'block') {
-              ['tam', 'wajib', 'inter'].forEach(ck => { if (st.picks[ck]) { delete st.picks[ck]; conflicted = true; } });
-            } else if ((id === 'tam' || id === 'wajib' || id === 'inter') && st.picks.block) {
+              ['tam', 'wajib', 'inter', 'after1', 'fawat'].forEach(ck => { if (st.picks[ck]) { delete st.picks[ck]; conflicted = true; } });
+            } else if (['tam', 'wajib', 'inter', 'after1', 'fawat'].includes(id) && st.picks.block) {
               delete st.picks.block; conflicted = true;
             }
             if (conflicted && typeof showAppToast === 'function') showAppToast(_itT('damConflictBlockInter'));
@@ -779,19 +1085,34 @@
     const p = st.picks;
     const drawRes = () => {
       const box = scrEl.querySelector('#it-dm-res'); if (!box) return;
-      const lines = [`<div class="zk-summary-head">${_itT('cmOptDamT')}</div>`];
-      if (p.tam) { const n = _nonNegInt(st.nTam, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_tam')}</strong><span>${_itT('damR_tam', { n, f: 10 * n, t3: 3 * n, t7: 7 * n })}</span><div class="zk-split-pill">${_itT('dmWho_tam')}</div></div>`); }
+      const lines = [`<div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('cmOptDamT')}</div>`];
+      if (p.tam) { const n = _nonNegInt(st.nTam, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_tam')}</strong><span>${_itT('damR_tam', { n, f: 10 * n, t3: 3 * n, t7: 7 * n })}</span><div class="zk-split-pill">${_itT('dmWho_tam')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('damTamMissedNote_' + suf)}</span></div>`); }
       if (p.wajib) { const n = _nonNegInt(st.nWajib, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_wajib')}</strong><span>${_itT('damR_wajib', { n })}</span><div class="zk-split-pill">${_itT('dmWho_wajib')}</div></div>`); }
-      if (p.ihram) { const n = _nonNegInt(st.nIhram, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_ihram')}</strong><span>${_itT('damR_ihram', { n, f: 3 * n, p: 6 * n, s: 3 * n })}</span><div class="zk-split-pill">${_itT('dmWho_ihram')}</div></div>`); }
-      if (p.hunt) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_hunt')}</strong><span>${_itT('damR_hunt')}</span></div>`);
+      if (p.ihram) {
+        if (st.hairCnt === '1' || st.hairCnt === '2') {
+          lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT(st.hairCnt === '1' ? 'damHair1' : 'damHair2')}</strong><div class="zk-split-pill">${_itT('damHairRes_' + suf)}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('damHairNatural')}</span></div>`);
+        } else {
+          const n = _nonNegInt(st.nIhram, 50);
+          if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_ihram')}</strong><span>${_itT('damR_ihram', { n, f: 3 * n, p: 6 * n, s: 3 * n })}</span><div class="zk-split-pill">${_itT('dmWho_ihram')}</div><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('damHairNatural')}</span></div>`);
+        }
+      }
+      if (p.hunt) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_hunt')}</strong><span>${_itT('damR_hunt')}</span><span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('damHuntExempt')}</span></div>`);
       if (p.block) { const n = _nonNegInt(st.nBlock, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_block')}</strong><span>${_itT('damR_block', { n })}</span><div class="zk-split-pill">${_itT('dmWho_block')}</div></div>`); }
       if (p.inter) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;color:#fecdd3;"><strong>${_itT('damC_inter')}</strong><span>${_itT('damR_inter')}</span><div class="zk-split-pill">${_itT('dmWho_inter')}</div></div>`);
+      if (p.after1) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_after1')}</strong><div class="zk-split-pill">${_itT('damR_after1')}</div></div>`);
+      if (p.umrahInt) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;color:#fecdd3;"><strong>${_itT('damC_umrahInt')}</strong><div class="zk-split-pill">${_itT('damR_umrahInt_' + suf)}</div></div>`);
+      if (p.fawat) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_fawat')}</strong><div class="zk-split-pill">${_itT('damR_fawat')}</div></div>`);
       if (lines.length === 1) lines.push(`<div class="zk-res-row"><span>${_itT('kaffZeroMsg')}</span></div>`);
       box.innerHTML = lines.join('<div class="zk-summary-divider"></div>');
     };
     const fields = [];
+    if (p.ihram) {
+      fields.push(`<div class="zk-field"><label>${_itT('damHairLbl')}</label><div class="zk-seg-sm">${[['1', 'damHair1'], ['2', 'damHair2'], ['3', 'damHair3']].map(([v, lk]) => `<button type="button" class="zk-pill ${String(st.hairCnt) === v ? 'active' : ''}" data-dmhc="${v}">${_itT(lk)}</button>`).join('')}</div></div>`);
+    }
     [['tam', 'nTam'], ['wajib', 'nWajib'], ['ihram', 'nIhram'], ['block', 'nBlock']].forEach(([k, fk]) => {
-      if (p[k]) fields.push(`<div class="zk-field"><label>${_itT('damC_' + k)} (${_itT('damCountLbl')})</label><input type="number" min="0" max="50" class="zk-input" data-dmi="${fk}" value="${st[fk]}"></div>`);
+      if (p[k] && !(k === 'ihram' && (st.hairCnt === '1' || st.hairCnt === '2'))) {
+        fields.push(`<div class="zk-field"><label>${_itT('damC_' + k)} (${_itT('damCountLbl')})</label><input type="number" min="0" max="50" class="zk-input" data-dmi="${fk}" value="${st[fk]}"></div>`);
+      }
     });
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
@@ -799,6 +1120,7 @@
       <div class="zk-summary" id="it-dm-res"></div>`;
     ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
+    scrEl.querySelectorAll('[data-dmhc]').forEach(b => { b.onclick = () => { st.hairCnt = b.dataset.dmhc; _setJson('dheen_dam_v2', st); window._renderDamFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
     scrEl.querySelectorAll('[data-dmi]').forEach(el => { el.oninput = () => { st[el.dataset.dmi] = el.value; _setJson('dheen_dam_v2', st); drawRes(); }; });
     drawRes();
   };
@@ -849,6 +1171,7 @@
       </div>
       <div class="zk-summary"><div class="zk-res-row"><span>${_itT('hawlNext')}</span><span class="zk-res-big">${diff === 0 ? _itT('hawlDueNow') : _itT('hawlDueSoon', { d: diff })}</span></div></div>
       <div class="zk-callout" style="white-space:pre-line;">${_itT('hwDayChecklist')}</div>
+      <div class="zk-note" style="white-space:pre-line;">${_itT('hwDipNote_' + (_madhab() === 'hanafi' ? 'ha' : _madhab() === 'maliki' ? 'ma' : _madhab() === 'hanbali' ? 'hb' : 'sh'))}</div>
       <div class="zk-note">${_itT('hawlSetOk')}</div>
       <button type="button" class="zk-primary-btn" id="it-hw-zk">${_itT('cmOptAnnualT')}</button>`;
     ftrEl.innerHTML = '';
@@ -1381,13 +1704,20 @@
     onJumpAnnual(false, 0);
   };
 
-  // === 8. STANDALONE FARA'ID FLOW (pick -> calc) ===
+  // === 8. STANDALONE FARA'ID FLOW (pick -> calc, 15 Classical Heirs + Akdariyyah/Musharrakah/Muqasamah/Mu'addah/Asl!) ===
   window._renderFaraidFlow = function (scrEl, ftrEl, step, onBackMenu, onSetStep, doneLbl) {
     const mId = _madhab();
-    const def = { picks: { spouse: true, father: true, mother: true, sons: true, daughters: true }, estate: '', deceased: 'male', wives: 1, husband: 1, sons: 1, daughters: 1, brothers: 1, sisters: 1, shafiiRadd: true };
+    const suf = mId === 'hanafi' ? 'ha' : (mId === 'maliki' ? 'ma' : (mId === 'hanbali' ? 'hb' : 'sh'));
+    const def = {
+      picks: { spouse: true, father: true, mother: true, sons: true, daughters: true },
+      estate: '', deceased: 'male', wives: 1, husband: 1,
+      sons: 1, daughters: 1, sonSons: 1, sonDaughters: 1,
+      brothers: 1, sisters: 1, patBrothers: 1, patSisters: 1, utSibs: 1, paternalUncle: 1,
+      shafiiRadd: true
+    };
     const st = { ...def, ...(_getJson('dheen_faraid_v2', def) || {}) };
     st.picks = st.picks || {};
-    const items = ['spouse', 'father', 'mother', 'sons', 'daughters', 'brothers', 'sisters'];
+    const items = ['spouse', 'father', 'mother', 'grandFather', 'matGm', 'patGm', 'sons', 'daughters', 'sonSons', 'sonDaughters', 'brothers', 'sisters', 'patBrothers', 'patSisters', 'utSibs', 'paternalUncle'];
     if (step === 'pick') {
       const cnt = () => items.filter(k => !!st.picks[k]).length;
       const isMale = st.deceased !== 'female';
@@ -1408,6 +1738,7 @@
         </div>
         <div class="zk-step-head"><h4 class="zk-step-title" style="font-size:0.95em;">${_itT('frPickT')}</h4></div>
         <div class="zk-list">${items.map(k => _pickRowHtml(k, !!st.picks[k], k === 'spouse' ? spouseTitle : _itT('frP_' + k), k === 'spouse' ? spouseDesc : '', 'data-frpk')).join('')}</div>
+        <details class="zk-details"><summary><span>${_itT('frEdgesTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('frEdgesBody_' + suf)}</div></div></details>
         <div class="zk-note">${_itT('frNoteNext')}</div>
         <div class="zk-pick-err" id="cm-err" style="display:${cnt() === 0 ? 'block' : 'none'};">${_itT('cmPickAtLeastOne')}</div>`;
       ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont" ${cnt() === 0 ? 'disabled' : ''}><span>${_itT('cmContinue')} (${cnt()})</span><span aria-hidden="true">→</span></button>`;
@@ -1429,12 +1760,24 @@
       return;
     }
     const p = st.picks;
-    // One-time cleanup: strip legacy auto-added fxInEstate out of estate so live FX never double-counts!
     if (Number(st.fxInEstate) > 0) {
       st.estate = String(Math.max(0, Math.round(((parseFloat(st.estate) || 0) - Number(st.fxInEstate)) * 100) / 100));
       st.fxInEstate = 0;
       _setJson('dheen_faraid_v2', st);
     }
+    const cntFields = [
+      ['spouse', '#it-fr-wv', 'wives', 4, 'frSpouseM', true],
+      ['sons', '#it-fr-so', 'sons', 20, 'frSons', false],
+      ['daughters', '#it-fr-da', 'daughters', 20, 'frDaughters', false],
+      ['sonSons', '#it-fr-ss', 'sonSons', 20, 'frSonSons', false],
+      ['sonDaughters', '#it-fr-sd', 'sonDaughters', 20, 'frSonDaughters', false],
+      ['brothers', '#it-fr-br', 'brothers', 20, 'frBrothers', false],
+      ['sisters', '#it-fr-si', 'sisters', 20, 'frSisters', false],
+      ['patBrothers', '#it-fr-pb', 'patBrothers', 20, 'frPatBrothers', false],
+      ['patSisters', '#it-fr-ps', 'patSisters', 20, 'frPatSisters', false],
+      ['utSibs', '#it-fr-ut', 'utSibs', 20, 'frUtSibs', false],
+      ['paternalUncle', '#it-fr-un', 'paternalUncle', 10, 'frPaternalUncle', false]
+    ];
     const drawFr = () => {
       const fxLive = window._getFxLiveInfo();
       const homeEst = Math.max(0, parseFloat(st.estate) || 0);
@@ -1444,25 +1787,25 @@
         husband: (p.spouse && st.deceased === 'female') ? 1 : 0,
         wives: (p.spouse && st.deceased !== 'female') ? st.wives : 0,
         father: p.father ? 1 : 0, mother: p.mother ? 1 : 0,
+        grandFather: p.grandFather ? 1 : 0, matGm: p.matGm ? 1 : 0, patGm: p.patGm ? 1 : 0,
         sons: p.sons ? st.sons : 0, daughters: p.daughters ? st.daughters : 0,
+        sonSons: p.sonSons ? st.sonSons : 0, sonDaughters: p.sonDaughters ? st.sonDaughters : 0,
         brothers: p.brothers ? st.brothers : 0, sisters: p.sisters ? st.sisters : 0,
+        patBrothers: p.patBrothers ? st.patBrothers : 0, patSisters: p.patSisters ? st.patSisters : 0,
+        utSibs: p.utSibs ? st.utSibs : 0, paternalUncle: p.paternalUncle ? st.paternalUncle : 0,
         shafiiRadd: st.shafiiRadd !== false
       };
       const res = _computeFaraid(inp, mId);
       const box = scrEl.querySelector('#it-fr-res'); if (!box) return;
       const zeroHintEl = scrEl.querySelector('#it-fr-zero-note');
       if (zeroHintEl) {
-        const hasZero = (p.spouse && st.deceased !== 'female' && _nonNegInt(st.wives, 4) === 0) ||
-          (p.sons && _nonNegInt(st.sons, 20) === 0) ||
-          (p.daughters && _nonNegInt(st.daughters, 20) === 0) ||
-          (p.brothers && _nonNegInt(st.brothers, 20) === 0) ||
-          (p.sisters && _nonNegInt(st.sisters, 20) === 0);
+        const hasZero = cntFields.some(([pk, , k, mx, , onlyMale]) => p[pk] && (!onlyMale || st.deceased !== 'female') && _nonNegInt(st[k], mx) === 0);
         zeroHintEl.style.display = hasZero ? 'block' : 'none';
       }
       const raddWrap = scrEl.querySelector('#it-fr-radd-wrap');
       if (raddWrap) raddWrap.style.display = (mId === 'shafii' && res.hasBloodRemainder) ? 'flex' : 'none';
       box.innerHTML = `
-        <div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('frTotalCheck')}: ${_fmtNum(res.totalFrac * 100, 1)}%</div>
+        <div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('frAslLbl')}: ${res.aslTag || '—'} • ${_itT('frTotalCheck')}: ${_fmtNum(res.totalFrac * 100, 1)}%</div>
         ${fxLive.total > 0 ? `<div class="zk-res-row"><span>${_itT('fxRowLabel')} (${fxLive.codes.join(', ')})</span><span>+ ${_fmtNum(fxLive.total)} ${fxLive.base}</span></div>` : ''}
         ${totalEst > 0 && fxLive.total > 0 ? `<div class="zk-res-row" style="font-weight:800;"><span>${_itT('frEstate')}</span><span>${_fmtNum(totalEst)} ${fxLive.base}</span></div>` : ''}
         ${res.rows.map(r => `
@@ -1480,11 +1823,11 @@
         <div class="zk-split-pill" style="margin-top:7px;">${_itT('frPreDivShort')}</div>`;
     };
     const fields = [];
-    if (p.spouse && st.deceased !== 'female') fields.push(`<div class="zk-field"><label>${_itT('frSpouseM')}</label><input type="number" min="0" max="4" id="it-fr-wv" class="zk-input" value="${st.wives}"></div>`);
-    if (p.sons) fields.push(`<div class="zk-field"><label>${_itT('frSons')}</label><input type="number" min="0" max="20" id="it-fr-so" class="zk-input" value="${st.sons}"></div>`);
-    if (p.daughters) fields.push(`<div class="zk-field"><label>${_itT('frDaughters')}</label><input type="number" min="0" max="20" id="it-fr-da" class="zk-input" value="${st.daughters}"></div>`);
-    if (p.brothers) fields.push(`<div class="zk-field"><label>${_itT('frBrothers')}</label><input type="number" min="0" max="20" id="it-fr-br" class="zk-input" value="${st.brothers}"></div>`);
-    if (p.sisters) fields.push(`<div class="zk-field"><label>${_itT('frSisters')}</label><input type="number" min="0" max="20" id="it-fr-si" class="zk-input" value="${st.sisters}"></div>`);
+    cntFields.forEach(([pk, sel, k, mx, lblK, onlyMale]) => {
+      if (p[pk] && (!onlyMale || st.deceased !== 'female')) {
+        fields.push(`<div class="zk-field"><label>${_itT(lblK)}</label><input type="number" min="0" max="${mx}" id="${sel.slice(1)}" class="zk-input" value="${st[k]}"></div>`);
+      }
+    });
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button><span class="zk-count-pill">${_itT(st.deceased === 'female' ? 'frFemale' : 'frMale')}</span></div>
       <div class="zk-group">
@@ -1504,6 +1847,7 @@
         ${mId === 'shafii' ? `<label class="zk-check-row" id="it-fr-radd-wrap" style="display:none;align-items:flex-start;"><input type="checkbox" id="it-fr-sradd" ${st.shafiiRadd !== false ? 'checked' : ''} style="margin-top:2px;"><span><strong>${_itT('frShafiiRadd')}</strong><br><span style="font-size:0.86em;opacity:0.78;">${_itT('frRaddDesc')}</span></span></label>` : ''}
       </div>
       <div class="zk-summary" id="it-fr-res"></div>
+      <details class="zk-details"><summary><span>${_itT('frEdgesTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('frEdgesBody_' + suf)}</div></div></details>
       <div class="zk-note">${_itT('frDisclaimer')}</div>`;
     ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
@@ -1514,20 +1858,15 @@
       const mountFrFx = () => {
         if (frMounted) return;
         frMounted = true;
-        window._mountFxWidget(frHost, {
-          inline: true,
-          onLiveChange: () => { drawFr(); }
-        });
+        window._mountFxWidget(frHost, { inline: true, onLiveChange: () => { drawFr(); } });
       };
       frDet.ontoggle = () => { if (frDet.open) mountFrFx(); };
     }
-    [['#it-fr-est', 'estate', null], ['#it-fr-wv', 'wives', 4], ['#it-fr-so', 'sons', 20], ['#it-fr-da', 'daughters', 20], ['#it-fr-br', 'brothers', 20], ['#it-fr-si', 'sisters', 20]].forEach(([sel, k, maxV]) => {
+    const estEl = scrEl.querySelector('#it-fr-est');
+    if (estEl) estEl.oninput = () => { st.estate = estEl.value; _setJson('dheen_faraid_v2', st); drawFr(); };
+    cntFields.forEach(([, sel, k, maxV]) => {
       const el = scrEl.querySelector(sel);
-      if (el) el.oninput = () => {
-        st[k] = maxV !== null ? _nonNegInt(el.value, maxV) : el.value;
-        _setJson('dheen_faraid_v2', st);
-        drawFr();
-      };
+      if (el) el.oninput = () => { st[k] = _nonNegInt(el.value, maxV); _setJson('dheen_faraid_v2', st); drawFr(); };
     });
     const cbR = scrEl.querySelector('#it-fr-sradd'); if (cbR) cbR.onchange = () => { st.shafiiRadd = !!cbR.checked; _setJson('dheen_faraid_v2', st); drawFr(); };
     drawFr();

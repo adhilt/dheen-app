@@ -28926,6 +28926,22 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     const nLine = document.getElementById('zk-auto-nisab-line');
     if (nLine) nLine.textContent = nis.line;
 
+    // Live pure-metal readout for Gold/Silver purity!
+    const _goldK = [24, 22, 21, 18, 14, 9].includes(Number(st.goldKarat)) ? Number(st.goldKarat) : 24;
+    const _silPur = Number(st.silverPur) === 0.925 ? 0.925 : 0.999;
+    const _gRawG = has('02') ? Math.max(0, parseFloat(st.goldG) || 0) : 0;
+    const _sRawG = has('02') ? Math.max(0, parseFloat(st.silverG) || 0) : 0;
+    const _gEffNisabG = rule.id === 'hanafi' ? (_goldK > 12 ? _gRawG : 0) : (_gRawG * (_goldK / 24));
+    const _sEffNisabG = rule.id === 'hanafi' ? (_silPur > 0.5 ? _sRawG : 0) : (_sRawG * _silPur);
+    const _gPureEl = document.getElementById('zk-gold-pure-line');
+    if (_gPureEl && typeof window._itT === 'function') {
+      _gPureEl.textContent = _gRawG > 0 ? window._itT('zkPureEqFmt', { p: fmt(_gRawG * (_goldK / 24)), n: rule.goldG }) : '';
+    }
+    const _sPureEl = document.getElementById('zk-silver-pure-line');
+    if (_sPureEl && typeof window._itT === 'function') {
+      _sPureEl.textContent = _sRawG > 0 ? window._itT('zkPureEqFmt', { p: fmt(_sRawG * _silPur), n: rule.silverG }) : '';
+    }
+
     const box = document.getElementById('zakat-live-result');
     if (!box) return;
 
@@ -28969,10 +28985,20 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     if (hasMoneyBucket(rule)) {
       const stockRaw = has('16') ? Math.max(0, parseFloat(st.stocksVal) || 0) : 0;
       const stockVal = st.stocksMode === 'long' ? stockRaw * 0.30 : stockRaw;
-      const _gGrams = has('02') ? Math.max(0, parseFloat(st.goldG) || 0) : 0;
-      const _sGrams = has('02') ? Math.max(0, parseFloat(st.silverG) || 0) : 0;
-      const _gVal = _gGrams * nis.gRate;
-      const _sVal = _sGrams * nis.sRate;
+      const _gVal = _gEffNisabG > 0 ? (_gRawG * (_goldK / 24) * nis.gRate) : 0;
+      const _sVal = _sEffNisabG > 0 ? (_sRawG * _silPur * nis.sRate) : 0;
+      const _gGrams = _gEffNisabG;
+      const _sGrams = _sEffNisabG;
+      const _qazaYrs = Math.max(1, Math.min(40, parseInt(st.qazaYears, 10) || 1));
+      const _zRate = st.solarYear ? 0.02577 : 0.025;
+      const _badVal = has('19') ? Math.max(0, parseFloat(st.recvBadVal) || 0) : 0;
+      const _badYrs = Math.max(1, Math.min(40, parseInt(st.recvBadYrs, 10) || 1));
+      // Recovered doubtful/bad debt (Dayn Ghayr Marju):
+      // - Shafi'i / Hanbali: all past lunar years upon collection
+      // - Maliki: 1 year ONLY upon collection
+      // - Hanafi: 0 until 1 full lunar year passes AFTER collection
+      const _badDue = _badVal <= 0 ? 0
+        : (rule.id === 'hanafi' ? 0 : (rule.id === 'maliki' ? _badVal * 0.025 : _badVal * 0.025 * _badYrs));
       const _fxInfo = (typeof window._getFxLiveInfo === 'function') ? window._getFxLiveInfo() : { total: 0, base: '', codes: [] };
       const _otherGross =
         _fxInfo.total +
@@ -28988,26 +29014,29 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         (has('18') ? Math.max(0, parseFloat(st.pfVal) || 0) : 0) +
         (has('19') ? Math.max(0, parseFloat(st.recvStrongVal) || 0) : 0);
       const _rateWarns = [];
-      if (_gGrams > 0 && nis.gRate <= 0) _rateWarns.push((typeof window._itT === 'function') ? window._itT('zkWarnGoldRate') : 'Enter gold rate per gram to calculate gold Zakat.');
-      if (_sGrams > 0 && nis.sRate <= 0) _rateWarns.push((typeof window._itT === 'function') ? window._itT('zkWarnSilverRate') : 'Enter silver rate per gram to calculate silver Zakat.');
+      if (_gRawG > 0 && nis.gRate <= 0) _rateWarns.push((typeof window._itT === 'function') ? window._itT('zkWarnGoldRate') : 'Enter gold rate per gram to calculate gold Zakat.');
+      if (_sRawG > 0 && nis.sRate <= 0) _rateWarns.push((typeof window._itT === 'function') ? window._itT('zkWarnSilverRate') : 'Enter silver rate per gram to calculate silver Zakat.');
       const minorExemptNow = has('21') && rule.minorExempt;
-      if (rule.id === 'shafii' && (_gGrams > 0 || _sGrams > 0)) {
-        // Shafi'i (Minhaj / Tuhfah): Gold & Silver do NOT combine (no damm) to meet each other's Nisab!
+      const _pctDisp = st.solarYear ? '2.577%' : '2.5%';
+      if (rule.id === 'shafii' && (_gRawG > 0 || _sRawG > 0)) {
+        // Shafi'i (Minhaj / Tuhfah): Gold & Silver do NOT combine (no damm) to meet each other's Nisab! Pure metal vs 85g / 595g.
         const gDue = !minorExemptNow && nis.gRate > 0 && _gGrams >= rule.goldG;
         const sDue = !minorExemptNow && nis.sRate > 0 && _sGrams >= rule.silverG;
         const cDue = !minorExemptNow && nis.rate > 0 && _otherGross >= nis.val;
-        const gAmt = gDue ? _gVal * 0.025 : 0;
-        const sAmt = sDue ? _sVal * 0.025 : 0;
-        const cAmt = cDue ? _otherGross * 0.025 : 0;
-        const totalAmt = gAmt + sAmt + cAmt;
-        const anyDue = gDue || sDue || cDue;
+        const gAmt = gDue ? _gVal * _zRate * _qazaYrs : 0;
+        const sAmt = sDue ? _sVal * _zRate * _qazaYrs : 0;
+        const cAmt = cDue ? _otherGross * _zRate * _qazaYrs : 0;
+        const totalAmt = gAmt + sAmt + cAmt + _badDue;
+        const anyDue = gDue || sDue || cDue || _badDue > 0;
         blocks.push(`
-          <div class="zk-res-row"><span>${_zv2('moneySub')}</span><span class="zk-badge ${anyDue ? 'is-due' : 'is-exempt'}">${anyDue ? _f5('zakatStatusYes') : _f5('zakatStatusNo')}</span></div>
-          ${_gGrams > 0 ? `<div class="zk-res-row"><span>${_f5('zGoldGrams')} (${_gGrams}g / ${rule.goldG}g)</span><span>${gDue ? fmt(gAmt) : _f5('zBelowNisab')}</span></div>` : ''}
-          ${_sGrams > 0 ? `<div class="zk-res-row"><span>${_f5('zSilverGrams')} (${_sGrams}g / ${rule.silverG}g)</span><span>${sDue ? fmt(sAmt) : _f5('zBelowNisab')}</span></div>` : ''}
+          <div class="zk-res-row"><span>${_zv2('moneySub')} (${_pctDisp}${_qazaYrs > 1 ? ` × ${_qazaYrs}` : ''})</span><span class="zk-badge ${anyDue ? 'is-due' : 'is-exempt'}">${anyDue ? _f5('zakatStatusYes') : _f5('zakatStatusNo')}</span></div>
+          ${_gRawG > 0 ? `<div class="zk-res-row"><span>${_f5('zGoldGrams')} (${fmt(_gGrams)}g / ${rule.goldG}g)</span><span>${gDue ? fmt(gAmt) : _f5('zBelowNisab')}</span></div>` : ''}
+          ${_sRawG > 0 ? `<div class="zk-res-row"><span>${_f5('zSilverGrams')} (${fmt(_sGrams)}g / ${rule.silverG}g)</span><span>${sDue ? fmt(sAmt) : _f5('zBelowNisab')}</span></div>` : ''}
           ${_fxInfo.total > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fxRowLabel') : 'Foreign Currencies'} (${_fxInfo.codes.join(', ')})</span><span>+ ${fmt(_fxInfo.total)} ${_fxInfo.base}</span></div>` : ''}
           ${_otherGross > 0 ? `<div class="zk-res-row"><span>${_zv2('grossLabel')} (${nis.nisabG}g)</span><span>${cDue ? fmt(cAmt) : _f5('zBelowNisab')}</span></div>` : ''}
+          ${_badVal > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('zkRecvBadLbl') : 'Recovered bad debt'} (${_badYrs} yr)</span><span>${fmt(_badDue)}</span></div>` : ''}
           <div class="zk-hint" style="color:var(--zk-sum-muted);font-size:0.7em;">${(typeof window._itT === 'function') ? window._itT('zkShafiiNoDamm') : "Shafi'i: Gold & Silver are checked separately (no damm)."}</div>
+          ${st.solarYear ? `<div class="zk-hint" style="color:#fde047;">${window._itT('zkSolarActiveNote')}</div>` : ''}
           ${_rateWarns.map(w => `<div class="zk-hint" style="color:#fde047;font-weight:700;">⚠ ${w}</div>`).join('')}
           <div class="zk-res-row"><span>${_f5('zakatDueLabel')}</span><span class="zk-res-big">${fmt(totalAmt)}</span></div>
           ${totalAmt > 0 ? `<div class="zk-split-pill">${typeof window._itT === 'function' ? window._itT('zkSplitMin3Fmt', { each: fmt(totalAmt / 3), tot: fmt(totalAmt) }) : ''}</div>` : ''}
@@ -29018,13 +29047,15 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const debt = (has('20') && rule.deductsDebts) ? Math.max(0, parseFloat(st.debts) || 0) : 0;
         const net = Math.max(0, gross - debt);
         const due = !minorExemptNow && nis.rate > 0 && net >= nis.val;
-        const amt = due ? net * 0.025 : 0;
+        const amt = (due ? net * _zRate * _qazaYrs : 0) + _badDue;
         blocks.push(`
-          <div class="zk-res-row"><span>${_zv2('moneySub')}</span><span class="zk-badge ${due ? 'is-due' : 'is-exempt'}">${minorExemptNow ? _zv2('stExempt') : (due ? _f5('zakatStatusYes') : _f5('zakatStatusNo'))}</span></div>
+          <div class="zk-res-row"><span>${_zv2('moneySub')} (${_pctDisp}${_qazaYrs > 1 ? ` × ${_qazaYrs}` : ''})</span><span class="zk-badge ${(due || _badDue > 0) ? 'is-due' : 'is-exempt'}">${minorExemptNow ? _zv2('stExempt') : ((due || _badDue > 0) ? _f5('zakatStatusYes') : _f5('zakatStatusNo'))}</span></div>
           ${_fxInfo.total > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fxRowLabel') : 'Foreign Currencies'} (${_fxInfo.codes.join(', ')})</span><span>+ ${fmt(_fxInfo.total)} ${_fxInfo.base}</span></div>` : ''}
           <div class="zk-res-row"><span>${_zv2('grossLabel')}</span><span>${fmt(gross)}</span></div>
           ${debt > 0 ? `<div class="zk-res-row"><span>${_zv2('deductLabel')}</span><span>− ${fmt(debt)}</span></div>` : ''}
+          ${_badVal > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('zkRecvBadLbl') : 'Recovered bad debt'}</span><span>${_badDue > 0 ? fmt(_badDue) : _zv2('stExempt')}</span></div>` : ''}
           <div class="zk-res-row"><span>${_f5('zakatNisabVal')} (${nis.nisabG}g)</span><span>${nis.rate > 0 ? fmt(nis.val) : '—'}</span></div>
+          ${st.solarYear ? `<div class="zk-hint" style="color:#fde047;">${window._itT('zkSolarActiveNote')}</div>` : ''}
           ${_rateWarns.map(w => `<div class="zk-hint" style="color:#fde047;font-weight:700;">⚠ ${w}</div>`).join('')}
           <div class="zk-res-row"><span>${_f5('zakatDueLabel')}</span><span class="zk-res-big">${fmt(amt)}</span></div>
           ${amt > 0 ? `<div class="zk-split-pill">${typeof window._itT === 'function' ? window._itT(rule.id === 'shafii' ? 'zkSplitMin3Fmt' : 'zkSplitFlexFmt', { each: fmt(amt / 3), tot: fmt(amt), n: 3 }) : ''}</div>` : ''}
@@ -29046,8 +29077,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const cParts = computeCamelZakatParts(_cmN, activeMadhab);
         const ctParts = computeCattleZakatParts(_ctN);
         const shCnt = computeSheepZakatCount(st.sheep);
-        if (_cmN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCamels')}</span><span>${fmtParts(cParts)}${(activeMadhab === 'hanafi' && _cmN === 200) ? ' / 5 × ' + _f5('zUnitBintLabun') : ''}</span></div>`);
-        if (_ctN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCattle')}</span><span>${fmtParts(ctParts)}${_ctN === 120 ? ' / 4 × ' + _f5('zUnitTabi') : ''}</span></div>`);
+        if (_cmN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCamels')}</span><span>${fmtParts(cParts)}${(_cmN >= 200 && _cmN % 200 === 0) ? ` / ${(_cmN / 40)} × ${_f5('zUnitBintLabun')}` : ''}</span></div>`);
+        if (_ctN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCattle')}</span><span>${fmtParts(ctParts)}${(_ctN >= 120 && _ctN % 120 === 0) ? ` / ${(_ctN / 30)} × ${_f5('zUnitTabi')}` : ''}</span></div>`);
         if ((parseFloat(st.sheep) || 0) > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zSheep')}</span><span>${shCnt > 0 ? `${shCnt} × ${_f5('zUnitSheep')}` : _f5('zBelowNisab')}</span></div>`);
         if (!aRows.length) aRows.push(`<div class="zk-res-row"><span>${_f5('zTabLivestock')}</span><span>${_f5('zBelowNisab')}</span></div>`);
       }
@@ -29261,6 +29292,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         </div>
         <div class="zk-summary" id="zakat-live-result"></div>
         <div id="zk-who-host"></div>
+        <details class="zk-details"><summary><span>${_itLbl('ftEdgesTitle', 'Edge Cases (Priority, Divorce, Non-Muslims)')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('ftEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}</div></div></details>
         <div class="zk-note">${_itLbl(activeMadhab === 'hanafi' ? 'fitrRuleHa' : activeMadhab === 'maliki' ? 'fitrRuleMa' : activeMadhab === 'hanbali' ? 'fitrRuleHb' : 'fitrRuleSh', '')}</div>
         <div class="zk-note">${_zpr('fitrNote', activeMadhab)}</div>
         <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
@@ -29372,11 +29404,28 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         `);
       }
       if (has('02')) {
+        const _curK = [24, 22, 21, 18, 14, 9].includes(Number(st.goldKarat)) ? Number(st.goldKarat) : 24;
+        const _curSP = Number(st.silverPur) === 0.925 ? 0.925 : 0.999;
         cashFields.push(`
           <div class="zk-grid-2">
             <div class="zk-field"><label>${_f5('zGoldGrams')}</label><input type="number" step="any" min="0" class="zk-input" id="zk-gold-g" value="${st.goldG}" placeholder="0"></div>
             <div class="zk-field"><label>${_f5('zSilverGrams')}</label><input type="number" step="any" min="0" class="zk-input" id="zk-silver-g" value="${st.silverG}" placeholder="0"></div>
           </div>
+          <div class="zk-field">
+            <label>${_itLbl('zkGoldKaratLbl', 'Gold Purity (Karat)')}</label>
+            <div class="zk-seg-sm">${[24, 22, 21, 18, 14, 9].map(k => `<button type="button" class="zk-pill ${_curK === k ? 'active' : ''}" data-gkarat="${k}">${k}K</button>`).join('')}</div>
+            <div class="zk-hint" id="zk-gold-pure-line" style="font-weight:700;color:var(--zk-emerald-ink);"></div>
+          </div>
+          <div class="zk-field">
+            <label>${_itLbl('zkSilverPurLbl', 'Silver Purity')}</label>
+            <div class="zk-seg-sm">
+              <button type="button" class="zk-pill ${_curSP === 0.999 ? 'active' : ''}" data-spur="0.999">.999</button>
+              <button type="button" class="zk-pill ${_curSP === 0.925 ? 'active' : ''}" data-spur="0.925">.925</button>
+            </div>
+            <div class="zk-hint" id="zk-silver-pure-line" style="font-weight:700;color:var(--zk-emerald-ink);"></div>
+          </div>
+          <div class="zk-hint">${_itLbl('zkGemExcludeNote', 'Subtract gemstones — count metal only.')}</div>
+          ${rule.id === 'hanafi' ? `<div class="zk-note">${_itLbl('zkHanafiAlloyNote', '')}</div>` : ''}
           <div class="zk-hint">${_zpr('r02', activeMadhab)}</div>
         `);
       }
@@ -29440,12 +29489,18 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         `);
       }
       if (has('19')) {
+        const _rSuf = activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh';
         cashFields.push(`
           <div class="zk-field">
             <label>${_zv2('recvStrongLabel')}</label>
             <input type="number" step="any" min="0" class="zk-input" id="zk-recv-val" value="${st.recvStrongVal}" placeholder="0">
             <div class="zk-hint">${_zpr('r19', activeMadhab)}</div>
           </div>
+          <div class="zk-grid-2">
+            <div class="zk-field"><label>${_itLbl('zkRecvBadLbl', 'Recovered Doubtful / Bad Debt')}</label><input type="number" step="any" min="0" class="zk-input" id="zk-recv-bad" value="${st.recvBadVal || ''}" placeholder="0"></div>
+            ${rule.id !== 'hanafi' && rule.id !== 'maliki' ? `<div class="zk-field"><label>${_itLbl('zkRecvBadYrsLbl', 'Past unpaid lunar years')}</label><input type="number" min="1" max="40" step="1" class="zk-input" id="zk-recv-bad-yrs" value="${st.recvBadYrs || 1}"></div>` : ''}
+          </div>
+          <div class="zk-hint">${_itLbl('zkRecvBadNote_' + _rSuf, '')}</div>
         `);
       }
       if (has('21')) {
@@ -29631,8 +29686,20 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         parts.push(`<div class="zk-group">${exRows.join('')}</div>`);
       }
 
+      if (hasMoneyBucket(rule)) {
+        parts.push(`
+          <details class="zk-details">
+            <summary><span>${_itLbl('zkExtraCalcToggle', 'Past Unpaid Years (Qaza) & Calendar')}</span><span aria-hidden="true">▾</span></summary>
+            <div class="zk-details-body" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="zk-field"><label>${_itLbl('zkQazaYearsLbl', 'Unpaid lunar years (1 = this year)')}</label><input type="number" min="1" max="40" step="1" class="zk-input" id="zk-qaza-yrs" value="${st.qazaYears || 1}"></div>
+              <label class="zk-check-row"><input type="checkbox" id="zk-solar-cb" ${st.solarYear ? 'checked' : ''}><span>${_itLbl('zkSolarCheckLbl', 'Using Gregorian 365-day year? (2.577%)')}</span></label>
+            </div>
+          </details>
+        `);
+      }
       parts.push(`<div class="zk-summary" id="zakat-live-result"></div>`);
       parts.push(`<div id="zk-who-host"></div>`);
+      parts.push(`<details class="zk-details"><summary><span>${_itLbl('zkDeepEdgesTitle', 'Important Extra Edge Cases')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('zkDeepEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}</div></div></details>`);
       if (typeof window._renderDetailedKitabModernRulesHtml === 'function') parts.push(window._renderDetailedKitabModernRulesHtml(activeMadhab));
       parts.push(`<div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>`);
       bodyHtml = parts.join('');
@@ -29772,6 +29839,14 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       scrEl.querySelectorAll('[data-chusk]').forEach(b => {
         b.onclick = () => { st.cropHusked = b.dataset.chusk; scrEl.querySelectorAll('[data-chusk]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
       });
+      scrEl.querySelectorAll('[data-gkarat]').forEach(b => {
+        b.onclick = () => { st.goldKarat = Number(b.dataset.gkarat); scrEl.querySelectorAll('[data-gkarat]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
+      });
+      scrEl.querySelectorAll('[data-spur]').forEach(b => {
+        b.onclick = () => { st.silverPur = Number(b.dataset.spur); scrEl.querySelectorAll('[data-spur]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
+      });
+      const solCb = document.getElementById('zk-solar-cb');
+      if (solCb) solCb.onchange = () => { st.solarYear = !!solCb.checked; _saveZakatState(st); renderLiveSummary(); };
       const mncb = document.getElementById('zk-madin-nisab-cb');
       if (mncb) mncb.onchange = () => { st.madinReachesNisab = !!mncb.checked; _saveZakatState(st); renderLiveSummary(); };
       if (typeof window._bindAnnualInlineFx === 'function') {
@@ -29787,6 +29862,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         ['zk-debts', 'debts'],
         ['zk-stocks-val', 'stocksVal'], ['zk-crypto-val', 'cryptoVal'], ['zk-pf-val', 'pfVal'],
         ['zk-rent-val', 'rentCashVal'], ['zk-recv-val', 'recvStrongVal'],
+        ['zk-recv-bad', 'recvBadVal'], ['zk-recv-bad-yrs', 'recvBadYrs'], ['zk-qaza-yrs', 'qazaYears'],
         ['zk-camels', 'camels'], ['zk-cattle', 'cattle'], ['zk-sheep', 'sheep'],
         ['zk-crop-kg', 'cropKg'], ['zk-crop-other-kg', 'cropOtherKg'], ['zk-crop-profit', 'cropProfitVal'],
         ['zk-honey-kg', 'honeyKg'], ['zk-rikaz', 'rikazVal'], ['zk-madin', 'madinVal']
