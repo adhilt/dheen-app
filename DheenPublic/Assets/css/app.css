@@ -6561,8 +6561,8 @@ body.large-text-mode .tafsir-container :lang(ar) {
 }
 .doc-arabi-ml,
 p.doc-arabi-ml {
-  font-size: 1.15em !important;
-  font-weight: 700 !important;
+  font-size: inherit;
+  font-weight: inherit;
   display: block;
 }
 
@@ -6738,7 +6738,7 @@ body.doc-pdf-colors-off .doc-accent-colored-line {
 }
 
 .doc-ar-line.doc-arabi-ml {
-  font-family: 'Noto Sans Arabic', 'Amiri', 'Traditional Arabic', system-ui, sans-serif !important;
+  font-family: var(--doc-ar-font-family, 'MadinaMushaf'), 'MadinaMushaf', 'qu-lat', 'Noto Sans Arabic', 'Traditional Arabic', serif !important;
 }
 
 
