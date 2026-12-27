@@ -9964,7 +9964,8 @@ body.dark #hajj-mode-modal,
   font-size: clamp(15px, calc(17px * var(--ui-scale, 1)), 23px);
   font-weight: 700;
   letter-spacing: -0.015em;
-  line-height: 1.24;
+  line-height: 1.36;
+  padding-top: 1px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -10147,12 +10148,16 @@ body.dark #hajj-mode-modal,
 
 .zk-scroll {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-right: 2px;
   display: flex;
   flex-direction: column;
   gap: clamp(10px, calc(12px * var(--ui-scale, 1)), 15px);
+}
+.zk-scroll > * {
+  flex-shrink: 0;
 }
 
 .zk-footer {
@@ -10240,12 +10245,16 @@ body.dark #hajj-mode-modal,
 }
 
 .zk-list {
+  flex-shrink: 0;
   border-radius: 14px;
   border: 1px solid var(--zk-border);
   background: var(--zk-surface);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+.zk-list > * {
+  flex-shrink: 0;
 }
 
 .zk-pick-row {
