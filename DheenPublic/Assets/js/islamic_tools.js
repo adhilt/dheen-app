@@ -2136,7 +2136,7 @@
         ${extraAlerts.join('')}
         ${res.notes.map(nk => `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT(nk)}</div>`).join('')}
         ${_finalGiveHtml([...frPreGive, ...heirFinalItems])}
-        <div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT('fgEstateUnitNote', { cur: _fCur })}</div>
+        <div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT('fgEstateUnitNote', { cur: _fCur })}<br>${_itT('fgEstateAssetsNote')}</div>
         ${_inSumDetHtml('tPreDivBtn', _itT('frInsolventRule_' + suf))}`;
     };
     const fields = [];
