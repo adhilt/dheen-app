@@ -1077,6 +1077,7 @@
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
       ${fields.length ? `<div class="zk-group">${fields.join('')}</div>` : ''}
       <div class="zk-summary" id="it-kf-res"></div>
+      <details class="zk-details"><summary><span>${_itT('zkDeepEdgesTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT(mId === 'hanafi' ? 'calcExtraEdgeKaff_ha' : 'calcExtraEdgeKaff')}</div></div></details>
       ${_termsBoxHtml('kaffarah')}
       <details class="zk-details"><summary><span>${_itT('tRulesSrcBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('fidKaffOathBody_' + suf)}${(p.sex || p.eat) ? '\n\n' + _itT(ramNoteKey) : ''}${mId === 'hanafi' && (p.sex || p.eat) ? '\n\n' + _itT('kaffHanafiMergeNote') : ''}</div></div></details>`;
     ftrEl.innerHTML = '';
@@ -1173,7 +1174,18 @@
       const _dmSpec = _itT('dmSheepSpec_' + suf);
       const lines = [`<div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('cmOptDamT')}</div>`];
       if (p.tam) { const n = _nonNegInt(st.nTam, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_tam')}</strong><span>${_itT('damR_tam', { n, f: 10 * n, t3: 3 * n, t7: 7 * n, spec: _dmSpec })}</span>${_inSumDetHtml('tDamDetailsBtn', `${_itT('dmWho_tam_' + suf, { spec: _dmSpec })}\n\n${_itT('damTamMissedNote_' + suf)}`)}</div>`); }
-      if (p.wajib) { const n = _nonNegInt(st.nWajib, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_wajib')}</strong><span>${_itT('damR_wajib', { n, spec: _dmSpec })}</span>${_inSumDetHtml('tDamDetailsBtn', _itT('dmWho_wajib'))}</div>`); }
+      if (p.wajib) {
+        const _rm = String(st.ramiCnt || '0');
+        if ((_rm === '1' || _rm === '2') && mId === 'shafii') {
+          const _rmKg = _rm === '1' ? '0.675–0.75' : '1.35–1.5';
+          lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_wajib')} • ${_itT('damRami' + _rm)}</strong><span>${_itT('fgIhramMuddSpec', { m: _rm, kg: _rmKg, l: _fmtNum(Number(_rm) * 0.8, 1) })}</span>${_inSumDetHtml('tDamDetailsBtn', _itT('damRamiNote_' + suf))}</div>`);
+        } else if ((_rm === '1' || _rm === '2') && mId !== 'shafii') {
+          lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_wajib')} • ${_itT('damRami' + _rm)}</strong><span>${mId === 'hanafi' ? _itT('fgIhramMinorHa', { c: _rm, kg: _fmtNum(Number(_rm) * 1.75, 2) }) : _itT('fgIhramMinorOther', { c: _rm })}</span>${_inSumDetHtml('tDamDetailsBtn', _itT('damRamiNote_' + suf))}</div>`);
+        } else {
+          const n = _nonNegInt(st.nWajib, 50);
+          if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_wajib')}</strong><span>${_itT('damR_wajib', { n, spec: _dmSpec })}</span>${_inSumDetHtml('tDamDetailsBtn', `${_itT('dmWho_wajib')}\n\n${_itT('damRamiNote_' + suf)}`)}</div>`);
+        }
+      }
       const _ihT = p.ihram ? computeIhramTotals() : { fullN: 0, minorMudds: 0, minorOther: 0 };
       if (p.ihram) {
         if (_ihT.fullN === 0 && _ihT.minorMudds === 0 && _ihT.minorOther === 0) {
@@ -1205,7 +1217,17 @@
         dmGive.push({ label: _itT('finalGiveOr'), value: _itT('fgShare7Fmt', { n }), alt: true });
         dmGive.push({ label: _itT('finalGiveOr'), value: _itT('fgFast10', { f: 10 * n, t3: 3 * n, t7: 7 * n }), alt: true });
       }
-      if (p.wajib && _nonNegInt(st.nWajib, 50) > 0) { const n = _nonNegInt(st.nWajib, 50); dmGive.push({ label: _itT('damC_wajib'), value: `${n} × ${_dmSpec}` }); }
+      if (p.wajib) {
+        const _rm = String(st.ramiCnt || '0');
+        if ((_rm === '1' || _rm === '2') && mId === 'shafii') {
+          const _rmKg = _rm === '1' ? '0.675–0.75' : '1.35–1.5';
+          dmGive.push({ label: `${_itT('damC_wajib')} (${_itT('damRami' + _rm)})`, value: _itT('fgIhramMuddSpec', { m: _rm, kg: _rmKg, l: _fmtNum(Number(_rm) * 0.8, 1) }) });
+        } else if ((_rm === '1' || _rm === '2') && mId !== 'shafii') {
+          dmGive.push({ label: `${_itT('damC_wajib')} (${_itT('damRami' + _rm)})`, value: mId === 'hanafi' ? _itT('fgIhramMinorHa', { c: _rm, kg: _fmtNum(Number(_rm) * 1.75, 2) }) : _itT('fgIhramMinorOther', { c: _rm }) });
+        } else if (_nonNegInt(st.nWajib, 50) > 0) {
+          const n = _nonNegInt(st.nWajib, 50); dmGive.push({ label: _itT('damC_wajib'), value: `${n} × ${_dmSpec}` });
+        }
+      }
       if (p.ihram) {
         if (_ihT.minorMudds > 0) {
           const _mKg = `${_fmtNum(_ihT.minorMudds * 0.675, 3)}–${_fmtNum(_ihT.minorMudds * 0.75, 2)}`;
@@ -1239,8 +1261,12 @@
       fields.push(`<div class="zk-field"><label>${_itT('damIhramCatsTitle')}</label><div class="zk-list" style="margin-top:4px;">${catRows}</div></div>`);
       fields.push(`<details class="zk-details"><summary><span>${_itT('damIhramRuleTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('damIhramCountRule_' + suf)}</div></div></details>`);
     }
+    if (p.wajib) {
+      const _rmCur = String(st.ramiCnt || '0');
+      fields.push(`<div class="zk-field"><label>${_itT('damWajibRamiLbl')}</label><div class="zk-seg-sm" style="display:grid;grid-template-columns:repeat(2,1fr);">${[['0', 'damRami0'], ['1', 'damRami1'], ['2', 'damRami2'], ['3', 'damRami3']].map(([v, lk]) => `<button type="button" class="zk-pill ${_rmCur === v ? 'active' : ''}" data-dmrm="${v}">${_itT(lk)}</button>`).join('')}</div><div class="zk-hint">${_itT('damRamiNote_' + suf)}</div></div>`);
+    }
     [['tam', 'nTam'], ['wajib', 'nWajib'], ['block', 'nBlock']].forEach(([k, fk]) => {
-      if (p[k]) {
+      if (p[k] && !(k === 'wajib' && (String(st.ramiCnt || '0') === '1' || String(st.ramiCnt || '0') === '2'))) {
         fields.push(`<div class="zk-field"><label>${_itT('damC_' + k)} (${_itT('damCountLbl')})</label><input type="number" min="0" max="50" class="zk-input" data-dmi="${fk}" value="${st[fk]}"></div>`);
       }
     });
@@ -1251,6 +1277,13 @@
       ${_termsBoxHtml('dam')}`;
     ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
+    scrEl.querySelectorAll('[data-dmrm]').forEach(b => {
+      b.onclick = () => {
+        st.ramiCnt = b.dataset.dmrm;
+        _setJson('dheen_dam_v2', st);
+        window._renderDamFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl);
+      };
+    });
     scrEl.querySelectorAll('[data-ihcat]').forEach(row => {
       row.onclick = () => {
         const c = row.getAttribute('data-ihcat');
@@ -1318,7 +1351,7 @@
       </div>
       <div class="zk-summary"><div class="zk-res-row"><span>${_itT('hawlNext')}</span><span class="zk-res-big">${diff === 0 ? _itT('hawlDueNow') : _itT('hawlDueSoon', { d: diff })}</span></div></div>
       <details class="zk-details"><summary><span>${_itT('tHawlCheckBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('hwDayChecklist')}\n\n${_itT('fgHawlSpec')}</div></div></details>
-      <details class="zk-details"><summary><span>${_itT('tHawlDipBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('hwDipNote_' + (_madhab() === 'hanafi' ? 'ha' : _madhab() === 'maliki' ? 'ma' : _madhab() === 'hanbali' ? 'hb' : 'sh'))}</div></div></details>
+      <details class="zk-details"><summary><span>${_itT('tHawlDipBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('hwDipNote_' + (_madhab() === 'hanafi' ? 'ha' : _madhab() === 'maliki' ? 'ma' : _madhab() === 'hanbali' ? 'hb' : 'sh'))}\n\n${_itT('calcExtraEdgeHawl')}</div></div></details>
       ${_termsBoxHtml('hawl')}
       <div class="zk-note">${_itT('hawlSetOk')}</div>
       <button type="button" class="zk-primary-btn" id="it-hw-zk">${_itT('cmOptAnnualT')}</button>`;
@@ -1861,10 +1894,66 @@
       estate: '', deceased: 'male', wives: 1, husband: 1,
       sons: 1, daughters: 1, sonSons: 1, sonDaughters: 1,
       brothers: 1, sisters: 1, patBrothers: 1, patSisters: 1, utSibs: 1, paternalUncle: 1,
-      shafiiRadd: true
+      shafiiRadd: true,
+      dedHaram: '', dedColl: '', dedFun: '', dedHuman: '', dedAllah: '', dedAllahWilled: false, dedWill: '', dedWillToHeir: false,
+      disq: {}, disqReason: 'killInt', disqSpouse: 'none',
+      flagFetus: false, flagMissing: false, flagSimul: false
     };
     const st = { ...def, ...(_getJson('dheen_faraid_v2', def) || {}) };
     st.picks = st.picks || {};
+    st.disq = (st.disq && typeof st.disq === 'object') ? st.disq : {};
+    const _computeEstateDeductions = (gross, d, m) => {
+      const G = Math.max(0, Number(gross) || 0);
+      const haram = Math.max(0, Number(d.haram) || 0);
+      const coll = Math.max(0, Number(d.coll) || 0);
+      const fun = Math.max(0, Number(d.fun) || 0);
+      const human = Math.max(0, Number(d.human) || 0);
+      const allah = Math.max(0, Number(d.allah) || 0);
+      const will = Math.max(0, Number(d.will) || 0);
+      const allahWilled = !!d.allahWilled;
+      const willToHeir = !!d.willToHeir;
+      const haramPaid = Math.min(G, haram);
+      let rem = Math.max(0, G - haramPaid);
+      const collPaid = Math.min(rem, coll); rem -= collPaid;
+      const funPaid = Math.min(rem, fun); rem -= funPaid;
+      let humanPaid = 0, allahPaid = 0, allahFromWill = 0, proRata = false, allahDropped = false;
+      if (m === 'shafii') {
+        allahPaid = Math.min(rem, allah); rem -= allahPaid;
+        humanPaid = Math.min(rem, human); rem -= humanPaid;
+      } else if (m === 'hanafi' || m === 'maliki') {
+        humanPaid = Math.min(rem, human); rem -= humanPaid;
+        if (!allahWilled && allah > 0) allahDropped = true;
+      } else {
+        // Hanbali: asset-linked first, then human & Allah debts share pro-rata!
+        const totD = human + allah;
+        if (totD > 0) {
+          if (totD <= rem) { humanPaid = human; allahPaid = allah; rem -= totD; }
+          else { proRata = true; humanPaid = rem * (human / totD); allahPaid = rem * (allah / totD); rem = 0; }
+        }
+      }
+      const willCap = rem / 3;
+      const willedAllahNeed = ((m === 'hanafi' || m === 'maliki') && allahWilled) ? allah : 0;
+      const validNonHeirWill = willToHeir ? 0 : will;
+      const totThirdReq = validNonHeirWill + willedAllahNeed;
+      let willPaid = 0, willExcess = willToHeir ? will : 0;
+      if (totThirdReq > 0 && rem > 0) {
+        if (totThirdReq <= willCap) {
+          willPaid = validNonHeirWill;
+          allahFromWill = willedAllahNeed;
+        } else {
+          const sc = willCap / totThirdReq;
+          willPaid = validNonHeirWill * sc;
+          allahFromWill = willedAllahNeed * sc;
+          willExcess += Math.max(0, validNonHeirWill - willPaid);
+        }
+      } else if (!willToHeir && will > willCap) {
+        willExcess = will - willCap;
+      }
+      const net = Math.max(0, rem - willPaid - allahFromWill);
+      const anyDed = (haram > 0 || coll > 0 || fun > 0 || human > 0 || allah > 0 || will > 0);
+      return { G, haramPaid, haram, collPaid, funPaid, humanPaid, allahPaid, allahFromWill, allahDropped, proRata, willPaid, willCap, willExcess, willToHeir, net, anyDed, insolvent: anyDed && net <= 1e-6 && G > 0 };
+    };
+    window._computeEstateDeductions = _computeEstateDeductions;
     const items = ['spouse', 'father', 'mother', 'grandFather', 'matGm', 'patGm', 'sons', 'daughters', 'sonSons', 'sonDaughters', 'brothers', 'sisters', 'patBrothers', 'patSisters', 'utSibs', 'paternalUncle'];
     if (step === 'pick') {
       const cnt = () => items.filter(k => !!st.picks[k]).length;
@@ -1930,18 +2019,62 @@
     const drawFr = () => {
       const fxLive = window._getFxLiveInfo();
       const homeEst = Math.max(0, parseFloat(st.estate) || 0);
-      const totalEst = Math.round((homeEst + fxLive.total) * 100) / 100;
+      const totalGross = Math.round((homeEst + fxLive.total) * 100) / 100;
+      const _fCur = fxLive.total > 0 && fxLive.base ? fxLive.base : _itT('fgLocalCur');
+      const ded = _computeEstateDeductions(totalGross, {
+        haram: st.dedHaram, coll: st.dedColl, fun: st.dedFun,
+        human: st.dedHuman, allah: st.dedAllah, allahWilled: !!st.dedAllahWilled,
+        will: st.dedWill, willToHeir: !!st.dedWillToHeir
+      }, mId);
+      const totalEst = ded.net;
+
+      // Apply individual heir disqualifications (mahrum does NOT block other heirs!)
+      const disqRows = [];
+      const _dReason = st.disqReason || 'killInt';
+      const _reasonBlocksNow = (k) => {
+        if (_dReason === 'killInt' || _dReason === 'relig') return true;
+        if (_dReason === 'killAcc') return (mId === 'shafii' || mId === 'hanbali');
+        if (_dReason === 'zina') return (st.deceased !== 'female' && (k === 'sons' || k === 'daughters'));
+        return false;
+      };
+      const _effCnt = (k, rawVal) => {
+        const raw = Math.max(0, rawVal);
+        const dq = Math.min(raw, _nonNegInt(st.disq[k], raw));
+        if (dq > 0 && _reasonBlocksNow(k)) {
+          disqRows.push(`${_itT('frP_' + k)} (${dq})`);
+          return raw - dq;
+        }
+        return raw;
+      };
+      // Spouse status handling (Talaq al-Farar, Raj'i, No Nikah, Killing, Religion)
+      let spBarred = false, spNoteKey = '';
+      const spSt = st.disqSpouse || 'none';
+      if (p.spouse) {
+        if (spSt === 'killInt' || spSt === 'relig' || spSt === 'noNikah') spBarred = true;
+        else if (spSt === 'killAcc') {
+          if (mId === 'shafii' || mId === 'hanbali') spBarred = true;
+          else spNoteKey = mId === 'hanafi' ? 'frDisqKillAccNote_ha' : 'frDisqKillAccNote_ma';
+        } else if (spSt === 'divRaj') spNoteKey = 'frDisqDivInheritNote';
+        else if (spSt === 'divFarIn' && st.deceased !== 'female') {
+          if (mId === 'shafii') spBarred = true;
+          else spNoteKey = 'frDisqDivInheritNote';
+        } else if (spSt === 'divFarOut' && st.deceased !== 'female') {
+          if (mId === 'maliki') spNoteKey = 'frDisqDivInheritNote';
+          else spBarred = true;
+        }
+        if (spBarred) disqRows.push(_itT(st.deceased === 'female' ? 'frLivingHusband' : 'frLivingWife'));
+      }
       const inp = {
         estate: totalEst, deceased: st.deceased,
-        husband: (p.spouse && st.deceased === 'female') ? 1 : 0,
-        wives: (p.spouse && st.deceased !== 'female') ? st.wives : 0,
-        father: p.father ? 1 : 0, mother: p.mother ? 1 : 0,
-        grandFather: p.grandFather ? 1 : 0, matGm: p.matGm ? 1 : 0, patGm: p.patGm ? 1 : 0,
-        sons: p.sons ? st.sons : 0, daughters: p.daughters ? st.daughters : 0,
-        sonSons: p.sonSons ? st.sonSons : 0, sonDaughters: p.sonDaughters ? st.sonDaughters : 0,
-        brothers: p.brothers ? st.brothers : 0, sisters: p.sisters ? st.sisters : 0,
-        patBrothers: p.patBrothers ? st.patBrothers : 0, patSisters: p.patSisters ? st.patSisters : 0,
-        utSibs: p.utSibs ? st.utSibs : 0, paternalUncle: p.paternalUncle ? st.paternalUncle : 0,
+        husband: (p.spouse && st.deceased === 'female' && !spBarred) ? 1 : 0,
+        wives: (p.spouse && st.deceased !== 'female' && !spBarred) ? st.wives : 0,
+        father: p.father ? _effCnt('father', 1) : 0, mother: p.mother ? _effCnt('mother', 1) : 0,
+        grandFather: p.grandFather ? _effCnt('grandFather', 1) : 0, matGm: p.matGm ? _effCnt('matGm', 1) : 0, patGm: p.patGm ? _effCnt('patGm', 1) : 0,
+        sons: p.sons ? _effCnt('sons', st.sons) : 0, daughters: p.daughters ? _effCnt('daughters', st.daughters) : 0,
+        sonSons: p.sonSons ? _effCnt('sonSons', st.sonSons) : 0, sonDaughters: p.sonDaughters ? _effCnt('sonDaughters', st.sonDaughters) : 0,
+        brothers: p.brothers ? _effCnt('brothers', st.brothers) : 0, sisters: p.sisters ? _effCnt('sisters', st.sisters) : 0,
+        patBrothers: p.patBrothers ? _effCnt('patBrothers', st.patBrothers) : 0, patSisters: p.patSisters ? _effCnt('patSisters', st.patSisters) : 0,
+        utSibs: p.utSibs ? _effCnt('utSibs', st.utSibs) : 0, paternalUncle: p.paternalUncle ? _effCnt('paternalUncle', st.paternalUncle) : 0,
         shafiiRadd: st.shafiiRadd !== false
       };
       const res = _computeFaraid(inp, mId);
@@ -1953,11 +2086,42 @@
       }
       const raddWrap = scrEl.querySelector('#it-fr-radd-wrap');
       if (raddWrap) raddWrap.style.display = (mId === 'shafii' && res.hasBloodRemainder) ? 'flex' : 'none';
+      const dedSummaryLines = [];
+      const frPreGive = [];
+      if (ded.anyDed) {
+        if (ded.haramPaid > 0) { dedSummaryLines.push(`<div class="zk-res-row" style="color:#fecdd3;"><span>− ${_itT('frGiveHaram')}</span><span>${_fmtNum(ded.haramPaid)} ${_fCur}</span></div>`); frPreGive.push({ label: _itT('frGiveHaram'), value: `${_fmtNum(ded.haramPaid)} ${_fCur}` }); }
+        if (ded.collPaid > 0) { dedSummaryLines.push(`<div class="zk-res-row"><span>− ${_itT('frGiveColl')}</span><span>${_fmtNum(ded.collPaid)} ${_fCur}</span></div>`); frPreGive.push({ label: _itT('frGiveColl'), value: `${_fmtNum(ded.collPaid)} ${_fCur}` }); }
+        if (ded.funPaid > 0) { dedSummaryLines.push(`<div class="zk-res-row"><span>− ${_itT('frGiveFun')}</span><span>${_fmtNum(ded.funPaid)} ${_fCur}</span></div>`); frPreGive.push({ label: _itT('frGiveFun'), value: `${_fmtNum(ded.funPaid)} ${_fCur}` }); }
+        if (ded.humanPaid > 0) { dedSummaryLines.push(`<div class="zk-res-row"><span>− ${_itT('frGiveHuman')}</span><span>${_fmtNum(ded.humanPaid)} ${_fCur}</span></div>`); frPreGive.push({ label: _itT('frGiveHuman'), value: `${_fmtNum(ded.humanPaid)} ${_fCur}` }); }
+        const totAllahOut = ded.allahPaid + ded.allahFromWill;
+        if (totAllahOut > 0) { dedSummaryLines.push(`<div class="zk-res-row"><span>− ${_itT('frGiveAllah')}</span><span>${_fmtNum(totAllahOut)} ${_fCur}</span></div>`); frPreGive.push({ label: _itT('frGiveAllah'), value: `${_fmtNum(totAllahOut)} ${_fCur}` }); }
+        if (ded.allahDropped) dedSummaryLines.push(`<div class="zk-hint" style="color:#fde047;">${_itT('frAllahVolLine')} — ${_itT(mId === 'hanafi' ? 'frAllahDroppedNote_ha' : 'frAllahAfterNote_ma')}</div>`);
+        if (ded.proRata) dedSummaryLines.push(`<div class="zk-hint" style="color:#fde047;">${_itT('frAllahProRataFmt', { h: _fmtNum(ded.humanPaid), a: _fmtNum(ded.allahPaid) })}</div>`);
+        if (ded.willPaid > 0) { dedSummaryLines.push(`<div class="zk-res-row"><span>− ${_itT('frGiveWill')}</span><span>${_fmtNum(ded.willPaid)} ${_fCur}</span></div>`); frPreGive.push({ label: _itT('frGiveWill'), value: `${_fmtNum(ded.willPaid)} ${_fCur}` }); }
+        if (ded.willToHeir && Number(st.dedWill) > 0) dedSummaryLines.push(`<div class="zk-hint" style="color:#fecdd3;">⚠ ${_itT('frWillHeirNote')}</div>`);
+        else if (ded.willExcess > 0.01) dedSummaryLines.push(`<div class="zk-hint" style="color:#fde047;">⚠ ${_itT('frWillCapNote', { cap: _fmtNum(ded.willCap), ex: _fmtNum(ded.willExcess) })}</div>`);
+        dedSummaryLines.push(`<div class="zk-res-row" style="font-weight:800;border-top:1px solid rgba(255,255,255,0.18);padding-top:4px;"><span>${_itT('frNetEstateLbl')}</span><span>${_fmtNum(ded.net)} ${_fCur}</span></div>`);
+      }
+      const extraAlerts = [];
+      if (ded.insolvent) extraAlerts.push(`<div class="zk-hint" style="color:#fecdd3;font-weight:800;">⚠ ${_itT('frInsolventMsg')}<br>${_itT('frInsolventRule_' + suf)}</div>`);
+      if (spNoteKey) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">${_itT(spNoteKey)}</div>`);
+      if (_dReason === 'killAcc' && (mId === 'hanafi' || mId === 'maliki') && Object.values(st.disq).some(v => Number(v) > 0)) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">${_itT('frDisqKillAccNote_' + suf)}</div>`);
+      if (_dReason === 'zina' && st.deceased === 'female' && ((st.disq.sons || 0) > 0 || (st.disq.daughters || 0) > 0)) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">${_itT('frDisqZinaFemNote')}</div>`);
+      if (st.flagFetus) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">⚠ ${_itT('frFlagFetus')}</div>`);
+      if (st.flagMissing) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">⚠ ${_itT('frFlagMissing')}</div>`);
+      if (st.flagSimul) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">⚠ ${_itT(mId === 'hanbali' ? 'frFlagSimul_hb' : 'frFlagSimul')}</div>`);
+      const heirFinalItems = ded.insolvent ? [] : res.rows.map(r => {
+        const amtTxt = r.count > 1 && r.roleKey
+          ? (r.perPersonAmt > 0 ? `${_fmtNum(r.perPersonPct, 2)}% • ${_fmtNum(r.perPersonAmt)} ${_fCur} ${_itT('finalGiveEach')}` : `${_fmtNum(r.perPersonPct, 2)}% ${_itT('fgEstateShareOnly')} ${_itT('finalGiveEach')}`)
+          : (r.amount > 0 ? `${_fmtNum(r.pct, 2)}% • ${_fmtNum(r.amount)} ${_fCur}` : `${_fmtNum(r.pct, 2)}% ${_itT('fgEstateShareOnly')}`);
+        return { label: r.label, value: amtTxt };
+      });
       box.innerHTML = `
         <div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('frAslLbl')}: ${res.aslTag || '—'} • ${_itT('frTotalCheck')}: ${_fmtNum(res.totalFrac * 100, 1)}%</div>
         ${fxLive.total > 0 ? `<div class="zk-res-row"><span>${_itT('fxRowLabel')} (${fxLive.codes.join(', ')})</span><span>+ ${_fmtNum(fxLive.total)} ${fxLive.base}</span></div>` : ''}
-        ${totalEst > 0 && fxLive.total > 0 ? `<div class="zk-res-row" style="font-weight:800;"><span>${_itT('frEstate')}</span><span>${_fmtNum(totalEst)} ${fxLive.base}</span></div>` : ''}
-        ${res.rows.map(r => `
+        ${totalGross > 0 && fxLive.total > 0 ? `<div class="zk-res-row" style="font-weight:800;"><span>${_itT('frEstate')}</span><span>${_fmtNum(totalGross)} ${fxLive.base}</span></div>` : ''}
+        ${dedSummaryLines.join('')}
+        ${ded.insolvent ? '' : res.rows.map(r => `
           <div class="zk-fr-row">
             <div class="zk-fr-top">
               <span style="font-weight:700;">${r.label}</span>
@@ -1966,18 +2130,14 @@
             ${(r.fracStr || r.reasonStr) ? `<div class="zk-fr-meta">${r.fracStr ? `<strong>${r.fracStr}</strong>` : ''}${r.fracStr && r.reasonStr ? ' • ' : ''}${r.reasonStr || ''}</div>` : ''}
             ${r.count > 1 && r.roleKey ? `<div class="zk-fr-each">↳ ${_itT('frEachFmt', { role: _itT(r.roleKey), pct: _fmtNum(r.perPersonPct, 2), amt: r.perPersonAmt > 0 ? ` • ${_fmtNum(r.perPersonAmt)}` : '' })}</div>` : ''}
           </div>`).join('')}
-        ${res.baytAlMal > 1e-6 ? `<div class="zk-res-row"><span>${_itT('frBaytAlMal')}</span><span>${_fmtNum(res.baytAlMal * 100, 2)}%</span></div>` : ''}
+        ${!ded.insolvent && res.baytAlMal > 1e-6 ? `<div class="zk-res-row"><span>${_itT('frBaytAlMal')}</span><span>${_fmtNum(res.baytAlMal * 100, 2)}%</span></div>` : ''}
+        ${disqRows.length ? `<div class="zk-res-row" style="color:#fecdd3;"><span>${_itT('frDisqResTag')}: ${disqRows.join(', ')}</span><span>0%</span></div>` : ''}
         ${res.blocked.length ? `<div class="zk-res-row" style="opacity:0.78;"><span>${_itT('frBlocked')}: ${res.blocked.join(', ')}</span><span>0%</span></div>` : ''}
+        ${extraAlerts.join('')}
         ${res.notes.map(nk => `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT(nk)}</div>`).join('')}
-        ${_finalGiveHtml(res.rows.map(r => {
-          const _fCur = fxLive.total > 0 && fxLive.base ? fxLive.base : _itT('fgLocalCur');
-          const amtTxt = r.count > 1 && r.roleKey
-            ? (r.perPersonAmt > 0 ? `${_fmtNum(r.perPersonPct, 2)}% • ${_fmtNum(r.perPersonAmt)} ${_fCur} ${_itT('finalGiveEach')}` : `${_fmtNum(r.perPersonPct, 2)}% ${_itT('fgEstateShareOnly')} ${_itT('finalGiveEach')}`)
-            : (r.amount > 0 ? `${_fmtNum(r.pct, 2)}% • ${_fmtNum(r.amount)} ${_fCur}` : `${_fmtNum(r.pct, 2)}% ${_itT('fgEstateShareOnly')}`);
-          return { label: r.label, value: amtTxt };
-        }))}
-        <div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT('fgEstateUnitNote', { cur: fxLive.total > 0 && fxLive.base ? fxLive.base : _itT('fgLocalCur') })}</div>
-        ${_inSumDetHtml('tPreDivBtn', _itT('frPreDivShort'))}`;
+        ${_finalGiveHtml([...frPreGive, ...heirFinalItems])}
+        <div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT('fgEstateUnitNote', { cur: _fCur })}</div>
+        ${_inSumDetHtml('tPreDivBtn', _itT('frInsolventRule_' + suf))}`;
     };
     const fields = [];
     cntFields.forEach(([pk, sel, k, mx, lblK, onlyMale]) => {
@@ -1985,6 +2145,11 @@
         fields.push(`<div class="zk-field"><label>${_itT(lblK)}</label><input type="number" min="0" max="${mx}" id="${sel.slice(1)}" class="zk-input" value="${st[k]}"></div>`);
       }
     });
+    const _disqHeirsList = items.filter(k => k !== 'spouse' && !!p[k]);
+    const _disqInputsHtml = _disqHeirsList.map(k => `<div class="zk-field"><label>${_itT('frP_' + k)} — ${_itT('frDisqCountLbl')}</label><input type="number" min="0" max="20" class="zk-input" data-frdisq="${k}" value="${_nonNegInt(st.disq[k], 20)}"></div>`).join('');
+    const _spouseOpts = st.deceased === 'female'
+      ? [['none', 'frDisqNone'], ['killInt', 'frDisqKillInt'], ['killAcc', 'frDisqKillAcc'], ['relig', 'frDisqRelig'], ['noNikah', 'frDisqNoNikah']]
+      : [['none', 'frDisqNone'], ['killInt', 'frDisqKillInt'], ['killAcc', 'frDisqKillAcc'], ['relig', 'frDisqRelig'], ['divRaj', 'frDisqDivRaj'], ['divFarIn', 'frDisqDivFarIn'], ['divFarOut', 'frDisqDivFarOut'], ['noNikah', 'frDisqNoNikah']];
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button><span class="zk-count-pill">${_itT(st.deceased === 'female' ? 'frFemale' : 'frMale')}</span></div>
       <div class="zk-group">
@@ -2003,6 +2168,33 @@
         <div class="zk-hint" id="it-fr-zero-note" style="display:none;">${_itT('frZeroNote')}</div>
         ${mId === 'shafii' ? `<label class="zk-check-row" id="it-fr-radd-wrap" style="display:none;align-items:flex-start;"><input type="checkbox" id="it-fr-sradd" ${st.shafiiRadd !== false ? 'checked' : ''} style="margin-top:2px;"><span><strong>${_itT('frShafiiRadd')}</strong><br><span style="font-size:0.86em;opacity:0.78;">${_itT('frRaddDesc')}</span></span></label>` : ''}
       </div>
+      <details class="zk-details">
+        <summary><span style="display:flex;flex-direction:column;gap:2px;min-width:0;"><span>${_itT('frDedCardT')}</span><span style="font-size:0.76em;font-weight:500;opacity:0.78;">${_itT('frDedSub')}</span></span><span aria-hidden="true">▾</span></summary>
+        <div class="zk-details-body" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="zk-field"><label>${_itT('frDedHaram')}</label><input type="number" step="any" min="0" class="zk-input" data-frded="dedHaram" value="${_esc(st.dedHaram)}" placeholder="0"></div>
+          <div class="zk-field"><label>${_itT('frDedColl')}</label><input type="number" step="any" min="0" class="zk-input" data-frded="dedColl" value="${_esc(st.dedColl)}" placeholder="0"></div>
+          <div class="zk-field"><label>${_itT('frDedFun')}</label><input type="number" step="any" min="0" class="zk-input" data-frded="dedFun" value="${_esc(st.dedFun)}" placeholder="0"></div>
+          <div class="zk-field"><label>${_itT('frDedHuman')}</label><input type="number" step="any" min="0" class="zk-input" data-frded="dedHuman" value="${_esc(st.dedHuman)}" placeholder="0"></div>
+          <div class="zk-field"><label>${_itT('frDedAllah')}</label><input type="number" step="any" min="0" class="zk-input" data-frded="dedAllah" value="${_esc(st.dedAllah)}" placeholder="0"></div>
+          ${(mId === 'hanafi' || mId === 'maliki') ? `<label class="zk-check-row"><input type="checkbox" id="it-fr-awilled" ${st.dedAllahWilled ? 'checked' : ''}><span>${_itT('frDedAllahWilled')}</span></label>` : ''}
+          <div class="zk-field"><label>${_itT('frDedWill')}</label><input type="number" step="any" min="0" class="zk-input" data-frded="dedWill" value="${_esc(st.dedWill)}" placeholder="0"></div>
+          <label class="zk-check-row"><input type="checkbox" id="it-fr-wheir" ${st.dedWillToHeir ? 'checked' : ''}><span>${_itT('frDedWillToHeir')}</span></label>
+          <div class="zk-hint">${_itT('frInsolventRule_' + suf)}</div>
+          <div class="zk-hint">${_itT('frFlagNomineeNote')}</div>
+        </div>
+      </details>
+      <details class="zk-details">
+        <summary><span style="display:flex;flex-direction:column;gap:2px;min-width:0;"><span>${_itT('frDisqCardT')}</span><span style="font-size:0.76em;font-weight:500;opacity:0.78;">${_itT('frDisqSub')}</span></span><span aria-hidden="true">▾</span></summary>
+        <div class="zk-details-body" style="display:flex;flex-direction:column;gap:8px;">
+          ${p.spouse ? `<div class="zk-field"><label>${_itT('frDisqSpouseStatus')}</label><select id="it-fr-disq-sp" class="zk-input">${_spouseOpts.map(([v, lk]) => `<option value="${v}" ${st.disqSpouse === v ? 'selected' : ''}>${_itT(lk)}</option>`).join('')}</select></div>` : ''}
+          ${_disqHeirsList.length ? `<div class="zk-field"><label>${_itT('frDisqCountLbl')}</label><select id="it-fr-disq-rsn" class="zk-input">${[['killInt', 'frDisqKillInt'], ['killAcc', 'frDisqKillAcc'], ['relig', 'frDisqRelig'], ['zina', 'frDisqZina']].map(([v, lk]) => `<option value="${v}" ${st.disqReason === v ? 'selected' : ''}>${_itT(lk)}</option>`).join('')}</select></div>${_disqInputsHtml}` : ''}
+          <div class="zk-field"><label>${_itT('frDisqSpecialFlags')}</label>
+            <label class="zk-check-row"><input type="checkbox" id="it-fr-ffetus" ${st.flagFetus ? 'checked' : ''}><span>${_itT('frFlagFetus')}</span></label>
+            <label class="zk-check-row"><input type="checkbox" id="it-fr-fmiss" ${st.flagMissing ? 'checked' : ''}><span>${_itT('frFlagMissing')}</span></label>
+            <label class="zk-check-row"><input type="checkbox" id="it-fr-fsimul" ${st.flagSimul ? 'checked' : ''}><span>${_itT(mId === 'hanbali' ? 'frFlagSimul_hb' : 'frFlagSimul')}</span></label>
+          </div>
+        </div>
+      </details>
       <div class="zk-summary" id="it-fr-res"></div>
       <details class="zk-details"><summary><span>${_itT('frEdgesTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('frEdgesBody_' + suf)}</div></div></details>
       ${_termsBoxHtml('faraid')}
@@ -2026,6 +2218,15 @@
       const el = scrEl.querySelector(sel);
       if (el) el.oninput = () => { st[k] = _nonNegInt(el.value, maxV); _setJson('dheen_faraid_v2', st); drawFr(); };
     });
+    scrEl.querySelectorAll('[data-frded]').forEach(el => { el.oninput = () => { st[el.dataset.frded] = el.value; _setJson('dheen_faraid_v2', st); drawFr(); }; });
+    const awCb = scrEl.querySelector('#it-fr-awilled'); if (awCb) awCb.onchange = () => { st.dedAllahWilled = !!awCb.checked; _setJson('dheen_faraid_v2', st); drawFr(); };
+    const whCb = scrEl.querySelector('#it-fr-wheir'); if (whCb) whCb.onchange = () => { st.dedWillToHeir = !!whCb.checked; _setJson('dheen_faraid_v2', st); drawFr(); };
+    const spSel = scrEl.querySelector('#it-fr-disq-sp'); if (spSel) spSel.onchange = () => { st.disqSpouse = spSel.value; _setJson('dheen_faraid_v2', st); drawFr(); };
+    const rsnSel = scrEl.querySelector('#it-fr-disq-rsn'); if (rsnSel) rsnSel.onchange = () => { st.disqReason = rsnSel.value; _setJson('dheen_faraid_v2', st); drawFr(); };
+    scrEl.querySelectorAll('[data-frdisq]').forEach(el => { el.oninput = () => { st.disq[el.dataset.frdisq] = _nonNegInt(el.value, 20); _setJson('dheen_faraid_v2', st); drawFr(); }; });
+    const ffCb = scrEl.querySelector('#it-fr-ffetus'); if (ffCb) ffCb.onchange = () => { st.flagFetus = !!ffCb.checked; _setJson('dheen_faraid_v2', st); drawFr(); };
+    const fmCb = scrEl.querySelector('#it-fr-fmiss'); if (fmCb) fmCb.onchange = () => { st.flagMissing = !!fmCb.checked; _setJson('dheen_faraid_v2', st); drawFr(); };
+    const fsCb = scrEl.querySelector('#it-fr-fsimul'); if (fsCb) fsCb.onchange = () => { st.flagSimul = !!fsCb.checked; _setJson('dheen_faraid_v2', st); drawFr(); };
     const cbR = scrEl.querySelector('#it-fr-sradd'); if (cbR) cbR.onchange = () => { st.shafiiRadd = !!cbR.checked; _setJson('dheen_faraid_v2', st); drawFr(); };
     drawFr();
   };

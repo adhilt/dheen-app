@@ -29374,7 +29374,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         </div>
         <div class="zk-summary" id="zakat-live-result"></div>
         <div id="zk-who-host"></div>
-        <details class="zk-details"><summary><span>${_itLbl('ftEdgesTitle', 'Edge Cases (Priority, Divorce, Non-Muslims)')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('ftEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}</div></div></details>
+        <details class="zk-details"><summary><span>${_itLbl('ftEdgesTitle', 'Edge Cases (Priority, Divorce, Non-Muslims)')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('ftEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}\n\n${_itLbl('calcExtraEdgeFitr', '')}</div></div></details>
         ${typeof window._renderTermsBoxHtml === 'function' ? window._renderTermsBoxHtml('fitr') : ''}
         <details class="zk-details"><summary><span>${_itLbl('tRulesSrcBtn', 'Rules & Sources')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl(activeMadhab === 'hanafi' ? 'fitrRuleHa' : activeMadhab === 'maliki' ? 'fitrRuleMa' : activeMadhab === 'hanbali' ? 'fitrRuleHb' : 'fitrRuleSh', '')}\n\n${_zpr('fitrNote', activeMadhab)}\n\n${_zpr('sources', activeMadhab)}</div></div></details>
       `;
@@ -29800,7 +29800,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       }
       parts.push(`<div class="zk-summary" id="zakat-live-result"></div>`);
       parts.push(`<div id="zk-who-host"></div>`);
-      parts.push(`<details class="zk-details"><summary><span>${_itLbl('zkDeepEdgesTitle', 'Important Extra Edge Cases')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('zkDeepEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}</div></div></details>`);
+      parts.push(`<details class="zk-details"><summary><span>${_itLbl('zkDeepEdgesTitle', 'Important Extra Edge Cases')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('zkDeepEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}\n\n${_itLbl('calcExtraEdgeAnnual', '')}</div></div></details>`);
       if (typeof window._renderTermsBoxHtml === 'function') parts.push(window._renderTermsBoxHtml('annual'));
       if (typeof window._renderDetailedKitabModernRulesHtml === 'function') parts.push(window._renderDetailedKitabModernRulesHtml(activeMadhab));
       parts.push(`<details class="zk-details"><summary><span>${_itLbl('tRulesSrcBtn', 'Rules & Sources')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_zpr('sources', activeMadhab)}</div></div></details>`);
