@@ -11445,3 +11445,258 @@ body.dark .it-fx-btn {
   background: rgba(34, 197, 139, 0.12);
   color: #8EE8C4;
 }
+
+/* === EXPANDABLE QURAN ALARM + FAMILY KHATAM SUB-CARDS === */
+.tracker-sub-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.tracker-sub-card {
+  border-radius: 13px;
+  border: 1px solid rgba(197, 148, 31, 0.36);
+  background: linear-gradient(155deg, rgba(13, 59, 46, 0.08) 0%, rgba(255, 255, 255, 0.85) 100%);
+  overflow: hidden;
+  min-width: 0;
+}
+body.dark .tracker-sub-card {
+  border-color: rgba(245, 208, 97, 0.32);
+  background: linear-gradient(155deg, rgba(16, 62, 48, 0.42) 0%, rgba(9, 25, 20, 0.72) 100%);
+}
+.tracker-sub-card.is-khatam-sub {
+  border-color: rgba(29, 90, 158, 0.34);
+  background: linear-gradient(155deg, rgba(23, 63, 110, 0.09) 0%, rgba(255, 255, 255, 0.85) 100%);
+}
+body.dark .tracker-sub-card.is-khatam-sub {
+  border-color: rgba(245, 208, 97, 0.32);
+  background: linear-gradient(155deg, rgba(18, 52, 92, 0.48) 0%, rgba(10, 24, 42, 0.74) 100%);
+}
+.tracker-sub-head {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 9px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+.tracker-sub-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.tracker-sub-ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: #065f46;
+}
+body.dark .tracker-sub-ico { color: #fde68a; }
+.tracker-sub-card.is-khatam-sub .tracker-sub-ico { color: #1d4e89; }
+body.dark .tracker-sub-card.is-khatam-sub .tracker-sub-ico { color: #93c5fd; }
+.tracker-sub-title {
+  font-size: clamp(0.68rem, calc(0.76rem * var(--ui-text-scale, 1)), 0.96rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.tracker-sub-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.tracker-sub-count {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  background: rgba(13, 59, 46, 0.14);
+  color: #065f46;
+}
+body.dark .tracker-sub-count {
+  background: rgba(245, 208, 97, 0.18);
+  color: #fde68a;
+}
+.tracker-sub-card.is-khatam-sub .tracker-sub-count {
+  background: rgba(23, 63, 110, 0.14);
+  color: #173F6E;
+}
+body.dark .tracker-sub-card.is-khatam-sub .tracker-sub-count {
+  background: rgba(147, 197, 253, 0.2);
+  color: #dbeafe;
+}
+.tracker-sub-chev {
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+.tracker-sub-card.is-open .tracker-sub-chev { transform: rotate(180deg); }
+.tracker-sub-body {
+  padding: 0 6px 7px 6px;
+}
+.tracker-khatam-juz-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.59rem;
+  font-weight: 800;
+  background: rgba(245, 208, 97, 0.18);
+  color: #fde68a;
+  border: 1px solid rgba(245, 208, 97, 0.36);
+  white-space: nowrap;
+}
+.tracker-khatam-lbl {
+  font-size: 0.62rem;
+  color: rgba(219, 234, 254, 0.86);
+  overflow-wrap: break-word;
+}
+.it-juz-done-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.66em;
+  font-weight: 800;
+  background: var(--zk-emerald-grad);
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* === LIVE INLINE FOREIGN CURRENCY CONVERTER === */
+.zk-fx-card {
+  margin-top: 2px;
+  border-color: var(--zk-emerald-border, rgba(15, 92, 68, 0.25));
+}
+.zk-fx-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zk-fx-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.78em;
+  font-weight: 700;
+  border: 1px solid var(--zk-border);
+  background: var(--zk-well-muted);
+  color: var(--zk-muted);
+}
+.zk-fx-status.is-live {
+  background: var(--zk-emerald-soft);
+  border-color: var(--zk-emerald-border);
+  color: var(--zk-emerald-ink);
+}
+.zk-fx-status.is-off {
+  background: var(--zk-gold-soft);
+  border-color: var(--zk-gold-border, rgba(184, 134, 45, 0.35));
+  color: var(--zk-gold);
+}
+.zk-fx-status-txt {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.zk-fx-refresh {
+  appearance: none;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.9em;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.zk-fx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.zk-fx-chip {
+  appearance: none;
+  border: 1px solid var(--zk-border-strong);
+  background: var(--zk-surface);
+  color: var(--zk-ink);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.78em;
+  font-weight: 750;
+  cursor: pointer;
+}
+.zk-fx-chip.active {
+  background: var(--zk-emerald-grad);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+.zk-fx-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--zk-border);
+  background: var(--zk-surface);
+}
+.zk-fx-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.zk-fx-code {
+  font-weight: 800;
+  font-size: 0.9em;
+  color: var(--zk-ink);
+}
+.zk-fx-code-in {
+  width: 82px;
+  padding: 4px 7px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.zk-fx-sub {
+  font-size: 0.8em;
+  font-weight: 800;
+  color: var(--zk-emerald-ink);
+  font-variant-numeric: tabular-nums;
+}
+.zk-fx-auto-btn {
+  appearance: none;
+  border: 1px solid var(--zk-emerald-border);
+  background: var(--zk-emerald-soft);
+  color: var(--zk-emerald-ink);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 0.78em;
+  font-weight: 800;
+  cursor: pointer;
+}
+.zk-fx-applied {
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--zk-emerald-ink);
+  text-align: center;
+}

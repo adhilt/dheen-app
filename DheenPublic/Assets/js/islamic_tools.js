@@ -290,9 +290,74 @@
     }];
   };
 
+  // === FAMILY KHATAM STATE HELPERS (committed on Done / Sheri) ===
+  window._getKhatamState = function () {
+    const raw = _getJson('dheen_khatam_v1', {}) || {};
+    const names = (raw.names && typeof raw.names === 'object') ? { ...raw.names } : {};
+    const done = (raw.done && typeof raw.done === 'object') ? { ...raw.done } : {};
+    const namedCnt = Array.from({ length: 30 }, (_, i) => String(names[i + 1] || '').trim()).filter(Boolean).length;
+    const enabled = (typeof raw.enabled === 'boolean') ? raw.enabled : (namedCnt > 0);
+    return { label: String(raw.label || ''), names, done, enabled };
+  };
+  window._getKhatamNamedJuz = function (khObj) {
+    const kh = khObj || window._getKhatamState();
+    const out = [];
+    for (let j = 1; j <= 30; j++) {
+      const name = String((kh.names && kh.names[j]) || '').trim();
+      if (name) out.push({ j, name, done: !!(kh.done && kh.done[j]) });
+    }
+    return out;
+  };
+  window._getKhatamPendingCount = function () {
+    const kh = window._getKhatamState();
+    if (!kh.enabled) return 0;
+    return window._getKhatamNamedJuz(kh).filter(x => !x.done).length;
+  };
   window._getKhatamDoneCount = function () {
-    const kh = _getJson('dheen_khatam_v1', { done: {} });
+    const kh = window._khatamDraft || window._getKhatamState();
     return Array.from({ length: 30 }, (_, i) => !!(kh && kh.done && kh.done[i + 1])).filter(Boolean).length;
+  };
+  window._startKhatamDraft = function () {
+    const s = window._getKhatamState();
+    window._khatamDraft = { label: s.label, names: { ...s.names }, done: { ...s.done }, enabled: s.enabled, _dirty: false };
+    return window._khatamDraft;
+  };
+  window._discardKhatamDraft = function () {
+    window._khatamDraft = null;
+  };
+  window._commitKhatamDraft = function () {
+    const d = window._khatamDraft;
+    if (!d) return { changed: false, enabled: window._getKhatamState().enabled, pendingCount: window._getKhatamPendingCount(), namedCount: 0 };
+    const cleanNames = {};
+    const cleanDone = {};
+    let namedCount = 0;
+    let pendingCount = 0;
+    for (let j = 1; j <= 30; j++) {
+      const nm = String((d.names && d.names[j]) || '').trim();
+      if (nm) {
+        cleanNames[j] = nm;
+        namedCount++;
+        if (d.done && d.done[j]) cleanDone[j] = true;
+        else pendingCount++;
+      }
+    }
+    const enabled = namedCount > 0;
+    const prev = window._getKhatamState();
+    const changed = !!d._dirty || prev.enabled !== enabled || prev.label !== String(d.label || '').trim() || JSON.stringify(prev.names) !== JSON.stringify(cleanNames);
+    _setJson('dheen_khatam_v1', { label: String(d.label || '').trim(), names: cleanNames, done: cleanDone, enabled });
+    window._khatamDraft = null;
+    try { if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge(); } catch (e) {}
+    return { changed, enabled, namedCount, pendingCount };
+  };
+  window._completeKhatamJuz = function (j) {
+    const idx = parseInt(j, 10);
+    if (!idx || idx < 1 || idx > 30) return;
+    const kh = window._getKhatamState();
+    kh.done[idx] = true;
+    _setJson('dheen_khatam_v1', kh);
+    if (typeof showAppToast === 'function') showAppToast(_itT('khCompletedToast', { j: idx }));
+    try { if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge(); } catch (e) {}
+    if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
   };
   window._renderFxButtonHtml = function () {
     return `<button type="button" class="it-fx-btn" onclick="if(typeof window._switchZakatSection==='function') window._switchZakatSection('fx','pick'); else if(typeof openZakatCalculatorModal==='function') openZakatCalculatorModal('fx');"><i data-lucide="arrow-left-right" style="width:14px;height:14px;"></i><span>${_itT('zkFxBtn')}</span></button>`;
@@ -364,9 +429,39 @@
     });
   };
 
-  // === 2. FITR PICK / EXPLAIN STEP ===
+  // === 2. FITR PICK / EXPLAIN STEP (with per-category counts!) ===
+  window._getFitrSelection = function () {
+    const def = { picks: { self: true }, counts: { spouse: 1, kids: 1, parents: 1, newborn: 1 } };
+    const v2 = _getJson('dheen_fitr_picks_v2', null);
+    if (v2 && v2.picks && typeof v2.picks === 'object') {
+      return { picks: { ...v2.picks }, counts: { ...def.counts, ...(v2.counts || {}) } };
+    }
+    const v1 = _getJson('dheen_fitr_picks_v1', null);
+    if (v1 && typeof v1 === 'object') {
+      const picks = {};
+      ['self', 'spouse', 'kids', 'parents', 'newborn'].forEach(k => { if (v1[k]) picks[k] = true; });
+      if (!Object.keys(picks).length) picks.self = true;
+      return { picks, counts: { ...def.counts } };
+    }
+    return def;
+  };
+  window._saveFitrSelection = function (sel) {
+    _setJson('dheen_fitr_picks_v2', sel);
+  };
+  window._computeFitrTotalPeople = function (sel) {
+    const s = sel || window._getFitrSelection();
+    const p = s.picks || {}, c = s.counts || {};
+    const clamp = (v, mx) => Math.max(1, Math.min(mx, parseInt(v, 10) || 1));
+    let tot = p.self ? 1 : 0;
+    if (p.spouse) tot += clamp(c.spouse, 4);
+    if (p.kids) tot += clamp(c.kids, 20);
+    if (p.parents) tot += clamp(c.parents, 20);
+    if (p.newborn) tot += clamp(c.newborn, 10);
+    return Math.max(1, tot);
+  };
   window._renderFitrPickPanel = function (scrEl, ftrEl, onBackMenu, onContinue) {
-    const st = _getJson('dheen_fitr_picks_v1', { self: true });
+    const sel = window._getFitrSelection();
+    const st = sel.picks;
     const items = [
       ['self', 'fitrP_self'], ['spouse', 'fitrP_spouse'], ['kids', 'fitrP_kids'],
       ['parents', 'fitrP_parents'], ['newborn', 'fitrP_newborn']
@@ -381,21 +476,29 @@
     ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont" ${cnt() === 0 ? 'disabled' : ''}><span>${_itT('cmContinue')} (${cnt()})</span><span aria-hidden="true">→</span></button>`;
     scrEl.querySelector('#cm-bk-menu').onclick = onBackMenu;
     _bindPickList(scrEl, 'data-ftpk', st, () => {
-      _setJson('dheen_fitr_picks_v1', st);
+      window._saveFitrSelection(sel);
       const c = cnt(), btn = ftrEl.querySelector('#cm-cont'), err = scrEl.querySelector('#cm-err');
       if (btn) { btn.disabled = c === 0; btn.innerHTML = `<span>${_itT('cmContinue')} (${c})</span><span aria-hidden="true">→</span>`; }
       if (err) err.style.display = c === 0 ? 'block' : 'none';
     });
-    ftrEl.querySelector('#cm-cont').onclick = () => { if (cnt() > 0) onContinue(Math.max(1, cnt())); };
+    ftrEl.querySelector('#cm-cont').onclick = () => {
+      if (cnt() > 0) {
+        window._saveFitrSelection(sel);
+        onContinue(window._computeFitrTotalPeople(sel));
+      }
+    };
   };
 
-  // === 3. STANDALONE FIDYAH FLOW (pick -> calc) ===
+  // === 3. STANDALONE FIDYAH FLOW (pick -> calc, strictly single non-conflicting reason!) ===
   window._renderFidyahFlow = function (scrEl, ftrEl, step, onBackMenu, onSetStep, doneLbl) {
     const mId = _madhab();
     const st = { picks: { perm: true }, daysPerm: 1, daysPreg: 1, daysDelay: 1, yearsDelay: 1, daysDec: 1, muddKg: 0.675, price: '', hanafiGrain: 'wheat', ...(_getJson('dheen_fidyah_v2', {}) || {}) };
     st.picks = st.picks || {};
     const isSh = (mId === 'shafii');
     const isShHb = (mId === 'shafii' || mId === 'hanbali');
+    const validKeys = ['perm', 'preg', 'delay', 'dec', 'temp'];
+    const firstActive = validKeys.find(k => !!st.picks[k]) || 'perm';
+    st.picks = { [firstActive]: true };
     if (step === 'pick') {
       const items = [
         ['perm', 'fidC_perm', 'fidC_permD'],
@@ -404,22 +507,17 @@
         ['dec', 'fidC_dec', 'fidC_decD'],
         ['temp', 'fidC_temp', 'fidC_tempD']
       ];
-      const cnt = () => items.filter(([k]) => !!st.picks[k]).length;
       scrEl.innerHTML = `
         <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-menu">← ${_itT('cmBackMenu')}</button></div>
         <div class="zk-callout"><strong>${_itT('fidIntroT')}</strong><div style="margin-top:4px;">${_itT('fidIntroB')}</div></div>
-        <div class="zk-step-head"><h4 class="zk-step-title" style="font-size:0.95em;">${_itT('fidPickT')}</h4></div>
-        <div class="zk-list">${items.map(([k, tk, dk]) => _pickRowHtml(k, !!st.picks[k], _itT(tk), _itT(dk), 'data-fdpk')).join('')}</div>
-        <div class="zk-pick-err" id="cm-err" style="display:${cnt() === 0 ? 'block' : 'none'};">${_itT('cmPickAtLeastOne')}</div>`;
-      ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont" ${cnt() === 0 ? 'disabled' : ''}><span>${_itT('cmContinue')} (${cnt()})</span><span aria-hidden="true">→</span></button>`;
+        <div class="zk-step-head"><h4 class="zk-step-title" style="font-size:0.95em;">${_itT('fidPickT')}</h4><p class="zk-step-sub" style="margin-top:3px;">${_itT('fidPickOneHint')}</p></div>
+        <div class="zk-list">${items.map(([k, tk, dk]) => _pickRowHtml(k, !!st.picks[k], _itT(tk), _itT(dk), 'data-fdpk')).join('')}</div>`;
+      ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont"><span>${_itT('cmContinue')}</span><span aria-hidden="true">→</span></button>`;
       scrEl.querySelector('#cm-bk-menu').onclick = onBackMenu;
       _bindPickList(scrEl, 'data-fdpk', st.picks, () => {
         _setJson('dheen_fidyah_v2', st);
-        const c = cnt(), btn = ftrEl.querySelector('#cm-cont'), err = scrEl.querySelector('#cm-err');
-        if (btn) { btn.disabled = c === 0; btn.innerHTML = `<span>${_itT('cmContinue')} (${c})</span><span aria-hidden="true">→</span>`; }
-        if (err) err.style.display = c === 0 ? 'block' : 'none';
-      });
-      ftrEl.querySelector('#cm-cont').onclick = () => { if (cnt() > 0) onSetStep('calc'); };
+      }, true);
+      ftrEl.querySelector('#cm-cont').onclick = () => onSetStep('calc');
       return;
     }
     const p = st.picks;
@@ -488,7 +586,7 @@
       scrEl.innerHTML = `
         <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-menu">← ${_itT('cmBackMenu')}</button></div>
         <div class="zk-callout"><strong>${_itT('kaffIntroT')}</strong><div style="margin-top:4px;">${_itT('kaffIntroB')}</div></div>
-        <div class="zk-step-head"><h4 class="zk-step-title" style="font-size:0.95em;">${_itT('kaffPickT')}</h4></div>
+        <div class="zk-step-head"><h4 class="zk-step-title" style="font-size:0.95em;">${_itT('kaffPickT')}</h4><p class="zk-step-sub" style="margin-top:3px;">${_itT('kaffOneNote')}</p></div>
         <div class="zk-list">${items.map(([k, tk, dk]) => _pickRowHtml(k, !!st.picks[k], _itT(tk), dk ? _itT(dk) : '', 'data-kfpk')).join('')}</div>
         <div class="zk-pick-err" id="cm-err" style="display:${cnt() === 0 ? 'block' : 'none'};">${_itT('cmPickAtLeastOne')}</div>`;
       ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont" ${cnt() === 0 ? 'disabled' : ''}><span>${_itT('cmContinue')} (${cnt()})</span><span aria-hidden="true">→</span></button>`;
@@ -537,6 +635,8 @@
     const st = { picks: { tam: true }, nTam: 1, nWajib: 1, nIhram: 1, nBlock: 1, ...(_getJson('dheen_dam_v2', {}) || {}) };
     st.picks = st.picks || {};
     const items = ['tam', 'wajib', 'ihram', 'hunt', 'block', 'inter'];
+    // Prevent conflicting Ihsar (blocked before Makkah) with Tamattu'/Wajib missed inside Makkah
+    if (st.picks.block && (st.picks.tam || st.picks.wajib)) { delete st.picks.tam; delete st.picks.wajib; }
     if (step === 'pick') {
       const cnt = () => items.filter(k => !!st.picks[k]).length;
       scrEl.innerHTML = `
@@ -547,11 +647,39 @@
         <div class="zk-pick-err" id="cm-err" style="display:${cnt() === 0 ? 'block' : 'none'};">${_itT('cmPickAtLeastOne')}</div>`;
       ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont" ${cnt() === 0 ? 'disabled' : ''}><span>${_itT('cmContinue')} (${cnt()})</span><span aria-hidden="true">→</span></button>`;
       scrEl.querySelector('#cm-bk-menu').onclick = onBackMenu;
-      _bindPickList(scrEl, 'data-dmpk', st.picks, () => {
-        _setJson('dheen_dam_v2', st);
-        const c = cnt(), btn = ftrEl.querySelector('#cm-cont'), err = scrEl.querySelector('#cm-err');
-        if (btn) { btn.disabled = c === 0; btn.innerHTML = `<span>${_itT('cmContinue')} (${c})</span><span aria-hidden="true">→</span>`; }
-        if (err) err.style.display = c === 0 ? 'block' : 'none';
+      const syncDamRows = () => {
+        scrEl.querySelectorAll('[data-dmpk]').forEach(r => {
+          const id = r.getAttribute('data-dmpk');
+          const on = !!st.picks[id];
+          r.classList.toggle('is-on', on);
+          r.setAttribute('aria-pressed', String(on));
+          const chk = r.querySelector('.zk-chk');
+          if (chk) chk.innerHTML = on ? _CHK_SVG : '';
+        });
+      };
+      scrEl.querySelectorAll('[data-dmpk]').forEach(row => {
+        row.onclick = () => {
+          const id = row.getAttribute('data-dmpk');
+          const next = !st.picks[id];
+          if (next) {
+            st.picks[id] = true;
+            let conflicted = false;
+            if (id === 'block') {
+              if (st.picks.tam) { delete st.picks.tam; conflicted = true; }
+              if (st.picks.wajib) { delete st.picks.wajib; conflicted = true; }
+            } else if ((id === 'tam' || id === 'wajib') && st.picks.block) {
+              delete st.picks.block; conflicted = true;
+            }
+            if (conflicted && typeof showAppToast === 'function') showAppToast(_itT('damConflictNote'));
+          } else {
+            delete st.picks[id];
+          }
+          syncDamRows();
+          _setJson('dheen_dam_v2', st);
+          const c = cnt(), btn = ftrEl.querySelector('#cm-cont'), err = scrEl.querySelector('#cm-err');
+          if (btn) { btn.disabled = c === 0; btn.innerHTML = `<span>${_itT('cmContinue')} (${c})</span><span aria-hidden="true">→</span>`; }
+          if (err) err.style.display = c === 0 ? 'block' : 'none';
+        };
       });
       ftrEl.querySelector('#cm-cont').onclick = () => { if (cnt() > 0) onSetStep('calc'); };
       return;
@@ -646,23 +774,418 @@
     scrEl.querySelector('#it-hw-zk').onclick = () => onJumpAnnual(false, 0);
   };
 
-  // === 7. STANDALONE FOREIGN CURRENCY CONVERTER FLOW (pick -> calc) ===
-  const _FX_LIST = ['USD', 'AED', 'SAR', 'QAR', 'KWD', 'OMR', 'BHD', 'MYR', 'EUR', 'GBP', 'SGD', 'OTHER'];
+  // === 7. LIVE DAILY EXCHANGE RATE ENGINE + UNIFIED FX CONVERTER ===
+  const _FX_MAIN_LIST = ['AED', 'SAR', 'QAR', 'KWD', 'OMR', 'BHD', 'USD', 'EUR', 'GBP', 'INR', 'MYR', 'SGD', 'IDR', 'PKR', 'BDT', 'TRY', 'EGP', 'AUD', 'CAD', 'OTHER'];
+  const _FX_BASE_LIST = ['INR', 'AED', 'SAR', 'QAR', 'KWD', 'OMR', 'BHD', 'USD', 'EUR', 'GBP', 'MYR', 'SGD', 'IDR', 'PKR', 'BDT', 'TRY', 'EGP', 'AUD', 'CAD', 'JPY', 'CNY', 'LKR', 'NPR', 'PHP', 'CHF', 'ZAR'];
+  const _FX_CACHE_KEY = 'dheen_fx_rates_cache_v1';
+  const _FX_TTL_MS = 6 * 3600 * 1000;
+
+  function _defaultFxBase() {
+    try {
+      const lang = (typeof state !== 'undefined' && state && state.lang) ? state.lang : 'en';
+      const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+      if (['ml', 'hi', 'ta', 'kn'].includes(lang) || tz.includes('kolkata') || tz.includes('calcutta')) return 'INR';
+      if (lang === 'id' || tz.includes('jakarta')) return 'IDR';
+      if (lang === 'ms' || tz.includes('kuala_lumpur')) return 'MYR';
+      if (lang === 'bn' || tz.includes('dhaka')) return 'BDT';
+      if (lang === 'tr' || tz.includes('istanbul')) return 'TRY';
+      if (tz.includes('dubai')) return 'AED';
+      if (tz.includes('riyadh') || lang === 'ar') return 'SAR';
+      if (tz.includes('qatar')) return 'QAR';
+      if (tz.includes('kuwait')) return 'KWD';
+      if (tz.includes('muscat')) return 'OMR';
+      if (tz.includes('bahrain')) return 'BHD';
+      if (tz.includes('karachi')) return 'PKR';
+    } catch (e) {}
+    return 'USD';
+  }
+  function _fxFmtRate(r) {
+    const v = Number(r);
+    if (!isFinite(v) || v <= 0) return '';
+    const d = v >= 100 ? 2 : (v >= 1 ? 4 : 5);
+    return String(Number(v.toFixed(d)));
+  }
+  function _fxFmtDate(iso) {
+    if (!iso) return '';
+    try {
+      const dt = new Date(iso.length === 10 ? iso + 'T00:00:00Z' : iso);
+      if (!isNaN(dt.getTime())) {
+        return dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+      }
+    } catch (e) {}
+    return String(iso).slice(0, 10);
+  }
+  function _fetchJsonWithTimeout(url, ms) {
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const tmr = ctrl ? setTimeout(() => ctrl.abort(), ms || 8000) : null;
+    return fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+      .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .finally(() => { if (tmr) clearTimeout(tmr); });
+  }
+  let _fxInflight = null;
+  window._fxRateEngine = {
+    getCache: () => {
+      const c = _getJson(_FX_CACHE_KEY, null);
+      return (c && c.usdRates && typeof c.usdRates === 'object') ? c : null;
+    },
+    getCrossRate: (fromCode, toCode, cacheObj) => {
+      const f = String(fromCode || '').trim().toUpperCase();
+      const t = String(toCode || '').trim().toUpperCase();
+      if (!f || !t) return 0;
+      if (f === t) return 1;
+      const c = cacheObj || window._fxRateEngine.getCache();
+      if (!c || !c.usdRates) return 0;
+      const rf = f === 'USD' ? 1 : Number(c.usdRates[f]);
+      const rt = t === 'USD' ? 1 : Number(c.usdRates[t]);
+      if (!isFinite(rf) || rf <= 0 || !isFinite(rt) || rt <= 0) return 0;
+      return rt / rf;
+    },
+    isFresh: (c) => {
+      if (!c || !c.fetchedAt) return false;
+      const age = Date.now() - Number(c.fetchedAt);
+      const sameDay = new Date(c.fetchedAt).toDateString() === new Date().toDateString();
+      return sameDay && age >= 0 && age < _FX_TTL_MS;
+    },
+    fetchLive: (force) => {
+      const cached = window._fxRateEngine.getCache();
+      if (!force && window._fxRateEngine.isFresh(cached)) {
+        return Promise.resolve({ cache: cached, status: 'live' });
+      }
+      if (_fxInflight) return _fxInflight;
+      _fxInflight = _fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD', 8000)
+        .then(j => {
+          if (!j || j.result !== 'success' || !j.rates || !j.rates.INR) throw new Error('bad er-api');
+          const usdRates = { USD: 1 };
+          Object.keys(j.rates).forEach(k => { const v = Number(j.rates[k]); if (isFinite(v) && v > 0) usdRates[k.toUpperCase()] = v; });
+          const dtIso = j.time_last_update_utc ? new Date(j.time_last_update_utc).toISOString().slice(0, 10) : _todayYmd();
+          const obj = { usdRates, dateStr: dtIso, fetchedAt: Date.now(), source: 'open.er-api.com' };
+          _setJson(_FX_CACHE_KEY, obj);
+          return { cache: obj, status: 'live' };
+        })
+        .catch(() => _fetchJsonWithTimeout('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', 8000)
+          .then(j => {
+            if (!j || !j.usd || !j.usd.inr) throw new Error('bad jsdelivr');
+            const usdRates = { USD: 1 };
+            Object.keys(j.usd).forEach(k => { const v = Number(j.usd[k]); if (isFinite(v) && v > 0) usdRates[k.toUpperCase()] = v; });
+            const obj = { usdRates, dateStr: String(j.date || _todayYmd()).slice(0, 10), fetchedAt: Date.now(), source: 'currency-api' };
+            _setJson(_FX_CACHE_KEY, obj);
+            return { cache: obj, status: 'live' };
+          })
+        )
+        .catch(() => {
+          const old = window._fxRateEngine.getCache();
+          return { cache: old, status: old ? 'offline-saved' : 'offline-none' };
+        })
+        .finally(() => { _fxInflight = null; });
+      return _fxInflight;
+    }
+  };
+
+  function _getFxState() {
+    const raw = _getJson('dheen_fx_v2', null) || {};
+    const base = (raw.base && typeof raw.base === 'string') ? raw.base.toUpperCase() : _defaultFxBase();
+    const picks = (raw.picks && typeof raw.picks === 'object') ? { ...raw.picks } : { AED: true, SAR: true, USD: true };
+    if (base === 'AED' && !raw.base) { delete picks.AED; picks.INR = true; }
+    if (base === 'SAR' && !raw.base) { delete picks.SAR; picks.INR = true; }
+    if (base === 'USD' && !raw.base) { delete picks.USD; picks.EUR = true; }
+    const rows = (raw.rows && typeof raw.rows === 'object') ? { ...raw.rows } : {};
+    return { base, picks, rows, inlineOpen: !!raw.inlineOpen };
+  }
+  function _syncFxAutoRates(fx, cache) {
+    if (!cache) return false;
+    let changed = false;
+    _FX_MAIN_LIST.forEach(c => {
+      if (!fx.picks[c]) return;
+      const r = fx.rows[c] || { code: c === 'OTHER' ? '' : c, amt: '', rate: '', manual: false };
+      if (r.manual) { fx.rows[c] = r; return; }
+      const code = c === 'OTHER' ? String(r.code || '').trim().toUpperCase() : c;
+      if (code.length === 3) {
+        const cr = window._fxRateEngine.getCrossRate(code, fx.base, cache);
+        if (cr > 0) {
+          const nextR = _fxFmtRate(cr);
+          if (r.rate !== nextR) { r.rate = nextR; changed = true; }
+        }
+      }
+      fx.rows[c] = r;
+    });
+    return changed;
+  }
+  function _calcFxTotal(fx) {
+    return _FX_MAIN_LIST.reduce((s, c) => {
+      if (!fx.picks[c] || c === fx.base) return s;
+      const r = fx.rows[c] || {};
+      return s + Math.max(0, parseFloat(r.amt) || 0) * Math.max(0, parseFloat(r.rate) || 0);
+    }, 0);
+  }
+  function _fxStatusText(status, cache) {
+    if (status === 'fetching') return _itT('fxFetching');
+    if (status === 'live' && cache) return _itT('fxLiveFmt', { d: _fxFmtDate(cache.dateStr) });
+    if (cache) return _itT('fxOfflineSavedFmt', { d: _fxFmtDate(cache.dateStr) });
+    return _itT('fxOfflineManual');
+  }
+
+  window._mountFxWidget = function (host, opts) {
+    if (!host) return;
+    const o = opts || {};
+    const fx = _getFxState();
+    let curCache = window._fxRateEngine.getCache();
+    let curStatus = curCache ? (window._fxRateEngine.isFresh(curCache) ? 'live' : 'offline-saved') : 'fetching';
+    _syncFxAutoRates(fx, curCache);
+    _setJson('dheen_fx_v2', fx);
+
+    const draw = () => {
+      if (!host.isConnected) return;
+      const chosen = _FX_MAIN_LIST.filter(c => !!fx.picks[c] && c !== fx.base);
+      const baseOpts = _FX_BASE_LIST.map(b => `<option value="${b}" ${fx.base === b ? 'selected' : ''}>${b}</option>`).join('');
+      const tot = _calcFxTotal(fx);
+      const isOk = curStatus === 'live' && !!curCache;
+      const appliedHint = (Number(o.appliedAmt) > 0)
+        ? `<div class="zk-fx-applied">${_itT('fxAppliedInlineFmt', { amt: _fmtNum(o.appliedAmt), cur: _esc(o.appliedCur || fx.base) })}</div>`
+        : '';
+
+      host.innerHTML = `
+        <div class="zk-fx-body">
+          <div class="zk-field">
+            <label>${_itT('fxBaseLbl')}</label>
+            <select class="zk-input" data-fxbase="1">${baseOpts}</select>
+          </div>
+          <div class="zk-fx-status ${isOk ? 'is-live' : (curStatus === 'fetching' ? 'is-load' : 'is-off')}">
+            <span class="zk-fx-status-txt">${_fxStatusText(curStatus, curCache)}</span>
+            <button type="button" class="zk-fx-refresh" data-fxref="1">↻ ${_itT('fxRefresh')}</button>
+          </div>
+          <div class="zk-field">
+            <label>${_itT('fxPickMoneyLbl')}</label>
+            <div class="zk-fx-chips">
+              ${_FX_MAIN_LIST.filter(c => c !== fx.base).map(c => `<button type="button" class="zk-fx-chip ${fx.picks[c] ? 'active' : ''}" data-fxchip="${c}">${c === 'OTHER' ? _itT('fxOther') : c}</button>`).join('')}
+            </div>
+          </div>
+          ${chosen.map(c => {
+            const r = fx.rows[c] || { code: c === 'OTHER' ? '' : c, amt: '', rate: '', manual: false };
+            const codeDisp = c === 'OTHER' ? (String(r.code || '').toUpperCase() || '—') : c;
+            const sub = Math.max(0, parseFloat(r.amt) || 0) * Math.max(0, parseFloat(r.rate) || 0);
+            return `<div class="zk-fx-row" data-fxrow="${c}">
+              <div class="zk-fx-row-top">
+                <span class="zk-fx-code">${c === 'OTHER' ? `<input type="text" maxlength="3" class="zk-input zk-fx-code-in" data-fxc="${c}" data-fxf="code" value="${_esc(r.code || '')}" placeholder="CHF">` : c}</span>
+                <span class="zk-fx-sub" data-fxsub="${c}">= ${_fmtNum(sub)} ${fx.base}</span>
+              </div>
+              <div class="zk-grid-2">
+                <div class="zk-field"><label>${_itT('fxAmt')} (${codeDisp})</label><input type="number" step="any" min="0" class="zk-input" data-fxc="${c}" data-fxf="amt" value="${_esc(r.amt || '')}" placeholder="0"></div>
+                <div class="zk-field">
+                  <label style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                    <span>1 ${codeDisp} → ${fx.base}</span>
+                    ${r.manual ? `<button type="button" class="zk-fx-auto-btn" data-fxauto="${c}">${_itT('fxUseAuto')}</button>` : ''}
+                  </label>
+                  <input type="number" step="any" min="0" class="zk-input" data-fxc="${c}" data-fxf="rate" value="${_esc(r.rate || '')}" placeholder="0">
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+          <div class="zk-summary" style="padding:10px 12px;">
+            <div class="zk-res-row"><span>${_itT('fxTotal')} (${fx.base})</span><span class="zk-res-big" data-fxtot="1">${_fmtNum(tot)} ${fx.base}</span></div>
+          </div>
+          ${appliedHint}
+          <button type="button" class="zk-primary-btn" data-fxapply="1">${o.applyLabel || _itT('fxApplyInline')}</button>
+        </div>`;
+
+      const baseSel = host.querySelector('[data-fxbase]');
+      if (baseSel) baseSel.onchange = () => {
+        fx.base = baseSel.value;
+        _FX_MAIN_LIST.forEach(c => { if (fx.rows[c]) fx.rows[c].manual = false; });
+        _syncFxAutoRates(fx, curCache);
+        _setJson('dheen_fx_v2', fx);
+        draw();
+      };
+      const refBtn = host.querySelector('[data-fxref]');
+      if (refBtn) refBtn.onclick = () => triggerFetch(true);
+      host.querySelectorAll('[data-fxchip]').forEach(ch => {
+        ch.onclick = () => {
+          const c = ch.dataset.fxchip;
+          if (fx.picks[c]) delete fx.picks[c]; else fx.picks[c] = true;
+          _syncFxAutoRates(fx, curCache);
+          _setJson('dheen_fx_v2', fx);
+          draw();
+        };
+      });
+      host.querySelectorAll('[data-fxauto]').forEach(ab => {
+        ab.onclick = () => {
+          const c = ab.dataset.fxauto;
+          fx.rows[c] = fx.rows[c] || { code: c === 'OTHER' ? '' : c, amt: '', rate: '', manual: false };
+          fx.rows[c].manual = false;
+          _syncFxAutoRates(fx, curCache);
+          _setJson('dheen_fx_v2', fx);
+          draw();
+        };
+      });
+      const updateTotalsOnly = () => {
+        const totEl = host.querySelector('[data-fxtot]');
+        if (totEl) totEl.textContent = `${_fmtNum(_calcFxTotal(fx))} ${fx.base}`;
+        chosen.forEach(c => {
+          const r = fx.rows[c] || {};
+          const subEl = host.querySelector(`[data-fxsub="${c}"]`);
+          if (subEl) subEl.textContent = `= ${_fmtNum(Math.max(0, parseFloat(r.amt) || 0) * Math.max(0, parseFloat(r.rate) || 0))} ${fx.base}`;
+        });
+      };
+      host.querySelectorAll('[data-fxc]').forEach(el => {
+        el.oninput = () => {
+          const c = el.dataset.fxc, f = el.dataset.fxf;
+          fx.rows[c] = fx.rows[c] || { code: c === 'OTHER' ? '' : c, amt: '', rate: '', manual: false };
+          if (f === 'code') {
+            const up = el.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+            el.value = up;
+            fx.rows[c].code = up;
+            fx.rows[c].manual = false;
+            if (up.length === 3 && curCache) {
+              const cr = window._fxRateEngine.getCrossRate(up, fx.base, curCache);
+              if (cr > 0) {
+                fx.rows[c].rate = _fxFmtRate(cr);
+                const rInp = host.querySelector(`[data-fxc="${c}"][data-fxf="rate"]`);
+                if (rInp) rInp.value = fx.rows[c].rate;
+              }
+            }
+          } else if (f === 'rate') {
+            fx.rows[c].rate = el.value;
+            fx.rows[c].manual = el.value.trim() !== '';
+          } else {
+            fx.rows[c].amt = el.value;
+          }
+          _setJson('dheen_fx_v2', fx);
+          updateTotalsOnly();
+        };
+      });
+      const apBtn = host.querySelector('[data-fxapply]');
+      if (apBtn) apBtn.onclick = () => {
+        const finalTot = Math.round(_calcFxTotal(fx) * 100) / 100;
+        if (typeof o.onApply === 'function') o.onApply(finalTot, fx.base);
+      };
+    };
+
+    const triggerFetch = (force) => {
+      curStatus = 'fetching';
+      const stEl = host.querySelector('.zk-fx-status');
+      const stTxt = host.querySelector('.zk-fx-status-txt');
+      if (stEl) { stEl.classList.remove('is-live', 'is-off'); stEl.classList.add('is-load'); }
+      if (stTxt) stTxt.textContent = _itT('fxFetching');
+      window._fxRateEngine.fetchLive(force).then(res => {
+        if (!host.isConnected) return;
+        curCache = res.cache;
+        curStatus = res.status;
+        if (curCache) {
+          _syncFxAutoRates(fx, curCache);
+          _setJson('dheen_fx_v2', fx);
+          // Update non-focused, non-manual rate inputs in place to avoid interrupting typing!
+          const active = document.activeElement;
+          let needRedraw = false;
+          _FX_MAIN_LIST.forEach(c => {
+            if (!fx.picks[c]) return;
+            const r = fx.rows[c] || {};
+            if (r.manual) return;
+            const rInp = host.querySelector(`[data-fxc="${c}"][data-fxf="rate"]`);
+            if (rInp && rInp !== active) { rInp.value = r.rate || ''; needRedraw = false; }
+          });
+          if (active && host.contains(active) && active.tagName === 'INPUT') {
+            const stEl2 = host.querySelector('.zk-fx-status');
+            const stTxt2 = host.querySelector('.zk-fx-status-txt');
+            if (stEl2) { stEl2.classList.remove('is-load', 'is-off', 'is-live'); stEl2.classList.add(curStatus === 'live' ? 'is-live' : 'is-off'); }
+            if (stTxt2) stTxt2.textContent = _fxStatusText(curStatus, curCache);
+            const totEl = host.querySelector('[data-fxtot]');
+            if (totEl) totEl.textContent = `${_fmtNum(_calcFxTotal(fx))} ${fx.base}`;
+            _FX_MAIN_LIST.forEach(c => {
+              if (!fx.picks[c]) return;
+              const r = fx.rows[c] || {};
+              const subEl = host.querySelector(`[data-fxsub="${c}"]`);
+              if (subEl) subEl.textContent = `= ${_fmtNum(Math.max(0, parseFloat(r.amt) || 0) * Math.max(0, parseFloat(r.rate) || 0))} ${fx.base}`;
+            });
+            return;
+          }
+          if (!needRedraw) draw();
+        } else {
+          const stEl2 = host.querySelector('.zk-fx-status');
+          const stTxt2 = host.querySelector('.zk-fx-status-txt');
+          if (stEl2) { stEl2.classList.remove('is-load', 'is-live'); stEl2.classList.add('is-off'); }
+          if (stTxt2) stTxt2.textContent = _fxStatusText(curStatus, curCache);
+        }
+      });
+    };
+
+    draw();
+    if (!curCache || !window._fxRateEngine.isFresh(curCache)) triggerFetch(false);
+  };
+
+  window._renderAnnualInlineFxHtml = function (zakatState) {
+    const fx = _getFxState();
+    const open = !!(fx.inlineOpen || (zakatState && Number(zakatState.fxInCash) > 0));
+    const applied = (zakatState && Number(zakatState.fxInCash) > 0)
+      ? ` <span class="zk-badge is-cash" style="margin-left:4px;">${_fmtNum(zakatState.fxInCash)} ${_esc(zakatState.fxBaseCur || fx.base)}</span>`
+      : '';
+    return `
+      <details class="zk-details zk-fx-card" id="zk-annual-fx-details" ${open ? 'open' : ''}>
+        <summary>
+          <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+            <span style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+              <i data-lucide="arrow-left-right" style="width:14px;height:14px;flex-shrink:0;"></i>
+              <span>${_itT('zkFxBtn')}</span>${applied}
+            </span>
+            <span style="font-size:0.76em;font-weight:500;opacity:0.78;">${_itT('fxToggleHint')}</span>
+          </span>
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <div class="zk-details-body" id="zk-annual-fx-host"></div>
+      </details>`;
+  };
+  window._bindAnnualInlineFx = function (scrEl, zakatState, onApplyCash) {
+    const det = scrEl.querySelector('#zk-annual-fx-details');
+    const host = scrEl.querySelector('#zk-annual-fx-host');
+    if (!det || !host) return;
+    let mounted = false;
+    const mountNow = () => {
+      if (mounted) return;
+      mounted = true;
+      window._mountFxWidget(host, {
+        inline: true,
+        appliedAmt: Number(zakatState && zakatState.fxInCash) || 0,
+        appliedCur: (zakatState && zakatState.fxBaseCur) || '',
+        applyLabel: _itT('fxApplyInline'),
+        onApply: (tot, baseCur) => {
+          if (typeof onApplyCash === 'function') onApplyCash(tot, baseCur);
+          mounted = false;
+          mountNow();
+        }
+      });
+    };
+    if (det.open) mountNow();
+    det.ontoggle = () => {
+      const fx = _getFxState();
+      fx.inlineOpen = !!det.open;
+      _setJson('dheen_fx_v2', fx);
+      if (det.open) mountNow();
+    };
+  };
+
   window._renderFxFlow = function (scrEl, ftrEl, step, onBackMenu, onSetStep, onJumpAnnual, doneLbl) {
-    const st = { picks: { USD: true, AED: true }, rows: {}, ...(_getJson('dheen_fx_v2', {}) || {}) };
-    st.picks = st.picks || {}; st.rows = st.rows || {};
+    const fx = _getFxState();
     if (step === 'pick') {
-      const cnt = () => _FX_LIST.filter(c => !!st.picks[c]).length;
+      const cnt = () => _FX_MAIN_LIST.filter(c => !!fx.picks[c] && c !== fx.base).length;
+      const baseOpts = _FX_BASE_LIST.map(b => `<option value="${b}" ${fx.base === b ? 'selected' : ''}>${b}</option>`).join('');
       scrEl.innerHTML = `
         <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-menu">← ${_itT('cmBackMenu')}</button></div>
         <div class="zk-callout"><strong>${_itT('fxIntroT')}</strong><div style="margin-top:4px;">${_itT('fxIntroB')}</div></div>
+        <div class="zk-group" style="padding:10px 11px;">
+          <div class="zk-field"><label>${_itT('fxBaseLbl')}</label><select class="zk-input" id="cm-fx-base">${baseOpts}</select></div>
+        </div>
         <div class="zk-step-head"><h4 class="zk-step-title" style="font-size:0.95em;">${_itT('fxPickT')}</h4></div>
-        <div class="zk-list">${_FX_LIST.map(c => _pickRowHtml(c, !!st.picks[c], c === 'OTHER' ? _itT('fxOther') : c, '', 'data-fxpk')).join('')}</div>
+        <div class="zk-list">${_FX_MAIN_LIST.filter(c => c !== fx.base).map(c => _pickRowHtml(c, !!fx.picks[c], c === 'OTHER' ? _itT('fxOther') : c, '', 'data-fxpk')).join('')}</div>
         <div class="zk-pick-err" id="cm-err" style="display:${cnt() === 0 ? 'block' : 'none'};">${_itT('cmPickAtLeastOne')}</div>`;
       ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont" ${cnt() === 0 ? 'disabled' : ''}><span>${_itT('cmContinue')} (${cnt()})</span><span aria-hidden="true">→</span></button>`;
       scrEl.querySelector('#cm-bk-menu').onclick = onBackMenu;
-      _bindPickList(scrEl, 'data-fxpk', st.picks, () => {
-        _setJson('dheen_fx_v2', st);
+      const bSel = scrEl.querySelector('#cm-fx-base');
+      if (bSel) bSel.onchange = () => {
+        fx.base = bSel.value;
+        _FX_MAIN_LIST.forEach(c => { if (fx.rows[c]) fx.rows[c].manual = false; });
+        _setJson('dheen_fx_v2', fx);
+        window._renderFxFlow(scrEl, ftrEl, 'pick', onBackMenu, onSetStep, onJumpAnnual, doneLbl);
+      };
+      _bindPickList(scrEl, 'data-fxpk', fx.picks, () => {
+        _setJson('dheen_fx_v2', fx);
         const c = cnt(), btn = ftrEl.querySelector('#cm-cont'), err = scrEl.querySelector('#cm-err');
         if (btn) { btn.disabled = c === 0; btn.innerHTML = `<span>${_itT('cmContinue')} (${c})</span><span aria-hidden="true">→</span>`; }
         if (err) err.style.display = c === 0 ? 'block' : 'none';
@@ -670,32 +1193,16 @@
       ftrEl.querySelector('#cm-cont').onclick = () => { if (cnt() > 0) onSetStep('calc'); };
       return;
     }
-    const chosen = _FX_LIST.filter(c => !!st.picks[c]);
-    const calcTot = () => chosen.reduce((s, c) => { const r = st.rows[c] || {}; return s + Math.max(0, parseFloat(r.amt) || 0) * Math.max(0, parseFloat(r.rate) || 0); }, 0);
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
-      ${chosen.map(c => {
-        const r = st.rows[c] || { code: c === 'OTHER' ? '' : c, amt: '', rate: '' };
-        return `<div class="zk-group" style="gap:6px;">
-          <div style="font-weight:800;font-size:0.9em;">${c === 'OTHER' ? `<input type="text" class="zk-input" style="max-width:120px;" data-fxc="${c}" data-fxf="code" value="${_esc(r.code)}" placeholder="CODE">` : c}</div>
-          <div class="zk-grid-2">
-            <div class="zk-field"><label>${_itT('fxAmt')}</label><input type="number" step="any" min="0" class="zk-input" data-fxc="${c}" data-fxf="amt" value="${_esc(r.amt)}" placeholder="0"></div>
-            <div class="zk-field"><label>${_itT('fxRate')}</label><input type="number" step="any" min="0" class="zk-input" data-fxc="${c}" data-fxf="rate" value="${_esc(r.rate)}" placeholder="0"></div>
-          </div>
-        </div>`;
-      }).join('')}
-      <div class="zk-summary"><div class="zk-res-row"><span>${_itT('fxTotal')}</span><span class="zk-res-big" id="it-fx-tot">${_fmtNum(calcTot())}</span></div></div>
-      <button type="button" class="zk-primary-btn" id="it-fx-apply">${_itT('fxApplyBtn')}</button>`;
+      <div id="cm-fx-calc-host"></div>`;
     ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
-    scrEl.querySelectorAll('[data-fxc]').forEach(el => {
-      el.oninput = () => {
-        const c = el.dataset.fxc; st.rows[c] = st.rows[c] || {}; st.rows[c][el.dataset.fxf] = el.value;
-        _setJson('dheen_fx_v2', st);
-        const tot = scrEl.querySelector('#it-fx-tot'); if (tot) tot.textContent = _fmtNum(calcTot());
-      };
+    window._mountFxWidget(scrEl.querySelector('#cm-fx-calc-host'), {
+      inline: false,
+      applyLabel: _itT('fxApplyBtn'),
+      onApply: (tot, baseCur) => onJumpAnnual(true, tot, baseCur)
     });
-    scrEl.querySelector('#it-fx-apply').onclick = () => onJumpAnnual(true, Math.round(calcTot() * 100) / 100);
   };
 
   // === 8. STANDALONE FARA'ID FLOW (pick -> calc) ===
@@ -707,15 +1214,35 @@
     const items = ['spouse', 'father', 'mother', 'sons', 'daughters', 'brothers', 'sisters'];
     if (step === 'pick') {
       const cnt = () => items.filter(k => !!st.picks[k]).length;
+      const isMale = st.deceased !== 'female';
+      const spouseTitle = _itT(isMale ? 'frLivingWife' : 'frLivingHusband');
+      const spouseDesc = _itT(isMale ? 'frSpouseMaleDesc' : 'frSpouseFemaleDesc');
       scrEl.innerHTML = `
         <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-menu">← ${_itT('cmBackMenu')}</button></div>
         <div class="zk-callout" style="white-space:pre-line;"><strong>${_itT('frIntroT')}</strong>\n${_itT('frIntroB')}</div>
+        <div class="zk-group" style="padding:10px 11px;">
+          <div class="zk-field">
+            <label>${_itT('frWhoDied')}</label>
+            <div class="zk-seg-sm">
+              <button type="button" class="zk-pill ${isMale ? 'active' : ''}" data-frpdec="male">${_itT('frMale')}</button>
+              <button type="button" class="zk-pill ${!isMale ? 'active' : ''}" data-frpdec="female">${_itT('frFemale')}</button>
+            </div>
+            <div class="zk-hint">${_itT('frOrNote')}</div>
+          </div>
+        </div>
         <div class="zk-step-head"><h4 class="zk-step-title" style="font-size:0.95em;">${_itT('frPickT')}</h4></div>
-        <div class="zk-list">${items.map(k => _pickRowHtml(k, !!st.picks[k], _itT('frP_' + k), '', 'data-frpk')).join('')}</div>
+        <div class="zk-list">${items.map(k => _pickRowHtml(k, !!st.picks[k], k === 'spouse' ? spouseTitle : _itT('frP_' + k), k === 'spouse' ? spouseDesc : '', 'data-frpk')).join('')}</div>
         <div class="zk-note">${_itT('frNoteNext')}</div>
         <div class="zk-pick-err" id="cm-err" style="display:${cnt() === 0 ? 'block' : 'none'};">${_itT('cmPickAtLeastOne')}</div>`;
       ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont" ${cnt() === 0 ? 'disabled' : ''}><span>${_itT('cmContinue')} (${cnt()})</span><span aria-hidden="true">→</span></button>`;
       scrEl.querySelector('#cm-bk-menu').onclick = onBackMenu;
+      scrEl.querySelectorAll('[data-frpdec]').forEach(b => {
+        b.onclick = () => {
+          st.deceased = b.dataset.frpdec;
+          _setJson('dheen_faraid_v2', st);
+          window._renderFaraidFlow(scrEl, ftrEl, 'pick', onBackMenu, onSetStep, doneLbl);
+        };
+      });
       _bindPickList(scrEl, 'data-frpk', st.picks, () => {
         _setJson('dheen_faraid_v2', st);
         const c = cnt(), btn = ftrEl.querySelector('#cm-cont'), err = scrEl.querySelector('#cm-err');
@@ -771,16 +1298,17 @@
     drawFr();
   };
 
-  // === EMBEDDABLE FAMILY KHATAM PANEL (Inside Quran Recitation Alarm) ===
+  // === EMBEDDABLE FAMILY KHATAM PANEL (Inside Quran Recitation Alarm — NO checkboxes, commit on Done) ===
   window._renderKhatamPanel = function (container, onChange) {
     if (!container) return;
+    if (!window._khatamDraft) window._startKhatamDraft();
+    const kh = window._khatamDraft;
     const draw = () => {
-      const kh = _getJson('dheen_khatam_v1', { label: '', names: {}, done: {} });
-      kh.names = kh.names || {}; kh.done = kh.done || {};
       const doneCnt = Array.from({ length: 30 }, (_, i) => !!kh.done[i + 1]).filter(Boolean).length;
       const pct = Math.round((doneCnt / 30) * 100);
       container.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="zk-callout">${_itT('khSaveHint')}</div>
           <div class="zk-field"><label>${_itT('khSession')}</label><input type="text" id="it-kh-lbl" class="zk-input" value="${_esc(kh.label)}" placeholder="Ramadan Family Khatam"></div>
           <div class="zk-summary">
             <div class="zk-res-row"><span>${_itT('khProgress', { done: doneCnt, pct })}</span></div>
@@ -790,7 +1318,10 @@
             ${Array.from({ length: 30 }, (_, i) => {
               const j = i + 1, isD = !!kh.done[j];
               return `<div class="it-juz-cell ${isD ? 'is-done' : ''}">
-                <label class="it-juz-top"><span>Juz ${j}</span><input type="checkbox" data-khd="${j}" ${isD ? 'checked' : ''}></label>
+                <div class="it-juz-top">
+                  <span>${_itT('khJuzFmt', { j })}</span>
+                  ${isD ? `<span class="it-juz-done-pill">✓ ${_itT('khDoneTag')}</span>` : ''}
+                </div>
                 <input type="text" class="it-juz-name" data-khn="${j}" value="${_esc(kh.names[j] || '')}" placeholder="${_itT('khNamePh')}">
               </div>`;
             }).join('')}
@@ -798,13 +1329,25 @@
           <button type="button" class="zk-link-btn" id="it-kh-reset" data-armed="0">${_itT('khReset')}</button>
         </div>`;
       const lblEl = container.querySelector('#it-kh-lbl');
-      if (lblEl) lblEl.oninput = () => { kh.label = lblEl.value; _setJson('dheen_khatam_v1', kh); };
-      container.querySelectorAll('[data-khd]').forEach(cb => { cb.onchange = () => { kh.done[cb.dataset.khd] = !!cb.checked; _setJson('dheen_khatam_v1', kh); draw(); if (typeof onChange === 'function') onChange(); }; });
-      container.querySelectorAll('[data-khn]').forEach(inp => { inp.oninput = () => { kh.names[inp.dataset.khn] = inp.value; _setJson('dheen_khatam_v1', kh); }; });
+      if (lblEl) lblEl.oninput = () => { kh.label = lblEl.value; kh._dirty = true; };
+      container.querySelectorAll('[data-khn]').forEach(inp => {
+        inp.oninput = () => {
+          const j = inp.dataset.khn;
+          kh.names[j] = inp.value;
+          if (!inp.value.trim()) delete kh.done[j];
+          kh._dirty = true;
+          if (typeof onChange === 'function') onChange();
+        };
+      });
       const rBtn = container.querySelector('#it-kh-reset');
       if (rBtn) rBtn.onclick = () => {
         if (rBtn.dataset.armed !== '1') { rBtn.dataset.armed = '1'; rBtn.textContent = _itT('khConfirmReset'); return; }
-        _setJson('dheen_khatam_v1', { label: kh.label, names: {}, done: {} }); draw(); if (typeof onChange === 'function') onChange();
+        kh.names = {}; kh.done = {}; kh.enabled = false; kh._dirty = true;
+        _setJson('dheen_khatam_v1', { label: kh.label, names: {}, done: {}, enabled: false });
+        try { if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge(); } catch (e) {}
+        if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
+        draw();
+        if (typeof onChange === 'function') onChange();
       };
     };
     draw();

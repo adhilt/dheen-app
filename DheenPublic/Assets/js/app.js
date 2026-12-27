@@ -6253,7 +6253,8 @@ function getTrackerHomeBadge(isMl) {
     const qCfg = typeof getQuranAlarmConfig === 'function' ? getQuranAlarmConfig() : null;
     const pCnt = (pCfg && pCfg.e && typeof getPrayerPending === 'function') ? getPrayerPending().length : 0;
     const qCnt = (qCfg && qCfg.enabled && typeof getQuranTargets === 'function') ? getQuranTargets().length : 0;
-    const tot = pCnt + qCnt;
+    const khCnt = (typeof window._getKhatamPendingCount === 'function') ? window._getKhatamPendingCount() : 0;
+    const tot = pCnt + qCnt + khCnt;
     if (tot > 0) return isMl ? `${tot} ഇനം` : `${tot} ${t('itemsUnit')}`;
   } catch (e) {}
   return tx('ദിവസേന', 'Daily', 'trackerBadge');
@@ -27626,14 +27627,33 @@ function toggleQuranReminderEnabled() {
   refreshTrackerViewIfOpen();
 }
 
+function closeQuranRecitationAlarmModalDiscard() {
+  if (typeof window._discardKhatamDraft === 'function') window._discardKhatamDraft();
+  const m = document.getElementById('quran-alarm-modal');
+  if (m) m.classList.remove('active');
+}
+
+function commitAndCloseQuranAlarmModal() {
+  if (typeof window._commitKhatamDraft === 'function') {
+    const res = window._commitKhatamDraft();
+    if (res && res.changed && res.enabled && typeof showAppToast === 'function' && typeof window._itT === 'function') {
+      showAppToast(window._itT('khSavedToast', { n: res.pendingCount }));
+    }
+  }
+  const m = document.getElementById('quran-alarm-modal');
+  if (m) m.classList.remove('active');
+  refreshTrackerViewIfOpen();
+}
+
 function openQuranRecitationAlarmModal(tabOverride) {
   const cfg = getQuranAlarmConfig() || { enabled: false, pages: 4, mode: 'day', nextPage: 1, lastPeriodKey: '' };
+  if (typeof window._startKhatamDraft === 'function') window._startKhatamDraft();
   let modal = document.getElementById('quran-alarm-modal');
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'quran-alarm-modal';
     modal.className = 'modal-overlay';
-    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
+    modal.onclick = (e) => { if (e.target === modal) closeQuranRecitationAlarmModalDiscard(); };
     document.body.appendChild(modal);
   }
   const uiS = Number((typeof state !== 'undefined' && state.uiScale) || 1);
@@ -27651,7 +27671,7 @@ function openQuranRecitationAlarmModal(tabOverride) {
       <div class="modal-sheet zakat-sheet" dir="ltr" onclick="event.stopPropagation()">
         <div class="zk-header">
           <h3 class="zk-title"><span class="zk-title-text">${uiTx('ഖുർആൻ പാരായണ അലാറം', 'Quran Recitation Alarm', 'quranAlarmTitle')}</span></h3>
-          <button type="button" class="zk-close-btn" onclick="document.getElementById('quran-alarm-modal').classList.remove('active')" aria-label="Close"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+          <button type="button" class="zk-close-btn" onclick="closeQuranRecitationAlarmModalDiscard()" aria-label="Close"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
         </div>
         <div class="zk-controls">
           <div class="zk-seg" role="tablist">
@@ -27661,7 +27681,7 @@ function openQuranRecitationAlarmModal(tabOverride) {
         </div>
         <div class="zk-scroll" id="qa-body-scroll"></div>
         <div class="zk-footer">
-          <button type="button" class="zk-secondary-btn" onclick="document.getElementById('quran-alarm-modal').classList.remove('active')">${doneLbl}</button>
+          <button type="button" class="zk-primary-btn" onclick="commitAndCloseQuranAlarmModal()">${doneLbl}</button>
         </div>
       </div>`;
     const bodyEl = document.getElementById('qa-body-scroll');
@@ -27868,26 +27888,97 @@ function getQuranTargetsListHtml() {
   return '';
 }
 
+window._qaSubExpand = window._qaSubExpand || { alarm: false, khatam: false };
+window._toggleQaSubCard = function (which) {
+  window._qaSubExpand = window._qaSubExpand || { alarm: false, khatam: false };
+  window._qaSubExpand[which] = !window._qaSubExpand[which];
+  refreshTrackerViewIfOpen();
+};
+
+function _escapeQaHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function renderTrackerQuranListHtml(qCfg, isMl) {
-  if (!qCfg || !qCfg.enabled) {
+  const itT = (k, v) => (typeof window._itT === 'function' ? window._itT(k, v) : k);
+  const hasAlarm = !!(qCfg && qCfg.enabled);
+  const kh = (typeof window._getKhatamState === 'function') ? window._getKhatamState() : { enabled: false, names: {}, done: {}, label: '' };
+  const khNamed = (typeof window._getKhatamNamedJuz === 'function') ? window._getKhatamNamedJuz(kh) : [];
+  const khPending = khNamed.filter(x => !x.done);
+  const hasKhatam = !!(kh && kh.enabled && khNamed.length > 0);
+
+  if (!hasAlarm && !hasKhatam) {
     return `<div class="tracker-empty-box"><i data-lucide="book-open" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ആരംഭിക്കാൻ മുകളിലെ ബട്ടൺ ഓൺ ചെയ്യുക', 'Turn on switch to enable', 'disabledHint')}</span></div>`;
   }
-  const targets = getQuranTargets();
-  if (!targets.length) {
-    return `<div class="tracker-empty-box"><i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ബാക്കി ഭാഗങ്ങളില്ല', 'No pending portions', 'noQuranTargets')}</span></div>`;
-  }
-  return `<div class="tracker-list">${targets.map(t => {
-    const lbl = getQuranTargetDisplayLabel(t);
-    return `
-      <div class="tracker-item-row is-quran-row" onclick="openQuranTargetReader('${t.id}')">
-        <div class="tracker-item-meta">
-          <div class="tracker-item-title">${lbl.title}</div>
-          <div class="tracker-item-sub"><span class="tracker-mode-pill">${lbl.tag}</span></div>
+
+  const targets = hasAlarm ? getQuranTargets() : [];
+  const alarmInnerHtml = targets.length
+    ? `<div class="tracker-list">${targets.map(t => {
+        const lbl = getQuranTargetDisplayLabel(t);
+        return `
+          <div class="tracker-item-row is-quran-row" onclick="openQuranTargetReader('${t.id}')">
+            <div class="tracker-item-meta">
+              <div class="tracker-item-title">${lbl.title}</div>
+              <div class="tracker-item-sub"><span class="tracker-mode-pill">${lbl.tag}</span></div>
+            </div>
+            <span class="tracker-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+          </div>
+        `;
+      }).join('')}</div>`
+    : `<div class="tracker-empty-box"><i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ബാക്കി ഭാഗങ്ങളില്ല', 'No pending portions', 'noQuranTargets')}</span></div>`;
+
+  const khDoneNamed = khNamed.length - khPending.length;
+  const khatamInnerHtml = khPending.length
+    ? `<div class="tracker-list">${khPending.map(item => `
+        <div class="tracker-item-row is-prayer-row is-khatam-row">
+          <div class="tracker-item-meta">
+            <div class="tracker-item-title">${_escapeQaHtml(item.name)}</div>
+            <div class="tracker-item-sub"><span class="tracker-khatam-juz-pill">${itT('khJuzFmt', { j: item.j })}</span>${kh.label ? `<span class="tracker-khatam-lbl">${_escapeQaHtml(kh.label)}</span>` : ''}</div>
+          </div>
+          <button type="button" class="tracker-check-btn" onclick="window._completeKhatamJuz(${item.j})" aria-label="Done" title="${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
         </div>
-        <span class="tracker-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+      `).join('')}</div>`
+    : `<div class="tracker-empty-box"><i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${itT('khAllDone', { done: khDoneNamed, total: khNamed.length })}</span></div>`;
+
+  if (hasAlarm && !hasKhatam) return alarmInnerHtml;
+  if (!hasAlarm && hasKhatam) return khatamInnerHtml;
+
+  // BOTH Alarm & Family Khatam enabled: show TWO expandable sub-cards inside the Quran box
+  const exp = window._qaSubExpand || { alarm: false, khatam: false };
+  const alLbl = itT('qaTabAlarm') !== 'qaTabAlarm' ? itT('qaTabAlarm') : tx('അലാറം', 'Alarm', 'alarmShort');
+  const khLbl = itT('toolKhatam');
+  return `
+    <div class="tracker-sub-stack">
+      <div class="tracker-sub-card ${exp.alarm ? 'is-open' : ''}">
+        <button type="button" class="tracker-sub-head" onclick="window._toggleQaSubCard('alarm')" aria-expanded="${!!exp.alarm}">
+          <span class="tracker-sub-left">
+            <i data-lucide="book-open" class="tracker-sub-ico"></i>
+            <span class="tracker-sub-title">${alLbl}</span>
+          </span>
+          <span class="tracker-sub-right">
+            <span class="tracker-sub-count">${targets.length}</span>
+            <svg class="tracker-sub-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+        ${exp.alarm ? `<div class="tracker-sub-body">${alarmInnerHtml}</div>` : ''}
       </div>
-    `;
-  }).join('')}</div>`;
+      <div class="tracker-sub-card is-khatam-sub ${exp.khatam ? 'is-open' : ''}">
+        <button type="button" class="tracker-sub-head" onclick="window._toggleQaSubCard('khatam')" aria-expanded="${!!exp.khatam}">
+          <span class="tracker-sub-left">
+            <i data-lucide="users" class="tracker-sub-ico"></i>
+            <span class="tracker-sub-title">${khLbl}</span>
+          </span>
+          <span class="tracker-sub-right">
+            <span class="tracker-sub-count">${khPending.length}</span>
+            <svg class="tracker-sub-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
+        </button>
+        ${exp.khatam ? `<div class="tracker-sub-body">${khatamInnerHtml}</div>` : ''}
+      </div>
+    </div>
+  `;
 }
 
 function renderTrackerPrayerListHtml(pCfg, now, isMl) {
@@ -28626,7 +28717,7 @@ function _getZakatState() {
     madhab: settingsMadhab,
     members: 1, saKg: 2.7, hanafiGrain: 'wheat', grainPrice: '',
     nisabType: 'silver', goldRate: '', silverRate: '',
-    cash: '', goldG: '', silverG: '', jewelryVal: '', invVal: '',
+    cash: '', goldG: '', silverG: '', jewelryVal: '', invVal: '', fxInCash: 0, fxBaseCur: '',
     bizVal: '', fishFarmVal: '', poultryVal: '',
     debts: '',
     stocksVal: '', stocksMode: 'trade', cryptoVal: '', pfVal: '', rentCashVal: '', recvStrongVal: '',
@@ -28969,9 +29060,12 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
 
     const _itLbl = (k, fb) => (typeof window._itT === 'function' ? window._itT(k) : fb);
     const _goMenu = () => { modal.classList.add('zk-no-anim'); st.section = 'menu'; _saveZakatState(st); render(true); };
-    const _jumpAnnual = (addToCash, totalAmt) => {
-      if (addToCash && totalAmt > 0) {
-        st.cash = String((parseFloat(st.cash) || 0) + totalAmt);
+    const _jumpAnnual = (addToCash, totalAmt, baseCur) => {
+      if (addToCash && totalAmt >= 0) {
+        const base = Math.max(0, (parseFloat(st.cash) || 0) - (parseFloat(st.fxInCash) || 0));
+        st.cash = String(Math.round((base + totalAmt) * 100) / 100);
+        st.fxInCash = Math.round(totalAmt * 100) / 100;
+        if (baseCur) st.fxBaseCur = baseCur;
         st.selItems = st.selItems || {};
         st.selItems['01'] = true;
         if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
@@ -29035,6 +29129,28 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
 
     if (st.section === 'fitr') {
       const saVal = Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
+      const fSel = (typeof window._getFitrSelection === 'function') ? window._getFitrSelection() : { picks: { self: true }, counts: { spouse: 1, kids: 1, parents: 1, newborn: 1 } };
+      if (typeof window._computeFitrTotalPeople === 'function') st.members = window._computeFitrTotalPeople(fSel);
+      const fp = fSel.picks || {}, fc = fSel.counts || {};
+      const catRow = (k, lblKey, maxVal) => !fp[k] ? '' : `
+        <div class="zk-field">
+          <label>${_itLbl(lblKey, k)}</label>
+          <div class="zakat-stepper">
+            <button type="button" class="zk-step-btn" data-fitrdec="${k}">−</button>
+            <input type="number" min="1" max="${maxVal}" class="zk-input" data-fitrcnt="${k}" data-fitrmax="${maxVal}" value="${Math.max(1, Math.min(maxVal, parseInt(fc[k], 10) || 1))}" style="text-align:center;max-width:110px;">
+            <button type="button" class="zk-step-btn" data-fitrinc="${k}" data-fitrmax="${maxVal}">+</button>
+          </div>
+        </div>`;
+      const fitrCountsHtml = `
+        ${fp.self ? `<div class="zk-res-row" style="padding:2px 0;"><span>${_itLbl('fitrP_self', 'Yourself')}</span><span class="zk-badge is-due">1</span></div>` : ''}
+        ${catRow('spouse', 'fitrCntSpouse', 4)}
+        ${catRow('kids', 'fitrCntKids', 20)}
+        ${catRow('parents', 'fitrCntParents', 20)}
+        ${catRow('newborn', 'fitrCntNewborn', 10)}
+        <div class="zk-res-row" style="border-top:1px solid var(--zk-border);padding-top:7px;font-weight:800;">
+          <span>${_itLbl('fitrTotalPeople', 'Total people')}</span>
+          <span id="zk-fitr-total-people">${st.members}</span>
+        </div>`;
       const saCtrl = rule.fitrHanafi ? `
         <div class="zk-seg-sm">
           <button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-hgrain="wheat">${_f5('zFitrGrainWheat')}</button>
@@ -29047,14 +29163,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       bodyHtml = `
         <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="zk-fitr-back">← ${_itLbl('cmBackPick', 'Change Selection')}</button></div>
         <div class="zk-group">
-          <div class="zk-field">
-            <label>${_f5('zakatMembers')}</label>
-            <div class="zakat-stepper">
-              <button type="button" class="zk-step-btn" id="zk-mem-dec">−</button>
-              <input type="number" min="1" max="200" class="zk-input" id="zk-members" value="${st.members}" style="text-align:center;max-width:110px;">
-              <button type="button" class="zk-step-btn" id="zk-mem-inc">+</button>
-            </div>
-          </div>
+          ${fitrCountsHtml}
           <div class="zk-field">
             <label>${_f5('zakatSaWeight')}</label>
             ${saCtrl}
@@ -29167,7 +29276,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
             <label>${_f5('zInvestments')}</label>
             <input type="number" step="any" min="0" class="zk-input" id="zk-inv-val" value="${st.invVal}" placeholder="0">
           </div>
-          ${typeof window._renderFxButtonHtml === 'function' ? window._renderFxButtonHtml() : ''}
+          ${typeof window._renderAnnualInlineFxHtml === 'function' ? window._renderAnnualInlineFxHtml(st) : (typeof window._renderFxButtonHtml === 'function' ? window._renderFxButtonHtml() : '')}
           <details class="zk-details">
             <summary><span>${_zpr('currNoteTitle', activeMadhab)}</span><span aria-hidden="true">▾</span></summary>
             <div class="zk-details-body"><div class="zk-note" style="white-space:pre-line;">${_zpr('currNoteBody', activeMadhab)}</div></div>
@@ -29462,11 +29571,42 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     if (st.section === 'fitr') {
       const fBk = document.getElementById('zk-fitr-back');
       if (fBk) fBk.onclick = () => { modal.classList.add('zk-no-anim'); window._cmFlowSteps.fitr = 'pick'; render(true); };
-      const mEl = document.getElementById('zk-members');
-      const dec = document.getElementById('zk-mem-dec'), inc = document.getElementById('zk-mem-inc');
-      if (dec) dec.onclick = () => { st.members = Math.max(1, (parseInt(st.members, 10) || 1) - 1); mEl.value = st.members; _saveZakatState(st); renderLiveSummary(); };
-      if (inc) inc.onclick = () => { st.members = Math.min(200, (parseInt(st.members, 10) || 1) + 1); mEl.value = st.members; _saveZakatState(st); renderLiveSummary(); };
-      bindNum('zk-members', 'members');
+      const fSel = (typeof window._getFitrSelection === 'function') ? window._getFitrSelection() : { picks: { self: true }, counts: {} };
+      const syncFitrCounts = () => {
+        if (typeof window._saveFitrSelection === 'function') window._saveFitrSelection(fSel);
+        st.members = (typeof window._computeFitrTotalPeople === 'function') ? window._computeFitrTotalPeople(fSel) : 1;
+        const totEl = document.getElementById('zk-fitr-total-people');
+        if (totEl) totEl.textContent = String(st.members);
+        _saveZakatState(st);
+        renderLiveSummary();
+      };
+      scrEl.querySelectorAll('[data-fitrcnt]').forEach(inp => {
+        const k = inp.dataset.fitrcnt, mx = parseInt(inp.dataset.fitrmax, 10) || 20;
+        inp.oninput = () => {
+          fSel.counts[k] = Math.max(1, Math.min(mx, parseInt(inp.value, 10) || 1));
+          syncFitrCounts();
+        };
+      });
+      scrEl.querySelectorAll('[data-fitrdec]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.fitrdec;
+          const inp = scrEl.querySelector(`[data-fitrcnt="${k}"]`);
+          const next = Math.max(1, (parseInt(fSel.counts[k], 10) || 1) - 1);
+          fSel.counts[k] = next;
+          if (inp) inp.value = String(next);
+          syncFitrCounts();
+        };
+      });
+      scrEl.querySelectorAll('[data-fitrinc]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.fitrinc, mx = parseInt(btn.dataset.fitrmax, 10) || 20;
+          const inp = scrEl.querySelector(`[data-fitrcnt="${k}"]`);
+          const next = Math.min(mx, (parseInt(fSel.counts[k], 10) || 1) + 1);
+          fSel.counts[k] = next;
+          if (inp) inp.value = String(next);
+          syncFitrCounts();
+        };
+      });
       bindNum('zk-sa-kg', 'saKg');
       bindNum('zk-grain-price', 'grainPrice');
       scrEl.querySelectorAll('[data-sapreset]').forEach(b => {
@@ -29542,6 +29682,20 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       });
       const mncb = document.getElementById('zk-madin-nisab-cb');
       if (mncb) mncb.onchange = () => { st.madinReachesNisab = !!mncb.checked; _saveZakatState(st); renderLiveSummary(); };
+      if (typeof window._bindAnnualInlineFx === 'function') {
+        window._bindAnnualInlineFx(scrEl, st, (fxTotal, baseCur) => {
+          const base = Math.max(0, (parseFloat(st.cash) || 0) - (parseFloat(st.fxInCash) || 0));
+          const nextCash = Math.round((base + fxTotal) * 100) / 100;
+          st.cash = String(nextCash);
+          st.fxInCash = Math.round(fxTotal * 100) / 100;
+          st.fxBaseCur = baseCur || '';
+          const cashEl = document.getElementById('zk-cash');
+          if (cashEl) cashEl.value = st.cash;
+          _saveZakatState(st);
+          renderLiveSummary();
+          if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
+        });
+      }
       [
         ['zk-gold-rate', 'goldRate'], ['zk-silver-rate', 'silverRate'],
         ['zk-gold-g', 'goldG'], ['zk-silver-g', 'silverG'], ['zk-jew-val', 'jewelryVal'],
