@@ -11704,27 +11704,28 @@ body.dark .tracker-sub-card.is-khatam-sub .tracker-sub-count {
 }
 .zk-fx-search-row {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 6px;
 }
 .zk-fx-search {
-  flex: 1 1 auto;
-  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   font-size: 0.85em;
-  padding: 7px 10px;
+  padding: 8px 10px;
 }
 .zk-fx-browse-btn {
   appearance: none;
+  width: 100%;
   border: 1px solid var(--zk-emerald-border);
   background: var(--zk-emerald-soft);
   color: var(--zk-emerald-ink);
   border-radius: 9px;
-  padding: 7px 9px;
-  font-size: 0.74em;
+  padding: 8px 10px;
+  font-size: 0.78em;
   font-weight: 800;
   cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
+  text-align: center;
 }
 .zk-fx-all-list {
   max-height: 190px;
