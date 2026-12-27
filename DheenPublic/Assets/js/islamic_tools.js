@@ -103,7 +103,7 @@
           <span class="zk-badge ${batOk ? 'is-due' : 'is-trade'}">${batOk ? 'OK' : '!'}</span>
         </div>
         <div style="font-size:0.71rem;line-height:1.35;color:var(--text-secondary);">${_itT(batOk ? 'batDescOk' : 'batDescWarn')}</div>
-        ${batOk ? '' : `<button type="button" id="am-battery-btn" class="it-fx-btn" style="align-self:flex-start;margin-top:2px;">${_itT('batOpenBtn')}</button>`}
+        ${batOk ? '' : `<button type="button" id="am-battery-btn" class="it-fx-btn" style="width:100%;margin-top:4px;">${_itT('batOpenBtn')}</button>`}
       </div>` : ''}
     `;
   };

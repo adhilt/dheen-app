@@ -11078,6 +11078,7 @@ body.dark #hajj-mode-modal,
   --zk-emerald-soft: rgba(15, 92, 68, 0.09);
   --zk-emerald-border: rgba(15, 92, 68, 0.24);
   --zk-emerald-ink: #0B4A36;
+  --zk-btn-ink: #FFFFFF;
   --zk-gold: #B8862D;
   --zk-gold-soft: rgba(184, 134, 45, 0.11);
   --zk-crimson: #BE123C;
@@ -11114,6 +11115,7 @@ body.dark #islamic-tool-modal,
   --zk-emerald-soft: rgba(34, 197, 139, 0.11);
   --zk-emerald-border: rgba(43, 212, 150, 0.28);
   --zk-emerald-ink: #8EE8C4;
+  --zk-btn-ink: #FFFFFF;
   --zk-gold: #D4AF37;
   --zk-gold-soft: rgba(212, 175, 55, 0.12);
   --zk-crimson: #E11D48;
@@ -11238,6 +11240,10 @@ body.dark .it-hub-tile {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
+.zk-large-ui .it-khatam-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
 .it-juz-cell {
   border-radius: 11px;
   border: 1px solid var(--zk-border);
@@ -11349,12 +11355,18 @@ body.dark .it-hub-tile {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 11px;
+  padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid var(--zk-emerald-border);
-  background: var(--zk-emerald-soft);
-  color: var(--zk-emerald-ink);
+  border: 1px solid var(--zk-emerald-border, rgba(15, 92, 68, 0.25));
+  background: var(--zk-emerald-soft, rgba(15, 92, 68, 0.09));
+  color: var(--zk-emerald-ink, #0B4A36);
   font-size: 0.8em;
   font-weight: 750;
+  text-align: center;
   cursor: pointer;
+}
+body.dark .it-fx-btn {
+  border-color: rgba(43, 212, 150, 0.28);
+  background: rgba(34, 197, 139, 0.12);
+  color: #8EE8C4;
 }
