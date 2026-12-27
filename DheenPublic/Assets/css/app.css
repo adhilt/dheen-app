@@ -11475,6 +11475,7 @@ body.dark .tracker-sub-card.is-khatam-sub {
 .tracker-sub-head {
   appearance: none;
   width: 100%;
+  min-height: clamp(50px, calc(54px * var(--ui-scale, 1)), 74px);
   border: 0;
   background: transparent;
   color: var(--text-primary);
@@ -11482,10 +11483,11 @@ body.dark .tracker-sub-card.is-khatam-sub {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 9px 9px;
+  padding: 7px 9px;
   cursor: pointer;
   text-align: left;
   min-width: 0;
+  box-sizing: border-box;
 }
 .tracker-sub-left {
   display: flex;

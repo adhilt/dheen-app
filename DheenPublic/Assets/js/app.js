@@ -27636,12 +27636,32 @@ function closeQuranRecitationAlarmModalDiscard() {
 function commitAndCloseQuranAlarmModal() {
   if (typeof window._commitKhatamDraft === 'function') {
     const res = window._commitKhatamDraft();
-    if (res && res.changed && res.enabled && typeof showAppToast === 'function' && typeof window._itT === 'function') {
+    if (!res || !res.namedCount) {
+      if (typeof showAppToast === 'function' && typeof window._itT === 'function') {
+        showAppToast(window._itT('khNeedNameToast'));
+      }
+      return;
+    }
+    if (typeof showAppToast === 'function' && typeof window._itT === 'function') {
       showAppToast(window._itT('khSavedToast', { n: res.pendingCount }));
     }
   }
   const m = document.getElementById('quran-alarm-modal');
   if (m) m.classList.remove('active');
+  refreshTrackerViewIfOpen();
+}
+
+function resetFamilyKhatamAll() {
+  if (typeof window._discardKhatamDraft === 'function') window._discardKhatamDraft();
+  localStorage.removeItem('dheen_khatam_v1');
+  window._qaSubExpand = window._qaSubExpand || { alarm: false, khatam: false };
+  window._qaSubExpand.khatam = false;
+  const m = document.getElementById('quran-alarm-modal');
+  if (m) m.classList.remove('active');
+  if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+  if (typeof showAppToast === 'function' && typeof window._itT === 'function') {
+    showAppToast(window._itT('khResetToast'));
+  }
   refreshTrackerViewIfOpen();
 }
 
@@ -27660,7 +27680,6 @@ function openQuranRecitationAlarmModal(tabOverride) {
   modal.classList.toggle('zk-large-ui', uiS >= 1.2);
   let activeQaTab = tabOverride === 'khatam' ? 'khatam' : (window._quranAlarmActiveTab === 'khatam' && tabOverride !== 'alarm' ? 'khatam' : 'alarm');
   const khT = (k) => (typeof window._itT === 'function' ? window._itT(k) : k);
-  const doneLbl = typeof txExt === 'function' ? txExt('doneBtn') : 'Done';
 
   const drawQaModal = () => {
     window._quranAlarmActiveTab = activeQaTab;
@@ -27680,9 +27699,6 @@ function openQuranRecitationAlarmModal(tabOverride) {
           </div>
         </div>
         <div class="zk-scroll" id="qa-body-scroll"></div>
-        <div class="zk-footer">
-          <button type="button" class="zk-primary-btn" onclick="commitAndCloseQuranAlarmModal()">${doneLbl}</button>
-        </div>
       </div>`;
     const bodyEl = document.getElementById('qa-body-scroll');
     if (activeQaTab === 'alarm') {
@@ -27701,8 +27717,8 @@ function openQuranRecitationAlarmModal(tabOverride) {
             <input type="hidden" id="qa-mode-val" value="${cfg.mode === 'waqt' ? 'waqt' : 'day'}" />
           </div>
           <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:0.15rem;">
-            <button onclick="saveQuranRecitationAlarm()" class="zk-primary-btn" style="min-height:2.65rem;">${uiTx('സേവ് & തുടങ്ങുക', 'Save & Start', 'quranAlarmSave')}</button>
-            <button onclick="resetQuranRecitationAlarm()" style="padding:0 0.75rem;height:2.65rem;border-radius:12px;border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);color:#dc2626;font-weight:800;cursor:pointer;">${uiTx('റീസെറ്റ്', 'Reset', 'reset')}</button>
+            <button type="button" onclick="saveQuranRecitationAlarm()" class="zk-primary-btn" style="min-height:2.65rem;">${uiTx('സേവ് & തുടങ്ങുക', 'Save & Start', 'quranAlarmSave')}</button>
+            <button type="button" onclick="resetQuranRecitationAlarm()" style="padding:0 0.75rem;height:2.65rem;border-radius:12px;border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);color:#dc2626;font-weight:800;cursor:pointer;">${uiTx('റീസെറ്റ്', 'Reset', 'reset')}</button>
           </div>
           <div class="zk-note">${tx('റീസെറ്റ് ചെയ്താൽ ബാക്കി ഭാഗങ്ങൾ മാറി പേജ് 1-ൽ എത്തി ഓഫ് ആകും.', 'Reset clears pending portions, returns to Page 1, and turns off.', 'quranAlarmResetNote')}</div>
         </div>`;
@@ -27710,6 +27726,11 @@ function openQuranRecitationAlarmModal(tabOverride) {
       window._renderKhatamPanel(bodyEl, () => {
         const tb = document.getElementById('qa-khatam-tab-btn');
         if (tb) tb.textContent = `${khT('toolKhatam')} (${window._getKhatamDoneCount()}/30)`;
+      }, {
+        saveLabel: uiTx('സേവ് & തുടങ്ങുക', 'Save & Start', 'quranAlarmSave'),
+        resetLabel: uiTx('റീസെറ്റ്', 'Reset', 'reset'),
+        onSave: () => commitAndCloseQuranAlarmModal(),
+        onReset: () => resetFamilyKhatamAll()
       });
     }
     modal.querySelectorAll('[data-qatab]').forEach(btn => {
@@ -27747,21 +27768,21 @@ function saveQuranRecitationAlarm() {
   const pages = Math.max(1, Math.min(50, parseInt((document.getElementById('qa-pages-input') || {}).value || '4', 10) || 4));
   const mode = ((document.getElementById('qa-mode-val') || {}).value === 'waqt') ? 'waqt' : 'day';
   const prev = getQuranAlarmConfig() || {};
-  const isEnabled = !!prev.enabled;
   const prevMode = prev.mode === 'waqt' ? 'waqt' : 'day';
   let nextLastKey = prev.lastPeriodKey || '';
   if (nextLastKey && prevMode !== mode) {
     nextLastKey = getCurrentPeriodKey(mode);
   }
   const cfg = {
-    enabled: isEnabled,
+    enabled: true,
     pages: pages,
     mode: mode,
     nextPage: prev.nextPage || 1,
     lastPeriodKey: nextLastKey
   };
   localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(cfg));
-  if (isEnabled) syncQuranRecitationTargets(false);
+  syncQuranRecitationTargets(false);
+  if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
   const modal = document.getElementById('quran-alarm-modal');
   if (modal) modal.classList.remove('active');
   if (typeof showToast === 'function') {
@@ -27773,6 +27794,8 @@ function saveQuranRecitationAlarm() {
 function resetQuranRecitationAlarm() {
   localStorage.removeItem('dheen_quran_alarm_cfg');
   localStorage.removeItem('dheen_quran_targets');
+  window._qaSubExpand = window._qaSubExpand || { alarm: false, khatam: false };
+  window._qaSubExpand.alarm = false;
   const modal = document.getElementById('quran-alarm-modal');
   if (modal) modal.classList.remove('active');
   if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
@@ -28894,13 +28917,15 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     if (!box) return;
 
     if (st.section === 'fitr') {
-      const m = Math.max(1, Math.min(200, parseInt(st.members, 10) || 1));
+      const m = Math.max(0, Math.min(200, parseInt(st.members, 10) || 0));
       const kg = rule.fitrHanafi
         ? (st.hanafiGrain === 'dates' ? 3.5 : 1.75)
         : Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
       const totalKg = m * kg;
       const gp = Math.max(0, parseFloat(st.grainPrice) || 0);
-      box.innerHTML = `
+      box.innerHTML = m === 0
+        ? `<div class="zk-summary-head">${_zv2('summaryTitle')}</div><div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fitrZeroHint') : '0 people — 0 kg'}</span><span class="zk-res-big">0 kg</span></div>`
+        : `
         <div class="zk-summary-head">${_zv2('summaryTitle')}</div>
         <div class="zk-res-row"><span>${_f5('zakatTotalGrain')}</span><span class="zk-res-big">${fmt(totalKg)} kg</span></div>
         ${gp > 0 ? `<div class="zk-res-row"><span>${_f5('zakatEstValue')}</span><span>${fmt(totalKg * gp)}</span></div>` : ''}
@@ -29129,24 +29154,31 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
 
     if (st.section === 'fitr') {
       const saVal = Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
-      const fSel = (typeof window._getFitrSelection === 'function') ? window._getFitrSelection() : { picks: { self: true }, counts: { spouse: 1, kids: 1, parents: 1, newborn: 1 } };
+      const fSel = (typeof window._getFitrSelection === 'function')
+        ? window._getFitrSelection()
+        : { role: 'man', picks: { self: true }, counts: { wives: 1, kids: 1, parents: 1, newborn: 1 } };
       if (typeof window._computeFitrTotalPeople === 'function') st.members = window._computeFitrTotalPeople(fSel);
-      const fp = fSel.picks || {}, fc = fSel.counts || {};
+      const fp = fSel.picks || {}, fc = fSel.counts || {}, fRole = fSel.role || 'man';
+      const selfCount = fp.self ? 1 : 0;
       const catRow = (k, lblKey, maxVal) => !fp[k] ? '' : `
         <div class="zk-field">
           <label>${_itLbl(lblKey, k)}</label>
           <div class="zakat-stepper">
             <button type="button" class="zk-step-btn" data-fitrdec="${k}">−</button>
-            <input type="number" min="1" max="${maxVal}" class="zk-input" data-fitrcnt="${k}" data-fitrmax="${maxVal}" value="${Math.max(1, Math.min(maxVal, parseInt(fc[k], 10) || 1))}" style="text-align:center;max-width:110px;">
+            <input type="number" min="0" max="${maxVal}" class="zk-input" data-fitrcnt="${k}" data-fitrmax="${maxVal}" value="${Math.max(0, Math.min(maxVal, isNaN(parseInt(fc[k], 10)) ? 1 : parseInt(fc[k], 10)))}" style="text-align:center;max-width:110px;">
             <button type="button" class="zk-step-btn" data-fitrinc="${k}" data-fitrmax="${maxVal}">+</button>
           </div>
         </div>`;
+      const selfLabel = fRole === 'wife'
+        ? _itLbl(activeMadhab === 'hanafi' ? 'fitrP_selfWifeHa' : 'fitrP_selfWifeSh', 'Yourself')
+        : _itLbl('fitrP_self', 'Yourself');
       const fitrCountsHtml = `
-        ${fp.self ? `<div class="zk-res-row" style="padding:2px 0;"><span>${_itLbl('fitrP_self', 'Yourself')}</span><span class="zk-badge is-due">1</span></div>` : ''}
-        ${catRow('spouse', 'fitrCntSpouse', 4)}
+        ${fp.self ? `<div class="zk-res-row" style="padding:2px 0;"><span>${selfLabel}</span><span class="zk-badge is-due">${selfCount}</span></div>` : ''}
+        ${(fRole === 'man' && fp.wives) ? catRow('wives', 'fitrCntWives', 4) : ''}
+        ${(fRole === 'wife' && fp.husband) ? `<div class="zk-res-row" style="padding:2px 0;"><span>${_itLbl('fitrP_husbandOpt', 'Husband (1)')}</span><span class="zk-badge is-due">1</span></div>` : ''}
         ${catRow('kids', 'fitrCntKids', 20)}
-        ${catRow('parents', 'fitrCntParents', 20)}
-        ${catRow('newborn', 'fitrCntNewborn', 10)}
+        ${(fRole !== 'wife' && fp.parents) ? catRow('parents', 'fitrCntParents', 20) : ''}
+        ${(fRole !== 'wife' && fp.newborn) ? catRow('newborn', 'fitrCntNewborn', 10) : ''}
         <div class="zk-res-row" style="border-top:1px solid var(--zk-border);padding-top:7px;font-weight:800;">
           <span>${_itLbl('fitrTotalPeople', 'Total people')}</span>
           <span id="zk-fitr-total-people">${st.members}</span>
@@ -29175,7 +29207,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           </div>
         </div>
         <div class="zk-summary" id="zakat-live-result"></div>
-        <div class="zk-note">${_zv2('fitrWhoNote')}</div>
+        <div class="zk-note">${_itLbl(activeMadhab === 'hanafi' ? 'fitrRuleHa' : activeMadhab === 'maliki' ? 'fitrRuleMa' : activeMadhab === 'hanbali' ? 'fitrRuleHb' : 'fitrRuleSh', '')}</div>
         <div class="zk-note">${_zpr('fitrNote', activeMadhab)}</div>
         <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
       `;
@@ -29571,10 +29603,10 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     if (st.section === 'fitr') {
       const fBk = document.getElementById('zk-fitr-back');
       if (fBk) fBk.onclick = () => { modal.classList.add('zk-no-anim'); window._cmFlowSteps.fitr = 'pick'; render(true); };
-      const fSel = (typeof window._getFitrSelection === 'function') ? window._getFitrSelection() : { picks: { self: true }, counts: {} };
+      const fSel = (typeof window._getFitrSelection === 'function') ? window._getFitrSelection() : { role: 'man', picks: { self: true }, counts: {} };
       const syncFitrCounts = () => {
         if (typeof window._saveFitrSelection === 'function') window._saveFitrSelection(fSel);
-        st.members = (typeof window._computeFitrTotalPeople === 'function') ? window._computeFitrTotalPeople(fSel) : 1;
+        st.members = (typeof window._computeFitrTotalPeople === 'function') ? window._computeFitrTotalPeople(fSel) : 0;
         const totEl = document.getElementById('zk-fitr-total-people');
         if (totEl) totEl.textContent = String(st.members);
         _saveZakatState(st);
@@ -29583,7 +29615,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       scrEl.querySelectorAll('[data-fitrcnt]').forEach(inp => {
         const k = inp.dataset.fitrcnt, mx = parseInt(inp.dataset.fitrmax, 10) || 20;
         inp.oninput = () => {
-          fSel.counts[k] = Math.max(1, Math.min(mx, parseInt(inp.value, 10) || 1));
+          const v = parseInt(inp.value, 10);
+          fSel.counts[k] = isNaN(v) ? 0 : Math.max(0, Math.min(mx, v));
           syncFitrCounts();
         };
       });
@@ -29591,7 +29624,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         btn.onclick = () => {
           const k = btn.dataset.fitrdec;
           const inp = scrEl.querySelector(`[data-fitrcnt="${k}"]`);
-          const next = Math.max(1, (parseInt(fSel.counts[k], 10) || 1) - 1);
+          const cur = isNaN(parseInt(fSel.counts[k], 10)) ? 0 : parseInt(fSel.counts[k], 10);
+          const next = Math.max(0, cur - 1);
           fSel.counts[k] = next;
           if (inp) inp.value = String(next);
           syncFitrCounts();
@@ -29601,7 +29635,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         btn.onclick = () => {
           const k = btn.dataset.fitrinc, mx = parseInt(btn.dataset.fitrmax, 10) || 20;
           const inp = scrEl.querySelector(`[data-fitrcnt="${k}"]`);
-          const next = Math.min(mx, (parseInt(fSel.counts[k], 10) || 1) + 1);
+          const cur = isNaN(parseInt(fSel.counts[k], 10)) ? 0 : parseInt(fSel.counts[k], 10);
+          const next = Math.min(mx, cur + 1);
           fSel.counts[k] = next;
           if (inp) inp.value = String(next);
           syncFitrCounts();

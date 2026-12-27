@@ -429,19 +429,30 @@
     });
   };
 
-  // === 2. FITR PICK / EXPLAIN STEP (with per-category counts!) ===
+  function _nonNegInt(v, maxVal) {
+    const n = parseInt(v, 10);
+    if (isNaN(n)) return 0;
+    return Math.max(0, maxVal !== undefined ? Math.min(maxVal, n) : n);
+  }
+
+  // === 2. FITR PICK / EXPLAIN STEP (role-based, madhhab-specific, zero-friendly counts!) ===
   window._getFitrSelection = function () {
-    const def = { picks: { self: true }, counts: { spouse: 1, kids: 1, parents: 1, newborn: 1 } };
+    const def = { role: 'man', picks: { self: true }, counts: { wives: 1, kids: 1, parents: 1, newborn: 1 } };
     const v2 = _getJson('dheen_fitr_picks_v2', null);
     if (v2 && v2.picks && typeof v2.picks === 'object') {
-      return { picks: { ...v2.picks }, counts: { ...def.counts, ...(v2.counts || {}) } };
-    }
-    const v1 = _getJson('dheen_fitr_picks_v1', null);
-    if (v1 && typeof v1 === 'object') {
-      const picks = {};
-      ['self', 'spouse', 'kids', 'parents', 'newborn'].forEach(k => { if (v1[k]) picks[k] = true; });
-      if (!Object.keys(picks).length) picks.self = true;
-      return { picks, counts: { ...def.counts } };
+      const role = ['man', 'wife', 'single'].includes(v2.role) ? v2.role : 'man';
+      const rawC = v2.counts || {};
+      const counts = {
+        wives: rawC.wives !== undefined ? _nonNegInt(rawC.wives, 4) : (rawC.spouse !== undefined ? _nonNegInt(rawC.spouse, 4) : 1),
+        kids: rawC.kids !== undefined ? _nonNegInt(rawC.kids, 20) : 1,
+        parents: rawC.parents !== undefined ? _nonNegInt(rawC.parents, 20) : 1,
+        newborn: rawC.newborn !== undefined ? _nonNegInt(rawC.newborn, 10) : 1
+      };
+      const picks = { ...v2.picks };
+      if (role === 'man') delete picks.husband;
+      else if (role === 'wife') { delete picks.wives; delete picks.parents; delete picks.newborn; }
+      else { delete picks.wives; delete picks.husband; }
+      return { role, picks, counts };
     }
     return def;
   };
@@ -450,31 +461,68 @@
   };
   window._computeFitrTotalPeople = function (sel) {
     const s = sel || window._getFitrSelection();
-    const p = s.picks || {}, c = s.counts || {};
-    const clamp = (v, mx) => Math.max(1, Math.min(mx, parseInt(v, 10) || 1));
+    const role = s.role || 'man', p = s.picks || {}, c = s.counts || {};
     let tot = p.self ? 1 : 0;
-    if (p.spouse) tot += clamp(c.spouse, 4);
-    if (p.kids) tot += clamp(c.kids, 20);
-    if (p.parents) tot += clamp(c.parents, 20);
-    if (p.newborn) tot += clamp(c.newborn, 10);
-    return Math.max(1, tot);
+    if (role === 'man' && p.wives) tot += _nonNegInt(c.wives, 4);
+    if (role === 'wife' && p.husband) tot += 1;
+    if (p.kids) tot += _nonNegInt(c.kids, 20);
+    if (role !== 'wife' && p.parents) tot += _nonNegInt(c.parents, 20);
+    if (role !== 'wife' && p.newborn) tot += _nonNegInt(c.newborn, 10);
+    return Math.max(0, tot);
   };
   window._renderFitrPickPanel = function (scrEl, ftrEl, onBackMenu, onContinue) {
+    const mId = _madhab();
     const sel = window._getFitrSelection();
     const st = sel.picks;
-    const items = [
-      ['self', 'fitrP_self'], ['spouse', 'fitrP_spouse'], ['kids', 'fitrP_kids'],
-      ['parents', 'fitrP_parents'], ['newborn', 'fitrP_newborn']
-    ];
+    const role = sel.role || 'man';
+    const ruleKey = mId === 'hanafi' ? 'fitrRuleHa' : mId === 'maliki' ? 'fitrRuleMa' : mId === 'hanbali' ? 'fitrRuleHb' : 'fitrRuleSh';
+    const items = [];
+    if (role === 'man') {
+      items.push(['self', _itT('fitrP_self'), '']);
+      items.push(['wives', _itT('fitrP_wife'), mId === 'hanafi' ? _itT('fitrP_wifeHaNote') : '']);
+      items.push(['kids', _itT('fitrP_kids'), '']);
+      items.push(['parents', _itT('fitrP_parents'), mId === 'hanafi' ? _itT('fitrP_parentsHaNote') : '']);
+      items.push(['newborn', _itT('fitrP_newborn'), '']);
+    } else if (role === 'wife') {
+      items.push(['self', _itT(mId === 'hanafi' ? 'fitrP_selfWifeHa' : 'fitrP_selfWifeSh'), '']);
+      items.push(['husband', _itT('fitrP_husbandOpt'), '']);
+      items.push(['kids', _itT('fitrP_kids'), '']);
+    } else {
+      items.push(['self', _itT('fitrP_self'), '']);
+      items.push(['kids', _itT('fitrP_kids'), '']);
+      items.push(['parents', _itT('fitrP_parents'), mId === 'hanafi' ? _itT('fitrP_parentsHaNote') : '']);
+      items.push(['newborn', _itT('fitrP_newborn'), '']);
+    }
     const cnt = () => items.filter(([k]) => !!st[k]).length;
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-menu">← ${_itT('cmBackMenu')}</button></div>
       <div class="zk-callout"><strong>${_itT('fitrIntroT')}</strong><div style="margin-top:4px;">${_itT('fitrIntroB')}</div></div>
+      <div class="zk-group" style="padding:10px 11px;">
+        <div class="zk-field">
+          <label>${_itT('fitrRoleLbl')}</label>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <button type="button" class="zk-pill ${role === 'man' ? 'active' : ''}" data-ftrole="man" style="text-align:left;padding:8px 10px;">${_itT('fitrRoleMan')}</button>
+            <button type="button" class="zk-pill ${role === 'wife' ? 'active' : ''}" data-ftrole="wife" style="text-align:left;padding:8px 10px;">${_itT('fitrRoleWife')}</button>
+            <button type="button" class="zk-pill ${role === 'single' ? 'active' : ''}" data-ftrole="single" style="text-align:left;padding:8px 10px;">${_itT('fitrRoleSingle')}</button>
+          </div>
+        </div>
+        <div class="zk-note" style="margin-top:4px;">${_itT(ruleKey)}</div>
+      </div>
       <div class="zk-step-head"><h4 class="zk-step-title" style="font-size:0.95em;">${_itT('fitrPickT')}</h4></div>
-      <div class="zk-list">${items.map(([k, tk]) => _pickRowHtml(k, !!st[k], _itT(tk), '', 'data-ftpk')).join('')}</div>
+      <div class="zk-list">${items.map(([k, title, desc]) => _pickRowHtml(k, !!st[k], title, desc, 'data-ftpk')).join('')}</div>
       <div class="zk-pick-err" id="cm-err" style="display:${cnt() === 0 ? 'block' : 'none'};">${_itT('cmPickAtLeastOne')}</div>`;
     ftrEl.innerHTML = `<button type="button" class="zk-primary-btn" id="cm-cont" ${cnt() === 0 ? 'disabled' : ''}><span>${_itT('cmContinue')} (${cnt()})</span><span aria-hidden="true">→</span></button>`;
     scrEl.querySelector('#cm-bk-menu').onclick = onBackMenu;
+    scrEl.querySelectorAll('[data-ftrole]').forEach(b => {
+      b.onclick = () => {
+        const nextRole = b.dataset.ftrole;
+        sel.role = nextRole;
+        sel.picks = { self: nextRole !== 'wife' || mId === 'hanafi' };
+        if (nextRole === 'man') sel.picks.wives = true;
+        window._saveFitrSelection(sel);
+        window._renderFitrPickPanel(scrEl, ftrEl, onBackMenu, onContinue);
+      };
+    });
     _bindPickList(scrEl, 'data-ftpk', st, () => {
       window._saveFitrSelection(sel);
       const c = cnt(), btn = ftrEl.querySelector('#cm-cont'), err = scrEl.querySelector('#cm-err');
@@ -521,14 +569,18 @@
       return;
     }
     const p = st.picks;
-    const onlyTemp = p.temp && !p.perm && !p.preg && !p.delay && !p.dec;
+    const isQazaOnly = !!p.temp || (!!p.preg && !isShHb) || (!!p.delay && !isSh);
     const drawRes = () => {
       const box = scrEl.querySelector('#it-fd-res'); if (!box) return;
-      if (onlyTemp) { box.innerHTML = `<div class="zk-summary-head">${_madhabCap(mId)}</div><div class="zk-res-row"><span>${_itT('fidNoDueMsg')}</span></div>`; return; }
-      const dPerm = p.perm ? _computeFidyah(mId, st.daysPerm, 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      const dPreg = (p.preg && isShHb) ? _computeFidyah(mId, st.daysPreg, 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      const dDelay = (p.delay && isSh) ? _computeFidyah(mId, st.daysDelay, st.yearsDelay, st.muddKg, st.price, st.hanafiGrain) : null;
-      const dDec = p.dec ? _computeFidyah(mId, st.daysDec, 0, st.muddKg, st.price, st.hanafiGrain) : null;
+      if (isQazaOnly) {
+        const qMsg = p.temp ? _itT('fidNoDueMsg') : (p.preg ? _itT('fidC_pregD_hm') : _itT('fidC_delayD_ot'));
+        box.innerHTML = `<div class="zk-summary-head">${_madhabCap(mId)}</div><div class="zk-res-row"><span>${qMsg}</span></div>`;
+        return;
+      }
+      const dPerm = p.perm ? _computeFidyah(mId, _nonNegInt(st.daysPerm, 3650), 0, st.muddKg, st.price, st.hanafiGrain) : null;
+      const dPreg = (p.preg && isShHb) ? _computeFidyah(mId, _nonNegInt(st.daysPreg, 365), 0, st.muddKg, st.price, st.hanafiGrain) : null;
+      const dDelay = (p.delay && isSh) ? _computeFidyah(mId, _nonNegInt(st.daysDelay, 3650), Math.max(1, _nonNegInt(st.yearsDelay, 40)), st.muddKg, st.price, st.hanafiGrain) : null;
+      const dDec = p.dec ? _computeFidyah(mId, _nonNegInt(st.daysDec, 3650), 0, st.muddKg, st.price, st.hanafiGrain) : null;
       const totKg = (dPerm ? dPerm.totalKg : 0) + (dPreg ? dPreg.totalKg : 0) + (dDelay ? dDelay.totalKg : 0) + (dDec ? dDec.totalKg : 0);
       const totM = ((dPerm && dPerm.totalMudds) || 0) + ((dPreg && dPreg.totalMudds) || 0) + ((dDelay && dDelay.totalMudds) || 0) + ((dDec && dDec.totalMudds) || 0);
       const price = Math.max(0, Number(st.price) || 0);
@@ -540,21 +592,16 @@
     };
     const fields = [];
     if (p.perm) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPerm')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysPerm" value="${st.daysPerm}"></div>`);
-    if (p.preg) {
-      if (isShHb) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPreg')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysPreg" value="${st.daysPreg}"></div>`);
-      else fields.push(`<div class="zk-note">${_itT('fidC_pregD_hm')}</div>`);
-    }
-    if (p.delay) {
-      if (isSh) {
-        fields.push(`<div class="zk-field"><label>${_itT('fidDaysDelay')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysDelay" value="${st.daysDelay}"></div>`);
-        fields.push(`<div class="zk-field"><label>${_itT('fidYears')}</label><input type="number" min="1" max="40" class="zk-input" data-fdi="yearsDelay" value="${st.yearsDelay}"></div>`);
-      } else fields.push(`<div class="zk-note">${_itT('fidC_delayD_ot')}</div>`);
+    if (p.preg && isShHb) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPreg')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysPreg" value="${st.daysPreg}"></div>`);
+    if (p.delay && isSh) {
+      fields.push(`<div class="zk-field"><label>${_itT('fidDaysDelay')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysDelay" value="${st.daysDelay}"></div>`);
+      fields.push(`<div class="zk-field"><label>${_itT('fidYears')}</label><input type="number" min="1" max="40" class="zk-input" data-fdi="yearsDelay" value="${st.yearsDelay}"></div>`);
     }
     if (p.dec) fields.push(`<div class="zk-field"><label>${_itT('fidDaysDec')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysDec" value="${st.daysDec}"></div>`);
-    if (p.temp && !onlyTemp) fields.push(`<div class="zk-note">${_itT('fidNoDueMsg')}</div>`);
+    const qCalloutMsg = p.temp ? _itT('fidNoDueMsg') : (p.preg ? _itT('fidC_pregD_hm') : _itT('fidC_delayD_ot'));
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
-      ${onlyTemp ? `<div class="zk-callout">${_itT('fidNoDueMsg')}</div>` : `<div class="zk-group">${fields.join('')}
+      ${isQazaOnly ? `<div class="zk-callout">${qCalloutMsg}</div>` : `<div class="zk-group">${fields.join('')}
         ${mId === 'hanafi' ? `<div class="zk-seg-sm"><button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-fhg="wheat">${_itT('fhgWheat')}</button><button type="button" class="zk-pill ${st.hanafiGrain === 'dates' ? 'active' : ''}" data-fhg="dates">${_itT('fhgDates')}</button></div>`
         : `<div class="zk-field"><label>${_itT('fidMuddKg')}</label><div class="zk-seg-sm">${[0.675, 0.70, 0.75].map(v => `<button type="button" class="zk-pill ${Math.abs(Number(st.muddKg) - v) < 0.005 ? 'active' : ''}" data-fmudd="${v}">${v} kg</button>`).join('')}</div></div>`}
         <div class="zk-field"><label>${_itT('fidGrainPrice')}</label><input type="number" step="any" min="0" class="zk-input" data-fdi="price" value="${st.price}" placeholder="0"></div>
@@ -601,32 +648,43 @@
       return;
     }
     const p = st.picks;
-    const perPoorKg = mId === 'hanafi' ? 1.75 : (Number(st.muddKg) || 0.675);
     const drawRes = () => {
+      const perPoorKg = mId === 'hanafi' ? 1.75 : (Number(st.muddKg) || 0.675);
       const box = scrEl.querySelector('#it-kf-res'); if (!box) return;
       const lines = [`<div class="zk-summary-head">${_madhabCap(mId)}</div>`];
-      const ramInc = (p.sex ? Math.max(1, parseInt(st.nSex, 10) || 1) : 0) + (p.eat && !isShHb ? Math.max(1, parseInt(st.nEat, 10) || 1) : 0);
-      if (ramInc > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffRamRes')} (×${ramInc})</strong><span>${_itT('kaffFast60', { d: 60 * ramInc, n: 60 * ramInc, kg: _fmtNum(60 * ramInc * perPoorKg, 2) })}</span></div>`);
+      const nSex = p.sex ? _nonNegInt(st.nSex, 100) : 0;
+      const nEat = (p.eat && !isShHb) ? _nonNegInt(st.nEat, 100) : 0;
+      const ramInc = nSex + nEat;
+      if (ramInc > 0) {
+        const effKaff = mId === 'hanafi' ? 1 : ramInc;
+        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffRamRes')} (×${effKaff})</strong><span>${_itT('kaffFast60', { d: 60 * effKaff, n: 60 * effKaff, kg: _fmtNum(60 * effKaff * perPoorKg, 2) })}</span>${mId === 'hanafi' && ramInc > 1 ? `<span class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('kaffHanafiMergeNote')}</span>` : ''}</div>`);
+      }
       if (p.eat && isShHb) lines.push(`<div class="zk-res-row"><span>${_itT('kaffNoRamKaff')}</span></div>`);
       if (p.oath) {
-        const no = Math.max(1, parseInt(st.nOath, 10) || 1);
-        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('fidKaffOathTitle')} (×${no})</strong><span>${_itT('kaffOathRes', { n: 10 * no, kg: _fmtNum(10 * no * perPoorKg, 2), fd: 3 * no })}</span></div>`);
+        const no = _nonNegInt(st.nOath, 100);
+        if (no > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('fidKaffOathTitle')} (×${no})</strong><span>${_itT('kaffOathRes', { n: 10 * no, kg: _fmtNum(10 * no * perPoorKg, 2), fd: 3 * no })}</span></div>`);
       }
       if (p.zihar) lines.push(`<div class="zk-res-row"><span>${_itT('kaffC_zihar')}</span></div>`);
+      if (lines.length === 1) lines.push(`<div class="zk-res-row"><span>${_itT('kaffZeroMsg')}</span></div>`);
       box.innerHTML = lines.join('<div class="zk-summary-divider"></div>');
     };
     const fields = [];
-    if (p.sex) fields.push(`<div class="zk-field"><label>${_itT('kaffC_sex')} — ${_itT('kaffCountLbl')}</label><input type="number" min="1" max="100" class="zk-input" data-kfi="nSex" value="${st.nSex}"></div>`);
-    if (p.eat && !isShHb) fields.push(`<div class="zk-field"><label>${_itT('kaffC_eat')} — ${_itT('kaffCountLbl')}</label><input type="number" min="1" max="100" class="zk-input" data-kfi="nEat" value="${st.nEat}"></div>`);
-    if (p.oath) fields.push(`<div class="zk-field"><label>${_itT('kaffC_oath')} — ${_itT('kaffCountLbl')}</label><input type="number" min="1" max="100" class="zk-input" data-kfi="nOath" value="${st.nOath}"></div>`);
+    if (p.sex) fields.push(`<div class="zk-field"><label>${_itT('kaffC_sex')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nSex" value="${st.nSex}"></div>`);
+    if (p.eat && !isShHb) fields.push(`<div class="zk-field"><label>${_itT('kaffC_eat')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nEat" value="${st.nEat}"></div>`);
+    if (p.oath) fields.push(`<div class="zk-field"><label>${_itT('kaffC_oath')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nOath" value="${st.nOath}"></div>`);
+    if (mId !== 'hanafi' && (p.sex || p.oath || (p.eat && !isShHb))) {
+      fields.push(`<div class="zk-field"><label>${_itT('fidMuddKg')}</label><div class="zk-seg-sm">${[0.675, 0.70, 0.75].map(v => `<button type="button" class="zk-pill ${Math.abs(Number(st.muddKg) - v) < 0.005 ? 'active' : ''}" data-kmudd="${v}">${v} kg</button>`).join('')}</div></div>`);
+    }
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
       ${fields.length ? `<div class="zk-group">${fields.join('')}</div>` : ''}
       <div class="zk-summary" id="it-kf-res"></div>
-      <div class="zk-note">${_itT('fidKaffOathBody')}</div>`;
+      <div class="zk-note">${_itT('fidKaffOathBody')}</div>
+      ${mId === 'hanafi' && (p.sex || p.eat) ? `<div class="zk-note">${_itT('kaffHanafiMergeNote')}</div>` : ''}`;
     ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     scrEl.querySelectorAll('[data-kfi]').forEach(el => { el.oninput = () => { st[el.dataset.kfi] = el.value; _setJson('dheen_kaff_v2', st); drawRes(); }; });
+    scrEl.querySelectorAll('[data-kmudd]').forEach(b => { b.onclick = () => { st.muddKg = Number(b.dataset.kmudd); _setJson('dheen_kaff_v2', st); window._renderKaffarahFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
     drawRes();
   };
 
@@ -635,8 +693,10 @@
     const st = { picks: { tam: true }, nTam: 1, nWajib: 1, nIhram: 1, nBlock: 1, ...(_getJson('dheen_dam_v2', {}) || {}) };
     st.picks = st.picks || {};
     const items = ['tam', 'wajib', 'ihram', 'hunt', 'block', 'inter'];
-    // Prevent conflicting Ihsar (blocked before Makkah) with Tamattu'/Wajib missed inside Makkah
-    if (st.picks.block && (st.picks.tam || st.picks.wajib)) { delete st.picks.tam; delete st.picks.wajib; }
+    // Prevent conflicting Ihsar (blocked before Makkah) with Makkah-inside Hajj cases (tam, wajib, inter)
+    if (st.picks.block && (st.picks.tam || st.picks.wajib || st.picks.inter)) {
+      delete st.picks.tam; delete st.picks.wajib; delete st.picks.inter;
+    }
     if (step === 'pick') {
       const cnt = () => items.filter(k => !!st.picks[k]).length;
       scrEl.innerHTML = `
@@ -665,12 +725,11 @@
             st.picks[id] = true;
             let conflicted = false;
             if (id === 'block') {
-              if (st.picks.tam) { delete st.picks.tam; conflicted = true; }
-              if (st.picks.wajib) { delete st.picks.wajib; conflicted = true; }
-            } else if ((id === 'tam' || id === 'wajib') && st.picks.block) {
+              ['tam', 'wajib', 'inter'].forEach(ck => { if (st.picks[ck]) { delete st.picks[ck]; conflicted = true; } });
+            } else if ((id === 'tam' || id === 'wajib' || id === 'inter') && st.picks.block) {
               delete st.picks.block; conflicted = true;
             }
-            if (conflicted && typeof showAppToast === 'function') showAppToast(_itT('damConflictNote'));
+            if (conflicted && typeof showAppToast === 'function') showAppToast(_itT('damConflictBlockInter'));
           } else {
             delete st.picks[id];
           }
@@ -688,17 +747,18 @@
     const drawRes = () => {
       const box = scrEl.querySelector('#it-dm-res'); if (!box) return;
       const lines = [`<div class="zk-summary-head">${_itT('cmOptDamT')}</div>`];
-      if (p.tam) { const n = Math.max(1, parseInt(st.nTam, 10) || 1); lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_tam')}</strong><span>${_itT('damR_tam', { n, f: 10 * n, t3: 3 * n, t7: 7 * n })}</span></div>`); }
-      if (p.wajib) { const n = Math.max(1, parseInt(st.nWajib, 10) || 1); lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_wajib')}</strong><span>${_itT('damR_wajib', { n })}</span></div>`); }
-      if (p.ihram) { const n = Math.max(1, parseInt(st.nIhram, 10) || 1); lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_ihram')}</strong><span>${_itT('damR_ihram', { n, f: 3 * n, p: 6 * n, s: 3 * n })}</span></div>`); }
+      if (p.tam) { const n = _nonNegInt(st.nTam, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_tam')}</strong><span>${_itT('damR_tam', { n, f: 10 * n, t3: 3 * n, t7: 7 * n })}</span></div>`); }
+      if (p.wajib) { const n = _nonNegInt(st.nWajib, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_wajib')}</strong><span>${_itT('damR_wajib', { n })}</span></div>`); }
+      if (p.ihram) { const n = _nonNegInt(st.nIhram, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_ihram')}</strong><span>${_itT('damR_ihram', { n, f: 3 * n, p: 6 * n, s: 3 * n })}</span></div>`); }
       if (p.hunt) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_hunt')}</strong><span>${_itT('damR_hunt')}</span></div>`);
-      if (p.block) { const n = Math.max(1, parseInt(st.nBlock, 10) || 1); lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_block')}</strong><span>${_itT('damR_block', { n })}</span></div>`); }
+      if (p.block) { const n = _nonNegInt(st.nBlock, 50); if (n > 0) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>${_itT('damC_block')}</strong><span>${_itT('damR_block', { n })}</span></div>`); }
       if (p.inter) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:2px;color:#fecdd3;"><strong>${_itT('damC_inter')}</strong><span>${_itT('damR_inter')}</span></div>`);
+      if (lines.length === 1) lines.push(`<div class="zk-res-row"><span>${_itT('kaffZeroMsg')}</span></div>`);
       box.innerHTML = lines.join('<div class="zk-summary-divider"></div>');
     };
     const fields = [];
     [['tam', 'nTam'], ['wajib', 'nWajib'], ['ihram', 'nIhram'], ['block', 'nBlock']].forEach(([k, fk]) => {
-      if (p[k]) fields.push(`<div class="zk-field"><label>${_itT('damC_' + k)} (${_itT('damCountLbl')})</label><input type="number" min="1" max="50" class="zk-input" data-dmi="${fk}" value="${st[fk]}"></div>`);
+      if (p[k]) fields.push(`<div class="zk-field"><label>${_itT('damC_' + k)} (${_itT('damCountLbl')})</label><input type="number" min="0" max="50" class="zk-input" data-dmi="${fk}" value="${st[fk]}"></div>`);
     });
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
@@ -1273,34 +1333,39 @@
         ${res.notes.map(nk => `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT(nk)}</div>`).join('')}`;
     };
     const fields = [];
-    if (p.spouse && st.deceased !== 'female') fields.push(`<div class="zk-field"><label>${_itT('frSpouseM')}</label><input type="number" min="1" max="4" id="it-fr-wv" class="zk-input" value="${st.wives}"></div>`);
-    if (p.sons) fields.push(`<div class="zk-field"><label>${_itT('frSons')}</label><input type="number" min="1" max="20" id="it-fr-so" class="zk-input" value="${st.sons}"></div>`);
-    if (p.daughters) fields.push(`<div class="zk-field"><label>${_itT('frDaughters')}</label><input type="number" min="1" max="20" id="it-fr-da" class="zk-input" value="${st.daughters}"></div>`);
-    if (p.brothers) fields.push(`<div class="zk-field"><label>${_itT('frBrothers')}</label><input type="number" min="1" max="20" id="it-fr-br" class="zk-input" value="${st.brothers}"></div>`);
-    if (p.sisters) fields.push(`<div class="zk-field"><label>${_itT('frSisters')}</label><input type="number" min="1" max="20" id="it-fr-si" class="zk-input" value="${st.sisters}"></div>`);
+    if (p.spouse && st.deceased !== 'female') fields.push(`<div class="zk-field"><label>${_itT('frSpouseM')}</label><input type="number" min="0" max="4" id="it-fr-wv" class="zk-input" value="${st.wives}"></div>`);
+    if (p.sons) fields.push(`<div class="zk-field"><label>${_itT('frSons')}</label><input type="number" min="0" max="20" id="it-fr-so" class="zk-input" value="${st.sons}"></div>`);
+    if (p.daughters) fields.push(`<div class="zk-field"><label>${_itT('frDaughters')}</label><input type="number" min="0" max="20" id="it-fr-da" class="zk-input" value="${st.daughters}"></div>`);
+    if (p.brothers) fields.push(`<div class="zk-field"><label>${_itT('frBrothers')}</label><input type="number" min="0" max="20" id="it-fr-br" class="zk-input" value="${st.brothers}"></div>`);
+    if (p.sisters) fields.push(`<div class="zk-field"><label>${_itT('frSisters')}</label><input type="number" min="0" max="20" id="it-fr-si" class="zk-input" value="${st.sisters}"></div>`);
     scrEl.innerHTML = `
-      <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
+      <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button><span class="zk-count-pill">${_itT(st.deceased === 'female' ? 'frFemale' : 'frMale')}</span></div>
       <div class="zk-group">
-        ${p.spouse ? `<div class="zk-field"><label>${_itT('frDeceased')}</label><div class="zk-seg-sm"><button type="button" class="zk-pill ${st.deceased !== 'female' ? 'active' : ''}" data-frdec="male">${_itT('frMale')}</button><button type="button" class="zk-pill ${st.deceased === 'female' ? 'active' : ''}" data-frdec="female">${_itT('frFemale')}</button></div></div>` : ''}
         <div class="zk-field"><label>${_itT('frEstate')}</label><input type="number" step="any" min="0" id="it-fr-est" class="zk-input" value="${_esc(st.estate)}" placeholder="0"></div>
         ${fields.join('')}
+        ${fields.length ? `<div class="zk-hint">${_itT('frZeroNote')}</div>` : ''}
         ${mId === 'shafii' ? `<label class="zk-check-row"><input type="checkbox" id="it-fr-sradd" ${st.shafiiRadd !== false ? 'checked' : ''}><span>${_itT('frShafiiRadd')}</span></label>` : ''}
       </div>
       <div class="zk-summary" id="it-fr-res"></div>
       <div class="zk-note">${_itT('frDisclaimer')}</div>`;
     ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
-    scrEl.querySelectorAll('[data-frdec]').forEach(b => { b.onclick = () => { st.deceased = b.dataset.frdec; _setJson('dheen_faraid_v2', st); window._renderFaraidFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
-    [['#it-fr-est', 'estate', false], ['#it-fr-wv', 'wives', true], ['#it-fr-so', 'sons', true], ['#it-fr-da', 'daughters', true], ['#it-fr-br', 'brothers', true], ['#it-fr-si', 'sisters', true]].forEach(([sel, k, isN]) => {
-      const el = scrEl.querySelector(sel); if (el) el.oninput = () => { st[k] = isN ? (parseInt(el.value, 10) || 1) : el.value; _setJson('dheen_faraid_v2', st); drawFr(); };
+    [['#it-fr-est', 'estate', null], ['#it-fr-wv', 'wives', 4], ['#it-fr-so', 'sons', 20], ['#it-fr-da', 'daughters', 20], ['#it-fr-br', 'brothers', 20], ['#it-fr-si', 'sisters', 20]].forEach(([sel, k, maxV]) => {
+      const el = scrEl.querySelector(sel);
+      if (el) el.oninput = () => {
+        st[k] = maxV !== null ? _nonNegInt(el.value, maxV) : el.value;
+        _setJson('dheen_faraid_v2', st);
+        drawFr();
+      };
     });
     const cbR = scrEl.querySelector('#it-fr-sradd'); if (cbR) cbR.onchange = () => { st.shafiiRadd = !!cbR.checked; _setJson('dheen_faraid_v2', st); drawFr(); };
     drawFr();
   };
 
-  // === EMBEDDABLE FAMILY KHATAM PANEL (Inside Quran Recitation Alarm — NO checkboxes, commit on Done) ===
-  window._renderKhatamPanel = function (container, onChange) {
+  // === EMBEDDABLE FAMILY KHATAM PANEL (Inside Quran Recitation Alarm — Save & Start + Reset, NO Done button) ===
+  window._renderKhatamPanel = function (container, onChange, opts) {
     if (!container) return;
+    const o = opts || {};
     if (!window._khatamDraft) window._startKhatamDraft();
     const kh = window._khatamDraft;
     const draw = () => {
@@ -1310,6 +1375,10 @@
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div class="zk-callout">${_itT('khSaveHint')}</div>
           <div class="zk-field"><label>${_itT('khSession')}</label><input type="text" id="it-kh-lbl" class="zk-input" value="${_esc(kh.label)}" placeholder="Ramadan Family Khatam"></div>
+          <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;">
+            <button type="button" id="it-kh-save" class="zk-primary-btn" style="min-height:2.65rem;">${_esc(o.saveLabel || 'Save & Start')}</button>
+            <button type="button" id="it-kh-reset" style="padding:0 0.75rem;height:2.65rem;border-radius:12px;border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);color:#dc2626;font-weight:800;cursor:pointer;">${_esc(o.resetLabel || _itT('khReset'))}</button>
+          </div>
           <div class="zk-summary">
             <div class="zk-res-row"><span>${_itT('khProgress', { done: doneCnt, pct })}</span></div>
             <div class="it-progress-bar" style="margin-top:6px;"><div class="it-progress-fill" style="width:${pct}%"></div></div>
@@ -1326,7 +1395,6 @@
               </div>`;
             }).join('')}
           </div>
-          <button type="button" class="zk-link-btn" id="it-kh-reset" data-armed="0">${_itT('khReset')}</button>
         </div>`;
       const lblEl = container.querySelector('#it-kh-lbl');
       if (lblEl) lblEl.oninput = () => { kh.label = lblEl.value; kh._dirty = true; };
@@ -1339,11 +1407,15 @@
           if (typeof onChange === 'function') onChange();
         };
       });
+      const sBtn = container.querySelector('#it-kh-save');
+      if (sBtn) sBtn.onclick = () => {
+        if (typeof o.onSave === 'function') o.onSave();
+      };
       const rBtn = container.querySelector('#it-kh-reset');
       if (rBtn) rBtn.onclick = () => {
-        if (rBtn.dataset.armed !== '1') { rBtn.dataset.armed = '1'; rBtn.textContent = _itT('khConfirmReset'); return; }
-        kh.names = {}; kh.done = {}; kh.enabled = false; kh._dirty = true;
-        _setJson('dheen_khatam_v1', { label: kh.label, names: {}, done: {}, enabled: false });
+        if (typeof o.onReset === 'function') { o.onReset(); return; }
+        kh.label = ''; kh.names = {}; kh.done = {}; kh.enabled = false; kh._dirty = true;
+        try { localStorage.removeItem('dheen_khatam_v1'); } catch (e) {}
         try { if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge(); } catch (e) {}
         if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
         draw();
