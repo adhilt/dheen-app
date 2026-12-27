@@ -29100,6 +29100,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           <summary><span>${_zpr('currNoteTitle', activeMadhab)}</span><span aria-hidden="true">▾</span></summary>
           <div class="zk-details-body"><div class="zk-note" style="white-space:pre-line;">${_zpr('currNoteBody', activeMadhab)}</div></div>
         </details>
+        ${typeof window._renderDetailedKitabModernRulesHtml === 'function' ? window._renderDetailedKitabModernRulesHtml(activeMadhab) : ''}
         <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
         <div class="zk-pick-err" id="zk-pick-err" style="display:${selCount === 0 ? 'block' : 'none'};">${_zv2('selectOneHint')}</div>
       `;
@@ -29420,6 +29421,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       }
 
       parts.push(`<div class="zk-summary" id="zakat-live-result"></div>`);
+      if (typeof window._renderDetailedKitabModernRulesHtml === 'function') parts.push(window._renderDetailedKitabModernRulesHtml(activeMadhab));
       parts.push(`<div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>`);
       bodyHtml = parts.join('');
       footerHtml = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${gx('doneBtn')}</button>`;

@@ -353,6 +353,38 @@
     return Array.from({ length: 30 }, (_, i) => !!(kh && kh.done && kh.done[i + 1])).filter(Boolean).length;
   };
 
+  // === DETAILED KITAB & MODERN RULES ACCORDION (4-Madhhab Pure, Zero Samastha string) ===
+  window._renderDetailedKitabModernRulesHtml = function (madhab) {
+    const m = madhab || _madhab();
+    const suf = m === 'hanafi' ? 'ha' : (m === 'shafii' ? 'sh' : 'mh');
+    const sections = [
+      ['kmA_T', _itT('kmA_B')],
+      ['kmB_T', _itT('kmB_B')],
+      ['kmC_T', _itT('kmC_B')],
+      ['kmD_T', _itT('kmD_B')],
+      ['kmE_T', _itT('kmE_B')],
+      ['kmF_T', _itT('kmF_' + suf) + '\n' + _itT('kmF_mod')],
+      ['kmG_T', _itT('kmG_' + suf)]
+    ];
+    return `
+      <details class="zk-details" style="margin-top:4px;">
+        <summary>
+          <span style="display:flex;flex-direction:column;gap:2px;">
+            <span>${_itT('kmToggle')}</span>
+            <span style="font-size:0.78em;font-weight:500;opacity:0.78;">${_itT('kmSub')}</span>
+          </span>
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <div class="zk-details-body" style="display:flex;flex-direction:column;gap:9px;">
+          ${sections.map(([tk, body]) => `
+            <div style="border-bottom:1px solid var(--zk-border);padding-bottom:8px;">
+              <div style="font-weight:800;font-size:0.86em;color:var(--zk-emerald-ink);margin-bottom:3px;">${_itT(tk)}</div>
+              <div class="zk-note" style="white-space:pre-line;line-height:1.48;">${body}</div>
+            </div>`).join('')}
+        </div>
+      </details>`;
+  };
+
   // Opens Hawl/FX directly inside the Calculator modal
   window._renderFxButtonHtml = function () {
     return `<button type="button" class="it-fx-btn" onclick="if(typeof window._switchZakatSection==='function') window._switchZakatSection('hawl','fx'); else if(typeof openZakatCalculatorModal==='function') openZakatCalculatorModal('hawl','fx');"><i data-lucide="arrow-left-right" style="width:14px;height:14px;"></i><span>${_itT('zkFxBtn')}</span></button>`;
