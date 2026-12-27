@@ -28625,6 +28625,10 @@ function openZakatCalculatorModal(tabOverride) {
           <summary><span>${_f5('zGlossaryToggle')}</span><span aria-hidden="true">▾</span></summary>
           <div class="zk-details-body"><div class="zk-note" style="white-space:pre-line;">${_f5('zGlossaryBody')}</div></div>
         </details>
+        <details class="zk-details">
+          <summary><span>${_zpr('currNoteTitle', activeMadhab)}</span><span aria-hidden="true">▾</span></summary>
+          <div class="zk-details-body"><div class="zk-note" style="white-space:pre-line;">${_zpr('currNoteBody', activeMadhab)}</div></div>
+        </details>
         <div class="zk-note" style="opacity:0.85;">${_zpr('sources', activeMadhab)}</div>
         <div class="zk-pick-err" id="zk-pick-err" style="display:${selCount === 0 ? 'block' : 'none'};">${_zv2('selectOneHint')}</div>
       `;
@@ -28677,6 +28681,10 @@ function openZakatCalculatorModal(tabOverride) {
             <label>${_f5('zInvestments')}</label>
             <input type="number" step="any" min="0" class="zk-input" id="zk-inv-val" value="${st.invVal}" placeholder="0">
           </div>
+          <details class="zk-details">
+            <summary><span>${_zpr('currNoteTitle', activeMadhab)}</span><span aria-hidden="true">▾</span></summary>
+            <div class="zk-details-body"><div class="zk-note" style="white-space:pre-line;">${_zpr('currNoteBody', activeMadhab)}</div></div>
+          </details>
         `);
       }
       if (has('02')) {
