@@ -28584,6 +28584,7 @@ function openZakatCalculatorModal(tabOverride) {
         <div class="zk-summary" id="zakat-live-result"></div>
         <div class="zk-note">${_zv2('fitrWhoNote')}</div>
         <div class="zk-note">${_zpr('fitrNote', activeMadhab)}</div>
+        <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
       `;
       footerHtml = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${gx('doneBtn')}</button>`;
     } else if (st.annualStep === 'pick') {
@@ -28628,6 +28629,7 @@ function openZakatCalculatorModal(tabOverride) {
           <summary><span>${_zpr('currNoteTitle', activeMadhab)}</span><span aria-hidden="true">▾</span></summary>
           <div class="zk-details-body"><div class="zk-note" style="white-space:pre-line;">${_zpr('currNoteBody', activeMadhab)}</div></div>
         </details>
+        <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
         <div class="zk-pick-err" id="zk-pick-err" style="display:${selCount === 0 ? 'block' : 'none'};">${_zv2('selectOneHint')}</div>
       `;
       footerHtml = `<button type="button" class="zk-primary-btn" id="zk-continue-btn" ${selCount === 0 ? 'disabled' : ''}><span>${_zv2('continueBtn')}${selCount > 0 ? ` (${selCount})` : ''}</span><span aria-hidden="true">→</span></button>`;
@@ -28942,6 +28944,7 @@ function openZakatCalculatorModal(tabOverride) {
       }
 
       parts.push(`<div class="zk-summary" id="zakat-live-result"></div>`);
+      parts.push(`<div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>`);
       bodyHtml = parts.join('');
       footerHtml = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${gx('doneBtn')}</button>`;
     }
