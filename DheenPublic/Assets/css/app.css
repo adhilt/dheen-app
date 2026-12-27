@@ -6566,8 +6566,23 @@ p.doc-arabi-ml {
   display: block;
 }
 
+@font-face {
+  font-family: 'ArabiMalayalam';
+  src: url('../fonts/ScheherazadeNew-Regular.ttf') format('truetype');
+  font-weight: 100 599;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ArabiMalayalam';
+  src: url('../fonts/ScheherazadeNew-Bold.ttf') format('truetype');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 .doc-num-highlight {
-  font-family: 'Uthmanic', 'Segoe UI', system-ui, sans-serif !important;
+  font-family: 'ArabiMalayalam', 'MadinaMushaf', serif !important;
   font-size: 1.5em !important;
   font-weight: 800 !important;
   font-feature-settings: "calt" 0, "liga" 0 !important;
@@ -6738,7 +6753,7 @@ body.doc-pdf-colors-off .doc-accent-colored-line {
 }
 
 .doc-ar-line.doc-arabi-ml {
-  font-family: 'Uthmanic', 'Amiri', 'Traditional Arabic', serif !important;
+  font-family: 'ArabiMalayalam', 'Amiri', 'Traditional Arabic', serif !important;
   font-synthesis-weight: none;
 }
 

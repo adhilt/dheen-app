@@ -896,7 +896,8 @@ function formatSunnahTextDocumentBlocks(rawText) {
         const trimmed = pText.trim();
         if (!trimmed) continue;
         const isArabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(trimmed);
-        const hasExtAr = isArabic && (/[\u068A\u0694\u06B9\u06BF\u06FB\u06FC\u0657\u0658]/.test(trimmed) || (trimmed.match(/[\u0672-\u06D3\u06EE\u06EF\u06FA-\u06FF\u0750-\u077F]/g) || []).length >= 3);
+        // Standard Ponnani Arabi-Malayalam detection (UAX #53: ڊ ڔ ڹ ڿ ۺ ۻ ۼ ◌ٗ ◌٘ CGJ, or >=3 ext chars)
+        const hasExtAr = isArabic && (/[\u068A\u0694\u06B9\u06BF\u06FA\u06FB\u06FC\u0657\u0658\u034F]/.test(trimmed) || (trimmed.match(/[\u0672-\u06D3\u06EE\u06EF\u06FA-\u06FF\u0750-\u077F]/g) || []).length >= 3);
         const pClass = isArabic ? (hasExtAr ? "doc-ar-line doc-arabi-ml" : "doc-ar-line") : "doc-paragraph";
         const dirAttr = isArabic ? ' dir="rtl"' : '';
         const processedText = (state.fixWeirdFiles && !isArabic) ? prepareIndicBookText(trimmed) : trimmed;
