@@ -11700,11 +11700,55 @@ body.dark .tracker-sub-card.is-khatam-sub .tracker-sub-count {
   font-weight: 800;
   cursor: pointer;
 }
-.zk-fx-applied {
+.zk-who-card {
+  margin-top: 8px;
+  border-color: var(--zk-emerald-border, rgba(15, 92, 68, 0.28));
+  background: var(--zk-surface);
+}
+.zk-who-card > summary {
+  color: var(--zk-emerald-ink);
+}
+.zk-who-body {
+  font-size: 0.80em;
+  line-height: 1.52;
+  white-space: pre-line;
+  color: var(--zk-ink);
+}
+.zk-split-pill {
+  margin-top: 4px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: rgba(245, 208, 97, 0.16);
+  border: 1px solid rgba(245, 208, 97, 0.36);
+  color: #fef3c7;
   font-size: 0.78em;
   font-weight: 700;
-  color: var(--zk-emerald-ink);
-  text-align: center;
+  line-height: 1.38;
+}
+.zk-fr-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.zk-fr-row:last-of-type { border-bottom: 0; }
+.zk-fr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.zk-fr-meta {
+  font-size: 0.73em;
+  opacity: 0.82;
+  color: #d1fae5;
+}
+.zk-fr-each {
+  font-size: 0.78em;
+  font-weight: 700;
+  color: #fde68a;
+  padding-left: 8px;
 }
 .zk-fx-search-row {
   display: flex;

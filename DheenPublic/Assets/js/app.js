@@ -28936,13 +28936,32 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         : Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
       const totalKg = m * kg;
       const gp = Math.max(0, parseFloat(st.grainPrice) || 0);
+      const _fSuf = activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh';
+      const _fSplitMsg = m === 0 ? '' : (activeMadhab === 'shafii'
+        ? (typeof window._itT === 'function' ? window._itT('ftSplitFmt', { n: 3, each: fmt(totalKg / 3) }) : '')
+        : (typeof window._itT === 'function' ? window._itT('ftSplitOneFmt', { tot: fmt(totalKg), n: 3, each: fmt(totalKg / 3) }) : ''));
       box.innerHTML = m === 0
         ? `<div class="zk-summary-head">${_zv2('summaryTitle')}</div><div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fitrZeroHint') : '0 people — 0 kg'}</span><span class="zk-res-big">0 kg</span></div>`
         : `
         <div class="zk-summary-head">${_zv2('summaryTitle')}</div>
-        <div class="zk-res-row"><span>${_f5('zakatTotalGrain')}</span><span class="zk-res-big">${fmt(totalKg)} kg</span></div>
+        <div class="zk-res-row"><span>${m} × ${fmt(kg)} kg</span><span class="zk-res-big">${fmt(totalKg)} kg</span></div>
         ${gp > 0 ? `<div class="zk-res-row"><span>${_f5('zakatEstValue')}</span><span>${fmt(totalKg * gp)}</span></div>` : ''}
+        ${_fSplitMsg ? `<div class="zk-split-pill">${_fSplitMsg}</div>` : ''}
       `;
+      const _fWhoHost = document.getElementById('zk-who-host');
+      if (_fWhoHost && typeof window._renderWhoBoxHtml === 'function') {
+        if (m > 0) {
+          const _prevDet = _fWhoHost.querySelector('details');
+          const _wantKey = 'ftWho_' + _fSuf;
+          if (!_prevDet || _fWhoHost.dataset.whoKey !== _wantKey) {
+            _fWhoHost.innerHTML = window._renderWhoBoxHtml(_wantKey, _prevDet ? _prevDet.open : true);
+            _fWhoHost.dataset.whoKey = _wantKey;
+          }
+        } else {
+          _fWhoHost.innerHTML = '';
+          _fWhoHost.dataset.whoKey = '';
+        }
+      }
       return;
     }
 
@@ -28991,6 +29010,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           <div class="zk-hint" style="color:var(--zk-sum-muted);font-size:0.7em;">${(typeof window._itT === 'function') ? window._itT('zkShafiiNoDamm') : "Shafi'i: Gold & Silver are checked separately (no damm)."}</div>
           ${_rateWarns.map(w => `<div class="zk-hint" style="color:#fde047;font-weight:700;">⚠ ${w}</div>`).join('')}
           <div class="zk-res-row"><span>${_f5('zakatDueLabel')}</span><span class="zk-res-big">${fmt(totalAmt)}</span></div>
+          ${totalAmt > 0 ? `<div class="zk-split-pill">${typeof window._itT === 'function' ? window._itT('zkSplitMin3Fmt', { each: fmt(totalAmt / 3), tot: fmt(totalAmt) }) : ''}</div>` : ''}
+          ${totalAmt > 0 ? `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:3px;">${typeof window._itT === 'function' ? window._itT('zkMustTransfer') : ''}</div>` : ''}
         `);
       } else {
         const gross = _otherGross + _gVal + _sVal;
@@ -29006,6 +29027,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           <div class="zk-res-row"><span>${_f5('zakatNisabVal')} (${nis.nisabG}g)</span><span>${nis.rate > 0 ? fmt(nis.val) : '—'}</span></div>
           ${_rateWarns.map(w => `<div class="zk-hint" style="color:#fde047;font-weight:700;">⚠ ${w}</div>`).join('')}
           <div class="zk-res-row"><span>${_f5('zakatDueLabel')}</span><span class="zk-res-big">${fmt(amt)}</span></div>
+          ${amt > 0 ? `<div class="zk-split-pill">${typeof window._itT === 'function' ? window._itT(rule.id === 'shafii' ? 'zkSplitMin3Fmt' : 'zkSplitFlexFmt', { each: fmt(amt / 3), tot: fmt(amt), n: 3 }) : ''}</div>` : ''}
+          ${amt > 0 ? `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:3px;">${typeof window._itT === 'function' ? window._itT('zkMustTransfer') : ''}</div>` : ''}
         `);
       }
     } else if (has('21')) {
@@ -29027,6 +29050,9 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         if (_ctN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCattle')}</span><span>${fmtParts(ctParts)}${_ctN === 120 ? ' / 4 × ' + _f5('zUnitTabi') : ''}</span></div>`);
         if ((parseFloat(st.sheep) || 0) > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zSheep')}</span><span>${shCnt > 0 ? `${shCnt} × ${_f5('zUnitSheep')}` : _f5('zBelowNisab')}</span></div>`);
         if (!aRows.length) aRows.push(`<div class="zk-res-row"><span>${_f5('zTabLivestock')}</span><span>${_f5('zBelowNisab')}</span></div>`);
+      }
+      if (!feedExempt && ((parseFloat(st.camels) || 0) > 0 || (parseFloat(st.cattle) || 0) > 0 || (parseFloat(st.sheep) || 0) > 0)) {
+        aRows.push(`<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:3px;">${typeof window._itT === 'function' ? window._itT('zkAnimalAgeNote') : ''}</div>`);
       }
       blocks.push(aRows.join(''));
     }
@@ -29080,6 +29106,16 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     }
 
     box.innerHTML = `<div class="zk-summary-head">${_zv2('summaryTitle')}</div>` + blocks.join('<div class="zk-summary-divider"></div>');
+    const _aWhoHost = document.getElementById('zk-who-host');
+    if (_aWhoHost && typeof window._renderWhoBoxHtml === 'function') {
+      const _aSuf = activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh';
+      const _prevDet = _aWhoHost.querySelector('details');
+      const _wantKey = 'zkWho_' + _aSuf;
+      if (!_prevDet || _aWhoHost.dataset.whoKey !== _wantKey) {
+        _aWhoHost.innerHTML = window._renderWhoBoxHtml(_wantKey, _prevDet ? _prevDet.open : true);
+        _aWhoHost.dataset.whoKey = _wantKey;
+      }
+    }
   };
 
   const render = (resetScroll) => {
@@ -29224,6 +29260,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           </div>
         </div>
         <div class="zk-summary" id="zakat-live-result"></div>
+        <div id="zk-who-host"></div>
         <div class="zk-note">${_itLbl(activeMadhab === 'hanafi' ? 'fitrRuleHa' : activeMadhab === 'maliki' ? 'fitrRuleMa' : activeMadhab === 'hanbali' ? 'fitrRuleHb' : 'fitrRuleSh', '')}</div>
         <div class="zk-note">${_zpr('fitrNote', activeMadhab)}</div>
         <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
@@ -29595,6 +29632,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       }
 
       parts.push(`<div class="zk-summary" id="zakat-live-result"></div>`);
+      parts.push(`<div id="zk-who-host"></div>`);
       if (typeof window._renderDetailedKitabModernRulesHtml === 'function') parts.push(window._renderDetailedKitabModernRulesHtml(activeMadhab));
       parts.push(`<div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>`);
       bodyHtml = parts.join('');
