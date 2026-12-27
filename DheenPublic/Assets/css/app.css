@@ -6567,7 +6567,7 @@ p.doc-arabi-ml {
 }
 
 .doc-num-highlight {
-  font-family: 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif !important;
+  font-family: 'Uthmanic', 'Segoe UI', system-ui, sans-serif !important;
   font-size: 1.5em !important;
   font-weight: 800 !important;
   font-feature-settings: "calt" 0, "liga" 0 !important;
@@ -6738,7 +6738,7 @@ body.doc-pdf-colors-off .doc-accent-colored-line {
 }
 
 .doc-ar-line.doc-arabi-ml {
-  font-family: 'Noto Sans Arabic', 'Amiri', 'Traditional Arabic', system-ui, sans-serif !important;
+  font-family: 'Uthmanic', 'Amiri', 'Traditional Arabic', serif !important;
   font-synthesis-weight: none;
 }
 
