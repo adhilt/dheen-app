@@ -20960,6 +20960,19 @@ function getActiveIslamicOccasions(nowDate) {
   }
 
   // 2. Special Hijri Occasions
+  const _n4 = (window._NEW4_OCC_I18N && (window._NEW4_OCC_I18N[state.lang] || window._NEW4_OCC_I18N.en)) || null;
+  const _hMonthsN4 = (typeof HIJRI_MONTHS_I18N !== 'undefined' && HIJRI_MONTHS_I18N[state.lang]) || HIJRI_MONTH_NAMES_EN;
+  // Muharram 1–10 (Hijri Calendar article)
+  if (_n4 && hijriDay.hm === 1 && hijriDay.hd >= 1 && hijriDay.hd <= 10) {
+    pushOccasion({
+      key: 'hijri_simple_time', type: 'item', itemId: 'hijri_simple_time',
+      badgeMl: _n4.occ_hny_cal_b, badgeEn: _n4.occ_hny_cal_b,
+      titleMl: _n4.occ_hny_cal_t, titleEn: _n4.occ_hny_cal_t,
+      detailMl: _n4.occ_hny_cal_d, detailEn: _n4.occ_hny_cal_d,
+      windowMl: 'മുഹർറം 1–10', windowEn: `${_hMonthsN4[1] || 'Muharram'} 1–10`,
+      priority: hijriDay.hd === 1 ? 2 : 4
+    });
+  }
   // Muharram 1 (Hijri New Year)
   if (hijriDay.hm === 1 && hijriDay.hd === 1) {
     pushOccasion({
@@ -21146,6 +21159,17 @@ function getActiveIslamicOccasions(nowDate) {
       windowMl: 'റജബ് 27 മഗ്‌രിബ് വരെ', windowEn: 'Until Rajab 27 Maghrib', priority: 1
     });
   }
+  // Sha'ban 1–15 (Virtues of Sha'ban & 15th Night article from Fatawa al-Kubra)
+  if (_n4 && ((hijriDay.hm === 8 && hijriDay.hd >= 1 && hijriDay.hd <= 15) || (hijriNight.hm === 8 && hijriNight.hd === 15))) {
+    pushOccasion({
+      key: 'shaban_vishesham', type: 'item', itemId: 'shaban_vishesham',
+      badgeMl: _n4.occ_shaban_art_b, badgeEn: _n4.occ_shaban_art_b,
+      titleMl: _n4.occ_shaban_art_t, titleEn: _n4.occ_shaban_art_t,
+      detailMl: _n4.occ_shaban_art_d, detailEn: _n4.occ_shaban_art_d,
+      windowMl: 'ശഅ്ബാൻ 1–15', windowEn: `${_hMonthsN4[8] || "Sha'ban"} 1–15`,
+      priority: (hijriNight.hm === 8 && hijriNight.hd === 15) ? 1 : 3
+    });
+  }
   // Sha'ban 15 Night & Day (Bara'ath + 3 Yaseen Niyyahs)
   if (hijriNight.hm === 8 && hijriNight.hd === 15) {
     pushOccasion({
@@ -21185,6 +21209,17 @@ function getActiveIslamicOccasions(nowDate) {
         windowMl: `ളുഹ്ർ (${formatMinutesTime(pt.dhuhr)}) വരെ`, windowEn: `Until Dhuhr (${formatMinutesTime(pt.dhuhr)})`, priority: 1
       });
     }
+  }
+  // Dhul Hijjah 1–13 (Hajj: Islamic Da'wah article)
+  if (_n4 && hijriDay.hm === 12 && hijriDay.hd >= 1 && hijriDay.hd <= 13) {
+    pushOccasion({
+      key: 'hajj_islamic_dawah', type: 'item', itemId: 'hajj_islamic_dawah',
+      badgeMl: _n4.occ_hajj_dawah_b, badgeEn: _n4.occ_hajj_dawah_b,
+      titleMl: _n4.occ_hajj_dawah_t, titleEn: _n4.occ_hajj_dawah_t,
+      detailMl: _n4.occ_hajj_dawah_d, detailEn: _n4.occ_hajj_dawah_d,
+      windowMl: 'ദുൽഹിജ്ജ 1–13', windowEn: `${_hMonthsN4[12] || 'Dhul Hijjah'} 1–13`,
+      priority: hijriDay.hd <= 10 ? 2 : 3
+    });
   }
   // Dhul Hijjah 1-10 + Qurbani Sunnah + Arafah 9 + Eid al-Adha + Year-End
   if (hijriDay.hm === 12 && hijriDay.hd >= 1 && hijriDay.hd <= 10) {
@@ -21856,7 +21891,7 @@ function getActiveIslamicOccasions(nowDate) {
 
   // Hajj / Umrah Travel Mode Toggle -> surface pilgrimage & Madeena guides in Notifications
   if (typeof isHajjTravelModeEnabled === 'function' && isHajjTravelModeEnabled()) {
-    const _hIds = ['sunni_pdf_207', 'sunni_pdf_208', 'sunni_pdf_206', 'sunni_pdf_249', 'sunni_pdf_248', 'sunni_pdf_251', 'sunni_pdf_172', 'sunni_pdf_173'];
+    const _hIds = ['sunni_pdf_207', 'sunni_pdf_208', 'sunni_pdf_206', 'sunni_pdf_249', 'sunni_pdf_248', 'sunni_pdf_251', 'sunni_pdf_172', 'sunni_pdf_173', 'hajj_islamic_dawah'];
     const _hCatalog = (state.catalog && state.catalog.items) || [];
     for (const _hid of _hIds) {
       if (activeItems.some(x => x.itemId === _hid)) continue;
@@ -28023,7 +28058,7 @@ function _zv2(k) {
   return (tbl[L] && tbl[L][k]) || (tbl.en && tbl.en[k]) || k;
 }
 
-const _HAJJ_GUIDE_IDS = ['sunni_pdf_207', 'sunni_pdf_208', 'sunni_pdf_206', 'sunni_pdf_249', 'sunni_pdf_248', 'sunni_pdf_251', 'sunni_pdf_172', 'sunni_pdf_173'];
+const _HAJJ_GUIDE_IDS = ['sunni_pdf_207', 'sunni_pdf_208', 'sunni_pdf_206', 'sunni_pdf_249', 'sunni_pdf_248', 'sunni_pdf_251', 'sunni_pdf_172', 'sunni_pdf_173', 'hajj_islamic_dawah'];
 
 function openHajjUmrahModal() {
   let modal = document.getElementById('hajj-mode-modal');
