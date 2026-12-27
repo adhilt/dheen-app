@@ -28970,7 +28970,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           const _prevDet = _fWhoHost.querySelector('details');
           const _wantKey = 'ftWho_' + _fSuf;
           if (!_prevDet || _fWhoHost.dataset.whoKey !== _wantKey) {
-            _fWhoHost.innerHTML = window._renderWhoBoxHtml(_wantKey, _prevDet ? _prevDet.open : true);
+            _fWhoHost.innerHTML = window._renderWhoBoxHtml(_wantKey, _prevDet ? _prevDet.open : false);
             _fWhoHost.dataset.whoKey = _wantKey;
           }
         } else {
@@ -29143,7 +29143,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const _prevDet = _aWhoHost.querySelector('details');
       const _wantKey = 'zkWho_' + _aSuf;
       if (!_prevDet || _aWhoHost.dataset.whoKey !== _wantKey) {
-        _aWhoHost.innerHTML = window._renderWhoBoxHtml(_wantKey, _prevDet ? _prevDet.open : true);
+        _aWhoHost.innerHTML = window._renderWhoBoxHtml(_wantKey, _prevDet ? _prevDet.open : false);
         _aWhoHost.dataset.whoKey = _wantKey;
       }
     }
@@ -29293,9 +29293,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         <div class="zk-summary" id="zakat-live-result"></div>
         <div id="zk-who-host"></div>
         <details class="zk-details"><summary><span>${_itLbl('ftEdgesTitle', 'Edge Cases (Priority, Divorce, Non-Muslims)')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('ftEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}</div></div></details>
-        <div class="zk-note">${_itLbl(activeMadhab === 'hanafi' ? 'fitrRuleHa' : activeMadhab === 'maliki' ? 'fitrRuleMa' : activeMadhab === 'hanbali' ? 'fitrRuleHb' : 'fitrRuleSh', '')}</div>
-        <div class="zk-note">${_zpr('fitrNote', activeMadhab)}</div>
-        <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
+        ${typeof window._renderTermsBoxHtml === 'function' ? window._renderTermsBoxHtml('fitr') : ''}
+        <details class="zk-details"><summary><span>${_itLbl('tRulesSrcBtn', 'Rules & Sources')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl(activeMadhab === 'hanafi' ? 'fitrRuleHa' : activeMadhab === 'maliki' ? 'fitrRuleMa' : activeMadhab === 'hanbali' ? 'fitrRuleHb' : 'fitrRuleSh', '')}\n\n${_zpr('fitrNote', activeMadhab)}\n\n${_zpr('sources', activeMadhab)}</div></div></details>
       `;
       footerHtml = '';
     } else if (st.annualStep === 'pick') {
@@ -29341,8 +29340,9 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           <summary><span>${_zpr('currNoteTitle', activeMadhab)}</span><span aria-hidden="true">▾</span></summary>
           <div class="zk-details-body"><div class="zk-note" style="white-space:pre-line;">${_zpr('currNoteBody', activeMadhab)}</div></div>
         </details>
+        ${typeof window._renderTermsBoxHtml === 'function' ? window._renderTermsBoxHtml('annual') : ''}
         ${typeof window._renderDetailedKitabModernRulesHtml === 'function' ? window._renderDetailedKitabModernRulesHtml(activeMadhab) : ''}
-        <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
+        <details class="zk-details"><summary><span>${_itLbl('tRulesSrcBtn', 'Rules & Sources')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_zpr('sources', activeMadhab)}</div></div></details>
         <div class="zk-pick-err" id="zk-pick-err" style="display:${selCount === 0 ? 'block' : 'none'};">${_zv2('selectOneHint')}</div>
       `;
       footerHtml = `<button type="button" class="zk-primary-btn" id="zk-continue-btn" ${selCount === 0 ? 'disabled' : ''}><span>${_zv2('continueBtn')}${selCount > 0 ? ` (${selCount})` : ''}</span><span aria-hidden="true">→</span></button>`;
@@ -29700,8 +29700,9 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       parts.push(`<div class="zk-summary" id="zakat-live-result"></div>`);
       parts.push(`<div id="zk-who-host"></div>`);
       parts.push(`<details class="zk-details"><summary><span>${_itLbl('zkDeepEdgesTitle', 'Important Extra Edge Cases')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('zkDeepEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}</div></div></details>`);
+      if (typeof window._renderTermsBoxHtml === 'function') parts.push(window._renderTermsBoxHtml('annual'));
       if (typeof window._renderDetailedKitabModernRulesHtml === 'function') parts.push(window._renderDetailedKitabModernRulesHtml(activeMadhab));
-      parts.push(`<div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>`);
+      parts.push(`<details class="zk-details"><summary><span>${_itLbl('tRulesSrcBtn', 'Rules & Sources')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_zpr('sources', activeMadhab)}</div></div></details>`);
       bodyHtml = parts.join('');
       footerHtml = '';
     }
