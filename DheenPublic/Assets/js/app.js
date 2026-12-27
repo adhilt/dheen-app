@@ -3737,6 +3737,11 @@ function applyAppStyles() {
     'System': "system-ui, -apple-system, sans-serif"
   };
   document.documentElement.style.setProperty('--arabic-font-family', fontMap[state.arabicFont] || fontMap['QuranFont']);
+  const _lg = (state.uiScale || 1.0) >= 1.2;
+  const _zm = document.getElementById('zakat-calc-modal');
+  if (_zm) _zm.classList.toggle('zk-large-ui', _lg);
+  const _hm = document.getElementById('hajj-mode-modal');
+  if (_hm) _hm.classList.toggle('zk-large-ui', _lg);
   if (typeof fitResponsiveTextBoxes === 'function') requestAnimationFrame(fitResponsiveTextBoxes);
 }
 
@@ -19222,6 +19227,8 @@ window.setAsrSchool = function(val) {
   if (typeof schedulePreAdhanLocationCheck === 'function') schedulePreAdhanLocationCheck();
   if (typeof refreshNativeNotificationsAndAlarms === 'function') refreshNativeNotificationsAndAlarms();
   if (typeof syncLocationAndPrayerTimes === 'function') syncLocationAndPrayerTimes(true);
+  const zm = document.getElementById('zakat-calc-modal');
+  if (zm && zm.classList.contains('active') && typeof window._refreshZakatModal === 'function') window._refreshZakatModal();
 };
 
 window.setFiqhMadhab = function(val) {
@@ -19243,6 +19250,8 @@ window.setFiqhMadhab = function(val) {
     if (typeof schedulePreAdhanLocationCheck === 'function') schedulePreAdhanLocationCheck();
     if (typeof refreshNativeNotificationsAndAlarms === 'function') refreshNativeNotificationsAndAlarms();
     if (typeof syncLocationAndPrayerTimes === 'function') syncLocationAndPrayerTimes(true);
+    const zm = document.getElementById('zakat-calc-modal');
+    if (zm && zm.classList.contains('active') && typeof window._refreshZakatModal === 'function') window._refreshZakatModal();
   }, 0);
 };
 
@@ -19520,6 +19529,8 @@ function syncLocationAndPrayerTimes(forceRefresh) {
             let crossedMatla = false;
             if (moved) {
               window._regionalMonthsCache = null;
+              window._eclipseCache = null;
+              try { localStorage.removeItem('dheen_eclipse_local_v1'); } catch (e) {}
               try { localStorage.removeItem('dheen_cached_pt'); } catch (e) {}
               if (!isInFlight) {
                 try {
@@ -19558,6 +19569,8 @@ function syncLocationAndPrayerTimes(forceRefresh) {
                   gotNative = true;
                   localStorage.setItem('dheen_geo_lat', String(nl.lat));
                   localStorage.setItem('dheen_geo_lon', String(nl.lon));
+                  window._eclipseCache = null;
+                  try { localStorage.removeItem('dheen_eclipse_local_v1'); } catch (e) {}
                   if (nl.alt > 0) localStorage.setItem('dheen_geo_alt', String(nl.alt));
                   if (state && state.qibla) { state.qibla.lat = nl.lat; state.qibla.lng = nl.lon; if (typeof updateQiblaCalculations === 'function') updateQiblaCalculations(); }
                   fetchRemoteFor(nl.lat, nl.lon, false);
@@ -19579,6 +19592,8 @@ function syncLocationAndPrayerTimes(forceRefresh) {
               localStorage.setItem('dheen_geo_source', sourceTag);
               if (moved) {
                 window._regionalMonthsCache = null;
+                window._eclipseCache = null;
+                try { localStorage.removeItem('dheen_eclipse_local_v1'); } catch (e) {}
                 try { localStorage.removeItem('dheen_cached_pt'); } catch (e) {}
               }
               if (state && state.qibla) {
@@ -22293,6 +22308,19 @@ function runPowerOnAndDateRolloverSync() {
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const dateChanged = (window._lastActiveDateKey && window._lastActiveDateKey !== todayKey);
     window._lastActiveDateKey = todayKey;
+    const tzOffNow = now.getTimezoneOffset();
+    const prevTzOff = localStorage.getItem('dheen_last_tz_off');
+    const tzChanged = (prevTzOff !== null && Number(prevTzOff) !== tzOffNow);
+    if (tzChanged || dateChanged) {
+      window._eclipseCache = null;
+      window._lastAzanAlarmSig = '';
+      try { localStorage.removeItem('dheen_eclipse_local_v1'); } catch (e) {}
+    }
+    if (tzChanged) {
+      try { localStorage.removeItem('dheen_cached_pt'); } catch (e) {}
+      try { localStorage.removeItem('dheen_remote_hijri'); } catch (e) {}
+    }
+    try { localStorage.setItem('dheen_last_tz_off', String(tzOffNow)); } catch (e) {}
 
     // 1. Purge stale Gregorian-keyed caches from previous days so date/times never stick after power-off
     try {
@@ -27696,32 +27724,70 @@ function isFastingDayForDate(dtObj) {
   );
 }
 
-// Offline Astronomical Eclipse Engine (Jean Meeus "Astronomical Algorithms" Ch. 49 & 54)
-function _ecSunAltDeg(ms, lat, lon) {
-  const D2R = Math.PI / 180;
+// Offline Astronomical Eclipse Engine — Global 2025-2040 Catalog cached ONCE + Meeus Ch. 47 Topocentric Local Visibility + Persistent Location/Timezone Cache
+function _ecSunVec(ms) {
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
   const sinD = d => Math.sin(d * D2R), cosD = d => Math.cos(d * D2R);
-  const asinD = x => Math.asin(Math.max(-1, Math.min(1, x))) / D2R;
-  const jd = ms / 86400000 + 2440587.5;
-  const d = jd - 2451545.0;
-  const g = (357.529 + 0.98560028 * d) % 360;
-  const q = (280.459 + 0.98564736 * d) % 360;
-  const L = (q + 1.915 * sinD(g) + 0.02 * sinD(2 * g)) % 360;
-  const e = 23.439 - 0.00000036 * d;
-  const ra = Math.atan2(cosD(e) * sinD(L), cosD(L)) / D2R;
+  const asinD = x => Math.asin(Math.max(-1, Math.min(1, x))) * R2D;
+  const T = (ms / 86400000 + 2440587.5 + 69 / 86400 - 2451545.0) / 36525;
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+  const C = (1.914602 - 0.004817 * T) * sinD(M) + (0.019993 - 0.000101 * T) * sinD(2 * M) + 0.000289 * sinD(3 * M);
+  const L = L0 + C;
+  const e = 23.439291 - 0.0130042 * T;
+  const distKm = 149597870.7 * (1.00014 - 0.01671 * cosD(M) - 0.00014 * cosD(2 * M));
+  const ra = Math.atan2(cosD(e) * sinD(L), cosD(L)) * R2D;
   const dec = asinD(sinD(e) * sinD(L));
-  const gmst = ((280.46061837 + 360.98564736629 * d) % 360 + 360) % 360;
-  const ha = gmst + lon - ra;
-  return { alt: asinD(sinD(lat) * sinD(dec) + cosD(lat) * cosD(dec) * cosD(ha)), dec };
+  const dUT = ms / 86400000 + 2440587.5 - 2451545.0;
+  const gmst = ((280.46061837 + 360.98564736629 * dUT) % 360 + 360) % 360;
+  return { ra, dec, distKm, gmst };
 }
 
-function computeLocalEclipsesInRange(startMs, endMs, lat, lon) {
-  const cacheKey = `${Math.floor(startMs / 86400000)}_${Math.floor(endMs / 86400000)}_${Math.round(lat * 2)}_${Math.round(lon * 2)}`;
-  if (window._eclipseCache && window._eclipseCache.key === cacheKey) return window._eclipseCache.data;
+function _ecMoonVec(ms) {
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  const sinD = d => Math.sin(d * D2R), cosD = d => Math.cos(d * D2R);
+  const asinD = x => Math.asin(Math.max(-1, Math.min(1, x))) * R2D;
+  const T = (ms / 86400000 + 2440587.5 + 69 / 86400 - 2451545.0) / 36525;
+  const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T;
+  const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T;
+  const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T;
+  const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T;
+  const F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T * T;
+  const lon = Lp
+    + 6.288774 * sinD(Mp) + 1.274027 * sinD(2 * D - Mp) + 0.658314 * sinD(2 * D)
+    + 0.213618 * sinD(2 * Mp) - 0.185116 * sinD(M) - 0.114332 * sinD(2 * F)
+    + 0.058793 * sinD(2 * D - 2 * Mp) + 0.057066 * sinD(2 * D - M - Mp) + 0.053322 * sinD(2 * D + Mp)
+    + 0.045758 * sinD(2 * D - M) - 0.040923 * sinD(M - Mp) - 0.034720 * sinD(D)
+    - 0.030383 * sinD(M + Mp) + 0.015327 * sinD(2 * D - 2 * F) - 0.012528 * sinD(Mp + 2 * F)
+    + 0.010980 * sinD(Mp - 2 * F) + 0.010675 * sinD(4 * D - Mp) + 0.010034 * sinD(3 * Mp);
+  const lat = 5.128122 * sinD(F) + 0.280602 * sinD(Mp + F) + 0.277693 * sinD(Mp - F)
+    + 0.173237 * sinD(2 * D - F) + 0.055413 * sinD(2 * D - Mp + F) + 0.046271 * sinD(2 * D - Mp - F)
+    + 0.032573 * sinD(2 * D + F) + 0.017198 * sinD(2 * Mp + F) + 0.009266 * sinD(2 * D + Mp - F)
+    + 0.008822 * sinD(2 * Mp - F) + 0.008216 * sinD(2 * D - M - F);
+  const distKm = 385000.56 - 20905.355 * cosD(Mp) - 3699.111 * cosD(2 * D - Mp)
+    - 2955.968 * cosD(2 * D) - 569.925 * cosD(2 * Mp) + 48.888 * cosD(M) - 3.149 * cosD(2 * F)
+    + 246.158 * cosD(2 * D - 2 * Mp) - 152.138 * cosD(2 * D - M - Mp) - 170.733 * cosD(2 * D + Mp) - 204.586 * cosD(2 * D - M);
+  const e = 23.439291 - 0.0130042 * T;
+  const ra = Math.atan2(sinD(lon) * cosD(e) - Math.tan(lat * D2R) * sinD(e), cosD(lon)) * R2D;
+  const dec = asinD(sinD(lat) * cosD(e) + cosD(lat) * sinD(e) * sinD(lon));
+  return { ra, dec, distKm };
+}
+
+function _getGlobalEclipseCatalog() {
+  const curYr = new Date().getUTCFullYear();
+  try {
+    const cached = JSON.parse(localStorage.getItem('dheen_eclipse_global_v1') || 'null');
+    if (cached && cached.v === 1 && cached.y1 <= curYr && cached.y2 >= curYr + 1 && Array.isArray(cached.e)) {
+      return cached.e;
+    }
+  } catch (e) {}
+  const y1 = Math.min(2025, curYr - 1);
+  const y2 = Math.max(2040, curYr + 10);
   const D2R = Math.PI / 180;
   const sinD = d => Math.sin(d * D2R), cosD = d => Math.cos(d * D2R);
-  const kStart = Math.floor(((new Date(startMs).getUTCFullYear() - 2000) * 12.3685) - 4);
-  const kEnd = kStart + Math.ceil(((endMs - startMs) / (365.25 * 86400000) + 1) * 12.3685) + 8;
-  const out = [];
+  const kStart = Math.floor((y1 - 2000) * 12.3685) - 2;
+  const kEnd = Math.ceil((y2 - 2000 + 1) * 12.3685) + 2;
+  const list = [];
   for (let k2 = kStart * 2; k2 <= kEnd * 2; k2++) {
     const k = k2 / 2;
     const isSolar = (Math.abs(k2) % 2 === 0);
@@ -27749,36 +27815,123 @@ function computeLocalEclipsesInRange(startMs, endMs, lat, lon) {
       - 0.0060 * E * cosD(Mp + M) + 0.0041 * E * cosD(Mp - M);
     const gamma = (P * cosD(F1) + Q * sinD(F1)) * (1 - 0.0048 * Math.abs(cosD(F1)));
     const u = 0.0059 + 0.0046 * E * cosD(M) - 0.0182 * cosD(Mp) + 0.0004 * cosD(2 * Mp) - 0.0005 * cosD(M + Mp);
-    const peakMs = (maxJde - (69 / 86400) - 2440587.5) * 86400000;
-    if (peakMs < startMs - 14400000 || peakMs > endMs + 14400000) continue;
-    let subtype = 'partial', durMin = 140;
+    const peakMs = Math.round((maxJde - (69 / 86400) - 2440587.5) * 86400000);
+    const yr = new Date(peakMs).getUTCFullYear();
+    if (yr < y1 || yr > y2) continue;
+    let stCode = 'p', durMin = 140;
     if (isSolar) {
       if (Math.abs(gamma) > 1.5433 + u) continue;
       if (Math.abs(gamma) < 0.9972 + Math.abs(u)) {
-        subtype = u < 0 ? 'total' : (u > 0.0047 ? 'annular' : 'total');
-        durMin = 180;
-      } else {
-        subtype = 'partial'; durMin = 120;
-      }
+        stCode = u < 0 ? 't' : (u > 0.0047 ? 'a' : 't');
+        durMin = 240;
+      } else { stCode = 'p'; durMin = 150; }
     } else {
       const magPen = (1.5573 + u - Math.abs(gamma)) / 0.545;
       const magUmb = (1.0128 - u - Math.abs(gamma)) / 0.545;
       if (magPen <= 0) continue;
-      subtype = magUmb >= 1 ? 'total' : (magUmb > 0 ? 'partial' : 'penumbral');
-      durMin = subtype === 'total' ? 210 : (subtype === 'partial' ? 160 : 140);
+      stCode = magUmb >= 1 ? 't' : (magUmb > 0 ? 'p' : 'n');
+      durMin = stCode === 't' ? 210 : (stCode === 'p' ? 160 : 140);
     }
-    const samples = [-durMin / 2, 0, durMin / 2].map(m => _ecSunAltDeg(peakMs + m * 60000, lat, lon));
-    let visible = false;
-    if (isSolar) {
-      const dec = samples[1].dec;
-      const shadowLat = Math.max(-85, Math.min(85, dec + gamma * 45));
-      visible = samples.some(s => s.alt > 2.0) && Math.abs(lat - shadowLat) <= 40;
-    } else {
-      visible = samples.some(s => s.alt < 1.0);
-    }
-    if (!visible) continue;
-    out.push({ kind: isSolar ? 'solar' : 'lunar', subtype, peakMs, startMs: peakMs - durMin * 30000, endMs: peakMs + durMin * 30000, durMin, gamma });
+    list.push({ k: isSolar ? 's' : 'l', t: stCode, p: peakMs, d: durMin, g: Math.round(gamma * 10000) / 10000 });
   }
+  try { localStorage.setItem('dheen_eclipse_global_v1', JSON.stringify({ v: 1, y1, y2, e: list })); } catch (e) {}
+  return list;
+}
+
+function _getLocalEclipseWindow(ev, lat, lon) {
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI, R_EARTH = 6378.137;
+  const sinD = d => Math.sin(d * D2R), cosD = d => Math.cos(d * D2R);
+  const asinD = x => Math.asin(Math.max(-1, Math.min(1, x))) * R2D;
+  let visStart = null, visEnd = null, bestMs = ev.p, bestScore = -999, localFull = false;
+  if (ev.k === 'l') {
+    for (let m = -ev.d / 2; m <= ev.d / 2; m += 5) {
+      const ms = ev.p + m * 60000;
+      const sv = _ecSunVec(ms), mv = _ecMoonVec(ms);
+      const haM = sv.gmst + lon - mv.ra;
+      const moonAlt = asinD(sinD(lat) * sinD(mv.dec) + cosD(lat) * cosD(mv.dec) * cosD(haM));
+      if (moonAlt > 0.2) {
+        if (visStart === null) visStart = ms;
+        visEnd = ms;
+        // Prefer closest time to true eclipse peak when moon is above horizon
+        const closeness = -Math.abs(m);
+        if (closeness > bestScore) { bestScore = closeness; bestMs = ms; }
+      }
+    }
+    if (visStart === null) return null;
+    return { startMs: visStart, peakMs: bestMs, endMs: visEnd };
+  }
+  for (let m = -ev.d / 2; m <= ev.d / 2; m += 5) {
+    const ms = ev.p + m * 60000;
+    const sv = _ecSunVec(ms), mv = _ecMoonVec(ms);
+    const haS = sv.gmst + lon - sv.ra;
+    const sunAlt = asinD(sinD(lat) * sinD(sv.dec) + cosD(lat) * cosD(sv.dec) * cosD(haS));
+    if (sunAlt <= 0.2) continue;
+    const lst = (sv.gmst + lon) * D2R, phi = lat * D2R;
+    const ox = R_EARTH * Math.cos(phi) * Math.cos(lst);
+    const oy = R_EARTH * Math.cos(phi) * Math.sin(lst);
+    const oz = R_EARTH * Math.sin(phi);
+    const mx = mv.distKm * cosD(mv.dec) * cosD(mv.ra) - ox;
+    const my = mv.distKm * cosD(mv.dec) * sinD(mv.ra) - oy;
+    const mz = mv.distKm * sinD(mv.dec) - oz;
+    const ml = Math.hypot(mx, my, mz);
+    const sx = sv.distKm * cosD(sv.dec) * cosD(sv.ra) - ox;
+    const sy = sv.distKm * cosD(sv.dec) * sinD(sv.ra) - oy;
+    const sz = sv.distKm * sinD(sv.dec) - oz;
+    const sl = Math.hypot(sx, sy, sz);
+    const sepDeg = Math.acos(Math.max(-1, Math.min(1, (mx * sx + my * sy + mz * sz) / (ml * sl)))) * R2D;
+    const rSun = asinD(696000 / sl), rMoon = asinD(1737.4 / ml), rSum = rSun + rMoon;
+    if (sepDeg <= rSum) {
+      if (visStart === null) visStart = ms;
+      visEnd = ms;
+      const obsc = rSum - sepDeg;
+      if (obsc > bestScore) { bestScore = obsc; bestMs = ms; }
+      if (sepDeg <= Math.abs(rSun - rMoon) + 0.015) localFull = true;
+    }
+  }
+  if (visStart === null) return null;
+  return { startMs: visStart, peakMs: bestMs, endMs: visEnd, localFull };
+}
+
+function computeLocalEclipsesInRange(startMs, endMs, lat, lon) {
+  const tzOff = new Date().getTimezoneOffset();
+  const locTzKey = `${Math.round(lat * 4)}_${Math.round(lon * 4)}_${tzOff}`;
+  const dayKey = `${Math.floor(startMs / 86400000)}_${Math.floor(endMs / 86400000)}`;
+  const cacheKey = `${dayKey}_${locTzKey}_v2`;
+  if (window._eclipseCache && window._eclipseCache.key === cacheKey) return window._eclipseCache.data;
+  try {
+    const saved = JSON.parse(localStorage.getItem('dheen_eclipse_local_v1') || 'null');
+    if (saved && saved.key === cacheKey && Array.isArray(saved.data)) {
+      window._eclipseCache = { key: cacheKey, data: saved.data };
+      return saved.data;
+    }
+  } catch (e) {}
+  const globalList = _getGlobalEclipseCatalog();
+  const subMap = { t: 'total', a: 'annular', p: 'partial', n: 'penumbral' };
+  const out = [];
+  for (const ev of globalList) {
+    if (ev.p < startMs - 14400000 || ev.p > endMs + 14400000) continue;
+    const win = _getLocalEclipseWindow(ev, lat, lon);
+    if (!win) continue;
+    let subtype = subMap[ev.t] || 'partial';
+    if (ev.k === 's' && (subtype === 'total' || subtype === 'annular') && !win.localFull) subtype = 'partial';
+    out.push({
+      kind: ev.k === 's' ? 'solar' : 'lunar',
+      subtype,
+      peakMs: win.peakMs,
+      startMs: win.startMs,
+      endMs: win.endMs,
+      durMin: Math.max(5, Math.round((win.endMs - win.startMs) / 60000)),
+      gamma: ev.g
+    });
+  }
+  try {
+    const prevKey = localStorage.getItem('dheen_eclipse_loc_tz');
+    if (prevKey && prevKey !== locTzKey) {
+      window._lastAzanAlarmSig = '';
+    }
+    localStorage.setItem('dheen_eclipse_loc_tz', locTzKey);
+    localStorage.setItem('dheen_eclipse_local_v1', JSON.stringify({ key: cacheKey, data: out }));
+  } catch (e) {}
   window._eclipseCache = { key: cacheKey, data: out };
   return out;
 }
@@ -27901,7 +28054,7 @@ function openHajjUmrahModal() {
       return `<button type="button" class="zk-guide-card" data-hm-open="${id}" style="text-align:left;width:100%;cursor:pointer;">
         <div class="zk-guide-top">
           <span class="zk-guide-name">${title}</span>
-          <span class="zk-badge is-due">${_zv2('openTab')}</span>
+          <span class="zk-badge is-due">${tx('തുറക്കുക', 'Open', 'openItem')} →</span>
         </div>
       </button>`;
     }).join('');
@@ -28044,8 +28197,7 @@ function openZakatCalculatorModal(tabOverride) {
     document.body.appendChild(modal);
   }
   const st = _getZakatState();
-  const cfgMadhab = (typeof getFiqhMadhab === 'function') ? getFiqhMadhab() : 'shafii';
-  if (!tabOverride && st.madhab !== cfgMadhab) st.madhab = cfgMadhab;
+  const getLiveMadhab = () => (typeof getFiqhMadhab === 'function') ? getFiqhMadhab() : 'shafii';
   if (['fitr', 'wealth', 'livestock', 'crops'].includes(tabOverride)) { st.tab = tabOverride; st.guideOpen = false; }
   if (tabOverride === 'annual') { st.tab = 'wealth'; st.guideOpen = false; }
   if (tabOverride === 'guide') st.guideOpen = true;
@@ -28056,6 +28208,7 @@ function openZakatCalculatorModal(tabOverride) {
 
   const fmt = (n) => (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
   const gx = (k) => (typeof txExt === 'function' ? txExt(k) : k);
+  const madhabLabel = (id) => gx(id === 'hanafi' ? 'madhabHanafi' : id === 'maliki' ? 'madhabMaliki' : id === 'hanbali' ? 'madhabHanbali' : 'madhabShafii');
   const fmtParts = (parts) => parts ? parts.map(p => `${p.count} × ${_f5(p.unitKey)}`).join(' + ') : _f5('zBelowNisab');
 
   const stBadgeHtml = (code) => {
@@ -28064,10 +28217,72 @@ function openZakatCalculatorModal(tabOverride) {
     return `<span class="zk-badge ${cls}">${_zv2(key)}</span>`;
   };
 
+  const renderCombinedSummary = () => {
+    const box = document.getElementById('zakat-combined-summary');
+    if (!box) return;
+    const rule = _getMadhabZakatRules(getLiveMadhab());
+    const hasFitr = (parseInt(st.members, 10) || 1) > 1 || (parseFloat(st.grainPrice) || 0) > 0;
+    const gRate = Math.max(0, parseFloat(st.goldRate) || 0), sRate = Math.max(0, parseFloat(st.silverRate) || 0);
+    const stockRaw = Math.max(0, parseFloat(st.stocksVal) || 0);
+    const gross = (parseFloat(st.cash) || 0) + (parseFloat(st.goldG) || 0) * gRate + (parseFloat(st.silverG) || 0) * sRate
+      + (rule.jewelryZakatable ? (parseFloat(st.jewelryVal) || 0) : 0) + (parseFloat(st.invVal) || 0) + (parseFloat(st.bizVal) || 0)
+      + (st.stocksMode === 'long' ? stockRaw * 0.30 : stockRaw) + Math.max(0, parseFloat(st.cryptoVal) || 0)
+      + Math.max(0, parseFloat(st.pfVal) || 0) + Math.max(0, parseFloat(st.rentCashVal) || 0) + Math.max(0, parseFloat(st.recvStrongVal) || 0);
+    const hasWealth = gross > 0;
+    const hasAnimals = ((parseFloat(st.camels) || 0) + (parseFloat(st.cattle) || 0) + (parseFloat(st.sheep) || 0)) > 0;
+    const hasCrops = ((parseFloat(st.cropKg) || 0) + (parseFloat(st.honeyKg) || 0) + (parseFloat(st.rikazVal) || 0) + (parseFloat(st.madinVal) || 0)) > 0;
+    const activeCats = [hasFitr, hasWealth, hasAnimals, hasCrops].filter(Boolean).length;
+    if (activeCats < 2) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    const rows = [];
+    if (hasFitr) {
+      const m = Math.max(1, Math.min(200, parseInt(st.members, 10) || 1));
+      const kg = rule.fitrHanafi ? (st.hanafiGrain === 'dates' ? 3.5 : 1.75) : Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
+      rows.push(`<div class="zk-res-row"><span>${_f5('zTabFitr')}</span><span>${fmt(m * kg)} kg</span></div>`);
+    }
+    if (hasWealth) {
+      const net = Math.max(0, gross - Math.max(0, parseFloat(st.debts) || 0));
+      const nisabG = st.nisabType === 'gold' ? rule.goldG : rule.silverG;
+      const nisabRate = st.nisabType === 'gold' ? gRate : sRate;
+      const minorEx = !!st.isMinorWealth && rule.minorExempt;
+      const due = !minorEx && nisabRate > 0 && net >= nisabG * nisabRate;
+      rows.push(`<div class="zk-res-row"><span>${_f5('zTabWealth')}</span><span>${due ? fmt(net * 0.025) : _f5('zakatStatusNo')}</span></div>`);
+    }
+    if (hasAnimals) {
+      const feedEx = (st.feedMode === 'stall' || st.feedMode === 'work') && !rule.stallZakatable;
+      const parts = [];
+      if (!feedEx) {
+        const cp = computeCamelZakatParts(st.camels); if (cp) parts.push(fmtParts(cp));
+        const ctp = computeCattleZakatParts(st.cattle); if (ctp) parts.push(fmtParts(ctp));
+        const sc = computeSheepZakatCount(st.sheep); if (sc > 0) parts.push(`${sc} × ${_f5('zUnitSheep')}`);
+      }
+      rows.push(`<div class="zk-res-row"><span>${_f5('zTabLivestock')}</span><span>${feedEx ? _zv2('stExempt') : (parts.length ? parts.join(' | ') : _f5('zBelowNisab'))}</span></div>`);
+    }
+    if (hasCrops) {
+      const cParts = [];
+      const ck = Math.max(0, parseFloat(st.cropKg) || 0);
+      const cropDue = (ck >= rule.cropMinKg && ck > 0) ? ck * (parseFloat(st.irrigRate) || 0.10) : 0;
+      if (ck > 0) cParts.push(`${fmt(cropDue)} kg`);
+      const hk = Math.max(0, parseFloat(st.honeyKg) || 0);
+      if (hk > 0 && rule.honeyRate > 0 && hk >= rule.honeyMinKg) cParts.push(`${_zv2('honeyLabel')}: ${fmt(hk * rule.honeyRate)} kg`);
+      const rk = Math.max(0, parseFloat(st.rikazVal) || 0);
+      if (rk > 0) cParts.push(`${_f5('zRikazDue')}: ${fmt(rk * 0.20)}`);
+      const md = Math.max(0, parseFloat(st.madinVal) || 0);
+      if (md > 0) {
+        const nisabG = st.nisabType === 'gold' ? rule.goldG : rule.silverG;
+        const nisabRate = st.nisabType === 'gold' ? gRate : sRate;
+        const mdOk = !rule.madinNeedsNisab || !!st.madinReachesNisab || (nisabRate > 0 && md >= nisabG * nisabRate);
+        if (mdOk) cParts.push(`${_f5('zMadinDue')}: ${fmt(md * rule.madinRate)}`);
+      }
+      rows.push(`<div class="zk-res-row"><span>${_f5('zTabCrops')}</span><span>${cParts.length ? cParts.join(' | ') : '0'}</span></div>`);
+    }
+    box.style.display = 'flex';
+    box.innerHTML = `<div style="font-weight:800;font-size:clamp(10.5px,calc(12px * var(--ui-scale,1)),17px);color:var(--text-primary);">${_zv2('sumAllTitle')}</div>${rows.join('')}<div class="zk-note" style="margin-top:2px;">${_zv2('noDoubleCount')}</div>`;
+  };
+
   const renderResultOnly = () => {
     const res = document.getElementById('zakat-live-result');
-    if (!res) return;
-    const rule = _getMadhabZakatRules(st.madhab);
+    if (!res) { renderCombinedSummary(); return; }
+    const rule = _getMadhabZakatRules(getLiveMadhab());
     if (st.tab === 'fitr') {
       const m = Math.max(1, Math.min(200, parseInt(st.members, 10) || 1));
       const kg = rule.fitrHanafi
@@ -28146,10 +28361,12 @@ function openZakatCalculatorModal(tabOverride) {
         <div class="zk-res-row"><span>${_f5('zMadinDue')} (${Math.round(rule.madinRate * 1000) / 10}%)</span><span>${mdTxt}</span></div>
       `;
     }
+    renderCombinedSummary();
   };
 
   const render = (resetScroll) => {
-    const rule = _getMadhabZakatRules(st.madhab);
+    const activeMadhab = getLiveMadhab();
+    const rule = _getMadhabZakatRules(activeMadhab);
     const hdrEl = document.getElementById('zk-header');
     const ctrlEl = document.getElementById('zk-controls');
     const scrEl = document.getElementById('zk-scroll');
@@ -28161,16 +28378,12 @@ function openZakatCalculatorModal(tabOverride) {
       <h3 class="zk-title">
         <span class="tracker-quick-ico is-zakat" style="width:28px;height:28px;min-width:28px;"><i data-lucide="calculator" style="width:16px;height:16px;"></i></span>
         <span class="zk-title-text">${st.guideOpen ? _zv2('guideTitle') : _f5('zakatModalTitle')}</span>
+        <span class="zk-madhab-chip" title="${_zv2('settingsLinked')}">${madhabLabel(activeMadhab)}</span>
       </h3>
       <button class="icon-btn" onclick="document.getElementById('zakat-calc-modal').classList.remove('active')" aria-label="Close"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
     `;
 
     ctrlEl.innerHTML = `
-      <div class="zk-madhab-row">
-        ${[['shafii', gx('madhabShafii')], ['hanafi', gx('madhabHanafi')], ['maliki', gx('madhabMaliki')], ['hanbali', gx('madhabHanbali')]].map(([id, lbl]) => `
-          <button type="button" class="zk-pill ${st.madhab === id ? 'active' : ''}" data-zm="${id}">${lbl}</button>
-        `).join('')}
-      </div>
       ${st.guideOpen ? `
         <button type="button" class="zk-guide-trigger" id="zk-guide-toggle">
           <span>← ${_zv2('guideBack')}</span>
@@ -28194,11 +28407,11 @@ function openZakatCalculatorModal(tabOverride) {
       const filters = [['all', 'fAll'], ['wealth', 'fWealth'], ['animals', 'fAnimals'], ['crops', 'fCrops'], ['exempt', 'fExempt']];
       const rows = _ZAKAT_GUIDE_MATRIX.filter(row => {
         if (st.guideFilter === 'all') return true;
-        if (st.guideFilter === 'exempt') return row.st[st.madhab] === 'exempt';
+        if (st.guideFilter === 'exempt') return row.st[activeMadhab] === 'exempt';
         return row.cat === st.guideFilter;
       });
       bodyHtml = `
-        <div class="zk-banner">${_zv2('guideSub')}</div>
+        <div class="zk-banner">${_zv2('guideSub')} (${madhabLabel(activeMadhab)} • ${_zv2('settingsLinked')})</div>
         <div class="zk-filter-row">
           ${filters.map(([fid, fk]) => `<button type="button" class="zk-pill ${st.guideFilter === fid ? 'active' : ''}" data-zflt="${fid}">${_zv2(fk)}</button>`).join('')}
         </div>
@@ -28206,7 +28419,7 @@ function openZakatCalculatorModal(tabOverride) {
           <div class="zk-guide-card">
             <div class="zk-guide-top">
               <span class="zk-guide-name">${_zv2('gi' + row.id)}</span>
-              ${stBadgeHtml(row.st[st.madhab])}
+              ${stBadgeHtml(row.st[activeMadhab])}
             </div>
             <div class="zk-note">${_zv2('gr' + row.id)}</div>
             <button type="button" class="zk-jump-btn" data-zjump="${row.tab}">${_zv2('openTab')}</button>
@@ -28218,15 +28431,16 @@ function openZakatCalculatorModal(tabOverride) {
         </details>
       `;
     } else if (st.tab === 'fitr') {
+      const saVal = Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
       const saCtrl = rule.fitrHanafi ? `
         <div class="zk-inline-row">
           <button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-hgrain="wheat">${_f5('zFitrGrainWheat')}</button>
           <button type="button" class="zk-pill ${st.hanafiGrain === 'dates' ? 'active' : ''}" data-hgrain="dates">${_f5('zFitrGrainDates')}</button>
         </div>` : `
         <div class="zk-inline-row" style="margin-bottom:5px;">
-          ${[2.5, 2.7, 3.0].map(v => `<button type="button" class="zk-pill ${Number(st.saKg) === v ? 'active' : ''}" data-sapreset="${v}">${v} kg</button>`).join('')}
+          ${[2.5, 2.7, 3.0].map(v => `<button type="button" class="zk-pill ${Math.abs(saVal - v) < 0.01 ? 'active' : ''}" data-sapreset="${v}">${v} kg</button>`).join('')}
         </div>
-        <input type="number" step="0.05" min="2.0" max="4.0" class="zk-input" id="zk-sa-kg" value="${st.saKg}">`;
+        <input type="number" step="0.05" min="2.0" max="4.0" class="zk-input" id="zk-sa-kg" value="${saVal}" placeholder="2.7">`;
       bodyHtml = `
         <div class="zk-banner">${_f5('zIntroFitr')}</div>
         <div class="zk-card">
@@ -28272,7 +28486,7 @@ function openZakatCalculatorModal(tabOverride) {
           <div class="zk-field">
             <label>${_f5('zakatDebts')}</label>
             <input type="number" step="any" min="0" class="zk-input" id="zk-debts" value="${st.debts}" placeholder="0">
-            <div class="zk-hint">${st.madhab === 'shafii' ? _f5('zDebtShafiiNote') : _f5('zDebtIncludedNote')}</div>
+            <div class="zk-hint">${activeMadhab === 'shafii' ? _f5('zDebtShafiiNote') : _f5('zDebtIncludedNote')}</div>
           </div>
         </div>
         <details class="zk-details" ${moreOpen ? 'open' : ''}>
@@ -28333,9 +28547,9 @@ function openZakatCalculatorModal(tabOverride) {
       `;
     } else {
       const cOpen = !!(st.honeyKg || st.rikazVal || st.madinVal);
-      const scopeKey = st.madhab === 'hanafi' ? 'cropScopeHanafi' : st.madhab === 'maliki' ? 'cropScopeMaliki' : st.madhab === 'hanbali' ? 'cropScopeHanbali' : 'cropScopeShafii';
-      const honeyHint = st.madhab === 'hanafi' ? _zv2('honeyHanafiRule') : st.madhab === 'hanbali' ? _zv2('honeyHanbaliRule') : _zv2('honeyExemptPill');
-      const madinHint = st.madhab === 'hanafi' ? _zv2('madinHanafiRule') : st.madhab === 'hanbali' ? _zv2('madinHanbaliRule') : _zv2('madinShafiiRule');
+      const scopeKey = activeMadhab === 'hanafi' ? 'cropScopeHanafi' : activeMadhab === 'maliki' ? 'cropScopeMaliki' : activeMadhab === 'hanbali' ? 'cropScopeHanbali' : 'cropScopeShafii';
+      const honeyHint = activeMadhab === 'hanafi' ? _zv2('honeyHanafiRule') : activeMadhab === 'hanbali' ? _zv2('honeyHanbaliRule') : _zv2('honeyExemptPill');
+      const madinHint = activeMadhab === 'hanafi' ? _zv2('madinHanafiRule') : activeMadhab === 'hanbali' ? _zv2('madinHanbaliRule') : _zv2('madinShafiiRule');
       bodyHtml = `
         <div class="zk-banner">${_zv2(scopeKey)}</div>
         <div class="zk-card">
@@ -28369,13 +28583,10 @@ function openZakatCalculatorModal(tabOverride) {
       `;
     }
 
-    scrEl.innerHTML = bodyHtml;
+    scrEl.innerHTML = bodyHtml + (st.guideOpen ? '' : '<div class="zk-result" id="zakat-combined-summary" style="display:none;border-color:rgba(5,150,105,0.45);"></div>');
     ftrEl.innerHTML = `<button type="button" class="btn-primary zk-done-btn" onclick="document.getElementById('zakat-calc-modal').classList.remove('active')">${gx('doneBtn')}</button>`;
     scrEl.scrollTop = resetScroll ? 0 : prevScroll;
 
-    ctrlEl.querySelectorAll('[data-zm]').forEach(btn => {
-      btn.onclick = () => { modal.classList.add('zk-no-anim'); st.madhab = btn.dataset.zm; _saveZakatState(st); render(false); };
-    });
     ctrlEl.querySelectorAll('[data-zktab]').forEach(btn => {
       btn.onclick = () => { modal.classList.add('zk-no-anim'); st.tab = btn.dataset.zktab; st.guideOpen = false; _saveZakatState(st); render(true); };
     });
@@ -28434,6 +28645,7 @@ function openZakatCalculatorModal(tabOverride) {
     if (typeof initLucide === 'function') initLucide();
   };
 
+  window._refreshZakatModal = () => render(false);
   modal.classList.remove('zk-no-anim');
   render(true);
   modal.classList.add('active');
