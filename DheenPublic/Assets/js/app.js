@@ -28851,7 +28851,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
   const fmt = (n) => (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
   const gx = (k) => (typeof txExt === 'function' ? txExt(k) : k);
   const madhabLabel = (id) => gx(id === 'hanafi' ? 'madhabHanafi' : id === 'maliki' ? 'madhabMaliki' : id === 'hanbali' ? 'madhabHanbali' : 'madhabShafii');
-  const fmtParts = (parts) => parts ? `<div class="zk-vlist">${parts.map(p => `<span>${p.count} ${_f5(p.unitKey)}</span>`).join('')}</div>` : _f5('zBelowNisab');
+  const fmtParts = (parts) => parts ? `<div class="zk-vlist">${parts.map(p => `<span>${_f5(p.unitKey)} — <strong>${p.count}</strong></span>`).join('')}</div>` : _f5('zBelowNisab');
 
   const stBadgeHtml = (code) => {
     const map = { due: ['is-due', 'stDue'], trade: ['is-trade', 'stTrade'], cash: ['is-cash', 'stCash'], exempt: ['is-exempt', 'stExempt'], rule: ['is-rule', 'stRule'] };
@@ -29037,7 +29037,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const cAmt = cDue ? _otherGross * _zRate * _qazaYrs : 0;
         const totalAmt = gAmt + sAmt + cAmt + _badDue;
         if (totalAmt > 0) {
-          giveItems.push({ label: _itK('finalGiveCash', 'Cash / Wealth Zakat'), value: `${fmt(totalAmt)}${_fxInfo.base ? ' ' + _fxInfo.base : ''}` });
+          giveItems.push({ label: _itK('finalGiveCash', 'Cash / Wealth Zakat'), value: `${fmt(totalAmt)}${_fxInfo.total > 0 && _fxInfo.base ? ' ' + _fxInfo.base : ''}` });
           giveItems.push({ label: `3 (${_itK('finalGiveEach', 'each')})`, value: `~${fmt(totalAmt / 3)}`, alt: true });
         }
         const anyDue = gDue || sDue || cDue || _badDue > 0;
@@ -29062,7 +29062,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const due = !minorExemptNow && nis.rate > 0 && net >= nis.val;
         const amt = (due ? net * _zRate * _qazaYrs : 0) + _badDue;
         if (amt > 0) {
-          giveItems.push({ label: _itK('finalGiveCash', 'Cash / Wealth Zakat'), value: `${fmt(amt)}${_fxInfo.base ? ' ' + _fxInfo.base : ''}` });
+          giveItems.push({ label: _itK('finalGiveCash', 'Cash / Wealth Zakat'), value: `${fmt(amt)}${_fxInfo.total > 0 && _fxInfo.base ? ' ' + _fxInfo.base : ''}` });
           if (rule.id === 'shafii') giveItems.push({ label: `3 (${_itK('finalGiveEach', 'each')})`, value: `~${fmt(amt / 3)}`, alt: true });
         }
         blocks.push(`
