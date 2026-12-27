@@ -11702,3 +11702,77 @@ body.dark .tracker-sub-card.is-khatam-sub .tracker-sub-count {
   color: var(--zk-emerald-ink);
   text-align: center;
 }
+.zk-fx-search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zk-fx-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.85em;
+  padding: 7px 10px;
+}
+.zk-fx-browse-btn {
+  appearance: none;
+  border: 1px solid var(--zk-emerald-border);
+  background: var(--zk-emerald-soft);
+  color: var(--zk-emerald-ink);
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 0.74em;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.zk-fx-all-list {
+  max-height: 190px;
+  overflow-y: auto;
+  border: 1px solid var(--zk-border);
+  border-radius: 10px;
+  background: var(--zk-surface);
+  display: flex;
+  flex-direction: column;
+}
+.zk-fx-opt {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--zk-border);
+  background: transparent;
+  color: var(--zk-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.82em;
+}
+.zk-fx-opt:last-child { border-bottom: 0; }
+.zk-fx-opt.active {
+  background: var(--zk-emerald-soft);
+  color: var(--zk-emerald-ink);
+  font-weight: 800;
+}
+.zk-fx-opt-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.82;
+  font-weight: 600;
+}
+.zk-fx-rm {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--zk-muted);
+  font-size: 0.95em;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}

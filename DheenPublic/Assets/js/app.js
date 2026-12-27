@@ -28740,7 +28740,7 @@ function _getZakatState() {
     madhab: settingsMadhab,
     members: 1, saKg: 2.7, hanafiGrain: 'wheat', grainPrice: '',
     nisabType: 'silver', goldRate: '', silverRate: '',
-    cash: '', goldG: '', silverG: '', jewelryVal: '', invVal: '', fxInCash: 0, fxBaseCur: '',
+    cash: '', goldG: '', silverG: '', jewelryVal: '', invVal: '', fxInCash: 0, fxBaseCur: '', fxMode: 'exclusive',
     bizVal: '', fishFarmVal: '', poultryVal: '',
     debts: '',
     stocksVal: '', stocksMode: 'trade', cryptoVal: '', pfVal: '', rentCashVal: '', recvStrongVal: '',
@@ -28756,7 +28756,7 @@ function _getZakatState() {
         merged.section = raw.tab === 'fitr' ? 'fitr' : 'annual';
         merged.annualStep = 'pick';
       }
-      if (!['menu', 'fitr', 'annual', 'fidyah', 'kaffarah', 'dam', 'hawl', 'fx', 'faraid'].includes(merged.section)) merged.section = 'menu';
+      if (!['menu', 'fitr', 'annual', 'fidyah', 'kaffarah', 'dam', 'hawl', 'faraid'].includes(merged.section)) merged.section = 'menu';
       if (!['pick', 'calc'].includes(merged.annualStep)) merged.annualStep = 'pick';
       if (raw.selItems && typeof raw.selItems === 'object') {
         const clean = {};
@@ -28815,9 +28815,15 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
   const getLiveMadhab = () => (typeof getFiqhMadhab === 'function') ? getFiqhMadhab() : 'shafii';
   window._cmFlowSteps = window._cmFlowSteps || { fitr: 'pick', fidyah: 'pick', kaffarah: 'pick', dam: 'pick', hawl: 'pick', fx: 'pick', faraid: 'pick' };
   if (!tabOverride) {
-    // Always open on the clean Calculator home menu so users see all 8 independent options!
+    // Always open on the clean Calculator home menu (7 independent options; FX is inside Annual Zakat & Fara'id)
     st.section = 'menu';
-  } else if (['fitr', 'fidyah', 'kaffarah', 'dam', 'hawl', 'fx', 'faraid'].includes(tabOverride)) {
+  } else if (tabOverride === 'fx') {
+    st.section = 'annual';
+    st.annualStep = 'calc';
+    st.selItems = st.selItems || {};
+    st.selItems['01'] = true;
+    try { const fxRaw = JSON.parse(localStorage.getItem('dheen_fx_v2') || '{}'); fxRaw.inlineOpen = true; localStorage.setItem('dheen_fx_v2', JSON.stringify(fxRaw)); } catch (e) {}
+  } else if (['fitr', 'fidyah', 'kaffarah', 'dam', 'hawl', 'faraid'].includes(tabOverride)) {
     st.section = tabOverride;
     window._cmFlowSteps[tabOverride] = subTabOverride === 'calc' ? 'calc' : 'pick';
   } else if (tabOverride === 'annual' || tabOverride === 'guide') {
@@ -29291,6 +29297,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
               ${showGoldRate ? `<div class="zk-field"><label>${_zpr('goldRateLbl', activeMadhab)}</label><input type="number" step="any" min="0" class="zk-input" id="zk-gold-rate" value="${st.goldRate}" placeholder="0"></div>` : ''}
             </div>
             <div class="zk-hint" id="zk-auto-nisab-line" style="font-weight:700;color:var(--zk-accent-ink);"></div>
+            ${(!has('01') && typeof window._renderAnnualInlineFxHtml === 'function') ? window._renderAnnualInlineFxHtml(st) : ''}
           </div>
         `);
       }
@@ -29718,17 +29725,33 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const mncb = document.getElementById('zk-madin-nisab-cb');
       if (mncb) mncb.onchange = () => { st.madinReachesNisab = !!mncb.checked; _saveZakatState(st); renderLiveSummary(); };
       if (typeof window._bindAnnualInlineFx === 'function') {
-        window._bindAnnualInlineFx(scrEl, st, (fxTotal, baseCur) => {
-          const base = Math.max(0, (parseFloat(st.cash) || 0) - (parseFloat(st.fxInCash) || 0));
-          const nextCash = Math.round((base + fxTotal) * 100) / 100;
-          st.cash = String(nextCash);
-          st.fxInCash = Math.round(fxTotal * 100) / 100;
+        window._bindAnnualInlineFx(scrEl, st, (fxTotal, baseCur, mode) => {
+          const effMode = mode || 'exclusive';
+          const prevAdded = Number(st.fxInCash) || 0;
+          const base = Math.max(0, (parseFloat(st.cash) || 0) - prevAdded);
+          st.fxMode = effMode;
           st.fxBaseCur = baseCur || '';
+          if (effMode === 'included') {
+            st.cash = String(Math.round(base * 100) / 100);
+            st.fxInCash = 0;
+            if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAlreadyToast', 'Already included — not double-counted.'));
+          } else {
+            const nextCash = Math.round((base + fxTotal) * 100) / 100;
+            st.cash = String(nextCash);
+            st.fxInCash = Math.round(fxTotal * 100) / 100;
+            if (!st.selItems['01']) {
+              st.selItems['01'] = true;
+              _saveZakatState(st);
+              render(false);
+              if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
+              return;
+            }
+            if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
+          }
           const cashEl = document.getElementById('zk-cash');
           if (cashEl) cashEl.value = st.cash;
           _saveZakatState(st);
           renderLiveSummary();
-          if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
         });
       }
       [
