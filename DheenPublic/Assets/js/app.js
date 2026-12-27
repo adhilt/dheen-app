@@ -28647,7 +28647,7 @@ function _getZakatState() {
         merged.section = raw.tab === 'fitr' ? 'fitr' : 'annual';
         merged.annualStep = 'pick';
       }
-      if (!['fitr', 'annual', 'fidyah', 'hawl', 'faraid'].includes(merged.section)) merged.section = 'fitr';
+      if (!['menu', 'fitr', 'annual', 'fidyah', 'kaffarah', 'dam', 'hawl', 'fx', 'faraid'].includes(merged.section)) merged.section = 'menu';
       if (!['pick', 'calc'].includes(merged.annualStep)) merged.annualStep = 'pick';
       if (raw.selItems && typeof raw.selItems === 'object') {
         const clean = {};
@@ -28704,11 +28704,13 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
   }
   const st = _getZakatState();
   const getLiveMadhab = () => (typeof getFiqhMadhab === 'function') ? getFiqhMadhab() : 'shafii';
-  if (tabOverride === 'fitr') {
-    st.section = 'fitr';
-  } else if (tabOverride === 'fidyah' || tabOverride === 'hawl' || tabOverride === 'faraid') {
+  window._cmFlowSteps = window._cmFlowSteps || { fitr: 'pick', fidyah: 'pick', kaffarah: 'pick', dam: 'pick', hawl: 'pick', fx: 'pick', faraid: 'pick' };
+  if (!tabOverride) {
+    // Always open on the clean Calculator home menu so users see all 8 independent options!
+    st.section = 'menu';
+  } else if (['fitr', 'fidyah', 'kaffarah', 'dam', 'hawl', 'fx', 'faraid'].includes(tabOverride)) {
     st.section = tabOverride;
-    if (subTabOverride) window._zkToolSubTab = subTabOverride;
+    window._cmFlowSteps[tabOverride] = subTabOverride === 'calc' ? 'calc' : 'pick';
   } else if (tabOverride === 'annual' || tabOverride === 'guide') {
     st.section = 'annual';
     if (tabOverride === 'guide') st.annualStep = 'pick';
@@ -28971,55 +28973,70 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     `;
 
     const _itLbl = (k, fb) => (typeof window._itT === 'function' ? window._itT(k) : fb);
-    ctrlEl.innerHTML = `
-      <div class="zk-seg" role="tablist">
-        <button type="button" role="tab" aria-selected="${st.section === 'fitr'}" class="zk-seg-btn ${st.section === 'fitr' ? 'active' : ''}" data-zksec="fitr">${_zv2('tabFitr')}</button>
-        <button type="button" role="tab" aria-selected="${st.section === 'annual'}" class="zk-seg-btn ${st.section === 'annual' ? 'active' : ''}" data-zksec="annual">${_zv2('tabAnnual')}</button>
-      </div>
-      <div class="zk-tools-strip" role="tablist">
-        <button type="button" role="tab" aria-selected="${st.section === 'fidyah'}" class="zk-pill ${st.section === 'fidyah' ? 'active' : ''}" data-zksec="fidyah">${_itLbl('toolFidyah', 'Fidyah & Kaffarah')}</button>
-        <button type="button" role="tab" aria-selected="${st.section === 'hawl'}" class="zk-pill ${st.section === 'hawl' ? 'active' : ''}" data-zksec="hawl">${_itLbl('toolHawl', 'Hawl & FX')}</button>
-        <button type="button" role="tab" aria-selected="${st.section === 'faraid'}" class="zk-pill ${st.section === 'faraid' ? 'active' : ''}" data-zksec="faraid">${_itLbl('toolFaraid', "Fara'id")}</button>
-      </div>
-    `;
+    const _goMenu = () => { modal.classList.add('zk-no-anim'); st.section = 'menu'; _saveZakatState(st); render(true); };
+    const _jumpAnnual = (addToCash, totalAmt) => {
+      if (addToCash && totalAmt > 0) {
+        st.cash = String((parseFloat(st.cash) || 0) + totalAmt);
+        st.selItems = st.selItems || {};
+        st.selItems['01'] = true;
+        if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
+      }
+      modal.classList.add('zk-no-anim');
+      st.section = 'annual';
+      st.annualStep = addToCash ? 'calc' : 'pick';
+      _saveZakatState(st);
+      render(true);
+    };
 
-    let bodyHtml = '';
-    let footerHtml = '';
+    // Hide sub-tab bar on standalone 3-step flows (each option is independent, just like Fitr & Annual!)
+    ctrlEl.innerHTML = '';
+    const _doneTxt = gx('doneBtn');
 
-    if (st.section === 'fidyah' || st.section === 'hawl' || st.section === 'faraid') {
-      ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${gx('doneBtn')}</button>`;
-      if (st.section === 'fidyah' && typeof window._renderFidyahPanel === 'function') {
-        window._renderFidyahPanel(scrEl, window._zkToolSubTab || 'fidyah', (t) => { window._zkToolSubTab = t; });
-      } else if (st.section === 'hawl' && typeof window._renderHawlFxPanel === 'function') {
-        window._renderHawlFxPanel(scrEl, window._zkToolSubTab || 'hawl', (t) => { window._zkToolSubTab = t; }, (addToCash, totalAmt) => {
-          if (addToCash && totalAmt > 0) {
-            st.cash = String((parseFloat(st.cash) || 0) + totalAmt);
-            st.selItems = st.selItems || {};
-            st.selItems['01'] = true;
-            if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
-          }
+    if (st.section === 'menu') {
+      if (typeof window._renderCalcMenuPanel === 'function') {
+        window._renderCalcMenuPanel(scrEl, ftrEl, (optId) => {
           modal.classList.add('zk-no-anim');
-          st.section = 'annual';
-          st.annualStep = 'calc';
+          st.section = optId;
+          if (optId === 'annual') st.annualStep = 'pick';
+          else window._cmFlowSteps[optId] = 'pick';
           _saveZakatState(st);
           render(true);
-        });
-      } else if (st.section === 'faraid' && typeof window._renderFaraidPanel === 'function') {
-        window._renderFaraidPanel(scrEl);
+        }, _doneTxt);
       }
       scrEl.scrollTop = resetScroll ? 0 : prevScroll;
-      ctrlEl.querySelectorAll('[data-zksec]').forEach(btn => {
-        btn.onclick = () => {
-          modal.classList.add('zk-no-anim');
-          st.section = btn.dataset.zksec;
-          window._zkToolSubTab = null;
-          _saveZakatState(st);
-          render(true);
-        };
-      });
       if (typeof initLucide === 'function') initLucide();
       return;
     }
+
+    if (['fidyah', 'kaffarah', 'dam', 'hawl', 'fx', 'faraid'].includes(st.section)) {
+      const fStep = window._cmFlowSteps[st.section] || 'pick';
+      const setStep = (ns) => { modal.classList.add('zk-no-anim'); window._cmFlowSteps[st.section] = ns; render(true); };
+      if (st.section === 'fidyah' && window._renderFidyahFlow) window._renderFidyahFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _doneTxt);
+      else if (st.section === 'kaffarah' && window._renderKaffarahFlow) window._renderKaffarahFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _doneTxt);
+      else if (st.section === 'dam' && window._renderDamFlow) window._renderDamFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _doneTxt);
+      else if (st.section === 'hawl' && window._renderHawlFlow) window._renderHawlFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _jumpAnnual, _doneTxt);
+      else if (st.section === 'fx' && window._renderFxFlow) window._renderFxFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _jumpAnnual, _doneTxt);
+      else if (st.section === 'faraid' && window._renderFaraidFlow) window._renderFaraidFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _doneTxt);
+      scrEl.scrollTop = resetScroll ? 0 : prevScroll;
+      if (typeof initLucide === 'function') initLucide();
+      return;
+    }
+
+    if (st.section === 'fitr' && (window._cmFlowSteps.fitr || 'pick') === 'pick' && typeof window._renderFitrPickPanel === 'function') {
+      window._renderFitrPickPanel(scrEl, ftrEl, _goMenu, (countFromPick) => {
+        st.members = Math.max(1, countFromPick || 1);
+        window._cmFlowSteps.fitr = 'calc';
+        _saveZakatState(st);
+        modal.classList.add('zk-no-anim');
+        render(true);
+      });
+      scrEl.scrollTop = resetScroll ? 0 : prevScroll;
+      if (typeof initLucide === 'function') initLucide();
+      return;
+    }
+
+    let bodyHtml = '';
+    let footerHtml = '';
 
     if (st.section === 'fitr') {
       const saVal = Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
@@ -29033,6 +29050,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         </div>
         <input type="number" step="0.05" min="2.0" max="4.0" class="zk-input" id="zk-sa-kg" value="${saVal}" placeholder="2.7">`;
       bodyHtml = `
+        <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="zk-fitr-back">← ${_itLbl('cmBackPick', 'Change Selection')}</button></div>
         <div class="zk-group">
           <div class="zk-field">
             <label>${_f5('zakatMembers')}</label>
@@ -29067,6 +29085,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         return row.cat === st.pickFilter;
       });
       bodyHtml = `
+        <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="zk-ann-back-menu">← ${_itLbl('cmBackMenu', 'All Calculators')}</button></div>
         <div class="zk-step-head">
           <h4 class="zk-step-title">${_zv2('step1Title')}</h4>
           <p class="zk-step-sub">${_zv2('step1Sub')}</p>
@@ -29446,6 +29465,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     };
 
     if (st.section === 'fitr') {
+      const fBk = document.getElementById('zk-fitr-back');
+      if (fBk) fBk.onclick = () => { modal.classList.add('zk-no-anim'); window._cmFlowSteps.fitr = 'pick'; render(true); };
       const mEl = document.getElementById('zk-members');
       const dec = document.getElementById('zk-mem-dec'), inc = document.getElementById('zk-mem-inc');
       if (dec) dec.onclick = () => { st.members = Math.max(1, (parseInt(st.members, 10) || 1) - 1); mEl.value = st.members; _saveZakatState(st); renderLiveSummary(); };
@@ -29461,6 +29482,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       });
       renderLiveSummary();
     } else if (st.annualStep === 'pick') {
+      const aBm = document.getElementById('zk-ann-back-menu');
+      if (aBm) aBm.onclick = _goMenu;
       scrEl.querySelectorAll('[data-zflt]').forEach(b => {
         b.onclick = () => { modal.classList.add('zk-no-anim'); st.pickFilter = b.dataset.zflt; _saveZakatState(st); render(true); };
       });
@@ -29543,19 +29566,23 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
   };
 
   window._zakatStepBack = () => {
-    if (st.section === 'annual' && st.annualStep === 'calc') {
-      modal.classList.add('zk-no-anim');
-      st.annualStep = 'pick';
-      _saveZakatState(st);
-      render(true);
-      return true;
+    if (st.section === 'annual') {
+      if (st.annualStep === 'calc') { modal.classList.add('zk-no-anim'); st.annualStep = 'pick'; _saveZakatState(st); render(true); return true; }
+      modal.classList.add('zk-no-anim'); st.section = 'menu'; _saveZakatState(st); render(true); return true;
+    }
+    if (st.section !== 'menu') {
+      if ((window._cmFlowSteps[st.section] || 'pick') === 'calc') {
+        modal.classList.add('zk-no-anim'); window._cmFlowSteps[st.section] = 'pick'; render(true); return true;
+      }
+      modal.classList.add('zk-no-anim'); st.section = 'menu'; _saveZakatState(st); render(true); return true;
     }
     return false;
   };
   window._switchZakatSection = (sec, sub) => {
     modal.classList.add('zk-no-anim');
     st.section = sec;
-    if (sub) window._zkToolSubTab = sub;
+    if (sec === 'annual') st.annualStep = sub === 'calc' ? 'calc' : 'pick';
+    else if (sec !== 'menu') window._cmFlowSteps[sec] = sub === 'calc' ? 'calc' : 'pick';
     _saveZakatState(st);
     render(true);
   };
