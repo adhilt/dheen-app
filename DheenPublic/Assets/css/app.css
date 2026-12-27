@@ -9869,7 +9869,7 @@ body.dark .zakat-intro-banner {
   padding-top: 6px;
 }
 
-/* === ZAKAT V3 & HAJJ MODAL: INSTITUTIONAL APPLE / PRIVATE-BANK MINIMAL THEME === */
+/* === ZAKAT V3 & HAJJ MODAL: DHEEN-NATIVE EMERALD JADE, CHAMPAGNE GOLD & RAJAB CRIMSON === */
 #zakat-calc-modal.zk-no-anim .modal-sheet,
 #hajj-mode-modal.zk-no-anim .modal-sheet,
 .zakat-sheet.zk-no-anim {
@@ -9879,104 +9879,122 @@ body.dark .zakat-intro-banner {
 
 #zakat-calc-modal,
 #hajj-mode-modal {
-  /* Light: iOS Wallet / Private-Bank off-white canvas + pure white elevated cards */
-  --zk-sheet: #F4F5F6;
+  /* Light: Warm Ivory + Dheen Imperial Emerald + Subtle Gold & Rajab Crimson */
+  --zk-sheet: #F5F3EC;
   --zk-surface: #FFFFFF;
   --zk-well: #FFFFFF;
-  --zk-well-muted: #EFEFF1;
-  --zk-input-bg: #F6F7F8;
-  --zk-border: rgba(15, 20, 26, 0.08);
-  --zk-border-strong: rgba(15, 20, 26, 0.14);
-  --zk-ink: #111315;
-  --zk-muted: #5F6670;
-  --zk-subtle: #8C939C;
+  --zk-well-muted: #ECF1EE;
+  --zk-input-bg: #F8FAF8;
+  --zk-border: rgba(15, 92, 68, 0.12);
+  --zk-border-strong: rgba(15, 92, 68, 0.22);
+  --zk-ink: #0F231C;
+  --zk-muted: #4D6259;
+  --zk-subtle: #7B8E86;
 
-  /* Restrained monochrome primary actions (zero neon!) */
-  --zk-btn-bg: #111315;
-  --zk-btn-active: #272B30;
+  /* Signature Dheen Emerald for ALL selecting/active buttons, chips, tabs & checks */
+  --zk-emerald: #0F5C44;
+  --zk-emerald-grad: linear-gradient(135deg, #0D5C43 0%, #117A58 100%);
+  --zk-emerald-active: #0A4633;
+  --zk-emerald-soft: rgba(15, 92, 68, 0.09);
+  --zk-emerald-border: rgba(15, 92, 68, 0.24);
+  --zk-emerald-ink: #0B4A36;
   --zk-btn-ink: #FFFFFF;
-  --zk-chk-on-bg: #111315;
-  --zk-chk-on-ink: #FFFFFF;
-  --zk-link: #111315;
 
-  /* Executive deep-obsidian summary card (Apple Card / Revolut Metal feel) */
-  --zk-sum-bg: #121518;
-  --zk-sum-border: rgba(18, 21, 24, 0.9);
-  --zk-sum-head: #C9B483;
+  /* Subtle Dheen Gold & Rajab Crimson accents */
+  --zk-gold: #B8862D;
+  --zk-gold-soft: rgba(184, 134, 45, 0.10);
+  --zk-crimson: #BE123C;
+  --zk-crimson-soft: rgba(190, 18, 60, 0.08);
+  --zk-crimson-ink: #9F1239;
+
+  /* Imperial Emerald Summary Card (harmonized with Home UI & Quran card) */
+  --zk-sum-bg: linear-gradient(145deg, #0A3326 0%, #0F4D3A 100%);
+  --zk-sum-border: rgba(184, 134, 45, 0.34);
+  --zk-sum-head: #E0C57B;
   --zk-sum-ink: #FFFFFF;
-  --zk-sum-muted: rgba(255, 255, 255, 0.62);
-  --zk-sum-divider: rgba(255, 255, 255, 0.11);
-  --zk-sum-badge-bg: rgba(255, 255, 255, 0.10);
-  --zk-sum-badge-ink: #F2F4F5;
+  --zk-sum-muted: rgba(244, 248, 245, 0.72);
+  --zk-sum-divider: rgba(212, 175, 55, 0.18);
+  --zk-sum-badge-bg: rgba(255, 255, 255, 0.11);
+  --zk-sum-badge-ink: #F7F3E6;
 
-  /* Segmented control */
-  --zk-seg-bg: #E8EAED;
-  --zk-seg-active: #FFFFFF;
-  --zk-seg-shadow: 0 1px 2px rgba(15, 20, 26, 0.08), 0 0 0 0.5px rgba(15, 20, 26, 0.04);
+  /* Segmented tracks */
+  --zk-seg-bg: #E5EBE7;
+  --zk-seg-active: linear-gradient(135deg, #0D5C43 0%, #117A58 100%);
+  --zk-seg-active-ink: #FFFFFF;
+  --zk-seg-shadow: 0 2px 6px rgba(13, 92, 67, 0.22);
 
-  /* Quiet status dots (zero candy pills!) */
-  --zk-pill-bg: #F3F4F6;
-  --zk-pill-ink: #3E454D;
-  --zk-dot-due: #1D7A5F;
-  --zk-dot-trade: #9C7838;
-  --zk-dot-cash: #3B608C;
-  --zk-dot-rule: #6B7280;
-  --zk-dot-exempt: #A1A7B0;
+  /* Status dot pills (restrained, never neon candy) */
+  --zk-pill-bg: #F3F6F4;
+  --zk-pill-ink: #2A3F36;
+  --zk-dot-due: #0F7656;
+  --zk-dot-trade: #B8862D;
+  --zk-dot-cash: #0D5C43;
+  --zk-dot-rule: #BE123C;
+  --zk-dot-exempt: #8B9B94;
 
-  --zk-sheet-shadow: 0 28px 70px -18px rgba(10, 14, 18, 0.28), 0 0 0 1px rgba(15, 20, 26, 0.06);
-  --zk-card-shadow: 0 1px 2px rgba(15, 20, 26, 0.03);
+  --zk-sheet-shadow: 0 28px 70px -18px rgba(7, 25, 19, 0.30), 0 0 0 1px rgba(15, 92, 68, 0.10);
+  --zk-card-shadow: 0 1px 3px rgba(10, 36, 27, 0.05);
 }
 
 body.dark #zakat-calc-modal,
 body.dark #hajj-mode-modal,
 [data-theme="dark"] #zakat-calc-modal,
 [data-theme="dark"] #hajj-mode-modal {
-  /* Dark: Linear / Apple Dark Mode true matte graphite (zero muddy teal!) */
-  --zk-sheet: #0C0D0F;
-  --zk-surface: #15171A;
-  --zk-well: #15171A;
-  --zk-well-muted: #1E2126;
-  --zk-input-bg: #0E1013;
-  --zk-border: rgba(255, 255, 255, 0.075);
-  --zk-border-strong: rgba(255, 255, 255, 0.14);
-  --zk-ink: #F2F3F5;
-  --zk-muted: #98A0AA;
-  --zk-subtle: #666E78;
+  /* Dark: Exact Dheen Home UI Obsidian Jade (#07100D / #0F201A) + Emerald + Gold + Rajab Crimson */
+  --zk-sheet: #07100D;
+  --zk-surface: #0E1D17;
+  --zk-well: #0E1D17;
+  --zk-well-muted: #132820;
+  --zk-input-bg: #08130F;
+  --zk-border: rgba(212, 175, 55, 0.13);
+  --zk-border-strong: rgba(43, 212, 150, 0.24);
+  --zk-ink: #F5F2E8;
+  --zk-muted: #A4B8AF;
+  --zk-subtle: #697F76;
 
-  /* Crisp ivory primary action (zero bright mint!) */
-  --zk-btn-bg: #F2F3F5;
-  --zk-btn-active: #D9DCE0;
-  --zk-btn-ink: #0C0D0F;
-  --zk-chk-on-bg: #F2F3F5;
-  --zk-chk-on-ink: #0C0D0F;
-  --zk-link: #E5E7EB;
+  /* Signature Dheen Emerald for ALL selecting/active buttons, chips, tabs & checks */
+  --zk-emerald: #10B981;
+  --zk-emerald-grad: linear-gradient(135deg, #0E6247 0%, #14855F 100%);
+  --zk-emerald-active: #0B4E39;
+  --zk-emerald-soft: rgba(34, 197, 139, 0.11);
+  --zk-emerald-border: rgba(43, 212, 150, 0.28);
+  --zk-emerald-ink: #8EE8C4;
+  --zk-btn-ink: #FFFFFF;
 
-  /* Subtle elevated graphite summary card with specular top edge */
-  --zk-sum-bg: #1B1E23;
-  --zk-sum-border: rgba(255, 255, 255, 0.11);
-  --zk-sum-head: #D0BA86;
+  /* Subtle Dheen Gold & Rajab Crimson accents */
+  --zk-gold: #D4AF37;
+  --zk-gold-soft: rgba(212, 175, 55, 0.11);
+  --zk-crimson: #E11D48;
+  --zk-crimson-soft: rgba(190, 18, 60, 0.16);
+  --zk-crimson-ink: #FDA4AF;
+
+  /* Deep Jade Summary Card matching Home UI */
+  --zk-sum-bg: linear-gradient(145deg, #092C21 0%, #114333 100%);
+  --zk-sum-border: rgba(212, 175, 55, 0.30);
+  --zk-sum-head: #DFC476;
   --zk-sum-ink: #FFFFFF;
-  --zk-sum-muted: #9EA6B0;
-  --zk-sum-divider: rgba(255, 255, 255, 0.085);
-  --zk-sum-badge-bg: rgba(255, 255, 255, 0.08);
-  --zk-sum-badge-ink: #EAECEF;
+  --zk-sum-muted: rgba(236, 244, 240, 0.72);
+  --zk-sum-divider: rgba(212, 175, 55, 0.16);
+  --zk-sum-badge-bg: rgba(255, 255, 255, 0.09);
+  --zk-sum-badge-ink: #F5F2E8;
 
-  /* Segmented control */
-  --zk-seg-bg: #17191D;
-  --zk-seg-active: #272B31;
-  --zk-seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* Segmented tracks */
+  --zk-seg-bg: #0C1A14;
+  --zk-seg-active: linear-gradient(135deg, #0E6247 0%, #14855F 100%);
+  --zk-seg-active-ink: #FFFFFF;
+  --zk-seg-shadow: 0 2px 8px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 
-  /* Quiet neutral pills + understated indicator dots */
-  --zk-pill-bg: rgba(255, 255, 255, 0.06);
-  --zk-pill-ink: #C5CBD3;
-  --zk-dot-due: #4CA98A;
-  --zk-dot-trade: #C8A662;
-  --zk-dot-cash: #7399C4;
-  --zk-dot-rule: #94A0AD;
-  --zk-dot-exempt: #5E6670;
+  /* Quiet status-dot pills harmonized with dark jade */
+  --zk-pill-bg: rgba(255, 255, 255, 0.055);
+  --zk-pill-ink: #DDE6E1;
+  --zk-dot-due: #2BD496;
+  --zk-dot-trade: #D9BA66;
+  --zk-dot-cash: #34D399;
+  --zk-dot-rule: #F43F5E;
+  --zk-dot-exempt: #768A82;
 
-  --zk-sheet-shadow: 0 32px 80px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.09);
-  --zk-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --zk-sheet-shadow: 0 32px 80px -18px rgba(0, 0, 0, 0.86), 0 0 0 1px rgba(212, 175, 55, 0.22);
+  --zk-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
 #zakat-calc-modal .zakat-sheet,
@@ -9990,7 +10008,7 @@ body.dark #hajj-mode-modal,
   padding: clamp(15px, calc(18px * var(--ui-scale, 1)), 22px) clamp(14px, calc(16px * var(--ui-scale, 1)), 19px) clamp(13px, calc(15px * var(--ui-scale, 1)), 19px);
   background: var(--zk-sheet) !important;
   color: var(--zk-ink);
-  border: none;
+  border: 1px solid var(--zk-border);
   border-radius: 24px;
   box-shadow: var(--zk-sheet-shadow);
   font-size: clamp(12px, calc(13.5px * var(--ui-scale, 1)), 19px);
@@ -10037,15 +10055,15 @@ body.dark #hajj-mode-modal,
 .zk-madhab-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 2px 10px;
   border-radius: 999px;
   font-size: clamp(10px, calc(10.8px * var(--ui-scale, 1)), 14.5px);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.3;
-  background: var(--zk-well-muted);
-  border: 1px solid var(--zk-border);
-  color: var(--zk-muted);
+  background: var(--zk-gold-soft);
+  border: 1px solid rgba(212, 175, 55, 0.30);
+  color: var(--zk-gold);
   white-space: normal;
 }
 
@@ -10079,12 +10097,12 @@ body.dark #hajj-mode-modal,
   margin-bottom: clamp(11px, calc(13px * var(--ui-scale, 1)), 16px);
 }
 
-/* Refined 2-tab segmented control */
+/* 2-Tab Emerald Segmented Control */
 .zk-seg {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px;
+  gap: 4px;
+  padding: 4px;
   border-radius: 13px;
   background: var(--zk-seg-bg);
   border: 1px solid var(--zk-border);
@@ -10095,7 +10113,7 @@ body.dark #hajj-mode-modal,
   border: none;
   background: transparent;
   color: var(--zk-muted);
-  border-radius: 10px;
+  border-radius: 9.5px;
   padding: clamp(6px, calc(7.5px * var(--ui-scale, 1)), 11px) 10px;
   font-size: clamp(12px, calc(13.2px * var(--ui-scale, 1)), 18px);
   font-weight: 600;
@@ -10105,7 +10123,7 @@ body.dark #hajj-mode-modal,
   white-space: normal;
   overflow-wrap: break-word;
   cursor: pointer;
-  min-height: clamp(32px, calc(35px * var(--ui-scale, 1)), 48px);
+  min-height: clamp(33px, calc(36px * var(--ui-scale, 1)), 48px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10113,7 +10131,7 @@ body.dark #hajj-mode-modal,
 
 .zk-seg-btn.active {
   background: var(--zk-seg-active);
-  color: var(--zk-ink);
+  color: var(--zk-seg-active-ink);
   font-weight: 700;
   box-shadow: var(--zk-seg-shadow);
 }
@@ -10121,8 +10139,8 @@ body.dark #hajj-mode-modal,
 .zk-seg-sm {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
-  padding: 3px;
+  gap: 4px;
+  padding: 4px;
   border-radius: 11px;
   background: var(--zk-seg-bg);
   border: 1px solid var(--zk-border);
@@ -10154,11 +10172,12 @@ body.dark #hajj-mode-modal,
 
 .zk-pill.active {
   background: var(--zk-seg-active);
-  color: var(--zk-ink);
+  color: var(--zk-seg-active-ink);
   font-weight: 700;
   box-shadow: var(--zk-seg-shadow);
 }
 
+/* Filter chips — crisp Emerald Green when selected! */
 .zk-pill-chip {
   appearance: none;
   border: 1px solid var(--zk-border);
@@ -10175,9 +10194,11 @@ body.dark #hajj-mode-modal,
 }
 
 .zk-pill-chip.active {
-  background: var(--zk-btn-bg);
+  background: var(--zk-emerald-grad);
   color: var(--zk-btn-ink);
-  border-color: var(--zk-btn-bg);
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: var(--zk-seg-shadow);
 }
 
 .zk-scroll {
@@ -10202,15 +10223,15 @@ body.dark #hajj-mode-modal,
   gap: 6px;
 }
 
-/* Monochrome executive primary & secondary buttons */
+/* Primary action button: Dheen Imperial Emerald Green! */
 .zk-primary-btn,
 .zk-done-btn {
   appearance: none;
   width: 100%;
   min-height: clamp(42px, calc(46px * var(--ui-scale, 1)), 58px);
   border-radius: 13px;
-  border: none;
-  background: var(--zk-btn-bg);
+  border: 1px solid rgba(43, 212, 150, 0.22);
+  background: var(--zk-emerald-grad);
   color: var(--zk-btn-ink);
   font-size: clamp(13px, calc(14.5px * var(--ui-scale, 1)), 19.5px);
   font-weight: 700;
@@ -10222,17 +10243,18 @@ body.dark #hajj-mode-modal,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: none;
+  box-shadow: 0 4px 12px -4px rgba(13, 92, 67, 0.48);
 }
 
 .zk-primary-btn:active,
 .zk-done-btn:active {
-  background: var(--zk-btn-active);
+  background: var(--zk-emerald-active);
 }
 
 .zk-primary-btn[disabled] {
-  opacity: 0.34;
+  opacity: 0.36;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .zk-secondary-btn {
@@ -10313,6 +10335,10 @@ body.dark #hajj-mode-modal,
   cursor: pointer;
 }
 
+.zk-pick-row.is-on {
+  background: var(--zk-emerald-soft);
+}
+
 .zk-pick-row:last-child {
   border-bottom: none;
 }
@@ -10359,13 +10385,13 @@ body.dark #hajj-mode-modal,
   overflow-wrap: break-word;
 }
 
-/* Monochrome circular-rounded checkbox */
+/* Selecting checkbox: crisp Dheen Emerald Green! */
 .zk-chk {
-  width: clamp(20px, calc(22px * var(--ui-scale, 1)), 28px);
-  height: clamp(20px, calc(22px * var(--ui-scale, 1)), 28px);
-  min-width: clamp(20px, calc(22px * var(--ui-scale, 1)), 28px);
-  border-radius: 7px;
-  border: 1.5px solid var(--zk-border-strong);
+  width: clamp(21px, calc(23px * var(--ui-scale, 1)), 29px);
+  height: clamp(21px, calc(23px * var(--ui-scale, 1)), 29px);
+  min-width: clamp(21px, calc(23px * var(--ui-scale, 1)), 29px);
+  border-radius: 7.5px;
+  border: 1.6px solid var(--zk-border-strong);
   background: transparent;
   display: inline-flex;
   align-items: center;
@@ -10376,23 +10402,20 @@ body.dark #hajj-mode-modal,
 }
 
 .zk-pick-row.is-on .zk-chk {
-  background: var(--zk-chk-on-bg);
-  border-color: var(--zk-chk-on-bg);
-  color: var(--zk-chk-on-ink);
+  background: var(--zk-emerald-grad);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(13, 92, 67, 0.30);
 }
 
 .zk-pick-err {
   font-size: clamp(11px, calc(12px * var(--ui-scale, 1)), 16px);
-  color: #B42318;
+  color: var(--zk-crimson-ink);
   text-align: center;
   font-weight: 600;
 }
-body.dark .zk-pick-err,
-[data-theme="dark"] .zk-pick-err {
-  color: #F4A3A0;
-}
 
-/* Step 2 header bar & callout */
+/* Step 2 header bar & Rajab crimson subtle accent callouts */
 .zk-edit-bar {
   display: flex;
   align-items: center;
@@ -10405,54 +10428,58 @@ body.dark .zk-pick-err,
   appearance: none;
   border: none;
   background: transparent;
-  color: var(--zk-ink);
+  color: var(--zk-emerald-ink);
   font-size: clamp(11.5px, calc(12.5px * var(--ui-scale, 1)), 17px);
-  font-weight: 600;
+  font-weight: 700;
   padding: 2px 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  opacity: 0.86;
 }
-.zk-link-btn:active { opacity: 1; }
+
+#zk-clear-sel {
+  color: var(--zk-crimson-ink);
+}
 
 .zk-count-pill {
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--zk-surface);
-  border: 1px solid var(--zk-border);
+  background: var(--zk-gold-soft);
+  border: 1px solid rgba(212, 175, 55, 0.28);
   font-size: clamp(10px, calc(11px * var(--ui-scale, 1)), 14.8px);
-  font-weight: 600;
-  color: var(--zk-muted);
+  font-weight: 700;
+  color: var(--zk-gold);
 }
 
 .zk-callout {
   padding: clamp(9px, calc(10.5px * var(--ui-scale, 1)), 14px) 12px;
-  border-radius: 13px;
+  border-radius: 12px;
   background: var(--zk-well-muted);
   border: 1px solid var(--zk-border);
+  border-left: 3px solid var(--zk-crimson);
   font-size: clamp(10.5px, calc(11.6px * var(--ui-scale, 1)), 16px);
   line-height: 1.44;
-  color: var(--zk-muted);
+  color: var(--zk-ink);
   white-space: normal;
   overflow-wrap: break-word;
 }
 
 .zk-banner {
   padding: clamp(9px, calc(10.5px * var(--ui-scale, 1)), 14px) 12px;
-  border-radius: 13px;
+  border-radius: 12px;
   font-size: clamp(10.5px, calc(11.8px * var(--ui-scale, 1)), 16.2px);
   line-height: 1.44;
   color: var(--zk-ink);
   background: var(--zk-surface);
   border: 1px solid var(--zk-border);
+  border-left: 3px solid var(--zk-emerald);
   white-space: normal;
   overflow-wrap: break-word;
   box-shadow: var(--zk-card-shadow);
 }
 
-/* Elevated clean white / matte-slate cards on tonal canvas */
+/* Native Dheen Jade / Ivory Cards */
 .zk-group,
 .zk-card {
   border-radius: 16px;
@@ -10480,7 +10507,7 @@ body.dark .zk-pick-err,
 
 .zk-group-title svg,
 .zk-group-title i {
-  color: var(--zk-muted);
+  color: var(--zk-gold);
   flex-shrink: 0;
 }
 
@@ -10521,13 +10548,13 @@ body.dark .zk-pick-err,
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 10px;
-  border-radius: 9px;
-  background: var(--zk-well-muted);
-  color: var(--zk-ink) !important;
-  font-weight: 650 !important;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: var(--zk-emerald-soft);
+  color: var(--zk-emerald-ink) !important;
+  font-weight: 700 !important;
   align-self: flex-start;
-  border: 1px solid var(--zk-border);
+  border: 1px solid var(--zk-emerald-border);
 }
 
 #zk-auto-nisab-line:empty {
@@ -10537,7 +10564,7 @@ body.dark .zk-pick-err,
 .zk-input {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--zk-border);
+  border: 1px solid var(--zk-border-strong);
   background: var(--zk-input-bg);
   color: var(--zk-ink);
   border-radius: 11px;
@@ -10550,9 +10577,9 @@ body.dark .zk-pick-err,
 }
 
 .zk-input:focus {
-  border-color: var(--zk-ink);
+  border-color: var(--zk-emerald);
   background: var(--zk-surface);
-  box-shadow: 0 0 0 2px var(--zk-border);
+  box-shadow: 0 0 0 2.5px var(--zk-emerald-soft);
 }
 
 .zk-input::placeholder {
@@ -10577,11 +10604,11 @@ body.dark .zk-pick-err,
   height: clamp(38px, calc(42px * var(--ui-scale, 1)), 52px);
   min-width: clamp(38px, calc(42px * var(--ui-scale, 1)), 52px);
   border-radius: 11px;
-  border: 1px solid var(--zk-border);
-  background: var(--zk-input-bg);
-  color: var(--zk-ink);
+  border: 1px solid var(--zk-emerald-border);
+  background: var(--zk-emerald-soft);
+  color: var(--zk-emerald-ink);
   font-size: clamp(17px, calc(20px * var(--ui-scale, 1)), 25px);
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -10589,7 +10616,8 @@ body.dark .zk-pick-err,
 }
 
 .zk-step-btn:active {
-  background: var(--zk-well-muted);
+  background: var(--zk-emerald-grad);
+  color: #FFFFFF;
 }
 
 .zk-details {
@@ -10603,7 +10631,7 @@ body.dark .zk-pick-err,
 .zk-details summary {
   padding: clamp(10px, calc(11px * var(--ui-scale, 1)), 14px) 13px;
   font-size: clamp(11px, calc(12px * var(--ui-scale, 1)), 16.5px);
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.32;
   color: var(--zk-ink);
   cursor: pointer;
@@ -10626,7 +10654,7 @@ body.dark .zk-pick-err,
   gap: 10px;
 }
 
-/* Executive Obsidian / Graphite Summary Card (zero neon green!) */
+/* Executive Imperial Emerald Summary Card (matches Home UI!) */
 .zk-summary,
 .zk-result {
   padding: clamp(14px, calc(16px * var(--ui-scale, 1)), 20px) 15px;
@@ -10637,6 +10665,7 @@ body.dark .zk-pick-err,
   display: flex;
   flex-direction: column;
   gap: 9px;
+  box-shadow: 0 10px 24px -10px rgba(7, 36, 26, 0.45);
 }
 
 .zk-summary-head {
@@ -10672,7 +10701,7 @@ body.dark .zk-pick-err,
 .zk-result .zk-badge {
   background: var(--zk-sum-badge-bg);
   color: var(--zk-sum-badge-ink);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .zk-res-row {
@@ -10700,12 +10729,12 @@ body.dark .zk-pick-err,
 
 .zk-res-big {
   font-size: clamp(20px, calc(23px * var(--ui-scale, 1)), 31px) !important;
-  font-weight: 700 !important;
+  font-weight: 750 !important;
   letter-spacing: -0.025em;
   color: var(--zk-sum-ink) !important;
 }
 
-/* Understated Linear/Stripe status pills with subtle dot (zero rainbow candy!) */
+/* Understated status-dot pills using Dheen's Emerald / Gold / Rajab Crimson */
 .zk-badge {
   display: inline-flex;
   align-items: center;
@@ -10716,7 +10745,7 @@ body.dark .zk-pick-err,
   color: var(--zk-pill-ink);
   border: 1px solid var(--zk-border);
   font-size: clamp(9.5px, calc(10.8px * var(--ui-scale, 1)), 14.5px);
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.3;
   white-space: normal;
   align-self: flex-start;
@@ -10728,7 +10757,7 @@ body.dark .zk-pick-err,
   height: 5.5px;
   border-radius: 999px;
   flex-shrink: 0;
-  background: var(--zk-dot-rule);
+  background: var(--zk-dot-exempt);
 }
 .zk-badge.is-due::before { background: var(--zk-dot-due); }
 .zk-badge.is-trade::before { background: var(--zk-dot-trade); }
@@ -10752,7 +10781,7 @@ body.dark .zk-pick-err,
   width: 17px;
   height: 17px;
   min-width: 17px;
-  accent-color: var(--zk-btn-bg);
+  accent-color: #0F5C44;
 }
 
 .zk-note {
@@ -10766,13 +10795,13 @@ body.dark .zk-pick-err,
 .zk-guide-link {
   appearance: none;
   width: 100%;
-  border: 1px solid var(--zk-border);
-  background: var(--zk-surface);
-  color: var(--zk-ink);
+  border: 1px solid var(--zk-emerald-border);
+  background: var(--zk-emerald-soft);
+  color: var(--zk-emerald-ink);
   border-radius: 12px;
   padding: clamp(9px, calc(10px * var(--ui-scale, 1)), 14px) 13px;
   font-size: clamp(11px, calc(12.2px * var(--ui-scale, 1)), 16.8px);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
   display: flex;
   align-items: center;
@@ -10782,11 +10811,11 @@ body.dark .zk-pick-err,
   text-align: left;
   white-space: normal;
   overflow-wrap: break-word;
-  box-shadow: var(--zk-card-shadow);
 }
 
 .zk-guide-link:active {
-  background: var(--zk-well-muted);
+  background: var(--zk-emerald-grad);
+  color: #FFFFFF;
 }
 
 .zk-filter-bar {
@@ -10840,6 +10869,7 @@ body.dark .zk-pick-err,
   border-radius: 12px;
   background: var(--zk-well-muted);
   border: 1px solid var(--zk-border);
+  border-left: 3px solid var(--zk-gold);
 }
 
 .zk-info-head {
