@@ -422,7 +422,7 @@
             <span class="cm-menu-chev" aria-hidden="true">›</span>
           </button>`).join('')}
       </div>`;
-    ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
+    ftrEl.innerHTML = '';
     scrEl.querySelectorAll('[data-cmopt]').forEach(b => {
       b.onclick = () => onSelectOption(b.dataset.cmopt);
     });
@@ -611,7 +611,7 @@
       </div>`}
       <div class="zk-summary" id="it-fd-res"></div>
       <div class="zk-note">${_itT(isHa ? 'fidHanafiNote' : mId === 'maliki' ? 'fidMalikiNote' : mId === 'hanbali' ? 'fidHanbaliNote' : 'fidShafiiNote')}</div>`;
-    ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
+    ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     scrEl.querySelectorAll('[data-fdi]').forEach(el => { el.oninput = () => { st[el.dataset.fdi] = el.value; _setJson('dheen_fidyah_v2', st); drawRes(); }; });
     scrEl.querySelectorAll('[data-fhg]').forEach(b => { b.onclick = () => { st.hanafiGrain = b.dataset.fhg; _setJson('dheen_fidyah_v2', st); window._renderFidyahFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
@@ -687,7 +687,7 @@
       <div class="zk-note">${_itT('fidKaffOathBody_' + suf)}</div>
       ${(p.sex || p.eat) ? `<div class="zk-note">${_itT(ramNoteKey)}</div>` : ''}
       ${mId === 'hanafi' && (p.sex || p.eat) ? `<div class="zk-note">${_itT('kaffHanafiMergeNote')}</div>` : ''}`;
-    ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
+    ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     scrEl.querySelectorAll('[data-kfi]').forEach(el => { el.oninput = () => { st[el.dataset.kfi] = el.value; _setJson('dheen_kaff_v2', st); drawRes(); }; });
     scrEl.querySelectorAll('[data-kmudd]').forEach(b => { b.onclick = () => { st.muddKg = Number(b.dataset.kmudd); _setJson('dheen_kaff_v2', st); window._renderKaffarahFlow(scrEl, ftrEl, 'calc', onBackMenu, onSetStep, doneLbl); }; });
@@ -770,7 +770,7 @@
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
       ${fields.length ? `<div class="zk-group">${fields.join('')}</div>` : ''}
       <div class="zk-summary" id="it-dm-res"></div>`;
-    ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
+    ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     scrEl.querySelectorAll('[data-dmi]').forEach(el => { el.oninput = () => { st[el.dataset.dmi] = el.value; _setJson('dheen_dam_v2', st); drawRes(); }; });
     drawRes();
@@ -823,7 +823,7 @@
       <div class="zk-summary"><div class="zk-res-row"><span>${_itT('hawlNext')}</span><span class="zk-res-big">${diff === 0 ? _itT('hawlDueNow') : _itT('hawlDueSoon', { d: diff })}</span></div></div>
       <div class="zk-note">${_itT('hawlSetOk')}</div>
       <button type="button" class="zk-primary-btn" id="it-hw-zk">${_itT('cmOptAnnualT')}</button>`;
-    ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
+    ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     const saveHw = () => {
       hw.enabled = !!((scrEl.querySelector('#it-hw-en') || {}).checked);
@@ -1035,6 +1035,16 @@
     return _itT('fxOfflineManual');
   }
 
+  window._getFxLiveInfo = function () {
+    const fx = _getFxState();
+    const cache = window._fxRateEngine.getCache();
+    const allCodes = _fxAllCodesFromCache(cache);
+    _syncFxAutoRates(fx, cache, allCodes);
+    const activeCodes = allCodes.filter(c => !!fx.picks[c] && c !== fx.base && Math.max(0, parseFloat((fx.rows[c] || {}).amt) || 0) > 0);
+    const total = Math.round(_calcFxTotal(fx, allCodes) * 100) / 100;
+    return { total, base: fx.base, codes: activeCodes };
+  };
+
   window._mountFxWidget = function (host, opts) {
     if (!host) return;
     const o = opts || {};
@@ -1084,25 +1094,19 @@
       const baseOpts = allCodes.map(b => `<option value="${b}" ${fx.base === b ? 'selected' : ''}>${b} — ${_esc(_fxCurName(b))}</option>`).join('');
       const tot = _calcFxTotal(fx, allCodes);
       const isOk = curStatus === 'live' && !!curCache;
-      const appliedHint = o.fxIncludedMode
-        ? `<div class="zk-fx-applied"><span class="zk-badge is-exempt">${_itT('fxIncludedBadge')}</span></div>`
-        : ((Number(o.appliedAmt) > 0)
-          ? `<div class="zk-fx-applied">${_itT('fxAppliedInlineFmt', { amt: _fmtNum(o.appliedAmt), cur: _esc(o.appliedCur || fx.base) })}</div>`
-          : '');
-      const inclMode = o.fxIncludedMode ? 'included' : 'exclusive';
-      const inclHtml = o.askInclusion ? `
-        <div class="zk-field">
-          <label>${_itT('fxInclLbl')}</label>
-          <div style="display:flex;flex-direction:column;gap:5px;">
-            <button type="button" class="zk-pill ${inclMode === 'exclusive' ? 'active' : ''}" data-fxincl="exclusive" style="text-align:left;padding:7px 10px;">${_itT('fxInclExclusive')}</button>
-            <button type="button" class="zk-pill ${inclMode === 'included' ? 'active' : ''}" data-fxincl="included" style="text-align:left;padding:7px 10px;">${_itT('fxInclAlready')}</button>
-          </div>
-        </div>` : '';
       const quickSet = _FX_QUICK_CODES.filter(c => c !== fx.base);
       const listVisible = showAllList || searchQuery.trim().length > 0;
+      const notifyLive = () => {
+        if (typeof o.onLiveChange === 'function') {
+          const tVal = Math.round(_calcFxTotal(fx, allCodes) * 100) / 100;
+          const act = allCodes.filter(c => !!fx.picks[c] && c !== fx.base && Math.max(0, parseFloat((fx.rows[c] || {}).amt) || 0) > 0);
+          o.onLiveChange(tVal, fx.base, act);
+        }
+      };
 
       host.innerHTML = `
         <div class="zk-fx-body">
+          <div class="zk-note">${_itT('fxAutoNote')}</div>
           <div class="zk-field">
             <label>${_itT('fxBaseLbl')}</label>
             <select class="zk-input" data-fxbase="1">${baseOpts}</select>
@@ -1148,9 +1152,6 @@
           <div class="zk-summary" style="padding:10px 12px;">
             <div class="zk-res-row"><span>${_itT('fxTotal')} (${fx.base})</span><span class="zk-res-big" data-fxtot="1">${_fmtNum(tot)} ${fx.base}</span></div>
           </div>
-          ${inclHtml}
-          ${appliedHint}
-          <button type="button" class="zk-primary-btn" data-fxapply="1">${o.applyLabel || _itT('fxApplyInline')}</button>
         </div>`;
 
       const listEl = host.querySelector('[data-fxlist]');
@@ -1229,23 +1230,10 @@
           }
           _setJson('dheen_fx_v2', fx);
           updateTotalsOnly();
+          notifyLive();
         };
       });
-      host.querySelectorAll('[data-fxincl]').forEach(ib => {
-        ib.onclick = () => {
-          const mode = ib.dataset.fxincl;
-          o.fxIncludedMode = (mode === 'included');
-          if (typeof o.onInclusionChange === 'function') o.onInclusionChange(mode);
-          const finalTot = Math.round(_calcFxTotal(fx, allCodes) * 100) / 100;
-          if (typeof o.onApply === 'function') o.onApply(finalTot, fx.base, mode);
-        };
-      });
-      const apBtn = host.querySelector('[data-fxapply]');
-      if (apBtn) apBtn.onclick = () => {
-        const finalTot = Math.round(_calcFxTotal(fx, allCodes) * 100) / 100;
-        const mode = o.fxIncludedMode ? 'included' : 'exclusive';
-        if (typeof o.onApply === 'function') o.onApply(finalTot, fx.base, mode);
-      };
+      notifyLive();
     };
 
     const triggerFetch = (force) => {
@@ -1283,6 +1271,11 @@
               const subEl = host.querySelector(`[data-fxsub="${c}"]`);
               if (subEl) subEl.textContent = `= ${_fmtNum(Math.max(0, parseFloat(r.amt) || 0) * Math.max(0, parseFloat(r.rate) || 0))} ${fx.base}`;
             });
+            if (typeof o.onLiveChange === 'function') {
+              const tVal = Math.round(_calcFxTotal(fx, allCodes) * 100) / 100;
+              const act = allCodes.filter(c => !!fx.picks[c] && c !== fx.base && Math.max(0, parseFloat((fx.rows[c] || {}).amt) || 0) > 0);
+              o.onLiveChange(tVal, fx.base, act);
+            }
             return;
           }
           draw();
@@ -1299,15 +1292,13 @@
     if (!curCache || !window._fxRateEngine.isFresh(curCache)) triggerFetch(false);
   };
 
-  window._renderAnnualInlineFxHtml = function (zakatState) {
+  window._renderAnnualInlineFxHtml = function () {
     const fx = _getFxState();
-    const isIncl = !!(zakatState && zakatState.fxMode === 'included');
-    const open = !!(fx.inlineOpen || (zakatState && Number(zakatState.fxInCash) > 0));
-    const badgeHtml = isIncl
-      ? `<span class="zk-badge is-exempt" data-fxsum-badge="1" style="margin-left:4px;">${_itT('fxIncludedBadge')}</span>`
-      : ((zakatState && Number(zakatState.fxInCash) > 0)
-        ? `<span class="zk-badge is-cash" data-fxsum-badge="1" style="margin-left:4px;">+${_fmtNum(zakatState.fxInCash)} ${_esc(zakatState.fxBaseCur || fx.base)}</span>`
-        : `<span data-fxsum-badge="1" style="display:none;"></span>`);
+    const live = window._getFxLiveInfo();
+    const open = !!(fx.inlineOpen || live.total > 0);
+    const badgeHtml = live.total > 0
+      ? `<span class="zk-badge is-cash" data-fxsum-badge="1" style="margin-left:4px;">+${_fmtNum(live.total)} ${_esc(live.base)}</span>`
+      : `<span data-fxsum-badge="1" style="display:none;"></span>`;
     return `
       <details class="zk-details zk-fx-card" id="zk-annual-fx-details" ${open ? 'open' : ''}>
         <summary>
@@ -1323,16 +1314,14 @@
         <div class="zk-details-body" id="zk-annual-fx-host"></div>
       </details>`;
   };
-  window._bindAnnualInlineFx = function (scrEl, zakatState, onApplyCash) {
+  window._bindAnnualInlineFx = function (scrEl, onLiveChange) {
     const det = scrEl.querySelector('#zk-annual-fx-details');
     const host = scrEl.querySelector('#zk-annual-fx-host');
     if (!det || !host) return;
-    const syncSumBadge = (tot, baseCur, mode) => {
+    const syncSumBadge = (tot, baseCur) => {
       const b = det.querySelector('[data-fxsum-badge]');
       if (!b) return;
-      if (mode === 'included') {
-        b.className = 'zk-badge is-exempt'; b.style.display = ''; b.style.marginLeft = '4px'; b.textContent = _itT('fxIncludedBadge');
-      } else if (tot > 0) {
+      if (tot > 0) {
         b.className = 'zk-badge is-cash'; b.style.display = ''; b.style.marginLeft = '4px'; b.textContent = `+${_fmtNum(tot)} ${baseCur || ''}`;
       } else {
         b.style.display = 'none'; b.textContent = '';
@@ -1344,17 +1333,9 @@
       mounted = true;
       window._mountFxWidget(host, {
         inline: true,
-        askInclusion: true,
-        fxIncludedMode: !!(zakatState && zakatState.fxMode === 'included'),
-        appliedAmt: Number(zakatState && zakatState.fxInCash) || 0,
-        appliedCur: (zakatState && zakatState.fxBaseCur) || '',
-        applyLabel: _itT('fxApplyInline'),
-        onApply: (tot, baseCur, mode) => {
-          const eff = mode || 'exclusive';
-          if (typeof onApplyCash === 'function') onApplyCash(tot, baseCur, eff);
-          syncSumBadge(tot, baseCur, eff);
-          mounted = false;
-          mountNow();
+        onLiveChange: (tot, baseCur, codes) => {
+          syncSumBadge(tot, baseCur);
+          if (typeof onLiveChange === 'function') onLiveChange(tot, baseCur, codes);
         }
       });
     };
@@ -1420,9 +1401,18 @@
       return;
     }
     const p = st.picks;
+    // One-time cleanup: strip legacy auto-added fxInEstate out of estate so live FX never double-counts!
+    if (Number(st.fxInEstate) > 0) {
+      st.estate = String(Math.max(0, Math.round(((parseFloat(st.estate) || 0) - Number(st.fxInEstate)) * 100) / 100));
+      st.fxInEstate = 0;
+      _setJson('dheen_faraid_v2', st);
+    }
     const drawFr = () => {
+      const fxLive = window._getFxLiveInfo();
+      const homeEst = Math.max(0, parseFloat(st.estate) || 0);
+      const totalEst = Math.round((homeEst + fxLive.total) * 100) / 100;
       const inp = {
-        estate: st.estate, deceased: st.deceased,
+        estate: totalEst, deceased: st.deceased,
         husband: (p.spouse && st.deceased === 'female') ? 1 : 0,
         wives: (p.spouse && st.deceased !== 'female') ? st.wives : 0,
         father: p.father ? 1 : 0, mother: p.mother ? 1 : 0,
@@ -1434,6 +1424,8 @@
       const box = scrEl.querySelector('#it-fr-res'); if (!box) return;
       box.innerHTML = `
         <div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('frTotalCheck')}: ${_fmtNum(res.totalFrac * 100, 1)}%</div>
+        ${fxLive.total > 0 ? `<div class="zk-res-row"><span>${_itT('fxRowLabel')} (${fxLive.codes.join(', ')})</span><span>+ ${_fmtNum(fxLive.total)} ${fxLive.base}</span></div>` : ''}
+        ${totalEst > 0 && fxLive.total > 0 ? `<div class="zk-res-row" style="font-weight:800;"><span>${_itT('frEstate')}</span><span>${_fmtNum(totalEst)} ${fxLive.base}</span></div>` : ''}
         ${res.rows.map(r => `<div class="zk-res-row"><span>${r.label}</span><span style="font-weight:800;">${_fmtNum(r.pct, 2)}%${r.amount > 0 ? ` • ${_fmtNum(r.amount)}` : ''}</span></div>`).join('')}
         ${res.baytAlMal > 1e-6 ? `<div class="zk-res-row"><span>${_itT('frBaytAlMal')}</span><span>${_fmtNum(res.baytAlMal * 100, 2)}%</span></div>` : ''}
         ${res.blocked.length ? `<div class="zk-res-row" style="opacity:0.78;"><span>${_itT('frBlocked')}: ${res.blocked.join(', ')}</span><span>0%</span></div>` : ''}
@@ -1448,7 +1440,7 @@
     scrEl.innerHTML = `
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button><span class="zk-count-pill">${_itT(st.deceased === 'female' ? 'frFemale' : 'frMale')}</span></div>
       <div class="zk-group">
-        <div class="zk-field"><label>${_itT('frEstate')}</label><input type="number" step="any" min="0" id="it-fr-est" class="zk-input" value="${_esc(st.estate)}" placeholder="0"></div>
+        <div class="zk-field"><label>${_itT('frEstate')}</label><input type="number" step="any" min="0" id="it-fr-est" class="zk-input" value="${_esc(st.estate)}" placeholder="0"><div class="zk-hint" style="font-weight:600;color:var(--zk-emerald-ink);">${_itT('fxHomeHint')}</div></div>
         <details class="zk-details zk-fx-card" id="it-fr-fx-det">
           <summary>
             <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
@@ -1465,7 +1457,7 @@
       </div>
       <div class="zk-summary" id="it-fr-res"></div>
       <div class="zk-note">${_itT('frDisclaimer')}</div>`;
-    ftrEl.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${doneLbl}</button>`;
+    ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     const frDet = scrEl.querySelector('#it-fr-fx-det');
     const frHost = scrEl.querySelector('#it-fr-fx-host');
@@ -1476,33 +1468,7 @@
         frMounted = true;
         window._mountFxWidget(frHost, {
           inline: true,
-          askInclusion: true,
-          fxIncludedMode: st.fxEstateMode === 'included',
-          appliedAmt: Number(st.fxInEstate) || 0,
-          appliedCur: st.fxEstateCur || '',
-          applyLabel: _itT('fxApplyEstate'),
-          onApply: (tot, baseCur, mode) => {
-            const effMode = mode || 'exclusive';
-            const prevAdded = Number(st.fxInEstate) || 0;
-            const base = Math.max(0, (parseFloat(st.estate) || 0) - prevAdded);
-            st.fxEstateMode = effMode;
-            st.fxEstateCur = baseCur || '';
-            if (effMode === 'included') {
-              st.estate = String(Math.round(base * 100) / 100);
-              st.fxInEstate = 0;
-              if (typeof showAppToast === 'function') showAppToast(_itT('fxAlreadyToast'));
-            } else {
-              st.estate = String(Math.round((base + tot) * 100) / 100);
-              st.fxInEstate = Math.round(tot * 100) / 100;
-              if (typeof showAppToast === 'function') showAppToast(_itT('fxAppliedInlineFmt', { amt: _fmtNum(tot), cur: baseCur }));
-            }
-            const estEl = scrEl.querySelector('#it-fr-est');
-            if (estEl) estEl.value = st.estate;
-            _setJson('dheen_faraid_v2', st);
-            drawFr();
-            frMounted = false;
-            mountFrFx();
-          }
+          onLiveChange: () => { drawFr(); }
         });
       };
       frDet.ontoggle = () => { if (frDet.open) mountFrFx(); };

@@ -28652,7 +28652,7 @@ function openHajjUmrahModal() {
       </div>
       <div class="zk-note" style="font-weight:800;color:var(--text-primary);margin-top:2px;">${_zv2('hajjIncluded')}</div>
       <div style="display:flex;flex-direction:column;gap:6px;">${guideRows}</div>`;
-    if (ftr) ftr.innerHTML = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('hajj-mode-modal','hajj-mode')">${gx('doneBtn')}</button>`;
+    if (ftr) ftr.innerHTML = '';
 
     const tbtn = document.getElementById('hm-toggle-btn');
     if (tbtn) tbtn.onclick = () => {
@@ -28786,6 +28786,11 @@ function _getZakatState() {
         merged.selItems = s;
       }
       if (!['all', 'wealth', 'animals', 'crops', 'exempt'].includes(merged.pickFilter)) merged.pickFilter = 'all';
+      // One-time cleanup: pull legacy auto-added fxInCash back out so live FX never double-counts!
+      if (Number(merged.fxInCash) > 0) {
+        merged.cash = String(Math.max(0, Math.round(((parseFloat(merged.cash) || 0) - Number(merged.fxInCash)) * 100) / 100));
+        merged.fxInCash = 0;
+      }
       return merged;
     }
   } catch (e) {}
@@ -28880,7 +28885,9 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
   const computeAutoNisab = (rule, activeMadhab) => {
     const gRate = Math.max(0, parseFloat(st.goldRate) || 0);
     const sRate = Math.max(0, parseFloat(st.silverRate) || 0);
+    const _fxAutoN = (typeof window._getFxLiveInfo === 'function') ? window._getFxLiveInfo().total : 0;
     const otherCash =
+      _fxAutoN +
       (has('01') ? (parseFloat(st.cash) || 0) + (parseFloat(st.invVal) || 0) : 0) +
       (has('02') ? (parseFloat(st.silverG) || 0) : 0) +
       (has('03') && rule.jewelryZakatable ? (parseFloat(st.jewelryVal) || 0) : 0) +
@@ -28947,7 +28954,9 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const _sGrams = has('02') ? Math.max(0, parseFloat(st.silverG) || 0) : 0;
       const _gVal = _gGrams * nis.gRate;
       const _sVal = _sGrams * nis.sRate;
+      const _fxInfo = (typeof window._getFxLiveInfo === 'function') ? window._getFxLiveInfo() : { total: 0, base: '', codes: [] };
       const _otherGross =
+        _fxInfo.total +
         (has('01') ? Math.max(0, parseFloat(st.cash) || 0) + Math.max(0, parseFloat(st.invVal) || 0) : 0) +
         (has('03') && rule.jewelryZakatable ? Math.max(0, parseFloat(st.jewelryVal) || 0) : 0) +
         (has('04') ? Math.max(0, parseFloat(st.bizVal) || 0) : 0) +
@@ -28977,6 +28986,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           <div class="zk-res-row"><span>${_zv2('moneySub')}</span><span class="zk-badge ${anyDue ? 'is-due' : 'is-exempt'}">${anyDue ? _f5('zakatStatusYes') : _f5('zakatStatusNo')}</span></div>
           ${_gGrams > 0 ? `<div class="zk-res-row"><span>${_f5('zGoldGrams')} (${_gGrams}g / ${rule.goldG}g)</span><span>${gDue ? fmt(gAmt) : _f5('zBelowNisab')}</span></div>` : ''}
           ${_sGrams > 0 ? `<div class="zk-res-row"><span>${_f5('zSilverGrams')} (${_sGrams}g / ${rule.silverG}g)</span><span>${sDue ? fmt(sAmt) : _f5('zBelowNisab')}</span></div>` : ''}
+          ${_fxInfo.total > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fxRowLabel') : 'Foreign Currencies'} (${_fxInfo.codes.join(', ')})</span><span>+ ${fmt(_fxInfo.total)} ${_fxInfo.base}</span></div>` : ''}
           ${_otherGross > 0 ? `<div class="zk-res-row"><span>${_zv2('grossLabel')} (${nis.nisabG}g)</span><span>${cDue ? fmt(cAmt) : _f5('zBelowNisab')}</span></div>` : ''}
           <div class="zk-hint" style="color:var(--zk-sum-muted);font-size:0.7em;">${(typeof window._itT === 'function') ? window._itT('zkShafiiNoDamm') : "Shafi'i: Gold & Silver are checked separately (no damm)."}</div>
           ${_rateWarns.map(w => `<div class="zk-hint" style="color:#fde047;font-weight:700;">⚠ ${w}</div>`).join('')}
@@ -28990,6 +29000,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const amt = due ? net * 0.025 : 0;
         blocks.push(`
           <div class="zk-res-row"><span>${_zv2('moneySub')}</span><span class="zk-badge ${due ? 'is-due' : 'is-exempt'}">${minorExemptNow ? _zv2('stExempt') : (due ? _f5('zakatStatusYes') : _f5('zakatStatusNo'))}</span></div>
+          ${_fxInfo.total > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fxRowLabel') : 'Foreign Currencies'} (${_fxInfo.codes.join(', ')})</span><span>+ ${fmt(_fxInfo.total)} ${_fxInfo.base}</span></div>` : ''}
           <div class="zk-res-row"><span>${_zv2('grossLabel')}</span><span>${fmt(gross)}</span></div>
           ${debt > 0 ? `<div class="zk-res-row"><span>${_zv2('deductLabel')}</span><span>− ${fmt(debt)}</span></div>` : ''}
           <div class="zk-res-row"><span>${_f5('zakatNisabVal')} (${nis.nisabG}g)</span><span>${nis.rate > 0 ? fmt(nis.val) : '—'}</span></div>
@@ -29217,7 +29228,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         <div class="zk-note">${_zpr('fitrNote', activeMadhab)}</div>
         <div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>
       `;
-      footerHtml = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${gx('doneBtn')}</button>`;
+      footerHtml = '';
     } else if (st.annualStep === 'pick') {
       const selCount = getSelectedCount();
       const filters = [['all', 'fAll'], ['wealth', 'fWealth'], ['animals', 'fAnimals'], ['crops', 'fCrops'], ['exempt', 'fExempt']];
@@ -29309,6 +29320,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           <div class="zk-field">
             <label>${_f5('zakatCash')}</label>
             <input type="number" step="any" min="0" class="zk-input" id="zk-cash" value="${st.cash}" placeholder="0">
+            <div class="zk-hint" style="font-weight:600;color:var(--zk-emerald-ink);">${_itLbl('fxHomeHint', 'Home currency only — enter foreign money below.')}</div>
             <div class="zk-hint">${_zpr('r01', activeMadhab)}</div>
           </div>
           <div class="zk-field">
@@ -29586,7 +29598,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       if (typeof window._renderDetailedKitabModernRulesHtml === 'function') parts.push(window._renderDetailedKitabModernRulesHtml(activeMadhab));
       parts.push(`<div class="zk-note" style="opacity:0.8;">${_zpr('sources', activeMadhab)}</div>`);
       bodyHtml = parts.join('');
-      footerHtml = `<button type="button" class="zk-secondary-btn" onclick="_closeOverlayClean('zakat-calc-modal','zakat-calc')">${gx('doneBtn')}</button>`;
+      footerHtml = '';
     }
 
     scrEl.innerHTML = bodyHtml;
@@ -29725,32 +29737,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const mncb = document.getElementById('zk-madin-nisab-cb');
       if (mncb) mncb.onchange = () => { st.madinReachesNisab = !!mncb.checked; _saveZakatState(st); renderLiveSummary(); };
       if (typeof window._bindAnnualInlineFx === 'function') {
-        window._bindAnnualInlineFx(scrEl, st, (fxTotal, baseCur, mode) => {
-          const effMode = mode || 'exclusive';
-          const prevAdded = Number(st.fxInCash) || 0;
-          const base = Math.max(0, (parseFloat(st.cash) || 0) - prevAdded);
-          st.fxMode = effMode;
-          st.fxBaseCur = baseCur || '';
-          if (effMode === 'included') {
-            st.cash = String(Math.round(base * 100) / 100);
-            st.fxInCash = 0;
-            if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAlreadyToast', 'Already included — not double-counted.'));
-          } else {
-            const nextCash = Math.round((base + fxTotal) * 100) / 100;
-            st.cash = String(nextCash);
-            st.fxInCash = Math.round(fxTotal * 100) / 100;
-            if (!st.selItems['01']) {
-              st.selItems['01'] = true;
-              _saveZakatState(st);
-              render(false);
-              if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
-              return;
-            }
-            if (typeof showAppToast === 'function') showAppToast(_itLbl('fxAppliedToast', 'Added to Zakat Cash!'));
-          }
-          const cashEl = document.getElementById('zk-cash');
-          if (cashEl) cashEl.value = st.cash;
-          _saveZakatState(st);
+        window._bindAnnualInlineFx(scrEl, () => {
           renderLiveSummary();
         });
       }

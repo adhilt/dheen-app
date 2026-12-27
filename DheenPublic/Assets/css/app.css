@@ -10395,6 +10395,10 @@ body.dark #hajj-mode-modal,
   flex-direction: column;
   gap: 6px;
 }
+.zk-footer:empty {
+  display: none;
+  padding-top: 0;
+}
 
 /* Primary action button: Dheen Imperial Emerald Green! */
 .zk-primary-btn,
