@@ -6738,7 +6738,8 @@ body.doc-pdf-colors-off .doc-accent-colored-line {
 }
 
 .doc-ar-line.doc-arabi-ml {
-  font-family: var(--doc-ar-font-family, 'MadinaMushaf'), 'MadinaMushaf', 'qu-lat', 'Noto Sans Arabic', 'Traditional Arabic', serif !important;
+  font-family: 'Noto Sans Arabic', 'Amiri', 'Traditional Arabic', system-ui, sans-serif !important;
+  font-synthesis-weight: none;
 }
 
 
