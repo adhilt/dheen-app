@@ -10541,7 +10541,7 @@ body.dark #hajj-mode-modal,
 }
 
 .zk-pick-head .zk-pick-title {
-  flex: 1 1 130px;
+  flex: 1 1 185px;
 }
 
 .zk-pick-title {
@@ -11813,25 +11813,48 @@ body.dark .tracker-sub-card.is-khatam-sub .tracker-sub-count {
   border-color: rgba(253, 224, 71, 0.32);
   margin-left: 10px;
 }
+.zk-give-item.is-stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
 .zk-give-lbl {
   font-size: 0.80em;
   font-weight: 600;
   color: #f8fafc;
   line-height: 1.35;
   text-align: left;
+  min-width: 0;
+}
+.zk-give-item.is-alt.is-stacked .zk-give-lbl {
+  font-size: 0.72em;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: rgba(253, 224, 71, 0.9);
+  text-transform: uppercase;
 }
 .zk-give-val {
   font-size: 0.83em;
   font-weight: 800;
   color: #fde047;
   text-align: right;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 58%;
+  line-height: 1.35;
   flex-shrink: 0;
+}
+.zk-give-item.is-stacked .zk-give-val {
+  text-align: left;
+  max-width: 100%;
+  width: 100%;
+  line-height: 1.42;
 }
 .zk-vlist {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
+  text-align: left;
   gap: 2px;
 }
 .zk-fr-row {

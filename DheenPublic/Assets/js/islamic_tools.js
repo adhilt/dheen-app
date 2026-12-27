@@ -201,7 +201,12 @@
       <div class="zk-give-divider"></div>
       <div class="zk-give-head">${_itT('finalGiveTitle')}</div>
       <div class="zk-give-list">
-        ${arr.map(it => `<div class="zk-give-item ${it.alt ? 'is-alt' : ''}"><span class="zk-give-lbl">${it.alt ? '' : '• '}${it.label}</span><span class="zk-give-val">${it.value}</span></div>`).join('')}
+        ${arr.map(it => {
+          const valStr = String(it.value == null ? '' : it.value);
+          const lblStr = String(it.label == null ? '' : it.label);
+          const stacked = valStr.length > 18 || lblStr.length > 48;
+          return `<div class="zk-give-item ${it.alt ? 'is-alt' : ''} ${stacked ? 'is-stacked' : ''}"><span class="zk-give-lbl">${it.alt ? '' : '• '}${lblStr}</span><span class="zk-give-val">${valStr}</span></div>`;
+        }).join('')}
       </div>`;
   }
   window._renderFinalGiveHtml = _finalGiveHtml;
