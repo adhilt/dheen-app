@@ -195,6 +195,16 @@
   function _introDetHtml(titleKey, bodyHtml) {
     return `<details class="zk-details zk-intro-det"><summary><span>${_itT(titleKey)}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${bodyHtml}</div></div></details>`;
   }
+  function _finalGiveHtml(items) {
+    const arr = Array.isArray(items) && items.length ? items : [{ label: _itT('finalGiveNothing'), value: '0' }];
+    return `
+      <div class="zk-give-divider"></div>
+      <div class="zk-give-head">${_itT('finalGiveTitle')}</div>
+      <div class="zk-give-list">
+        ${arr.map(it => `<div class="zk-give-item ${it.alt ? 'is-alt' : ''}"><span class="zk-give-lbl">${it.alt ? '' : '• '}${it.label}</span><span class="zk-give-val">${it.value}</span></div>`).join('')}
+      </div>`;
+  }
+  window._renderFinalGiveHtml = _finalGiveHtml;
 
   // === FIDYAH & FARA'ID PURE ENGINES (Node-tested) ===
   function _computeFidyah(madhab, days, yearsDelayed, muddKg, grainPrice, hanafiGrain) {
@@ -909,13 +919,18 @@
       const totKg = (dPerm ? dPerm.totalKg : 0) + (dPreg ? dPreg.totalKg : 0) + (dBf ? dBf.totalKg : 0) + delayKg + (dDec ? dDec.totalKg : 0);
       const totM = ((dPerm && dPerm.totalMudds) || 0) + ((dPreg && dPreg.totalMudds) || 0) + ((dBf && dBf.totalMudds) || 0) + delayM + ((dDec && dDec.totalMudds) || 0);
       const price = Math.max(0, Number(st.price) || 0);
+      const fdItems = [];
+      if (totKg > 0) fdItems.push({ label: _itT('finalGiveGrain'), value: `${_fmtNum(totKg, 3)} kg` });
+      if (!isHa && totM > 0) fdItems.push({ label: 'Mudd', value: `${totM} Mudd` });
+      if (price > 0 && totKg > 0) fdItems.push({ label: _itT('fidEstValue'), value: _fmtNum(totKg * price) });
       box.innerHTML = `
         <div class="zk-summary-head">${_madhabCap(mId)}</div>
         <div class="zk-res-row"><span>${_itT('fidTotalGrain')}</span><span class="zk-res-big">${_fmtNum(totKg, 3)} kg</span></div>
         ${!isHa ? `<div class="zk-res-row"><span>Mudd</span><span>${totM} Mudd</span></div>` : ''}
         ${delaySub ? `<div class="zk-hint" style="color:var(--zk-sum-muted);">${delaySub}</div>` : ''}
         ${price > 0 ? `<div class="zk-res-row"><span>${_itT('fidEstValue')}</span><span>${_fmtNum(totKg * price)}</span></div>` : ''}
-        ${totKg > 0 ? `<div class="zk-split-pill">${_itT(isHa ? 'fdSplitHaFmt' : 'fdSplitFmt', { each: _fmtNum(isHa ? (st.hanafiGrain === 'dates' ? 3.5 : 1.75) : (Number(st.muddKg) || 0.675), 3), tot: _fmtNum(totKg, 3), n: Math.max(1, isHa ? Math.round(totKg / (st.hanafiGrain === 'dates' ? 3.5 : 1.75)) : totM) })}</div>` : ''}`;
+        ${totKg > 0 ? `<div class="zk-split-pill">${_itT(isHa ? 'fdSplitHaFmt' : 'fdSplitFmt', { each: _fmtNum(isHa ? (st.hanafiGrain === 'dates' ? 3.5 : 1.75) : (Number(st.muddKg) || 0.675), 3), tot: _fmtNum(totKg, 3), n: Math.max(1, isHa ? Math.round(totKg / (st.hanafiGrain === 'dates' ? 3.5 : 1.75)) : totM) })}</div>` : ''}
+        ${_finalGiveHtml(fdItems)}`;
     };
     const fields = [];
     if ((p.preg && !isHa && !isMa) || (p.bf && !isHa)) {
@@ -1026,8 +1041,21 @@
       if (p.ghamus && mId !== 'shafii') lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffC_ghamus')}</strong><span>${_itT('kaffC_ghamusD_' + suf)}</span></div>`);
       if (p.laghv) lines.push(`<div class="zk-res-row"><span>${_itT('kaffLaghvRes')}</span></div>`);
       if (p.zihar) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('kaffC_zihar')}</strong>${_inSumDetHtml('tKaffDetailsBtn', `${_itT(mId === 'hanafi' ? 'kfZiharWho_ha' : 'kfZiharWho')}\n\n${_itT('kaffHaydNote_' + suf)}`)}</div>`);
+      const kfGive = [];
+      if (ramInc > 0) {
+        const effKaff = mId === 'hanafi' ? 1 : ramInc;
+        const totKgR = _fmtNum(60 * effKaff * perPoorKg, 2);
+        kfGive.push({ label: _itT('kaffRamRes'), value: `${60 * effKaff} d` });
+        kfGive.push({ label: `${_itT('finalGiveOr')} — ${_itT('finalGiveGrain')} (${60 * effKaff})`, value: `${totKgR} kg`, alt: true });
+      }
+      if (oathCnt > 0) {
+        const totKgO = _fmtNum(10 * oathCnt * perPoorKg, 2);
+        kfGive.push({ label: `${_itT('fidKaffOathTitle')} (${10 * oathCnt})`, value: `${totKgO} kg` });
+        kfGive.push({ label: `${_itT('finalGiveOr')} — ${3 * oathCnt} d`, value: `${3 * oathCnt}`, alt: true });
+      }
+      if (p.zihar) kfGive.push({ label: _itT('kaffC_zihar'), value: '60 d / 60' });
       if (lines.length === 1) lines.push(`<div class="zk-res-row"><span>${_itT('kaffZeroMsg')}</span></div>`);
-      box.innerHTML = lines.join('<div class="zk-summary-divider"></div>');
+      box.innerHTML = lines.join('<div class="zk-summary-divider"></div>') + (kfGive.length ? _finalGiveHtml(kfGive) : '');
     };
     const fields = [];
     if (p.sex) fields.push(`<div class="zk-field"><label>${_itT('kaffC_sex')} — ${_itT('kaffCountLbl')}</label><input type="number" min="0" max="100" class="zk-input" data-kfi="nSex" value="${st.nSex}"></div>`);
@@ -1129,8 +1157,22 @@
       if (p.after1) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_after1')}</strong><span>${_itT('damR_after1')}</span></div>`);
       if (p.umrahInt) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;color:#fecdd3;"><strong>${_itT('damC_umrahInt')}</strong><span>${_itT('damR_umrahInt_' + suf)}</span></div>`);
       if (p.fawat) lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('damC_fawat')}</strong><span>${_itT('damR_fawat')}</span></div>`);
+      const _f5t = (typeof window._FEAT5_I18N !== 'undefined' && window._FEAT5_I18N) ? (window._FEAT5_I18N[(typeof state !== 'undefined' && state && state.lang) || 'en'] || window._FEAT5_I18N.en || {}) : {};
+      const _shLbl = _f5t.zUnitSheep || 'sheep';
+      const dmGive = [];
+      if (p.tam && _nonNegInt(st.nTam, 50) > 0) { const n = _nonNegInt(st.nTam, 50); dmGive.push({ label: `${_itT('damC_tam')}`, value: `${n} ${_shLbl}` }); dmGive.push({ label: `${_itT('finalGiveOr')}`, value: `${10 * n} d`, alt: true }); }
+      if (p.wajib && _nonNegInt(st.nWajib, 50) > 0) { const n = _nonNegInt(st.nWajib, 50); dmGive.push({ label: _itT('damC_wajib'), value: `${n} ${_shLbl}` }); }
+      if (p.ihram) {
+        if (st.hairCnt === '1' || st.hairCnt === '2') dmGive.push({ label: _itT(st.hairCnt === '1' ? 'damHair1' : 'damHair2'), value: mId === 'shafii' ? `${st.hairCnt} Mudd` : 'Sadaqah' });
+        else if (_nonNegInt(st.nIhram, 50) > 0) { const n = _nonNegInt(st.nIhram, 50); dmGive.push({ label: _itT('damC_ihram'), value: `${n} ${_shLbl}` }); dmGive.push({ label: `${_itT('finalGiveOr')}`, value: `${3 * n} d`, alt: true }); }
+      }
+      if (p.block && _nonNegInt(st.nBlock, 50) > 0) { const n = _nonNegInt(st.nBlock, 50); dmGive.push({ label: _itT('damC_block'), value: `${n} ${_shLbl}` }); }
+      if (p.inter) dmGive.push({ label: _itT('damC_inter'), value: `1 / 7 ${_shLbl}` });
+      if (p.after1) dmGive.push({ label: _itT('damC_after1'), value: `1 ${_shLbl}` });
+      if (p.umrahInt) dmGive.push({ label: _itT('damC_umrahInt'), value: `1 ${_shLbl}` });
+      if (p.fawat) dmGive.push({ label: _itT('damC_fawat'), value: `1 ${_shLbl}` });
       if (lines.length === 1) lines.push(`<div class="zk-res-row"><span>${_itT('kaffZeroMsg')}</span></div>`);
-      box.innerHTML = lines.join('<div class="zk-summary-divider"></div>');
+      box.innerHTML = lines.join('<div class="zk-summary-divider"></div>') + (dmGive.length ? _finalGiveHtml(dmGive) : '');
     };
     const fields = [];
     if (p.ihram) {
@@ -1851,6 +1893,7 @@
         ${res.baytAlMal > 1e-6 ? `<div class="zk-res-row"><span>${_itT('frBaytAlMal')}</span><span>${_fmtNum(res.baytAlMal * 100, 2)}%</span></div>` : ''}
         ${res.blocked.length ? `<div class="zk-res-row" style="opacity:0.78;"><span>${_itT('frBlocked')}: ${res.blocked.join(', ')}</span><span>0%</span></div>` : ''}
         ${res.notes.map(nk => `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:4px;">${_itT(nk)}</div>`).join('')}
+        ${_finalGiveHtml(res.rows.map(r => ({ label: r.label, value: r.count > 1 && r.roleKey ? `${_fmtNum(r.perPersonPct, 2)}%${r.perPersonAmt > 0 ? ` • ${_fmtNum(r.perPersonAmt)}` : ''} ${_itT('finalGiveEach')}` : `${_fmtNum(r.pct, 2)}%${r.amount > 0 ? ` • ${_fmtNum(r.amount)}` : ''}` })))}
         ${_inSumDetHtml('tPreDivBtn', _itT('frPreDivShort'))}`;
     };
     const fields = [];

@@ -28851,7 +28851,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
   const fmt = (n) => (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
   const gx = (k) => (typeof txExt === 'function' ? txExt(k) : k);
   const madhabLabel = (id) => gx(id === 'hanafi' ? 'madhabHanafi' : id === 'maliki' ? 'madhabMaliki' : id === 'hanbali' ? 'madhabHanbali' : 'madhabShafii');
-  const fmtParts = (parts) => parts ? parts.map(p => `${p.count} × ${_f5(p.unitKey)}`).join(' + ') : _f5('zBelowNisab');
+  const fmtParts = (parts) => parts ? `<div class="zk-vlist">${parts.map(p => `<span>${p.count} ${_f5(p.unitKey)}</span>`).join('')}</div>` : _f5('zBelowNisab');
 
   const stBadgeHtml = (code) => {
     const map = { due: ['is-due', 'stDue'], trade: ['is-trade', 'stTrade'], cash: ['is-cash', 'stCash'], exempt: ['is-exempt', 'stExempt'], rule: ['is-rule', 'stRule'] };
@@ -28956,6 +28956,12 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const _fSplitMsg = m === 0 ? '' : (activeMadhab === 'shafii'
         ? (typeof window._itT === 'function' ? window._itT('ftSplitFmt', { n: 3, each: fmt(totalKg / 3) }) : '')
         : (typeof window._itT === 'function' ? window._itT('ftSplitOneFmt', { tot: fmt(totalKg), n: 3, each: fmt(totalKg / 3) }) : ''));
+      const _fGiveItems = [];
+      if (m > 0) {
+        _fGiveItems.push({ label: typeof window._itT === 'function' ? window._itT('finalGiveFitr') : 'Rice / Grain', value: `${fmt(totalKg)} kg` });
+        if (gp > 0) _fGiveItems.push({ label: _f5('zakatEstValue'), value: fmt(totalKg * gp) });
+        _fGiveItems.push({ label: `3 (${typeof window._itT === 'function' ? window._itT('finalGiveEach') : 'each'})`, value: `~${fmt(totalKg / 3)} kg`, alt: true });
+      }
       box.innerHTML = m === 0
         ? `<div class="zk-summary-head">${_zv2('summaryTitle')}</div><div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fitrZeroHint') : '0 people — 0 kg'}</span><span class="zk-res-big">0 kg</span></div>`
         : `
@@ -28963,6 +28969,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         <div class="zk-res-row"><span>${m} × ${fmt(kg)} kg</span><span class="zk-res-big">${fmt(totalKg)} kg</span></div>
         ${gp > 0 ? `<div class="zk-res-row"><span>${_f5('zakatEstValue')}</span><span>${fmt(totalKg * gp)}</span></div>` : ''}
         ${_fSplitMsg ? `<div class="zk-split-pill">${_fSplitMsg}</div>` : ''}
+        ${typeof window._renderFinalGiveHtml === 'function' ? window._renderFinalGiveHtml(_fGiveItems) : ''}
       `;
       const _fWhoHost = document.getElementById('zk-who-host');
       if (_fWhoHost && typeof window._renderWhoBoxHtml === 'function') {
@@ -28982,6 +28989,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     }
 
     const blocks = [];
+    const giveItems = [];
+    const _itK = (k, fb) => (typeof window._itT === 'function' ? window._itT(k) : fb);
     if (hasMoneyBucket(rule)) {
       const stockRaw = has('16') ? Math.max(0, parseFloat(st.stocksVal) || 0) : 0;
       const stockVal = st.stocksMode === 'long' ? stockRaw * 0.30 : stockRaw;
@@ -29027,6 +29036,10 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const sAmt = sDue ? _sVal * _zRate * _qazaYrs : 0;
         const cAmt = cDue ? _otherGross * _zRate * _qazaYrs : 0;
         const totalAmt = gAmt + sAmt + cAmt + _badDue;
+        if (totalAmt > 0) {
+          giveItems.push({ label: _itK('finalGiveCash', 'Cash / Wealth Zakat'), value: `${fmt(totalAmt)}${_fxInfo.base ? ' ' + _fxInfo.base : ''}` });
+          giveItems.push({ label: `3 (${_itK('finalGiveEach', 'each')})`, value: `~${fmt(totalAmt / 3)}`, alt: true });
+        }
         const anyDue = gDue || sDue || cDue || _badDue > 0;
         blocks.push(`
           <div class="zk-res-row"><span>${_zv2('moneySub')}${_moneyTag}</span><span class="zk-badge ${anyDue ? 'is-due' : 'is-exempt'}">${anyDue ? _f5('zakatStatusYes') : _f5('zakatStatusNo')}</span></div>
@@ -29048,6 +29061,10 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const net = Math.max(0, gross - debt);
         const due = !minorExemptNow && nis.rate > 0 && net >= nis.val;
         const amt = (due ? net * _zRate * _qazaYrs : 0) + _badDue;
+        if (amt > 0) {
+          giveItems.push({ label: _itK('finalGiveCash', 'Cash / Wealth Zakat'), value: `${fmt(amt)}${_fxInfo.base ? ' ' + _fxInfo.base : ''}` });
+          if (rule.id === 'shafii') giveItems.push({ label: `3 (${_itK('finalGiveEach', 'each')})`, value: `~${fmt(amt / 3)}`, alt: true });
+        }
         blocks.push(`
           <div class="zk-res-row"><span>${_zv2('moneySub')}${_moneyTag}</span><span class="zk-badge ${(due || _badDue > 0) ? 'is-due' : 'is-exempt'}">${minorExemptNow ? _zv2('stExempt') : ((due || _badDue > 0) ? _f5('zakatStatusYes') : _f5('zakatStatusNo'))}</span></div>
           ${_fxInfo.total > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fxRowLabel') : 'Foreign Currencies'} (${_fxInfo.codes.join(', ')})</span><span>+ ${fmt(_fxInfo.total)} ${_fxInfo.base}</span></div>` : ''}
@@ -29077,9 +29094,24 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const cParts = computeCamelZakatParts(_cmN, activeMadhab);
         const ctParts = computeCattleZakatParts(_ctN);
         const shCnt = computeSheepZakatCount(st.sheep);
-        if (_cmN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCamels')}</span><span>${fmtParts(cParts)}${(_cmN >= 200 && _cmN % 200 === 0) ? ` / ${(_cmN / 40)} × ${_f5('zUnitBintLabun')}` : ''}</span></div>`);
-        if (_ctN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCattle')}</span><span>${fmtParts(ctParts)}${(_ctN >= 120 && _ctN % 120 === 0) ? ` / ${(_ctN / 30)} × ${_f5('zUnitTabi')}` : ''}</span></div>`);
-        if ((parseFloat(st.sheep) || 0) > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zSheep')}</span><span>${shCnt > 0 ? `${shCnt} × ${_f5('zUnitSheep')}` : _f5('zBelowNisab')}</span></div>`);
+        if (_cmN > 0) {
+          aRows.push(`<div class="zk-res-row" style="align-items:flex-start;"><span>${_f5('zCamels')}</span><span>${fmtParts(cParts)}${(_cmN >= 200 && _cmN % 200 === 0) ? `<div class="zk-vlist" style="opacity:0.85;"><span>${_itK('finalGiveOr', 'OR')} ${_cmN / 40} ${_f5('zUnitBintLabun')}</span></div>` : ''}</span></div>`);
+          if (cParts) {
+            cParts.forEach(p => giveItems.push({ label: _f5(p.unitKey), value: `${p.count}` }));
+            if (_cmN >= 200 && _cmN % 200 === 0) giveItems.push({ label: `${_itK('finalGiveOr', 'OR')} — ${_f5('zUnitBintLabun')}`, value: `${_cmN / 40}`, alt: true });
+          }
+        }
+        if (_ctN > 0) {
+          aRows.push(`<div class="zk-res-row" style="align-items:flex-start;"><span>${_f5('zCattle')}</span><span>${fmtParts(ctParts)}${(_ctN >= 120 && _ctN % 120 === 0) ? `<div class="zk-vlist" style="opacity:0.85;"><span>${_itK('finalGiveOr', 'OR')} ${_ctN / 30} ${_f5('zUnitTabi')}</span></div>` : ''}</span></div>`);
+          if (ctParts) {
+            ctParts.forEach(p => giveItems.push({ label: _f5(p.unitKey), value: `${p.count}` }));
+            if (_ctN >= 120 && _ctN % 120 === 0) giveItems.push({ label: `${_itK('finalGiveOr', 'OR')} — ${_f5('zUnitTabi')}`, value: `${_ctN / 30}`, alt: true });
+          }
+        }
+        if ((parseFloat(st.sheep) || 0) > 0) {
+          aRows.push(`<div class="zk-res-row"><span>${_f5('zSheep')}</span><span>${shCnt > 0 ? `${shCnt} ${_f5('zUnitSheep')}` : _f5('zBelowNisab')}</span></div>`);
+          if (shCnt > 0) giveItems.push({ label: _f5('zUnitSheep'), value: `${shCnt}` });
+        }
         if (!aRows.length) aRows.push(`<div class="zk-res-row"><span>${_f5('zTabLivestock')}</span><span>${_f5('zBelowNisab')}</span></div>`);
       }
       if (!feedExempt && ((parseFloat(st.camels) || 0) > 0 || (parseFloat(st.cattle) || 0) > 0 || (parseFloat(st.sheep) || 0) > 0)) {
@@ -29092,32 +29124,39 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const ck = Math.max(0, parseFloat(st.cropKg) || 0);
       const _minCrop = (rule.cropMinKg > 0 && st.cropHusked === 'unhusked') ? 1306 : rule.cropMinKg;
       const cropDue = (ck >= _minCrop && ck > 0) ? ck * (parseFloat(st.irrigRate) || 0.10) : 0;
+      if (cropDue > 0) giveItems.push({ label: _itK('finalGiveCrop', 'Crop Harvest Zakat'), value: `${fmt(cropDue)} kg` });
       blocks.push(`<div class="zk-res-row"><span>${_f5('zCropsDue')}${rule.cropMinKg > 0 ? ` (≥${_minCrop} kg)` : ''}</span><span class="zk-res-big">${fmt(cropDue)} kg</span></div>`);
     }
 
     if (has('12') && rule.id === 'hanafi') {
       const ok = Math.max(0, parseFloat(st.cropOtherKg) || 0);
       const oDue = ok > 0 ? ok * (parseFloat(st.irrigOtherRate) || 0.10) : 0;
+      if (oDue > 0) giveItems.push({ label: _itK('finalGiveCropOther', 'Other Crop Zakat'), value: `${fmt(oDue)} kg` });
       blocks.push(`<div class="zk-res-row"><span>${_zv2('gi12')}</span><span class="zk-res-big">${fmt(oDue)} kg</span></div>`);
     }
 
     if (has('13')) {
       const hk = Math.max(0, parseFloat(st.honeyKg) || 0);
+      const honeyDue = (rule.honeyRate > 0 && hk > 0 && hk >= rule.honeyMinKg) ? hk * rule.honeyRate : 0;
+      if (honeyDue > 0) giveItems.push({ label: _itK('finalGiveHoney', 'Honey Zakat'), value: `${fmt(honeyDue)} kg` });
       const honeyTxt = rule.honeyRate > 0
-        ? (hk > 0 && hk >= rule.honeyMinKg ? `${fmt(hk * rule.honeyRate)} kg` : _f5('zBelowNisab'))
+        ? (honeyDue > 0 ? `${fmt(honeyDue)} kg` : _f5('zBelowNisab'))
         : _zv2('stExempt');
       blocks.push(`<div class="zk-res-row"><span>${_zv2('honeyDueLabel')}</span><span>${honeyTxt}</span></div>`);
     }
 
     if (has('22')) {
       const rk = Math.max(0, parseFloat(st.rikazVal) || 0);
+      if (rk > 0) giveItems.push({ label: _itK('finalGiveRikaz', 'Treasure (Rikaz) Zakat'), value: fmt(rk * 0.20) });
       blocks.push(`<div class="zk-res-row"><span>${_f5('zRikazDue')}</span><span class="zk-res-big">${fmt(rk * 0.20)}</span></div>`);
     }
 
     if (has('23')) {
       const md = Math.max(0, parseFloat(st.madinVal) || 0);
       const mdMeetsNisab = !rule.madinNeedsNisab || !!st.madinReachesNisab || (nis.rate > 0 && md >= nis.val);
-      const mdTxt = md <= 0 ? '0' : (mdMeetsNisab ? fmt(md * rule.madinRate) : _f5('zBelowNisab'));
+      const mdDue = (md > 0 && mdMeetsNisab) ? md * rule.madinRate : 0;
+      if (mdDue > 0) giveItems.push({ label: _itK('finalGiveMadin', "Minerals (Ma'din) Zakat"), value: fmt(mdDue) });
+      const mdTxt = md <= 0 ? '0' : (mdMeetsNisab ? fmt(mdDue) : _f5('zBelowNisab'));
       blocks.push(`<div class="zk-res-row"><span>${_f5('zMadinDue')} (${Math.round(rule.madinRate * 1000) / 10}%)</span><span>${mdTxt}</span></div>`);
     }
 
@@ -29136,7 +29175,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       blocks.push(`<div class="zk-res-row"><span>${_zv2('exemptOkNote')}</span><span class="zk-badge is-exempt">${_zv2('stExempt')}</span></div>`);
     }
 
-    box.innerHTML = `<div class="zk-summary-head">${_zv2('summaryTitle')}</div>` + blocks.join('<div class="zk-summary-divider"></div>');
+    box.innerHTML = `<div class="zk-summary-head">${_zv2('summaryTitle')}</div>` + blocks.join('<div class="zk-summary-divider"></div>') + (typeof window._renderFinalGiveHtml === 'function' ? window._renderFinalGiveHtml(giveItems) : '');
     const _aWhoHost = document.getElementById('zk-who-host');
     if (_aWhoHost && typeof window._renderWhoBoxHtml === 'function') {
       const _aSuf = activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh';
