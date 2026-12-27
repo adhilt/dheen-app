@@ -11055,3 +11055,306 @@ body.dark #hajj-mode-modal,
   font-weight: 650;
   color: var(--zk-ink);
 }
+
+/* === ISLAMIC TOOLS HUB & MODALS (Dheen-Native Emerald / Gold / Crimson) === */
+#islamic-tool-modal.zk-no-anim .modal-sheet {
+  animation: none !important;
+  transition: none !important;
+}
+
+#islamic-tool-modal {
+  --zk-sheet: #F5F3EC;
+  --zk-surface: #FFFFFF;
+  --zk-well: #FFFFFF;
+  --zk-well-muted: #ECF1EE;
+  --zk-input-bg: #F8FAF8;
+  --zk-border: rgba(15, 92, 68, 0.12);
+  --zk-border-strong: rgba(15, 92, 68, 0.22);
+  --zk-ink: #0F231C;
+  --zk-muted: #4D6259;
+  --zk-subtle: #7B8E86;
+  --zk-emerald: #0F5C44;
+  --zk-emerald-grad: linear-gradient(135deg, #0D5C43 0%, #117A58 100%);
+  --zk-emerald-soft: rgba(15, 92, 68, 0.09);
+  --zk-emerald-border: rgba(15, 92, 68, 0.24);
+  --zk-emerald-ink: #0B4A36;
+  --zk-gold: #B8862D;
+  --zk-gold-soft: rgba(184, 134, 45, 0.11);
+  --zk-crimson: #BE123C;
+  --zk-crimson-soft: rgba(190, 18, 60, 0.09);
+  --zk-crimson-ink: #9F1239;
+  --zk-sum-bg: linear-gradient(145deg, #0A3326 0%, #0F4D3A 100%);
+  --zk-sum-border: rgba(184, 134, 45, 0.34);
+  --zk-sum-head: #E0C57B;
+  --zk-sum-ink: #FFFFFF;
+  --zk-sum-muted: rgba(244, 248, 245, 0.78);
+  --zk-sum-divider: rgba(212, 175, 55, 0.18);
+  --zk-seg-bg: #E5EBE7;
+  --zk-seg-active: linear-gradient(135deg, #0D5C43 0%, #117A58 100%);
+  --zk-seg-active-ink: #FFFFFF;
+  --zk-seg-shadow: 0 2px 6px rgba(13, 92, 67, 0.22);
+  --zk-sheet-shadow: 0 28px 70px -18px rgba(7, 25, 19, 0.30), 0 0 0 1px rgba(15, 92, 68, 0.10);
+  --zk-card-shadow: 0 1px 3px rgba(10, 36, 27, 0.05);
+}
+
+body.dark #islamic-tool-modal,
+[data-theme="dark"] #islamic-tool-modal {
+  --zk-sheet: #07100D;
+  --zk-surface: #0E1D17;
+  --zk-well: #0E1D17;
+  --zk-well-muted: #132820;
+  --zk-input-bg: #08130F;
+  --zk-border: rgba(212, 175, 55, 0.13);
+  --zk-border-strong: rgba(43, 212, 150, 0.24);
+  --zk-ink: #F5F2E8;
+  --zk-muted: #A4B8AF;
+  --zk-subtle: #697F76;
+  --zk-emerald: #10B981;
+  --zk-emerald-grad: linear-gradient(135deg, #0E6247 0%, #14855F 100%);
+  --zk-emerald-soft: rgba(34, 197, 139, 0.11);
+  --zk-emerald-border: rgba(43, 212, 150, 0.28);
+  --zk-emerald-ink: #8EE8C4;
+  --zk-gold: #D4AF37;
+  --zk-gold-soft: rgba(212, 175, 55, 0.12);
+  --zk-crimson: #E11D48;
+  --zk-crimson-soft: rgba(190, 18, 60, 0.16);
+  --zk-crimson-ink: #FDA4AF;
+  --zk-sum-bg: linear-gradient(145deg, #092C21 0%, #114333 100%);
+  --zk-sum-border: rgba(212, 175, 55, 0.30);
+  --zk-sum-head: #DFC476;
+  --zk-sum-ink: #FFFFFF;
+  --zk-sum-muted: rgba(236, 244, 240, 0.78);
+  --zk-sum-divider: rgba(212, 175, 55, 0.16);
+  --zk-seg-bg: #0C1A14;
+  --zk-seg-active: linear-gradient(135deg, #0E6247 0%, #14855F 100%);
+  --zk-seg-active-ink: #FFFFFF;
+  --zk-seg-shadow: 0 2px 8px rgba(0, 0, 0, 0.40);
+  --zk-sheet-shadow: 0 32px 80px -18px rgba(0, 0, 0, 0.86), 0 0 0 1px rgba(212, 175, 55, 0.22);
+  --zk-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+#islamic-tool-modal .zakat-sheet {
+  width: min(95vw, 444px);
+  max-width: 95vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(14px, calc(17px * var(--ui-scale, 1)), 22px) clamp(13px, calc(15px * var(--ui-scale, 1)), 18px);
+  background: var(--zk-sheet) !important;
+  color: var(--zk-ink);
+  border: 1px solid var(--zk-border);
+  border-radius: 24px;
+  box-shadow: var(--zk-sheet-shadow);
+  font-size: clamp(12px, calc(13.5px * var(--ui-scale, 1)), 19px);
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+
+.it-hub-card {
+  margin-top: 12px;
+  padding: clamp(11px, calc(13px * var(--ui-scale, 1)), 16px);
+  border-radius: 18px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  box-shadow: 0 4px 16px rgba(10, 42, 31, 0.06);
+}
+body.dark .it-hub-card {
+  background: #0E1D17;
+  border-color: rgba(212, 175, 55, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.it-hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.it-hub-title {
+  font-size: clamp(12px, calc(13.5px * var(--ui-text-scale, 1)), 20px);
+  font-weight: 800;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.it-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.it-hub-tile {
+  appearance: none;
+  border: 1px solid rgba(15, 92, 68, 0.15);
+  background: rgba(15, 92, 68, 0.045);
+  border-radius: 14px;
+  padding: clamp(9px, calc(11px * var(--ui-scale, 1)), 14px) 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-primary);
+  min-width: 0;
+}
+body.dark .it-hub-tile {
+  background: #11241C;
+  border-color: rgba(212, 175, 55, 0.16);
+}
+.it-hub-tile:active {
+  transform: scale(0.985);
+}
+.it-hub-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #0D5C43 0%, #117A58 100%);
+  color: #fde68a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.it-hub-tile.is-rose .it-hub-ico { background: linear-gradient(135deg, #9F1239 0%, #BE123C 100%); color: #ffe4e6; }
+.it-hub-tile.is-gold .it-hub-ico { background: linear-gradient(135deg, #92671D 0%, #B8862D 100%); color: #fef9c3; }
+.it-hub-name {
+  font-size: clamp(11px, calc(12.2px * var(--ui-text-scale, 1)), 18px);
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  width: 100%;
+}
+.it-hub-sub {
+  font-size: clamp(9.5px, calc(10.5px * var(--ui-text-scale, 1)), 15px);
+  line-height: 1.25;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+  width: 100%;
+}
+.it-khatam-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.it-juz-cell {
+  border-radius: 11px;
+  border: 1px solid var(--zk-border);
+  background: var(--zk-surface);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.it-juz-cell.is-done {
+  background: var(--zk-emerald-soft);
+  border-color: var(--zk-emerald-border);
+}
+.it-juz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.78em;
+  font-weight: 800;
+  cursor: pointer;
+}
+.it-juz-name {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--zk-border);
+  border-radius: 7px;
+  padding: 3px 5px;
+  font-size: 0.72em;
+  background: var(--zk-input-bg);
+  color: var(--zk-ink);
+}
+.it-qaza-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: var(--zk-surface);
+  border: 1px solid var(--zk-border);
+}
+.it-qaza-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.it-qaza-btns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.it-mini-btn {
+  appearance: none;
+  border: 1px solid var(--zk-border-strong);
+  background: var(--zk-well-muted);
+  color: var(--zk-ink);
+  border-radius: 9px;
+  padding: 6px 4px;
+  font-size: 0.78em;
+  font-weight: 700;
+  cursor: pointer;
+}
+.it-mini-btn.is-plus {
+  background: var(--zk-emerald-grad);
+  border-color: transparent;
+  color: #fff;
+}
+.it-ar-box {
+  direction: rtl;
+  text-align: right;
+  font-family: 'MadinaMushaf', 'Scheherazade New', serif;
+  font-size: 1.28em;
+  line-height: 1.85;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--zk-well-muted);
+  border: 1px solid var(--zk-border);
+  color: var(--zk-ink);
+}
+.it-step-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.70em;
+  font-weight: 750;
+}
+.it-step-tag.is-fard { background: var(--zk-crimson-soft); color: var(--zk-crimson-ink); }
+.it-step-tag.is-wajib { background: var(--zk-gold-soft); color: var(--zk-gold); }
+.it-step-tag.is-sunnah { background: var(--zk-emerald-soft); color: var(--zk-emerald-ink); }
+.it-progress-bar {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--zk-seg-bg);
+  overflow: hidden;
+  border: 1px solid var(--zk-border);
+}
+.it-progress-fill {
+  height: 100%;
+  background: var(--zk-emerald-grad);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.it-fx-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--zk-emerald-border);
+  background: var(--zk-emerald-soft);
+  color: var(--zk-emerald-ink);
+  font-size: 0.8em;
+  font-weight: 750;
+  cursor: pointer;
+}

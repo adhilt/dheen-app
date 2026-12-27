@@ -3915,6 +3915,8 @@ function applyAppStyles() {
   if (_zm) _zm.classList.toggle('zk-large-ui', _lg);
   const _hm = document.getElementById('hajj-mode-modal');
   if (_hm) _hm.classList.toggle('zk-large-ui', _lg);
+  const _im = document.getElementById('islamic-tool-modal');
+  if (_im) _im.classList.toggle('zk-large-ui', _lg);
   if (typeof fitResponsiveTextBoxes === 'function') requestAnimationFrame(fitResponsiveTextBoxes);
 }
 
@@ -19447,6 +19449,7 @@ window.setFiqhMadhab = function(val) {
     if (typeof syncLocationAndPrayerTimes === 'function') syncLocationAndPrayerTimes(true);
     const zm = document.getElementById('zakat-calc-modal');
     if (zm && zm.classList.contains('active') && typeof window._refreshZakatModal === 'function') window._refreshZakatModal();
+    if (typeof window._refreshIslamicToolModal === 'function') window._refreshIslamicToolModal();
   }, 0);
 };
 
@@ -20181,8 +20184,9 @@ function computePrayerTimesAstronomical(date, lat, lon, alt, src, azanMode) {
   const noonUT1 = 12.0 - lon / 15.0;
   const sol1 = meeusSolarPosition(jd0 + noonUT1 / 24.0);
   const horizon1 = 90.0 + refractionDeg + sol1.semiDiamDeg + dipDeg;
-  // Shafi'i / Samastha Fiqh (Fathul Mueen / Tuhfat al-Muhtaj): Aqrab al-Bilad fallback for polar zones
-  const calcLat = Math.abs(rawCosHFor(horizon1, lat, sol1.decl)) > 1 ? (lat >= 0 ? 45.0 : -45.0) : lat;
+  // Aqrab al-Bilad fallback for polar zones (GPS precise mode adds explicit >48 deg twilight guard; Sadharana Palli masjid tables untouched)
+  const isPolarNow = Math.abs(rawCosHFor(horizon1, lat, sol1.decl)) > 1;
+  const calcLat = isPolarNow ? (lat >= 0 ? 45.0 : -45.0) : lat;
 
   const noonMin1 = 720 - 4 * lon - sol1.eqTimeMin + tzHours * 60;
   const haSun1 = hourAngleFor(horizon1, calcLat, sol1.decl);
@@ -20228,20 +20232,28 @@ function computePrayerTimesAstronomical(date, lat, lon, alt, src, azanMode) {
   const sunriseMin = Math.round(sunriseRes.min + buf.sunrise);
   const maghribMin = Math.round(maghribRes.min + buf.maghrib);
   const nightLen = Math.max(120, 1440 - (maghribMin - sunriseMin));
+  const useGpsHighLat = (mode === 'precise' && !isKeralaMasjid && Math.abs(lat) > 48);
 
   let ishaFinalMin;
   if (src.ishaOffsetMin && src.ishaOffsetMin > 0) {
     ishaFinalMin = maghribMin + src.ishaOffsetMin;
   } else {
     const ishaRes = refineEvent(noonMin1 + 4 * haIsha1, +1, () => ishaZenith);
-    ishaFinalMin = ishaRes.valid ? Math.round(ishaRes.min + buf.isha) : Math.round(maghribMin + nightLen / 7);
+    const rawIsha = ishaRes.valid ? Math.round(ishaRes.min + buf.isha) : Math.round(maghribMin + nightLen / 7);
+    ishaFinalMin = useGpsHighLat
+      ? Math.max(maghribMin + 10, Math.min(maghribMin + Math.round(nightLen / 2), ishaRes.valid ? rawIsha : Math.round(maghribMin + nightLen / 7)))
+      : rawIsha;
   }
 
   const asrShafiMin = Math.round(asrShafiRes.min + buf.asr1);
   const asrHanafiMin = Math.round(asrHanafiRes.min + buf.asr2);
+  const rawFajr = fajrRes.valid ? Math.round(fajrRes.min + buf.fajr) : Math.round(sunriseMin - nightLen / 7);
+  const fajrFinalMin = useGpsHighLat
+    ? Math.max(sunriseMin - Math.round(nightLen / 2), Math.min(sunriseMin - 10, fajrRes.valid ? rawFajr : Math.round(sunriseMin - nightLen / 7)))
+    : rawFajr;
 
   return {
-    fajr: fajrRes.valid ? Math.round(fajrRes.min + buf.fajr) : Math.round(sunriseMin - nightLen / 7),
+    fajr: fajrFinalMin,
     sunrise: sunriseMin,
     dhuhr: Math.round(dhuhrRawMin + buf.dhuhr),
     asr: src.school === 1 ? asrHanafiMin : asrShafiMin,
@@ -21065,6 +21077,32 @@ function getActiveIslamicOccasions(nowDate) {
     }
   }
 
+  // 30th Sha'ban (Yawm al-Shakk) fasting caution card (Madhhab-aware)
+  if (hijriDay.hm === 8 && hijriDay.hd === 30) {
+    const _ysM = (typeof getFiqhMadhab === 'function') ? getFiqhMadhab() : 'shafii';
+    const _ys = (typeof window._getYawmAlShakkText === 'function')
+      ? window._getYawmAlShakkText(_ysM)
+      : {
+          badge: "30 Sha'ban • Day of Doubt",
+          title: 'Yawm al-Shakk — Fasting Caution',
+          detail: _ysM === 'hanafi'
+            ? "Hanafi: Makruh Tahrimi to fast intending Ramadan; avoid unless habitual Mon/Thu, Qaza, or Nadhr."
+            : (_ysM === 'maliki'
+                ? "Maliki: Makruh to fast out of caution for Ramadan; valid if habitual, Qaza, or Nadhr."
+                : (_ysM === 'hanbali'
+                    ? "Hanbali: Do not precede Ramadan by 1–2 days without habitual/Qaza/Nadhr reason (note overcast sky difference)."
+                    : "Shafi'i (Tuhfah/Minhaj): Strictly Haram to fast on 30 Sha'ban without valid cause (only habitual Mon/Thu, Qaza, or Nadhr allowed).")),
+          win: 'Until Maghrib'
+        };
+    pushOccasion({
+      key: 'yawm_al_shakk_30_shaban', type: 'warning', itemId: null,
+      badgeMl: _ys.badge, badgeEn: _ys.badge,
+      titleMl: _ys.title, titleEn: _ys.title,
+      detailMl: _ys.detail, detailEn: _ys.detail,
+      windowMl: _ys.win, windowEn: _ys.win, priority: 1
+    });
+  }
+
   // Ramadan Guide eve reminder in final days of Sha'ban (28-30)
   if (hijriDay.hm === 8 && hijriDay.hd >= 28) {
     pushOccasion({
@@ -21462,13 +21500,34 @@ function getActiveIslamicOccasions(nowDate) {
       windowMl: `ളുഹ്ർ (${formatMinutesTime(pt.dhuhr)}) വരെ`, windowEn: `Until Dhuhr (${formatMinutesTime(pt.dhuhr)})`, priority: 1
     });
   }
-  if (hijriDay.hm === 12 && hijriDay.hd >= 9 && hijriDay.hd <= 13 && !(hijriDay.hd === 13 && nowMin > pt.asr)) {
-    pushOccasion({
-      key: 'sunni_pdf_321', type: 'item', itemId: 'sunni_pdf_321',
-      badgeMl: 'വലിയ പെരുന്നാൾ തക്ബീർ', badgeEn: 'Eid al-Adha Takbeer',
-      titleMl: 'വലിയ പെരുന്നാൾ തക്ബീർ (അയ്യാമുത്തശ്‌രീഖ്)', titleEn: 'Eid al-Adha Takbeer (Tashreeq)',
-      windowMl: 'ദുൽഹിജ്ജ 13 അസ്വർ വരെ', windowEn: 'Until Dhul Hijjah 13 Asr', priority: 2
-    });
+  {
+    const _tmM = (typeof getFiqhMadhab === 'function') ? getFiqhMadhab() : 'shafii';
+    const _inTakbirWindow = (_tmM === 'maliki')
+      ? (hijriDay.hm === 12 && ((hijriDay.hd === 10 && nowMin >= pt.dhuhr) || hijriDay.hd === 11 || hijriDay.hd === 12 || (hijriDay.hd === 13 && nowMin <= pt.sunrise)))
+      : (hijriDay.hm === 12 && ((hijriDay.hd === 9 && nowMin >= pt.fajr) || (hijriDay.hd >= 10 && hijriDay.hd <= 12) || (hijriDay.hd === 13 && nowMin <= pt.asr + 30)));
+    if (_inTakbirWindow) {
+      const _tmRule = (typeof window._getTakbirTashriqText === 'function')
+        ? window._getTakbirTashriqText(_tmM)
+        : {
+            badge: 'Eid al-Adha Takbeer',
+            title: 'Takbir al-Muqayyad (Days of Tashriq)',
+            detail: _tmM === 'hanafi'
+              ? 'Hanafi (Wajib): After every Fard prayer from Fajr 9 Dhul Hijjah to Asr 13 Dhul Hijjah (23 prayers).'
+              : (_tmM === 'maliki'
+                  ? 'Maliki (Mandub): From Dhuhr 10 Dhul Hijjah to Subh 13 Dhul Hijjah (15 prayers).'
+                  : (_tmM === 'hanbali'
+                      ? 'Hanbali (Sunnah): Non-pilgrim Fajr 9 to Asr 13 Dhul Hijjah; Pilgrim Dhuhr 10 to Asr 13.'
+                      : "Shafi'i (Sunnah): Non-pilgrim Subh 9 to Asr 13 Dhul Hijjah; Pilgrim Dhuhr 10 to Subh 13.")),
+            win: _tmM === 'maliki' ? 'Until Dhul Hijjah 13 Subh' : 'Until Dhul Hijjah 13 Asr'
+          };
+      pushOccasion({
+        key: 'sunni_pdf_321', type: 'item', itemId: 'sunni_pdf_321',
+        badgeMl: _tmRule.badge, badgeEn: _tmRule.badge,
+        titleMl: _tmRule.title, titleEn: _tmRule.title,
+        detailMl: _tmRule.detail, detailEn: _tmRule.detail,
+        windowMl: _tmRule.win, windowEn: _tmRule.win, priority: 2
+      });
+    }
   }
   if (hijriDay.hm === 12 && !isAfterMaghrib && nowMin >= pt.asr && getHijriForGregDate(tomorrow).hm === 1) {
     pushOccasion({
@@ -21867,7 +21926,7 @@ function getActiveIslamicOccasions(nowDate) {
       }
     }
   }
-  if (dow === 1 || dow === 4) {
+  if ((dow === 1 || dow === 4) && !isForbiddenFast(hijriDay) && !isForbiddenFast(localDestDay)) {
     pushOccasion({
       key: `mon_thu_deeds_${dow}`, type: 'info', itemId: null,
       badgeMl: dow === 1 ? 'തിങ്കൾ • അമലുകൾ' : 'വ്യാഴം • അമലുകൾ',
@@ -21881,8 +21940,8 @@ function getActiveIslamicOccasions(nowDate) {
   }
 
   const _xn = (window._EXTRA_NOTIF_I18N && (window._EXTRA_NOTIF_I18N[state.lang] || window._EXTRA_NOTIF_I18N.en)) || null;
-  // Ayyam al-Beed (13, 14, 15 Hijri)
-  if (hijriDay.hd >= 13 && hijriDay.hd <= 15) {
+  // Ayyam al-Beed (13, 14, 15 Hijri) — NEVER on 13 Dhul Hijjah (Days of Tashriq: haram to fast!)
+  if (hijriDay.hd >= 13 && hijriDay.hd <= 15 && !(hijriDay.hm === 12 && hijriDay.hd === 13) && !isForbiddenFast(localDestDay)) {
     pushOccasion({
       key: `ayyam_beed_${hijriDay.hm}_${hijriDay.hd}`, type: 'sunnah', itemId: null,
       badgeMl: 'അയ്യാമുൽ ബീള് • സുന്നത്ത് നോമ്പ്', badgeEn: _xn ? _xn.ayyam_b : 'Ayyam al-Beed • Sunnah Fast',
@@ -22062,8 +22121,14 @@ function getActiveIslamicOccasions(nowDate) {
       for (const _ec of _eclipses) {
         if (_nowMs > _ec.endMs) continue;
         const _isLive = _nowMs >= _ec.startMs && _nowMs <= _ec.endMs;
+        const _sd = new Date(_ec.startMs);
         const _pd = new Date(_ec.peakMs);
-        const _tStr = _pd.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        const _ed = new Date(_ec.endMs);
+        const _dPart = _sd.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const _sPart = _sd.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        const _pPart = _pd.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        const _ePart = _ed.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        const _tStr = `${_dPart}, ${_sPart} – ${_ePart}`;
         const _tKey = 'eclipseType' + _ec.subtype.charAt(0).toUpperCase() + _ec.subtype.slice(1);
         const _badge = `${_f5(_ec.kind === 'solar' ? 'eclipseBadgeSolar' : 'eclipseBadgeLunar')} • ${_f5(_tKey)}`;
         pushOccasion({
@@ -22074,13 +22139,21 @@ function getActiveIslamicOccasions(nowDate) {
           badgeEn: _badge,
           titleMl: _f5(_isLive ? 'eclipseLiveTitle' : 'eclipseUpcomingTitle'),
           titleEn: _f5(_isLive ? 'eclipseLiveTitle' : 'eclipseUpcomingTitle'),
-          detailMl: _f5('eclipseDetailFmt', { t: _tStr }),
-          detailEn: _f5('eclipseDetailFmt', { t: _tStr }),
+          detailMl: `${_f5('eclipseDetailFmt', { t: `${_dPart} ${_pPart}` })} (${_sPart} – ${_ePart})`,
+          detailEn: `${_f5('eclipseDetailFmt', { t: `${_dPart} ${_pPart}` })} (${_sPart} – ${_ePart})`,
           windowMl: _tStr,
           windowEn: _tStr,
           priority: _isLive ? 0 : ((_ec.startMs - _nowMs <= 48 * 3600000) ? 1 : 2)
         });
       }
+    } catch (e) {}
+  }
+
+  // Annual Zakat Hawl Reminder Card (from Islamic Tools)
+  if (typeof window._getHawlOccasionCards === 'function') {
+    try {
+      const _hwCards = window._getHawlOccasionCards(now, hijriDay);
+      if (Array.isArray(_hwCards)) _hwCards.forEach(c => pushOccasion(c));
     } catch (e) {}
   }
 
@@ -22794,9 +22867,15 @@ function syncAzanAlarmSchedule() {
     };
     const uiLoc = AZAN_UI_I18N[lang] || AZAN_UI_I18N.en;
     const enabledPrayers = typeof getAzanAlarmPrayers === 'function' ? getAzanAlarmPrayers() : { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true };
+    const _isGpsAzanMode = (typeof getAzanMode === 'function' && getAzanMode() === 'precise');
+    const _seenEpochs = new Set();
+    const _regularAdhanEpochs = [];
     const sched = [];
     for (let dayOff = 0; dayOff <= 13; dayOff++) {
-      const d = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + dayOff);
+      // In GPS mode, evaluate at local noon to keep post-DST-shift timezone offset accurate; masjid tables untouched!
+      const d = _isGpsAzanMode
+        ? new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + dayOff, 12, 0, 0, 0)
+        : new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + dayOff);
       const nextD = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
       const pt = computeDailyPrayerTimes(d);
       const isFri = d.getDay() === 5;
@@ -22828,7 +22907,13 @@ function syncAzanAlarmSchedule() {
         if (!enabled) continue;
         const pKey = e.sk === 'jumua' ? 'dhuhr' : e.sk;
         if (enabledPrayers && enabledPrayers[pKey] === false) continue;
-        const epochMs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(e.min / 60), e.min % 60, 0, 0).getTime();
+        let epochMs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(e.min / 60), e.min % 60, 0, 0).getTime();
+        if (_isGpsAzanMode) {
+          const _ek = Math.floor(epochMs / 60000);
+          if (_seenEpochs.has(_ek)) continue; // guard duplicate fall-back DST alarm
+          _seenEpochs.add(_ek);
+        }
+        if (epochMs > nowD.getTime() - 60000) _regularAdhanEpochs.push(epochMs);
         const lbl = isMl ? e.ml : (typeof tx === 'function' ? tx(e.ml, e.en, e.k) : e.en);
         const tm = typeof formatMinutesTime === 'function' ? formatMinutesTime(e.min) : '';
         let _subTxt = (uiLoc.sub && uiLoc.sub[e.sk]) || '';
@@ -22882,31 +22967,44 @@ function syncAzanAlarmSchedule() {
         }
       }
     }
-    // Live Astronomical Solar/Lunar Eclipse Alert (within next 14 days)
+    // Live Astronomical Solar/Lunar Eclipse Alert (within next 14 days, including mid-eclipse live trigger)
     if (eclipseOn && typeof computeLocalEclipsesInRange === 'function') {
       try {
         const { lat: _ecLat, lon: _ecLon } = getPrayerCoords();
-        const _ecs = computeLocalEclipsesInRange(nowD.getTime(), nowD.getTime() + 14 * 86400000, _ecLat, _ecLon);
+        const _nowMs = nowD.getTime();
+        const _ecs = computeLocalEclipsesInRange(_nowMs - 14400000, _nowMs + 14 * 86400000, _ecLat, _ecLon);
         for (const _ec of _ecs) {
-          if (_ec.startMs > nowD.getTime()) {
-            const _pd = new Date(_ec.peakMs);
-            const _tStr = _pd.toLocaleString(undefined, { hour: 'numeric', minute: '2-digit' });
-            sched.push({
-              t: _ec.startMs,
-              l: _f5(_ec.kind === 'solar' ? 'eclipseBadgeSolar' : 'eclipseBadgeLunar'),
-              v: _tStr,
-              h: fmtHijriFor(_pd),
-              b: uiLoc.b,
-              s: _f5('eclipseDetailFmt', { t: _tStr }),
-              ht: uiLoc.ht,
-              c: uiLoc.c
-            });
-          }
+          if (_nowMs > _ec.endMs) continue;
+          const _isLiveNow = _nowMs >= _ec.startMs && _nowMs <= _ec.endMs;
+          const _sd = new Date(_ec.startMs), _pd = new Date(_ec.peakMs), _ed = new Date(_ec.endMs);
+          const _dStr = _sd.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+          const _sStr = _sd.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+          const _pStr = _pd.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+          const _eStr = _ed.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+          const _trig = _isLiveNow ? (_nowMs + 15000) : _ec.startMs;
+          sched.push({
+            t: _trig,
+            l: _f5(_ec.kind === 'solar' ? 'eclipseBadgeSolar' : 'eclipseBadgeLunar'),
+            v: `${_dStr}, ${_sStr}`,
+            h: fmtHijriFor(_pd),
+            b: uiLoc.b,
+            s: `${_f5('eclipseDetailFmt', { t: `${_dStr} ${_pStr}` })} (${_sStr} – ${_eStr})`,
+            ht: uiLoc.ht,
+            c: uiLoc.c
+          });
         }
       } catch (e) {}
     }
+    // Sync Auto-Silent During Salah config natively (Android DND API)
+    const _asOn = localStorage.getItem('dheen_auto_silent') === 'true';
+    const _asMins = Math.max(5, Math.min(60, parseInt(localStorage.getItem('dheen_auto_silent_min') || '15', 10) || 15));
+    try {
+      if (window.NativeNotif && typeof window.NativeNotif.setAutoSilentConfig === 'function') {
+        window.NativeNotif.setAutoSilentConfig(_asOn, _asMins, JSON.stringify(_regularAdhanEpochs));
+      }
+    } catch (e) {}
     sched.sort((a, b) => a.t - b.t);
-    const sig = `alarm|${enabled}|${suhoorCfg.enabled}|${suhoorCfg.offset}|${suhoorCfg.mode}|${iftarOn}|${eclipseOn}|${JSON.stringify(sched)}`;
+    const sig = `alarm|${enabled}|${suhoorCfg.enabled}|${suhoorCfg.offset}|${suhoorCfg.mode}|${iftarOn}|${eclipseOn}|${_asOn}|${_asMins}|${JSON.stringify(sched)}`;
     if (window._lastAzanAlarmSig === sig) return;
     window._lastAzanAlarmSig = sig;
     window.NativeNotif.setAzanAlarmConfig(JSON.stringify(sched), true);
@@ -23315,6 +23413,8 @@ function openAzanMoonAlarmModal() {
             <div style="font-size:0.71rem;line-height:1.35;color:var(--text-secondary);">${_f5('eclipseAlarmDesc')}</div>
           </div>
 
+          ${typeof window._renderAutoSilentAndBatteryCards === 'function' ? window._renderAutoSilentAndBatteryCards() : ''}
+
           <button type="button" id="am-done-btn" class="btn-primary" style="width:100%;height:2.65rem;border-radius:12px;font-weight:800;margin-top:2px;">${typeof txExt === 'function' ? txExt('doneBtn') : 'Done'}</button>
         </div>
       </div>
@@ -23403,6 +23503,9 @@ function openAzanMoonAlarmModal() {
       window._lastAzanAlarmSig = ''; syncAzanAlarmSchedule();
       try { updateNotificationBellBadge(); } catch (e) {}
     };
+    if (typeof window._bindAutoSilentAndBatteryCards === 'function') {
+      window._bindAutoSilentAndBatteryCards(modal);
+    }
     const dBtn = document.getElementById('am-done-btn');
     if (dBtn) dBtn.onclick = () => { modal.classList.remove('active'); };
     if (typeof initLucide === 'function') initLucide();
@@ -23456,6 +23559,12 @@ function showGentleAccessPopup(kind, settingsKind, customMsg) {
   } else if (kind === 'exact_alarm') {
     title = tx('കൃത്യമായ അലാറം അനുമതി ആവശ്യമാണ്', 'Exact Alarm Permission Needed', 'permAlarmTitle');
     msg = msg || tx('ബാങ്ക് & മാസം കാണൽ അലാറം കൃത്യ സമയത്ത് മുഴങ്ങാൻ "Alarms & reminders" അനുവദിക്കുക.', 'Allow "Alarms & reminders" so Adhan and Moon Sighting alarms ring on the exact minute.', 'permAlarmMsg');
+  } else if (kind === 'dnd') {
+    title = (typeof window._itT === 'function') ? window._itT('dndPermTitle') : 'Do Not Disturb Access';
+    msg = msg || ((typeof window._itT === 'function') ? window._itT('dndPermMsg') : 'Allow Do Not Disturb access so Dheen can silence your phone during Salah and restore it afterward.');
+  } else if (kind === 'battery') {
+    title = (typeof window._itT === 'function') ? window._itT('batPermTitle') : 'Battery Optimization';
+    msg = msg || ((typeof window._itT === 'function') ? window._itT('batPermMsg') : 'Set Dheen to Unrestricted so Adhan alarms are not killed in the background.');
   }
 
   let el = existing;
@@ -23572,6 +23681,20 @@ function ensureFeatureAccess(kind) {
     if (kind === 'exact_alarm') {
       if (window.NativeNotif && typeof window.NativeNotif.canScheduleExactAlarms === 'function' && !window.NativeNotif.canScheduleExactAlarms()) {
         showGentleAccessPopup('exact_alarm', 'exact_alarm');
+        return false;
+      }
+      return true;
+    }
+    if (kind === 'dnd') {
+      if (window.NativeNotif && typeof window.NativeNotif.hasDndPermission === 'function' && !window.NativeNotif.hasDndPermission()) {
+        showGentleAccessPopup('dnd', 'dnd');
+        return false;
+      }
+      return true;
+    }
+    if (kind === 'battery') {
+      if (window.NativeNotif && typeof window.NativeNotif.isIgnoringBatteryOptimizations === 'function' && !window.NativeNotif.isIgnoringBatteryOptimizations()) {
+        showGentleAccessPopup('battery', 'battery');
         return false;
       }
       return true;
@@ -26492,7 +26615,7 @@ window.navigateAppBack = function() {
   }
 
   // 2. If any modal dialog is active, close it
-  const modals = ['hajj-mode-modal', 'dheen-access-popup', 'azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
+  const modals = ['islamic-tool-modal', 'hajj-mode-modal', 'dheen-access-popup', 'azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
   for (const id of modals) {
     if (id === 'notifications-modal' && window._notifPausedForReader) continue;
     const el = document.getElementById(id);
@@ -27395,6 +27518,7 @@ function syncPrayerTrackerPending() {
     } catch (e) { continue; }
     const ymd = _toYmd(d);
     for (const k of _PRAYER_ORDER) {
+      if (typeof window._dheenIsPrayerPausedByHaid === 'function' && window._dheenIsPrayerPausedByHaid(ymd, k)) continue;
       const pMin = pt[_PRAYER_PT_FIELD[k]];
       if (typeof pMin !== 'number' || !isFinite(pMin)) continue;
       const pEpoch = dayBaseMs + Math.round(pMin) * 60000;
@@ -27811,6 +27935,7 @@ function renderTrackerView() {
           </div>
         </div>
       </div>
+      ${typeof window._renderIslamicToolsHubHtml === 'function' ? window._renderIslamicToolsHubHtml() : ''}
     </div>
   `;
 }
@@ -27955,7 +28080,8 @@ function _ecSunVec(ms) {
   const D2R = Math.PI / 180, R2D = 180 / Math.PI;
   const sinD = d => Math.sin(d * D2R), cosD = d => Math.cos(d * D2R);
   const asinD = x => Math.asin(Math.max(-1, Math.min(1, x))) * R2D;
-  const T = (ms / 86400000 + 2440587.5 + 69 / 86400 - 2451545.0) / 36525;
+  const _dtSec = (typeof computeDeltaTSeconds === 'function') ? computeDeltaTSeconds(new Date(ms).getUTCFullYear() + 0.5) : 69;
+  const T = (ms / 86400000 + 2440587.5 + _dtSec / 86400 - 2451545.0) / 36525;
   const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
   const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
   const C = (1.914602 - 0.004817 * T) * sinD(M) + (0.019993 - 0.000101 * T) * sinD(2 * M) + 0.000289 * sinD(3 * M);
@@ -27973,7 +28099,8 @@ function _ecMoonVec(ms) {
   const D2R = Math.PI / 180, R2D = 180 / Math.PI;
   const sinD = d => Math.sin(d * D2R), cosD = d => Math.cos(d * D2R);
   const asinD = x => Math.asin(Math.max(-1, Math.min(1, x))) * R2D;
-  const T = (ms / 86400000 + 2440587.5 + 69 / 86400 - 2451545.0) / 36525;
+  const _dtSec = (typeof computeDeltaTSeconds === 'function') ? computeDeltaTSeconds(new Date(ms).getUTCFullYear() + 0.5) : 69;
+  const T = (ms / 86400000 + 2440587.5 + _dtSec / 86400 - 2451545.0) / 36525;
   const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T;
   const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T;
   const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T;
@@ -28041,7 +28168,9 @@ function _getGlobalEclipseCatalog() {
       - 0.0060 * E * cosD(Mp + M) + 0.0041 * E * cosD(Mp - M);
     const gamma = (P * cosD(F1) + Q * sinD(F1)) * (1 - 0.0048 * Math.abs(cosD(F1)));
     const u = 0.0059 + 0.0046 * E * cosD(M) - 0.0182 * cosD(Mp) + 0.0004 * cosD(2 * Mp) - 0.0005 * cosD(M + Mp);
-    const peakMs = Math.round((maxJde - (69 / 86400) - 2440587.5) * 86400000);
+    const _approxYr = 2000 + (maxJde - 2451545.0) / 365.25;
+    const _dtCat = (typeof computeDeltaTSeconds === 'function') ? computeDeltaTSeconds(_approxYr) : 69;
+    const peakMs = Math.round((maxJde - (_dtCat / 86400) - 2440587.5) * 86400000);
     const yr = new Date(peakMs).getUTCFullYear();
     if (yr < y1 || yr > y2) continue;
     let stCode = 'p', durMin = 140;
@@ -28068,30 +28197,31 @@ function _getLocalEclipseWindow(ev, lat, lon) {
   const D2R = Math.PI / 180, R2D = 180 / Math.PI, R_EARTH = 6378.137;
   const sinD = d => Math.sin(d * D2R), cosD = d => Math.cos(d * D2R);
   const asinD = x => Math.asin(Math.max(-1, Math.min(1, x))) * R2D;
-  let visStart = null, visEnd = null, bestMs = ev.p, bestScore = -999, localFull = false;
-  if (ev.k === 'l') {
-    for (let m = -ev.d / 2; m <= ev.d / 2; m += 5) {
-      const ms = ev.p + m * 60000;
-      const sv = _ecSunVec(ms), mv = _ecMoonVec(ms);
+  const testInstant = (ms) => {
+    const sv = _ecSunVec(ms), mv = _ecMoonVec(ms);
+    if (ev.k === 'l') {
       const haM = sv.gmst + lon - mv.ra;
       const moonAlt = asinD(sinD(lat) * sinD(mv.dec) + cosD(lat) * cosD(mv.dec) * cosD(haM));
-      if (moonAlt > 0.2) {
-        if (visStart === null) visStart = ms;
-        visEnd = ms;
-        // Prefer closest time to true eclipse peak when moon is above horizon
-        const closeness = -Math.abs(m);
-        if (closeness > bestScore) { bestScore = closeness; bestMs = ms; }
+      if (moonAlt <= -0.83) return null; // horizon refraction
+      // True Earth umbral shadow contact (U1-U4): antisolar point vs Moon geocentric separation
+      const aRa = sv.ra + 180, aDec = -sv.dec;
+      const ux = cosD(aDec) * cosD(aRa), uy = cosD(aDec) * sinD(aRa), uz = sinD(aDec);
+      const mx = cosD(mv.dec) * cosD(mv.ra), my = cosD(mv.dec) * sinD(mv.ra), mz = sinD(mv.dec);
+      const sepDeg = Math.acos(Math.max(-1, Math.min(1, ux * mx + uy * my + uz * mz))) * R2D;
+      const piM = asinD(R_EARTH / mv.distKm), piS = asinD(R_EARTH / sv.distKm), sSun = asinD(696000 / sv.distKm), sMoon = asinD(1737.4 / mv.distKm);
+      const rUmbra = 1.02 * (piM + piS - sSun);
+      if (ev.t === 'n') {
+        const rPen = 1.02 * (piM + piS + sSun);
+        return sepDeg <= (rPen + sMoon) ? { score: (rPen + sMoon) - sepDeg, full: false } : null;
       }
+      if (sepDeg <= (rUmbra + sMoon)) {
+        return { score: (rUmbra + sMoon) - sepDeg, full: sepDeg <= Math.max(0, rUmbra - sMoon) };
+      }
+      return null;
     }
-    if (visStart === null) return null;
-    return { startMs: visStart, peakMs: bestMs, endMs: visEnd };
-  }
-  for (let m = -ev.d / 2; m <= ev.d / 2; m += 5) {
-    const ms = ev.p + m * 60000;
-    const sv = _ecSunVec(ms), mv = _ecMoonVec(ms);
     const haS = sv.gmst + lon - sv.ra;
     const sunAlt = asinD(sinD(lat) * sinD(sv.dec) + cosD(lat) * cosD(sv.dec) * cosD(haS));
-    if (sunAlt <= 0.2) continue;
+    if (sunAlt <= -0.83) return null; // -0.83 deg grazing sunrise/sunset refraction
     const lst = (sv.gmst + lon) * D2R, phi = lat * D2R;
     const ox = R_EARTH * Math.cos(phi) * Math.cos(lst);
     const oy = R_EARTH * Math.cos(phi) * Math.sin(lst);
@@ -28107,22 +28237,46 @@ function _getLocalEclipseWindow(ev, lat, lon) {
     const sepDeg = Math.acos(Math.max(-1, Math.min(1, (mx * sx + my * sy + mz * sz) / (ml * sl)))) * R2D;
     const rSun = asinD(696000 / sl), rMoon = asinD(1737.4 / ml), rSum = rSun + rMoon;
     if (sepDeg <= rSum) {
+      return { score: rSum - sepDeg, full: sepDeg <= Math.abs(rSun - rMoon) + 0.015 };
+    }
+    return null;
+  };
+  let visStart = null, visEnd = null, bestMs = ev.p, bestScore = -999, localFull = false;
+  const half = Math.max(ev.d / 2, 160);
+  // Pass 1: 5-minute scan
+  for (let m = -half; m <= half; m += 5) {
+    const ms = ev.p + m * 60000;
+    const r = testInstant(ms);
+    if (r) {
       if (visStart === null) visStart = ms;
       visEnd = ms;
-      const obsc = rSum - sepDeg;
-      if (obsc > bestScore) { bestScore = obsc; bestMs = ms; }
-      if (sepDeg <= Math.abs(rSun - rMoon) + 0.015) localFull = true;
+      if (r.score > bestScore) { bestScore = r.score; bestMs = ms; }
+      if (r.full) localFull = true;
     }
   }
   if (visStart === null) return null;
-  return { startMs: visStart, peakMs: bestMs, endMs: visEnd, localFull };
+  // Pass 2: 1-minute refinement around start, peak, and end
+  let refStart = visStart, refEnd = visEnd, refBest = bestMs, refScore = bestScore;
+  for (let ms = visStart - 5 * 60000; ms <= visStart + 5 * 60000; ms += 60000) {
+    const r = testInstant(ms);
+    if (r) { refStart = ms; break; }
+  }
+  for (let ms = visEnd + 5 * 60000; ms >= visEnd - 5 * 60000; ms -= 60000) {
+    const r = testInstant(ms);
+    if (r) { refEnd = ms; break; }
+  }
+  for (let ms = bestMs - 6 * 60000; ms <= bestMs + 6 * 60000; ms += 60000) {
+    const r = testInstant(ms);
+    if (r && r.score > refScore) { refScore = r.score; refBest = ms; if (r.full) localFull = true; }
+  }
+  return { startMs: refStart, peakMs: refBest, endMs: refEnd, localFull };
 }
 
-function computeLocalEclipsesInRange(startMs, endMs, lat, lon) {
+function computeLocalEclipsesInRange(startMs, endMs, lat, lon, includePenumbral) {
   const tzOff = new Date().getTimezoneOffset();
   const locTzKey = `${Math.round(lat * 4)}_${Math.round(lon * 4)}_${tzOff}`;
   const dayKey = `${Math.floor(startMs / 86400000)}_${Math.floor(endMs / 86400000)}`;
-  const cacheKey = `${dayKey}_${locTzKey}_v2`;
+  const cacheKey = `${dayKey}_${locTzKey}_${includePenumbral ? 'p' : 'u'}_v3`;
   if (window._eclipseCache && window._eclipseCache.key === cacheKey) return window._eclipseCache.data;
   try {
     const saved = JSON.parse(localStorage.getItem('dheen_eclipse_local_v1') || 'null');
@@ -28136,6 +28290,8 @@ function computeLocalEclipsesInRange(startMs, endMs, lat, lon) {
   const out = [];
   for (const ev of globalList) {
     if (ev.p < startMs - 14400000 || ev.p > endMs + 14400000) continue;
+    // Classical Sunni ruling: penumbral lunar eclipses (barely visible darkening) do NOT trigger Salat al-Khusuf alert
+    if (ev.k === 'l' && ev.t === 'n' && !includePenumbral) continue;
     const win = _getLocalEclipseWindow(ev, lat, lon);
     if (!win) continue;
     let subtype = subMap[ev.t] || 'partial';
@@ -28188,7 +28344,7 @@ function renderSituationsStripHtml() {
 }
 
 // === 4-MADHAB FULL ZAKAT CALCULATOR (SHAFII / HANAFI / MALIKI / HANBALI) ===
-function computeCamelZakatParts(n) {
+function computeCamelZakatParts(n, madhab) {
   n = Math.floor(Math.max(0, Number(n) || 0));
   if (n < 5) return null;
   if (n <= 24) return [{ count: Math.floor(n / 5), unitKey: 'zUnitSheep' }];
@@ -28198,7 +28354,25 @@ function computeCamelZakatParts(n) {
   if (n <= 75) return [{ count: 1, unitKey: 'zUnitJadhaah' }];
   if (n <= 90) return [{ count: 2, unitKey: 'zUnitBintLabun' }];
   if (n <= 120) return [{ count: 2, unitKey: 'zUnitHiqqah' }];
-  // 121+: optimal combination of 40s (bint labun) and 50s (hiqqah) minimizing remainder
+  if (madhab === 'hanafi') {
+    // Hanafi (Al-Hidayah / Mukhtasar al-Quduri): resets every 50 after 120
+    if (n <= 149) {
+      const r = n - 120;
+      const res = [{ count: 2, unitKey: 'zUnitHiqqah' }];
+      if (r >= 25) res.push({ count: 1, unitKey: 'zUnitBintMakhad' });
+      else if (r >= 5) res.push({ count: Math.floor(r / 5), unitKey: 'zUnitSheep' });
+      return res;
+    }
+    const base = Math.floor(n / 50);
+    const rem = n - base * 50;
+    if (rem >= 46) return [{ count: base + 1, unitKey: 'zUnitHiqqah' }];
+    const res = [{ count: base, unitKey: 'zUnitHiqqah' }];
+    if (rem >= 36) res.push({ count: 1, unitKey: 'zUnitBintLabun' });
+    else if (rem >= 25) res.push({ count: 1, unitKey: 'zUnitBintMakhad' });
+    else if (rem >= 5) res.push({ count: Math.floor(rem / 5), unitKey: 'zUnitSheep' });
+    return res;
+  }
+  // Jumhur (Shafi'i / Maliki / Hanbali): optimal combination of 40s (bint labun) and 50s (hiqqah)
   let best = { rem: 999, b40: 0, h50: 0 };
   for (let h50 = 0; h50 * 50 <= n; h50++) {
     const left = n - h50 * 50;
@@ -28421,7 +28595,7 @@ function _getZakatState() {
     debts: '',
     stocksVal: '', stocksMode: 'trade', cryptoVal: '', pfVal: '', rentCashVal: '', recvStrongVal: '',
     camels: '', cattle: '', sheep: '', feedMode: 'saimah',
-    cropKg: '', cropOtherKg: '', cropProfitVal: '', irrigRate: 0.10, irrigOtherRate: 0.10,
+    cropKg: '', cropHusked: 'husked', cropOtherKg: '', cropProfitVal: '', irrigRate: 0.10, irrigOtherRate: 0.10,
     honeyKg: '', rikazVal: '', madinVal: '', madinReachesNisab: false
   };
   try {
@@ -28606,9 +28780,12 @@ function openZakatCalculatorModal(tabOverride) {
     if (hasMoneyBucket(rule)) {
       const stockRaw = has('16') ? Math.max(0, parseFloat(st.stocksVal) || 0) : 0;
       const stockVal = st.stocksMode === 'long' ? stockRaw * 0.30 : stockRaw;
-      const gross =
+      const _gGrams = has('02') ? Math.max(0, parseFloat(st.goldG) || 0) : 0;
+      const _sGrams = has('02') ? Math.max(0, parseFloat(st.silverG) || 0) : 0;
+      const _gVal = _gGrams * nis.gRate;
+      const _sVal = _sGrams * nis.sRate;
+      const _otherGross =
         (has('01') ? Math.max(0, parseFloat(st.cash) || 0) + Math.max(0, parseFloat(st.invVal) || 0) : 0) +
-        (has('02') ? Math.max(0, parseFloat(st.goldG) || 0) * nis.gRate + Math.max(0, parseFloat(st.silverG) || 0) * nis.sRate : 0) +
         (has('03') && rule.jewelryZakatable ? Math.max(0, parseFloat(st.jewelryVal) || 0) : 0) +
         (has('04') ? Math.max(0, parseFloat(st.bizVal) || 0) : 0) +
         (has('05') ? Math.max(0, parseFloat(st.fishFarmVal) || 0) : 0) +
@@ -28619,18 +28796,44 @@ function openZakatCalculatorModal(tabOverride) {
         (has('17') ? Math.max(0, parseFloat(st.cryptoVal) || 0) : 0) +
         (has('18') ? Math.max(0, parseFloat(st.pfVal) || 0) : 0) +
         (has('19') ? Math.max(0, parseFloat(st.recvStrongVal) || 0) : 0);
-      const debt = (has('20') && rule.deductsDebts) ? Math.max(0, parseFloat(st.debts) || 0) : 0;
-      const net = Math.max(0, gross - debt);
+      const _rateWarns = [];
+      if (_gGrams > 0 && nis.gRate <= 0) _rateWarns.push((typeof window._itT === 'function') ? window._itT('zkWarnGoldRate') : 'Enter gold rate per gram to calculate gold Zakat.');
+      if (_sGrams > 0 && nis.sRate <= 0) _rateWarns.push((typeof window._itT === 'function') ? window._itT('zkWarnSilverRate') : 'Enter silver rate per gram to calculate silver Zakat.');
       const minorExemptNow = has('21') && rule.minorExempt;
-      const due = !minorExemptNow && nis.rate > 0 && net >= nis.val;
-      const amt = due ? net * 0.025 : 0;
-      blocks.push(`
-        <div class="zk-res-row"><span>${_zv2('moneySub')}</span><span class="zk-badge ${due ? 'is-due' : 'is-exempt'}">${minorExemptNow ? _zv2('stExempt') : (due ? _f5('zakatStatusYes') : _f5('zakatStatusNo'))}</span></div>
-        <div class="zk-res-row"><span>${_zv2('grossLabel')}</span><span>${fmt(gross)}</span></div>
-        ${debt > 0 ? `<div class="zk-res-row"><span>${_zv2('deductLabel')}</span><span>− ${fmt(debt)}</span></div>` : ''}
-        <div class="zk-res-row"><span>${_f5('zakatNisabVal')} (${nis.nisabG}g)</span><span>${nis.rate > 0 ? fmt(nis.val) : '—'}</span></div>
-        <div class="zk-res-row"><span>${_f5('zakatDueLabel')}</span><span class="zk-res-big">${fmt(amt)}</span></div>
-      `);
+      if (rule.id === 'shafii' && (_gGrams > 0 || _sGrams > 0)) {
+        // Shafi'i (Minhaj / Tuhfah): Gold & Silver do NOT combine (no damm) to meet each other's Nisab!
+        const gDue = !minorExemptNow && nis.gRate > 0 && _gGrams >= rule.goldG;
+        const sDue = !minorExemptNow && nis.sRate > 0 && _sGrams >= rule.silverG;
+        const cDue = !minorExemptNow && nis.rate > 0 && _otherGross >= nis.val;
+        const gAmt = gDue ? _gVal * 0.025 : 0;
+        const sAmt = sDue ? _sVal * 0.025 : 0;
+        const cAmt = cDue ? _otherGross * 0.025 : 0;
+        const totalAmt = gAmt + sAmt + cAmt;
+        const anyDue = gDue || sDue || cDue;
+        blocks.push(`
+          <div class="zk-res-row"><span>${_zv2('moneySub')}</span><span class="zk-badge ${anyDue ? 'is-due' : 'is-exempt'}">${anyDue ? _f5('zakatStatusYes') : _f5('zakatStatusNo')}</span></div>
+          ${_gGrams > 0 ? `<div class="zk-res-row"><span>${_f5('zGoldGrams')} (${_gGrams}g / ${rule.goldG}g)</span><span>${gDue ? fmt(gAmt) : _f5('zBelowNisab')}</span></div>` : ''}
+          ${_sGrams > 0 ? `<div class="zk-res-row"><span>${_f5('zSilverGrams')} (${_sGrams}g / ${rule.silverG}g)</span><span>${sDue ? fmt(sAmt) : _f5('zBelowNisab')}</span></div>` : ''}
+          ${_otherGross > 0 ? `<div class="zk-res-row"><span>${_zv2('grossLabel')} (${nis.nisabG}g)</span><span>${cDue ? fmt(cAmt) : _f5('zBelowNisab')}</span></div>` : ''}
+          <div class="zk-hint" style="color:var(--zk-sum-muted);font-size:0.7em;">${(typeof window._itT === 'function') ? window._itT('zkShafiiNoDamm') : "Shafi'i: Gold & Silver are checked separately (no damm)."}</div>
+          ${_rateWarns.map(w => `<div class="zk-hint" style="color:#fde047;font-weight:700;">⚠ ${w}</div>`).join('')}
+          <div class="zk-res-row"><span>${_f5('zakatDueLabel')}</span><span class="zk-res-big">${fmt(totalAmt)}</span></div>
+        `);
+      } else {
+        const gross = _otherGross + _gVal + _sVal;
+        const debt = (has('20') && rule.deductsDebts) ? Math.max(0, parseFloat(st.debts) || 0) : 0;
+        const net = Math.max(0, gross - debt);
+        const due = !minorExemptNow && nis.rate > 0 && net >= nis.val;
+        const amt = due ? net * 0.025 : 0;
+        blocks.push(`
+          <div class="zk-res-row"><span>${_zv2('moneySub')}</span><span class="zk-badge ${due ? 'is-due' : 'is-exempt'}">${minorExemptNow ? _zv2('stExempt') : (due ? _f5('zakatStatusYes') : _f5('zakatStatusNo'))}</span></div>
+          <div class="zk-res-row"><span>${_zv2('grossLabel')}</span><span>${fmt(gross)}</span></div>
+          ${debt > 0 ? `<div class="zk-res-row"><span>${_zv2('deductLabel')}</span><span>− ${fmt(debt)}</span></div>` : ''}
+          <div class="zk-res-row"><span>${_f5('zakatNisabVal')} (${nis.nisabG}g)</span><span>${nis.rate > 0 ? fmt(nis.val) : '—'}</span></div>
+          ${_rateWarns.map(w => `<div class="zk-hint" style="color:#fde047;font-weight:700;">⚠ ${w}</div>`).join('')}
+          <div class="zk-res-row"><span>${_f5('zakatDueLabel')}</span><span class="zk-res-big">${fmt(amt)}</span></div>
+        `);
+      }
     } else if (has('21')) {
       blocks.push(`<div class="zk-res-row"><span>${_zv2('gi21')}</span><span class="zk-badge ${rule.minorExempt ? 'is-exempt' : 'is-due'}">${rule.minorExempt ? _zv2('stExempt') : _zv2('stDue')}</span></div>`);
     }
@@ -28641,11 +28844,13 @@ function openZakatCalculatorModal(tabOverride) {
       if (feedExempt) {
         aRows.push(`<div class="zk-res-row"><span>${_f5('zTabLivestock')}</span><span class="zk-badge is-exempt">${_zv2('stExempt')}</span></div>`);
       } else {
-        const cParts = computeCamelZakatParts(st.camels);
-        const ctParts = computeCattleZakatParts(st.cattle);
+        const _cmN = Math.floor(Math.max(0, parseFloat(st.camels) || 0));
+        const _ctN = Math.floor(Math.max(0, parseFloat(st.cattle) || 0));
+        const cParts = computeCamelZakatParts(_cmN, activeMadhab);
+        const ctParts = computeCattleZakatParts(_ctN);
         const shCnt = computeSheepZakatCount(st.sheep);
-        if ((parseFloat(st.camels) || 0) > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCamels')}</span><span>${fmtParts(cParts)}</span></div>`);
-        if ((parseFloat(st.cattle) || 0) > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCattle')}</span><span>${fmtParts(ctParts)}</span></div>`);
+        if (_cmN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCamels')}</span><span>${fmtParts(cParts)}${(activeMadhab === 'hanafi' && _cmN === 200) ? ' / 5 × ' + _f5('zUnitBintLabun') : ''}</span></div>`);
+        if (_ctN > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zCattle')}</span><span>${fmtParts(ctParts)}${_ctN === 120 ? ' / 4 × ' + _f5('zUnitTabi') : ''}</span></div>`);
         if ((parseFloat(st.sheep) || 0) > 0) aRows.push(`<div class="zk-res-row"><span>${_f5('zSheep')}</span><span>${shCnt > 0 ? `${shCnt} × ${_f5('zUnitSheep')}` : _f5('zBelowNisab')}</span></div>`);
         if (!aRows.length) aRows.push(`<div class="zk-res-row"><span>${_f5('zTabLivestock')}</span><span>${_f5('zBelowNisab')}</span></div>`);
       }
@@ -28654,8 +28859,9 @@ function openZakatCalculatorModal(tabOverride) {
 
     if (hasAny('11', '15')) {
       const ck = Math.max(0, parseFloat(st.cropKg) || 0);
-      const cropDue = (ck >= rule.cropMinKg && ck > 0) ? ck * (parseFloat(st.irrigRate) || 0.10) : 0;
-      blocks.push(`<div class="zk-res-row"><span>${_f5('zCropsDue')}</span><span class="zk-res-big">${fmt(cropDue)} kg</span></div>`);
+      const _minCrop = (rule.cropMinKg > 0 && st.cropHusked === 'unhusked') ? 1306 : rule.cropMinKg;
+      const cropDue = (ck >= _minCrop && ck > 0) ? ck * (parseFloat(st.irrigRate) || 0.10) : 0;
+      blocks.push(`<div class="zk-res-row"><span>${_f5('zCropsDue')}${rule.cropMinKg > 0 ? ` (≥${_minCrop} kg)` : ''}</span><span class="zk-res-big">${fmt(cropDue)} kg</span></div>`);
     }
 
     if (has('12') && rule.id === 'hanafi') {
@@ -28861,6 +29067,7 @@ function openZakatCalculatorModal(tabOverride) {
             <label>${_f5('zInvestments')}</label>
             <input type="number" step="any" min="0" class="zk-input" id="zk-inv-val" value="${st.invVal}" placeholder="0">
           </div>
+          ${typeof window._renderFxButtonHtml === 'function' ? window._renderFxButtonHtml() : ''}
           <details class="zk-details">
             <summary><span>${_zpr('currNoteTitle', activeMadhab)}</span><span aria-hidden="true">▾</span></summary>
             <div class="zk-details-body"><div class="zk-note" style="white-space:pre-line;">${_zpr('currNoteBody', activeMadhab)}</div></div>
@@ -28913,6 +29120,7 @@ function openZakatCalculatorModal(tabOverride) {
             </div>
             <input type="number" step="any" min="0" class="zk-input" id="zk-stocks-val" value="${st.stocksVal}" placeholder="0">
             <div class="zk-hint">${_zpr('r16', activeMadhab)}</div>
+            <div class="zk-hint" style="opacity:0.85;">${(typeof window._itT === 'function') ? window._itT('zkStocksProxyNote') : 'Note: 30% is a contemporary proxy estimate for long-term equity; use the exact company balance-sheet zakatable ratio if available.'}</div>
           </div>
         `);
       }
@@ -28996,6 +29204,7 @@ function openZakatCalculatorModal(tabOverride) {
               <label>${_f5('zakatDebts')}</label>
               <input type="number" step="any" min="0" class="zk-input" id="zk-debts" value="${st.debts}" placeholder="0">
               <div class="zk-hint">${_zpr('r20', activeMadhab)}</div>
+              <div class="zk-hint" style="color:var(--zk-gold);font-weight:600;">${(typeof window._itT === 'function') ? window._itT('zkDebtShortNote') : 'Deduct only currently due debts / immediate 12-month installments — NOT full 20-year remaining mortgage principal.'}</div>
             </div>
           </div>
         ` : `
@@ -29026,6 +29235,7 @@ function openZakatCalculatorModal(tabOverride) {
               </div>
             </div>
             ${has('10') ? `<div class="zk-note">${_zpr('r10', activeMadhab)}</div>` : ''}
+            <div class="zk-note">${(typeof window._itT === 'function') ? window._itT('zkKhultahNote') : "Partnership (Khultah): Shared herds pooled across partners can reach Nisab together (Shafi'i / Maliki / Hanbali); Hanafi counts each owner's share separately."}</div>
           </div>
         `);
       }
@@ -29037,6 +29247,7 @@ function openZakatCalculatorModal(tabOverride) {
           cropParts.push(`
             <div class="zk-hint">${_zpr('r11', activeMadhab)}</div>
             <div class="zk-field"><label>${_f5('zCropsTitle')}</label><input type="number" step="any" min="0" class="zk-input" id="zk-crop-kg" value="${st.cropKg}" placeholder="0"></div>
+            ${rule.cropMinKg > 0 ? `<div class="zk-seg-sm"><button type="button" class="zk-pill ${st.cropHusked !== 'unhusked' ? 'active' : ''}" data-chusk="husked">${(typeof window._itT === 'function') ? window._itT('zkCropHusked') : 'Husked (~653 kg)'}</button><button type="button" class="zk-pill ${st.cropHusked === 'unhusked' ? 'active' : ''}" data-chusk="unhusked">${(typeof window._itT === 'function') ? window._itT('zkCropUnhusked') : 'Unhusked Paddy (~1,306 kg)'}</button></div>` : ''}
             <div class="zk-field">
               <label>${_f5('zIrrigLabel')}</label>
               <div class="zk-seg-sm">
@@ -29220,6 +29431,9 @@ function openZakatCalculatorModal(tabOverride) {
       });
       scrEl.querySelectorAll('[data-oirrig]').forEach(b => {
         b.onclick = () => { st.irrigOtherRate = Number(b.dataset.oirrig); scrEl.querySelectorAll('[data-oirrig]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
+      });
+      scrEl.querySelectorAll('[data-chusk]').forEach(b => {
+        b.onclick = () => { st.cropHusked = b.dataset.chusk; scrEl.querySelectorAll('[data-chusk]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
       });
       const mncb = document.getElementById('zk-madin-nisab-cb');
       if (mncb) mncb.onchange = () => { st.madinReachesNisab = !!mncb.checked; _saveZakatState(st); renderLiveSummary(); };
