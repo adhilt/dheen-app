@@ -2046,10 +2046,7 @@ function applyDocumentColoredLines(rootEl, item) {
       ch.style.removeProperty('-webkit-text-stroke-color');
     });
   });
-  if (!state.fixWeirdFiles) {
-    _reflowProseBlocks(rootEl, item, false);
-    return;
-  }
+  if (!state.fixWeirdFiles) return;
 
   const effNow = (typeof getEffectiveBaithColors === 'function')
     ? getEffectiveBaithColors()
@@ -4729,7 +4726,7 @@ function renderApp() {
 
   root.innerHTML = `
         <!-- Single Sleek App Header -->
-    <header class="app-header">
+    <header class="app-header ${state.currentView === 'tracker' ? 'is-tracker-header' : ''}">
       ${(state.currentView === 'category' || state.currentView === 'favourites') ? `
         <div class="nav-session-wrapper">
           <button class="nav-back-icon-btn" onclick="${state.currentView === 'category' ? 'handleCategoryBack()' : 'goHome(true)'}" aria-label="${t('back')}">
@@ -4749,12 +4746,32 @@ function renderApp() {
           </div>
         </div>
       ` : (state.currentView === 'tracker' ? `
-        <div class="nav-session-wrapper" style="display:flex;align-items:center;gap:0.55rem;flex:1;min-width:0;">
-          <button class="nav-back-icon-btn" onclick="goHome(true)" aria-label="${t('back')}">
+        <div class="nav-session-wrapper tracker-head-bar" dir="ltr">
+          <button class="nav-back-icon-btn" onclick="goHome(true)" aria-label="${t('back')}" style="flex-shrink:0;">
             <i data-lucide="arrow-left" style="width: 1.25rem; height: 1.25rem;"></i>
           </button>
-          <div style="font-size: clamp(0.95rem, calc(1.06rem * var(--ui-text-scale, 1)), 1.32rem); font-weight: 800; color: var(--text-primary); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            ${tx('ഓർമ്മപ്പെടുത്തൽ', 'Reminder', 'trackerFull')}
+          <div class="tracker-head-tools" dir="ltr">
+            <button type="button" class="tracker-head-tool" onclick="openAzanMoonAlarmModal()" aria-label="${_f5('tileAlarm')}">
+              <span class="tracker-head-ico" aria-hidden="true"><i data-lucide="alarm-clock" style="width:1.05rem;height:1.05rem;"></i></span>
+              <span class="tracker-head-lbl">${_f5('tileAlarm')}</span>
+            </button>
+            <button type="button" class="tracker-head-tool" onclick="openZakatCalculatorModal()" aria-label="${_f5('tileZakatCalc')}">
+              <span class="tracker-head-ico is-zakat" aria-hidden="true"><i data-lucide="calculator" style="width:1.05rem;height:1.05rem;"></i></span>
+              <span class="tracker-head-lbl">${_f5('tileZakatCalc')}</span>
+            </button>
+            <button type="button" id="tracker-hajj-tile" class="tracker-head-tool ${isHajjTravelModeEnabled() ? 'is-hajj-on' : ''}" onclick="openHajjUmrahModal()" aria-label="${_f5('tileHajj')}">
+              <span class="tracker-head-ico is-hajj" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                  <path d="M12 2.5L20 6.8V17.2L12 21.5L4 17.2V6.8L12 2.5Z" fill="#0f172a" stroke="#f5d061" stroke-width="1.35" stroke-linejoin="round"/>
+                  <path d="M4 6.8L12 11.1L20 6.8" stroke="#f5d061" stroke-width="1.15" stroke-linejoin="round"/>
+                  <path d="M12 11.1V21.5" stroke="#d4af37" stroke-width="0.9" stroke-opacity="0.7"/>
+                  <path d="M4 10.2L12 14.4L20 10.2" stroke="#f5d061" stroke-width="2.1" stroke-linejoin="round"/>
+                  <path d="M14.4 14.2L16.8 12.9V16.7L14.4 18.0Z" fill="#fde047"/>
+                </svg>
+                <span class="tracker-quick-dot ${isHajjTravelModeEnabled() ? 'is-on' : ''}" aria-hidden="true"></span>
+              </span>
+              <span class="tracker-head-lbl">${_f5('tileHajj')}</span>
+            </button>
           </div>
         </div>
       ` : (state.currentView === 'doubt-guide' ? `
@@ -4809,6 +4826,7 @@ function renderApp() {
         </div>
       `)))}
 
+      ${state.currentView !== 'tracker' ? `
       <!-- Right Notification Bell & 3-Dots Menu Button -->
       <div class="header-actions">
         <button class="icon-btn notif-bell-btn" id="home-notifications-btn" onclick="openNotificationsModal()" title="${uiTx('അറിയിപ്പുകൾ', 'Notifications', 'notifBtn')}" aria-label="Notifications">
@@ -4819,6 +4837,7 @@ function renderApp() {
           <i data-lucide="more-vertical" style="width: 1.25rem; height: 1.25rem;"></i>
         </button>
       </div>
+      ` : ''}
 
       <!-- 3-Dots Dropdown Menu: Settings -> About -> Upload -->
       <div id="three-dots-dropdown" class="three-dots-dropdown" style="display: none;">
@@ -27758,21 +27777,6 @@ function renderTrackerView() {
     <div id="tracker-page-root" class="tracker-page">
       ${hijriBanner}
       ${azanTable}
-      <div class="tracker-quick-row" dir="ltr">
-        <button type="button" class="tracker-quick-tile" onclick="openAzanMoonAlarmModal()" aria-label="${_f5('tileAlarm')}">
-          <span class="tracker-quick-ico" aria-hidden="true"><i data-lucide="alarm-clock" style="width:0.9rem;height:0.9rem;"></i></span>
-          <span class="tracker-quick-lbl">${_f5('tileAlarm')}</span>
-        </button>
-        <button type="button" id="tracker-hajj-tile" class="tracker-quick-tile ${isHajjTravelModeEnabled() ? 'is-hajj-on' : ''}" onclick="openHajjUmrahModal()" aria-label="${_f5('tileHajj')}">
-          <span class="tracker-quick-ico is-hajj" aria-hidden="true"><i data-lucide="compass" style="width:0.9rem;height:0.9rem;"></i></span>
-          <span class="tracker-quick-lbl">${_f5('tileHajj')}</span>
-          <span class="tracker-quick-dot ${isHajjTravelModeEnabled() ? 'is-on' : ''}" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="tracker-quick-tile" onclick="openZakatCalculatorModal()" aria-label="${_f5('tileZakat')}">
-          <span class="tracker-quick-ico is-zakat" aria-hidden="true"><i data-lucide="calculator" style="width:0.9rem;height:0.9rem;"></i></span>
-          <span class="tracker-quick-lbl">${_f5('tileZakat')}</span>
-        </button>
-      </div>
       <div class="tracker-split-grid">
         <div class="tracker-col-card">
           <div class="tracker-col-head">

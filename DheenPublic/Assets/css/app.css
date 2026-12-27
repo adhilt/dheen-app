@@ -9776,7 +9776,103 @@ body.dark .zakat-status-pill.is-due { color: #6ee7b7; }
   color: var(--text-secondary);
 }
 
-/* === COMPACT 3-IN-1 BAR & 4-MADHAB ZAKAT === */
+/* === COMPACT 3-IN-1 HEADER BAR & 4-MADHAB ZAKAT === */
+.app-header.is-tracker-header {
+  height: auto !important;
+  min-height: var(--nav-height) !important;
+  padding: 5px calc(0.55rem * var(--ui-scale, 1)) 6px calc(0.55rem * var(--ui-scale, 1)) !important;
+  gap: 6px !important;
+}
+.tracker-head-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+.tracker-head-tools {
+  display: grid;
+  grid-template-columns: 0.90fr 1.38fr 0.80fr;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  align-items: start;
+}
+.tracker-head-tool {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 3px 1px;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  cursor: pointer;
+  min-width: 0;
+  text-align: center;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.tracker-head-tool:active {
+  transform: scale(0.95);
+  background: rgba(13, 59, 46, 0.08);
+}
+body.dark .tracker-head-tool:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+.tracker-head-tool.is-hajj-on .tracker-head-ico.is-hajj {
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.55), 0 4px 10px -4px rgba(16, 185, 129, 0.55);
+}
+.tracker-head-ico {
+  position: relative;
+  width: clamp(30px, calc(32px * var(--ui-scale, 1)), 40px);
+  height: clamp(30px, calc(32px * var(--ui-scale, 1)), 40px);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(140deg, #0D3B2E 0%, #14533E 100%);
+  border: 1.2px solid rgba(212, 175, 55, 0.72);
+  color: #fde68a;
+  box-shadow: 0 3px 8px -4px rgba(13, 59, 46, 0.45);
+  flex-shrink: 0;
+}
+.tracker-head-ico.is-zakat {
+  background: linear-gradient(140deg, #7c2d12 0%, #b45309 100%);
+  border-color: rgba(253, 224, 71, 0.68);
+  color: #fef08a;
+}
+.tracker-head-ico.is-hajj {
+  background: linear-gradient(140deg, #0f172a 0%, #1e293b 100%);
+  border-color: rgba(245, 208, 97, 0.78);
+  color: #fde68a;
+}
+.tracker-head-ico .tracker-quick-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  border: 1.5px solid var(--nav-bg);
+}
+.tracker-head-lbl {
+  font-size: clamp(0.55rem, calc(0.62rem * var(--ui-text-scale, 1)), 0.75rem);
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--text-secondary);
+  text-align: center;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+body.dark .tracker-head-lbl {
+  color: rgba(226, 232, 240, 0.82);
+}
 .tracker-quick-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
