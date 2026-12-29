@@ -4106,7 +4106,9 @@ async function initApp() {
       }, 2000);
     }
   })();
-  if (!localStorage.getItem('dheen_setup_done')) {
+  if (typeof initDheenSyncBackup === 'function') {
+    initDheenSyncBackup();
+  } else if (!localStorage.getItem('dheen_setup_done')) {
     setTimeout(() => {
       if (typeof maybeShowFirstRunSetupModal === 'function') maybeShowFirstRunSetupModal();
     }, 380);
@@ -5135,6 +5137,23 @@ function renderApp() {
             </button>
           </div>
           <input type="text" id="settings-notebooklm-url" class="search-input" style="width: 100%; box-sizing: border-box; font-size: 0.85rem; padding: 0.55rem 0.75rem; border-radius: 10px;" value="${getCustomNotebookLMUrl()}" placeholder="${t('notebookUrlPlaceholder')}" onchange="saveNotebookLMUrl(this.value)">
+        </div>
+
+        <!-- Single-File Backup & Sync -->
+        <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:0.75rem;">
+          <div class="settings-label-box">
+            <span class="settings-label">${typeof txExt === 'function' ? txExt('syncSettingsTitle') : 'Backup & Sync (Single File)'}</span>
+            <span class="settings-desc">${typeof txExt === 'function' ? txExt('syncSettingsDesc') : 'Auto-updates settings, manual reminders, qaza prayers & alarms in one file: DheenApp_Sync_Data_v1.txt'}</span>
+            <span id="settings-sync-status" class="settings-desc" style="display:block;margin-top:4px;font-weight:700;color:${typeof getDheenSyncStatusColor === 'function' ? getDheenSyncStatusColor() : '#059669'};">${typeof getDheenSyncStatusText === 'function' ? getDheenSyncStatusText() : ''}</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" style="flex:1;min-width:120px;height:2.4rem;padding:0 0.9rem;font-size:0.83rem;background:linear-gradient(135deg,#059669,#047857);" onclick="onDheenSyncManualNow()">
+              ${typeof txExt === 'function' ? txExt('syncBtnSyncNow') : 'Sync Old Data'}
+            </button>
+            <button type="button" class="action-pill-btn" style="flex:1;min-width:110px;height:2.4rem;padding:0 0.9rem;font-size:0.83rem;border-radius:12px;background:rgba(16,185,129,0.12);color:var(--accent-emerald,#059669);border:1px solid rgba(16,185,129,0.35);font-weight:700;cursor:pointer;" onclick="onDheenSyncStartFreshManual()">
+              ${typeof txExt === 'function' ? txExt('syncBtnStartFresh') : 'New File'}
+            </button>
+          </div>
         </div>
 
         <!-- Restore Defaults -->
@@ -24562,6 +24581,7 @@ async function deleteItem(itemId) {
 }
 
 function restoreDefaultItems() {
+  window._dheenSyncApplying = true;
   try {
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -24572,6 +24592,7 @@ function restoreDefaultItems() {
     }
     keysToRemove.forEach(k => localStorage.removeItem(k));
   } catch (e) {}
+  window._dheenSyncApplying = false;
 
   state.deletedIds.clear();
   if (state.likedIds && typeof state.likedIds.clear === 'function') state.likedIds.clear();
@@ -31156,4 +31177,468 @@ function renderCustomReminderModal() {
     </div>`;
   renderCustomReminderFileResults();
   if (typeof initLucide === 'function') initLucide();
+}
+
+// ==========================================================================
+// Single-File Backup & Sync Engine (DheenApp_Sync_Data_v1.txt)
+// Always asks "Sync Old Data?" BEFORE requesting storage permission.
+// Never creates more than 1 file — always overwrites the exact same file.
+// ==========================================================================
+const _DHEEN_SYNC_HEADER = 'DHEEN_APP_SYNC_V1';
+const _DHEEN_SYNC_INIT_KEY = 'dheen_sync_initialized';
+const _DHEEN_SYNC_FRESH_KEY = 'dheen_sync_fresh_pending';
+const _DHEEN_SYNC_EXCLUDE = new Set([
+  'dheen_sync_initialized',
+  'dheen_sync_fresh_pending',
+  'dheen_sync_last_ts',
+  'dheen_cached_pt',
+  'dheen_fx_v2',
+  'dheen_fx_rates_cache_v1',
+  'dheen_last_kerala_sync_ts',
+  'dheen_loc_sync_ts',
+  'dheen_ip_geo_ts',
+  'dheen_remote_hijri',
+  'dheen_kerala_masjid_table',
+  'dheen_eclipse_global_v1',
+  'dheen_eclipse_local_v1',
+  'dheen_eclipse_loc_tz'
+]);
+
+let _dheenSyncWriteTimer = null;
+let _dheenSyncHookInstalled = false;
+window._dheenSyncApplying = false;
+window._dheenSyncAwaitingPerm = null;
+
+function hasNativeSyncBridge() {
+  return !!(window.NativeNotif
+    && typeof window.NativeNotif.hasStoragePermission === 'function'
+    && typeof window.NativeNotif.readSyncBackup === 'function'
+    && typeof window.NativeNotif.writeSyncBackup === 'function'
+    && typeof window.NativeNotif.deleteSyncBackup === 'function');
+}
+
+function _syncTx(key, fallback, vars) {
+  let s = (typeof txExt === 'function' ? txExt(key) : '') || fallback || key;
+  if (s === key && fallback) s = fallback;
+  if (vars && typeof s === 'string') {
+    Object.keys(vars).forEach(k => {
+      s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+    });
+  }
+  return s;
+}
+
+function _syncEscHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function buildDheenSyncPayload() {
+  const ls = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || _DHEEN_SYNC_EXCLUDE.has(k)) continue;
+      let val = localStorage.getItem(k);
+      if (val == null) continue;
+      if (k === 'sunnah_custom_uploads' || k === 'dheen_custom_uploads') {
+        try {
+          const arr = JSON.parse(val);
+          if (Array.isArray(arr)) {
+            const kept = arr.filter(item => {
+              try { return JSON.stringify(item).length <= 262144; } catch (e) { return false; }
+            });
+            val = JSON.stringify(kept);
+          }
+        } catch (e) {}
+      }
+      if (val.length > 524288) continue;
+      ls[k] = val;
+    }
+  } catch (e) {}
+  return _DHEEN_SYNC_HEADER + '\n' + JSON.stringify({
+    v: 1,
+    ts: Date.now(),
+    app: 'org.sunnah.app',
+    ls
+  });
+}
+
+function writeDheenSyncBackupNow() {
+  if (!hasNativeSyncBridge()) return false;
+  if (window._dheenSyncApplying) return false;
+  if (localStorage.getItem(_DHEEN_SYNC_INIT_KEY) !== '1') return false;
+  try {
+    if (!window.NativeNotif.hasStoragePermission()) return false;
+    const payload = buildDheenSyncPayload();
+    const ok = !!window.NativeNotif.writeSyncBackup(payload);
+    if (ok) {
+      window._dheenSyncApplying = true;
+      try { localStorage.setItem('dheen_sync_last_ts', String(Date.now())); } catch (e) {}
+      window._dheenSyncApplying = false;
+    }
+    refreshDheenSyncStatusUI();
+    return ok;
+  } catch (e) {
+    window._dheenSyncApplying = false;
+    return false;
+  }
+}
+
+function scheduleDheenSyncBackupWrite() {
+  if (!hasNativeSyncBridge()) return;
+  if (window._dheenSyncApplying) return;
+  if (localStorage.getItem(_DHEEN_SYNC_INIT_KEY) !== '1') return;
+  if (localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) === '1') return;
+  try {
+    if (!window.NativeNotif.hasStoragePermission()) return;
+  } catch (e) { return; }
+  if (_dheenSyncWriteTimer) clearTimeout(_dheenSyncWriteTimer);
+  _dheenSyncWriteTimer = setTimeout(() => {
+    _dheenSyncWriteTimer = null;
+    writeDheenSyncBackupNow();
+  }, 450);
+}
+
+function installDheenLocalStorageSyncHook() {
+  if (_dheenSyncHookInstalled || typeof Storage === 'undefined') return;
+  _dheenSyncHookInstalled = true;
+  const origSet = Storage.prototype.setItem;
+  const origRem = Storage.prototype.removeItem;
+  const origClr = Storage.prototype.clear;
+
+  Storage.prototype.setItem = function (k, v) {
+    const res = origSet.call(this, k, v);
+    try {
+      if (this === window.localStorage && !window._dheenSyncApplying && !_DHEEN_SYNC_EXCLUDE.has(String(k))) {
+        scheduleDheenSyncBackupWrite();
+      }
+    } catch (e) {}
+    return res;
+  };
+  Storage.prototype.removeItem = function (k) {
+    const res = origRem.call(this, k);
+    try {
+      if (this === window.localStorage && !window._dheenSyncApplying && !_DHEEN_SYNC_EXCLUDE.has(String(k))) {
+        scheduleDheenSyncBackupWrite();
+      }
+    } catch (e) {}
+    return res;
+  };
+  Storage.prototype.clear = function () {
+    const res = origClr.call(this);
+    try {
+      if (this === window.localStorage && !window._dheenSyncApplying) {
+        scheduleDheenSyncBackupWrite();
+      }
+    } catch (e) {}
+    return res;
+  };
+
+  window.addEventListener('pagehide', () => {
+    if (_dheenSyncWriteTimer) {
+      clearTimeout(_dheenSyncWriteTimer);
+      _dheenSyncWriteTimer = null;
+      writeDheenSyncBackupNow();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && _dheenSyncWriteTimer) {
+      clearTimeout(_dheenSyncWriteTimer);
+      _dheenSyncWriteTimer = null;
+      writeDheenSyncBackupNow();
+    }
+  });
+}
+
+function getDheenSyncStatusText() {
+  if (!hasNativeSyncBridge()) return '';
+  try {
+    if (!window.NativeNotif.hasStoragePermission()) {
+      return localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) === '1'
+        ? _syncTx('syncStatusPending', 'Fresh file pending storage access')
+        : _syncTx('syncStatusNoPerm', 'Storage access not granted');
+    }
+    return _syncTx('syncStatusActive', 'Active — auto-updating 1 file');
+  } catch (e) {
+    return '';
+  }
+}
+
+function getDheenSyncStatusColor() {
+  if (!hasNativeSyncBridge()) return '#64748b';
+  try {
+    return window.NativeNotif.hasStoragePermission() ? '#059669' : '#d97706';
+  } catch (e) {
+    return '#64748b';
+  }
+}
+
+function refreshDheenSyncStatusUI() {
+  const el = document.getElementById('settings-sync-status');
+  if (!el) return;
+  el.textContent = getDheenSyncStatusText();
+  el.style.color = getDheenSyncStatusColor();
+}
+
+function closeDheenSyncModal() {
+  const m = document.getElementById('dheen-sync-modal');
+  if (m) m.remove();
+}
+
+function showDheenSyncPromptModal() {
+  if (document.getElementById('dheen-sync-modal')) return;
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const cardBg = isDark ? '#0f241c' : '#f8f6f0';
+  const txtClr = isDark ? '#eef7f2' : '#14221d';
+  const subClr = isDark ? 'rgba(238,247,242,0.78)' : 'rgba(20,34,29,0.76)';
+  const noBg = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+  const noBorder = isDark ? 'rgba(212,175,55,0.35)' : 'rgba(15,23,42,0.16)';
+
+  const modal = document.createElement('div');
+  modal.id = 'dheen-sync-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:12500;background:rgba(4,18,13,0.76);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.innerHTML = `
+    <div style="width:100%;max-width:400px;background:${cardBg};color:${txtClr};border-radius:22px;border:1.5px solid #D4AF37;box-shadow:0 22px 54px rgba(0,0,0,0.45);padding:22px 18px;text-align:center;">
+      <div style="width:54px;height:54px;border-radius:16px;margin:0 auto 12px auto;background:linear-gradient(135deg,#059669,#047857);display:flex;align-items:center;justify-content:center;border:1.5px solid #D4AF37;box-shadow:0 8px 20px rgba(5,150,105,0.35);">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </div>
+      <div style="font-size:1.18rem;font-weight:800;margin-bottom:8px;">${_syncEscHtml(_syncTx('syncModalTitle', 'Sync Old Data?'))}</div>
+      <div style="font-size:0.86rem;line-height:1.55;color:${subClr};margin-bottom:18px;text-align:left;">${_syncEscHtml(_syncTx('syncModalBody', 'Your settings, manually added reminders, qaza prayers, Quran alarm, Khatam, and favourites are kept in a single file named DheenApp_Sync_Data_v1.txt. Tap Yes to allow storage access and automatically find and restore it. Tap No to start fresh.'))}</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button type="button" id="dheen-sync-yes-btn" onclick="onDheenSyncChoiceYes()" style="width:100%;padding:0.82rem 1rem;border-radius:14px;border:1px solid #D4AF37;background:linear-gradient(135deg,#059669,#047857);color:#ffffff;font-weight:800;font-size:0.95rem;cursor:pointer;">${_syncEscHtml(_syncTx('syncBtnYes', 'Yes, Sync Old Data'))}</button>
+        <button type="button" id="dheen-sync-no-btn" onclick="onDheenSyncChoiceNo()" style="width:100%;padding:0.76rem 1rem;border-radius:14px;border:1px solid ${noBorder};background:${noBg};color:${txtClr};font-weight:700;font-size:0.9rem;cursor:pointer;">${_syncEscHtml(_syncTx('syncBtnNo', 'No, Start Fresh'))}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function _afterDheenSyncDecisionCheckSetup() {
+  if (!localStorage.getItem('dheen_setup_done')) {
+    setTimeout(() => {
+      if (typeof maybeShowFirstRunSetupModal === 'function') maybeShowFirstRunSetupModal();
+    }, 220);
+  }
+}
+
+function _completeDheenSyncOldData() {
+  let raw = '';
+  try { raw = window.NativeNotif.readSyncBackup() || ''; } catch (e) { raw = ''; }
+  closeDheenSyncModal();
+
+  if (!raw || !raw.startsWith(_DHEEN_SYNC_HEADER)) {
+    window._dheenSyncApplying = true;
+    try {
+      localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+      localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+    } catch (e) {}
+    window._dheenSyncApplying = false;
+    writeDheenSyncBackupNow();
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncNotFoundToast', 'No old backup file found. Created a new single backup file.'));
+    }
+    refreshDheenSyncStatusUI();
+    _afterDheenSyncDecisionCheckSetup();
+    return;
+  }
+
+  const nl = raw.indexOf('\n');
+  let parsed = null;
+  try {
+    parsed = JSON.parse(nl >= 0 ? raw.slice(nl + 1) : '');
+  } catch (e) {
+    parsed = null;
+  }
+  if (!parsed || typeof parsed !== 'object' || !parsed.ls || typeof parsed.ls !== 'object') {
+    window._dheenSyncApplying = true;
+    try {
+      localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+      localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+    } catch (e) {}
+    window._dheenSyncApplying = false;
+    try { window.NativeNotif.deleteSyncBackup(); } catch (e) {}
+    writeDheenSyncBackupNow();
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncInvalidToast', 'Backup file could not be read. Created a new backup file.'));
+    }
+    refreshDheenSyncStatusUI();
+    _afterDheenSyncDecisionCheckSetup();
+    return;
+  }
+
+  let restoredCount = 0;
+  window._dheenSyncApplying = true;
+  try {
+    Object.keys(parsed.ls).forEach(k => {
+      if (_DHEEN_SYNC_EXCLUDE.has(k)) return;
+      const v = parsed.ls[k];
+      if (typeof v === 'string') {
+        localStorage.setItem(k, v);
+        restoredCount++;
+      }
+    });
+    localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+    localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+    try { sessionStorage.setItem('dheen_sync_just_restored', String(restoredCount)); } catch (e) {}
+  } catch (e) {}
+  window._dheenSyncApplying = false;
+
+  if (typeof showToast === 'function') {
+    showToast(_syncTx('syncRestoredToast', 'Old data synced! ({n} items restored)', { n: restoredCount }));
+  }
+  setTimeout(() => { location.reload(); }, 450);
+}
+
+function onDheenSyncChoiceYes() {
+  if (!hasNativeSyncBridge()) { closeDheenSyncModal(); return; }
+  window._dheenSyncAwaitingPerm = 'yes';
+  let hasPerm = false;
+  try { hasPerm = !!window.NativeNotif.hasStoragePermission(); } catch (e) { hasPerm = false; }
+  if (!hasPerm) {
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncPermWaitToast', 'Grant storage access, then return to Dheen to finish syncing.'));
+    }
+    try { window.NativeNotif.requestStoragePermission(); } catch (e) {}
+    return;
+  }
+  window._dheenSyncAwaitingPerm = null;
+  _completeDheenSyncOldData();
+}
+
+function onDheenSyncChoiceNo() {
+  window._dheenSyncAwaitingPerm = null;
+  closeDheenSyncModal();
+  if (!hasNativeSyncBridge()) return;
+  let hasPerm = false;
+  try { hasPerm = !!window.NativeNotif.hasStoragePermission(); } catch (e) { hasPerm = false; }
+  window._dheenSyncApplying = true;
+  try {
+    localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+    if (hasPerm) {
+      localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+    } else {
+      localStorage.setItem(_DHEEN_SYNC_FRESH_KEY, '1');
+    }
+  } catch (e) {}
+  window._dheenSyncApplying = false;
+
+  if (hasPerm) {
+    try { window.NativeNotif.deleteSyncBackup(); } catch (e) {}
+    writeDheenSyncBackupNow();
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncFreshToast', 'Old backup removed and a new single file created.'));
+    }
+  } else {
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncFreshPendingToast', 'Started fresh. Enable storage access in Settings for auto-save.'));
+    }
+  }
+  refreshDheenSyncStatusUI();
+  _afterDheenSyncDecisionCheckSetup();
+}
+
+function onDheenSyncManualNow() {
+  if (!hasNativeSyncBridge()) return;
+  onDheenSyncChoiceYes();
+}
+
+function onDheenSyncStartFreshManual() {
+  if (!hasNativeSyncBridge()) return;
+  onDheenSyncChoiceNo();
+}
+
+window._onDheenSyncResume = function () {
+  if (!hasNativeSyncBridge()) return;
+  let hasPerm = false;
+  try { hasPerm = !!window.NativeNotif.hasStoragePermission(); } catch (e) { hasPerm = false; }
+
+  if (window._dheenSyncAwaitingPerm === 'yes') {
+    window._dheenSyncAwaitingPerm = null;
+    if (hasPerm) {
+      _completeDheenSyncOldData();
+      return;
+    }
+    closeDheenSyncModal();
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncPermDeniedToast', 'Storage access was not granted. You can sync anytime from Settings.'));
+    }
+    refreshDheenSyncStatusUI();
+    _afterDheenSyncDecisionCheckSetup();
+    return;
+  }
+
+  if (hasPerm && localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) === '1') {
+    window._dheenSyncApplying = true;
+    try {
+      localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+      localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+    } catch (e) {}
+    window._dheenSyncApplying = false;
+    try { window.NativeNotif.deleteSyncBackup(); } catch (e) {}
+    writeDheenSyncBackupNow();
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncFreshToast', 'Old backup removed and a new single file created.'));
+    }
+  }
+  refreshDheenSyncStatusUI();
+};
+
+function initDheenSyncBackup() {
+  installDheenLocalStorageSyncHook();
+
+  // If we just reloaded after restoring backup, toast and refresh native alarms/notifications
+  try {
+    const justRestored = sessionStorage.getItem('dheen_sync_just_restored');
+    if (justRestored != null) {
+      sessionStorage.removeItem('dheen_sync_just_restored');
+      setTimeout(() => {
+        if (typeof refreshNativeNotificationsAndAlarms === 'function') refreshNativeNotificationsAndAlarms();
+        if (typeof syncAzanAlarmSchedule === 'function') syncAzanAlarmSchedule();
+        if (typeof syncPrayerTrackerPending === 'function') syncPrayerTrackerPending();
+        if (typeof showToast === 'function') {
+          showToast(_syncTx('syncRestoredToast', 'Old data synced! ({n} items restored)', { n: justRestored }));
+        }
+      }, 400);
+    }
+  } catch (e) {}
+
+  if (!hasNativeSyncBridge()) {
+    if (!localStorage.getItem('dheen_setup_done')) {
+      setTimeout(() => {
+        if (typeof maybeShowFirstRunSetupModal === 'function') maybeShowFirstRunSetupModal();
+      }, 380);
+    }
+    return;
+  }
+
+  if (localStorage.getItem(_DHEEN_SYNC_INIT_KEY) !== '1') {
+    // STRICT: ask "Sync Old Data?" FIRST; never request storage permission before user taps Yes.
+    setTimeout(() => { showDheenSyncPromptModal(); }, 180);
+    return;
+  }
+
+  // Already initialized: handle pending fresh file or keep single file up to date if permission granted.
+  try {
+    if (window.NativeNotif.hasStoragePermission()) {
+      if (localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) === '1') {
+        window._dheenSyncApplying = true;
+        localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+        window._dheenSyncApplying = false;
+        window.NativeNotif.deleteSyncBackup();
+      }
+      setTimeout(() => { writeDheenSyncBackupNow(); }, 900);
+    }
+  } catch (e) {}
+
+  if (!localStorage.getItem('dheen_setup_done')) {
+    setTimeout(() => {
+      if (typeof maybeShowFirstRunSetupModal === 'function') maybeShowFirstRunSetupModal();
+    }, 380);
+  }
 }
