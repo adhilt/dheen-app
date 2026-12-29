@@ -10626,6 +10626,18 @@ function buildMadinaAyahsBlock(surahNum, ayahsList, opts = {}) {
     bism.textContent = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
     wrap.appendChild(bism);
   }
+  const _stripLeadingBismi = (sNum, aNum, txt) => {
+    if (sNum === 1 || aNum !== 1 || !txt) return txt || '';
+    const prefixes = [
+      'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+      'بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+      'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ'
+    ];
+    for (const pr of prefixes) {
+      if (txt.startsWith(pr)) return txt.slice(pr.length).trimStart();
+    }
+    return txt;
+  };
 
   if (isAyahMode) {
     for (const a of ayahsList) {
@@ -10634,7 +10646,7 @@ function buildMadinaAyahsBlock(surahNum, ayahsList, opts = {}) {
       row.dataset.surah = String(surahNum);
       row.dataset.ayah = String(a.n);
       row.style.cssText = 'padding: 10px 4px; border-bottom: 1px solid rgba(128,128,128,0.18); text-align: right;';
-      row.textContent = `${a.t} ﴿${toArabicIndicDigits(a.n)}﴾`;
+      row.textContent = `${_stripLeadingBismi(surahNum, a.n, a.t)} ﴿${toArabicIndicDigits(a.n)}﴾`;
       wrap.appendChild(row);
     }
   } else {
@@ -10646,7 +10658,7 @@ function buildMadinaAyahsBlock(surahNum, ayahsList, opts = {}) {
       sp.className = 'madina-ayah-span';
       sp.dataset.surah = String(surahNum);
       sp.dataset.ayah = String(a.n);
-      sp.textContent = `${a.t} ﴿${toArabicIndicDigits(a.n)}﴾${i < ayahsList.length - 1 ? ' ' : ''}`;
+      sp.textContent = `${_stripLeadingBismi(surahNum, a.n, a.t)} ﴿${toArabicIndicDigits(a.n)}﴾${i < ayahsList.length - 1 ? ' ' : ''}`;
       p.appendChild(sp);
     }
     wrap.appendChild(p);
@@ -10979,7 +10991,7 @@ async function renderAlQuranPaginated(surahNum, container, startAyah = 1, juzNum
 
   for (let p = 0; p < totalPages; p++) {
     const pLines = lines.slice(p * LINES_PER_PAGE, (p + 1) * LINES_PER_PAGE);
-    const hasBismillah = (p === 0 && surahNum !== 9);
+    const hasBismillah = (p === 0 && startAyah <= 1 && surahNum !== 9);
     const bismillahHeight = hasBismillah ? Math.round(fontSize * 2.0) : 0;
     const aameenHeight = 0;
     const pagePad = (p === totalPages - 1) ? Math.max(8, Math.round(fontSize * 0.45)) : Math.max(16, Math.round(fontSize * 1.1));
@@ -11068,9 +11080,9 @@ async function renderAlQuranPaginated(surahNum, container, startAyah = 1, juzNum
 
     let startY = Math.max(10, Math.round(fontSize * 0.7));
 
-    // Draw Bismillah if on first page
+    // Draw Bismillah if on first page (0xF32B includes Ayah 1 marker for Al-Fatihah; 0xF32C has NO number for all other Surahs)
     if (pageData.hasBismillah) {
-      const bismillahCode = 0xF32B;
+      const bismillahCode = (surahNum === 1) ? 0xF32B : 0xF32C;
       const bChar = String.fromCharCode(bismillahCode);
       ctx.font = `${state.quranFontWeight || 500} ${Math.round(fontSize * 1.05)}px AlQuranPUA, serif`;
       const bWidth = ctx.measureText(bChar).width;
@@ -11464,7 +11476,7 @@ function renderQuranLivePinchFrame(fontSize) {
 
     let startY = info.topY + Math.max(10, Math.round(fontSize * 0.7));
     if (info.hasBismillah) {
-      const bChar = String.fromCharCode(0xF32B);
+      const bChar = String.fromCharCode(surahNum === 1 ? 0xF32B : 0xF32C);
       ctx.font = `${state.quranFontWeight || 500} ${Math.round(fontSize * 1.05)}px AlQuranPUA, serif`;
       const bWidth = ctx.measureText(bChar).width;
       const bX = (cssWidth - bWidth) / 2;
@@ -12312,7 +12324,7 @@ async function renderJuzPaginated(juzNum, container, targetRange = null) {
       if (targetRange && globalPageCounter >= _tNeeded) break;
       const pageIndexForThisSheet = globalPageCounter;
       const pLines = lines.slice(p * LINES_PER_PAGE, (p + 1) * LINES_PER_PAGE);
-      const hasBismillah = (p === 0 && startAyah === 1 && surahNum !== 9 && surahNum !== 1);
+      const hasBismillah = (p === 0 && startAyah === 1 && surahNum !== 9);
       const bismillahHeight = hasBismillah ? Math.round(fontSize * 2.0) : 0;
       const aameenHeight = 0;
       const _isTargetLastSheet = !!(targetRange && globalPageCounter === _tNeeded - 1);
@@ -12407,7 +12419,7 @@ async function renderJuzPaginated(juzNum, container, targetRange = null) {
     let startY = Math.max(10, Math.round(fontSize * 0.7));
 
     if (pageData.hasBismillah) {
-      const bismillahCode = 0xF32B;
+      const bismillahCode = (pageData.surahNum === 1) ? 0xF32B : 0xF32C;
       const bChar = String.fromCharCode(bismillahCode);
       ctx.font = `${state.quranFontWeight || 500} ${Math.round(fontSize * 1.05)}px AlQuranPUA, serif`;
       const bWidth = ctx.measureText(bChar).width;
@@ -22238,6 +22250,14 @@ function getActiveIslamicOccasions(nowDate) {
     }
   }
 
+  // User Custom Personal Reminders (auto-pruned strictly against real clock, never future timeline probes)
+  if (typeof getActiveCustomReminderOccasions === 'function') {
+    try {
+      const _cRems = getActiveCustomReminderOccasions(now);
+      if (Array.isArray(_cRems)) _cRems.forEach(c => pushOccasion(c));
+    } catch (e) {}
+  }
+
   activeItems.sort((a, b) => (a.priority ?? 5) - (b.priority ?? 5));
 
   const displayHijri = isAfterMaghrib ? hijriNight : hijriDay;
@@ -22387,6 +22407,8 @@ window.openOccasionEntry = function(type, target) {
     if (typeof openSurahReader === 'function') openSurahReader(parseInt(target, 10));
   } else if (type === 'item') {
     if (typeof openItemReader === 'function') openItemReader(target);
+  } else if (type === 'tafsir') {
+    if (typeof openTafsirReader === 'function') openTafsirReader(parseInt(target, 10));
   }
 };
 
@@ -22579,7 +22601,7 @@ function renderNotificationsModalContent() {
         </div>
       `;
     }
-    const isClickable = (it.type === 'juz' || it.type === 'surah' || it.type === 'zakat_fitr') || (it.type === 'item' && !!it.itemId);
+    const isClickable = (it.type === 'juz' || it.type === 'surah' || it.type === 'tafsir' || it.type === 'zakat_fitr') || (it.type === 'item' && !!it.itemId);
     const targetArg = it.type === 'item' ? `'${it.itemId}'` : String(it.target);
     const clickAttr = it.type === 'zakat_fitr'
       ? `onclick="closeNotificationsModal(); openZakatCalculatorModal('fitr');"`
@@ -22835,9 +22857,14 @@ function openNotificationsModal(opts) {
             </span>
             <span id="notifications-modal-title">${uiTx('അറിയിപ്പുകൾ', 'Notifications', 'notifBtn')}</span>
           </h3>
-          <button class="icon-btn" onclick="closeNotificationsModal()" aria-label="Close" style="flex-shrink:0;">
-            <i data-lucide="x" style="width:1.15rem;height:1.15rem;"></i>
-          </button>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <button type="button" class="icon-btn notif-add-btn" id="notif-add-rem-btn" onclick="openCustomReminderModal()" title="${typeof window._itT === 'function' ? window._itT('crAddBtn') : 'Add Reminder'}" aria-label="Add Reminder">
+              <i data-lucide="plus" style="width:1.15rem;height:1.15rem;"></i>
+            </button>
+            <button class="icon-btn" onclick="closeNotificationsModal()" aria-label="Close" style="flex-shrink:0;">
+              <i data-lucide="x" style="width:1.15rem;height:1.15rem;"></i>
+            </button>
+          </div>
         </div>
         <div class="modal-body" id="notifications-modal-body" style="padding: 0.25rem 0.05rem 0.75rem 0.05rem; display: block; overflow-y: auto;"></div>
       </div>
@@ -26739,7 +26766,7 @@ window.navigateAppBack = function() {
   }
 
   // 2. If any modal dialog is active, close it
-  const modals = ['hajj-mode-modal', 'dheen-access-popup', 'azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
+  const modals = ['custom-reminder-modal', 'hajj-mode-modal', 'dheen-access-popup', 'azan-moon-alarm-modal', 'quran-alarm-modal', 'notifications-modal', 'quran-typography-modal', 'rename-modal', 'ios-select-picker-modal', 'upload-modal', 'settings-modal', 'about-modal', 'reader-font-modal', 'doubt-guide-modal', 'notebook-settings-modal', 'custom-tasbih-modal'];
   for (const id of modals) {
     if (id === 'notifications-modal' && window._notifPausedForReader) continue;
     const el = document.getElementById(id);
@@ -30366,4 +30393,585 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
   }
   modal.classList.add('active');
   setTimeout(() => { modal.classList.add('zk-no-anim'); }, 320);
+}
+
+
+// ==========================================================================
+// CUSTOM PERSONAL REMINDERS (Date + Start/End Time + Optional Single File + Yearly Repeat)
+// ==========================================================================
+const CUSTOM_REMINDERS_KEY = 'dheen_custom_reminders_v1';
+
+function _crT(key, vars) {
+  let s = (typeof window._itT === 'function') ? window._itT(key, vars) : key;
+  if (s === key && window._ISLAMIC_TOOLS_I18N) {
+    const en = window._ISLAMIC_TOOLS_I18N.en && window._ISLAMIC_TOOLS_I18N.en[key];
+    if (en) s = en;
+  }
+  return s;
+}
+
+function _crEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function _crPad2(n) { return String(n).padStart(2, '0'); }
+
+function _crParseTimeMin(hhmm, fallback) {
+  const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return fallback;
+  const h = Math.max(0, Math.min(23, parseInt(m[1], 10)));
+  const mn = Math.max(0, Math.min(59, parseInt(m[2], 10)));
+  return h * 60 + mn;
+}
+
+function _crFmtTime(hhmm) {
+  const total = _crParseTimeMin(hhmm, 0);
+  let h = Math.floor(total / 60);
+  const m = total % 60;
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${_crPad2(m)} ${ap}`;
+}
+
+function _crFmtDate(ymd) {
+  const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : String(ymd || '');
+}
+
+function _crTodayYmd(dt) {
+  const d = dt || new Date();
+  return `${d.getFullYear()}-${_crPad2(d.getMonth() + 1)}-${_crPad2(d.getDate())}`;
+}
+
+function _crEndEpochMs(r) {
+  const dm = String(r.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dm) return 0;
+  const em = _crParseTimeMin(r.endTime, 1439);
+  return new Date(parseInt(dm[1], 10), parseInt(dm[2], 10) - 1, parseInt(dm[3], 10), Math.floor(em / 60), em % 60, 59, 999).getTime();
+}
+
+function getCustomRemindersRaw() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(CUSTOM_REMINDERS_KEY) || '[]');
+    return Array.isArray(arr) ? arr.filter(x => x && x.id && x.text && x.date) : [];
+  } catch (e) { return []; }
+}
+
+function saveCustomRemindersRaw(list) {
+  try { localStorage.setItem(CUSTOM_REMINDERS_KEY, JSON.stringify(Array.isArray(list) ? list : [])); } catch (e) {}
+}
+
+function pruneExpiredCustomReminders() {
+  // Always compare against REAL wall-clock time so future timeline scans never delete reminders!
+  const realNowMs = Date.now();
+  const list = getCustomRemindersRaw();
+  const kept = list.filter(r => r.repeatYearly ? true : (_crEndEpochMs(r) >= realNowMs));
+  if (kept.length !== list.length) saveCustomRemindersRaw(kept);
+  return kept;
+}
+
+function _crNextOccurrenceKey(r, refDate) {
+  const dm = String(r.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const sm = _crParseTimeMin(r.startTime, 0);
+  if (!dm) return Number.MAX_SAFE_INTEGER;
+  const ref = refDate || new Date();
+  if (r.repeatYearly) {
+    const mo = parseInt(dm[2], 10) - 1;
+    const da = parseInt(dm[3], 10);
+    let cand = new Date(ref.getFullYear(), mo, da, Math.floor(sm / 60), sm % 60, 0, 0).getTime();
+    const em = _crParseTimeMin(r.endTime, 1439);
+    const candEnd = new Date(ref.getFullYear(), mo, da, Math.floor(em / 60), em % 60, 59, 999).getTime();
+    if (candEnd < ref.getTime()) {
+      cand = new Date(ref.getFullYear() + 1, mo, da, Math.floor(sm / 60), sm % 60, 0, 0).getTime();
+    }
+    return cand;
+  }
+  return new Date(parseInt(dm[1], 10), parseInt(dm[2], 10) - 1, parseInt(dm[3], 10), Math.floor(sm / 60), sm % 60, 0, 0).getTime();
+}
+
+function getSortedCustomReminders() {
+  const now = new Date();
+  return pruneExpiredCustomReminders().slice().sort((a, b) => {
+    const ka = _crNextOccurrenceKey(a, now);
+    const kb = _crNextOccurrenceKey(b, now);
+    if (ka !== kb) return ka - kb;
+    return String(a.date).localeCompare(String(b.date));
+  });
+}
+
+function getActiveCustomReminderOccasions(probeDate) {
+  const list = pruneExpiredCustomReminders();
+  if (!list.length) return [];
+  const d = probeDate || new Date();
+  const ymd = _crTodayYmd(d);
+  const mmdd = ymd.slice(5);
+  const nowMin = d.getHours() * 60 + d.getMinutes();
+  const out = [];
+  for (const r of list) {
+    const dateMatch = r.repeatYearly ? (String(r.date || '').slice(5) === mmdd) : (r.date === ymd);
+    if (!dateMatch) continue;
+    const sMin = _crParseTimeMin(r.startTime, 0);
+    const eMin = _crParseTimeMin(r.endTime, 1439);
+    if (nowMin < sMin || nowMin > eMin) continue;
+    const winTxt = `${_crFmtTime(r.startTime || '00:00')} – ${_crFmtTime(r.endTime || '23:59')}`;
+    const hasFile = !!(r.fileType && r.fileId != null && String(r.fileId) !== '');
+    const badge = _crT('crBadge') + (r.repeatYearly ? ` • ${_crT('crYearly')}` : '');
+    out.push({
+      key: `custom_rem_${r.id}`,
+      type: hasFile ? r.fileType : 'none',
+      itemId: (hasFile && r.fileType === 'item') ? String(r.fileId) : undefined,
+      target: (hasFile && r.fileType !== 'item') ? String(r.fileId) : undefined,
+      badgeMl: badge,
+      badgeEn: badge,
+      titleMl: r.text,
+      titleEn: r.text,
+      detailMl: hasFile ? (r.fileTitle || '') : '',
+      detailEn: hasFile ? (r.fileTitle || '') : '',
+      windowMl: winTxt,
+      windowEn: winTxt,
+      priority: 1
+    });
+  }
+  return out;
+}
+
+function buildAllLinkableAppFiles() {
+  const lang = (typeof state !== 'undefined' && state.lang) ? state.lang : 'ml';
+  const out = [];
+  const items = (state.catalog && Array.isArray(state.catalog.items)) ? state.catalog.items : [];
+  for (const it of items) {
+    if (state.deletedIds && state.deletedIds.has(it.id)) continue;
+    const renamed = state.renamedItems && state.renamedItems[it.id];
+    const en = (renamed && renamed.en) || it.title_en || '';
+    const ml = (renamed && renamed.ml) || it.title_ml || '';
+    const ar = it.title_ar || '';
+    const locTitle = (typeof getLocalizedItemTitle === 'function') ? getLocalizedItemTitle(it, lang) : (ml || en || ar || it.file_name || it.id);
+    const langTitleExtra = (window._ITEM_TITLES_I18N && window._ITEM_TITLES_I18N[lang] && window._ITEM_TITLES_I18N[lang][it.id]) || '';
+    const i18nTitles = it.title_i18n ? Object.values(it.title_i18n).join(' ') : '';
+    const catLabel = it.source === 'user_upload'
+      ? _crT('crUploadedTag')
+      : ((typeof getLocalizedCategoryName === 'function') ? getLocalizedCategoryName(it.category, lang) : (it.category_name || it.category || ''));
+    const kws = [
+      it.file_name || '',
+      it.category || '',
+      it.category_name || '',
+      catLabel,
+      Array.isArray(it.keywords) ? it.keywords.join(' ') : '',
+      it.search_keywords || '',
+      i18nTitles,
+      (window._activeLangKeywords && window._activeLangKeywords.lang === lang && window._activeLangKeywords.data[it.id]) || '',
+      (window._allLangKeywords && window._allLangKeywords[it.id]) || ''
+    ];
+    out.push({
+      fileType: 'item',
+      fileId: String(it.id),
+      title: locTitle || en || ml || it.file_name || String(it.id),
+      sub: [catLabel, (it.file_name && it.file_name !== locTitle ? it.file_name : '')].filter(Boolean).join(' • '),
+      isUpload: it.source === 'user_upload',
+      titles: [locTitle, en, ml, ar, langTitleExtra, it.file_name || ''],
+      keywords: kws
+    });
+  }
+  const surahs = (state.quranMeta && Array.isArray(state.quranMeta.surahs)) ? state.quranMeta.surahs : [];
+  for (const s of surahs) {
+    const sTitle = (typeof getSurahTitleByLang === 'function') ? getSurahTitleByLang(s, lang) : (lang === 'ml' ? (s.name_ml || s.name_en) : (s.name_en || s.name_ml));
+    out.push({
+      fileType: 'surah',
+      fileId: String(s.number),
+      title: `${s.number}. ${sTitle}`,
+      sub: `${_crT('crTypeSurah')} • ${s.name_ar || ''}`,
+      titles: [sTitle, s.name_en || '', s.name_ml || '', s.name_ar || '', String(s.number)],
+      keywords: [s.meaning_en || '', ...(s.search_keywords || []), 'surah', 'quran']
+    });
+    if (typeof IS_PUBLIC_BUILD === 'undefined' || !IS_PUBLIC_BUILD) {
+      out.push({
+        fileType: 'tafsir',
+        fileId: String(s.number),
+        title: `${_crT('crTypeTafsir')}: ${s.number}. ${sTitle}`,
+        sub: `${_crT('crTypeTafsir')} • ${s.name_ar || ''}`,
+        titles: [`${_crT('crTypeTafsir')} ${sTitle}`, sTitle, s.name_en || '', s.name_ml || '', s.name_ar || ''],
+        keywords: ['tafsir', 'തഫ്സീർ', 'تفسير', ...(s.search_keywords || [])]
+      });
+    }
+  }
+  const ajzaa = (state.quranMeta && Array.isArray(state.quranMeta.ajzaa)) ? state.quranMeta.ajzaa : [];
+  for (const j of ajzaa) {
+    const jName = `${_crT('crTypeJuz')} ${j.juz}`;
+    out.push({
+      fileType: 'juz',
+      fileId: String(j.juz),
+      title: `${jName} — ${j.name_ar || ''}`,
+      sub: `${_crT('crTypeJuz')} ${j.juz}`,
+      titles: [jName, `Juz ${j.juz}`, `ജുസ്അ് ${j.juz}`, j.name_ar || '', j.startSurahName_en || '', j.startSurahName_ml || ''],
+      keywords: ['juz', 'jus', 'para', 'ജുസ്', 'جزء']
+    });
+  }
+  return out;
+}
+
+window._crDraft = null;
+
+function _ensureCrModal() {
+  let m = document.getElementById('custom-reminder-modal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'custom-reminder-modal';
+    m.className = 'modal-overlay';
+    m.onclick = (e) => { if (e.target === m) closeCustomReminderModal(); };
+    document.body.appendChild(m);
+  }
+  return m;
+}
+
+function openCustomReminderModal(editId) {
+  if (typeof window.ensureCatalogKeywordsLoaded === 'function' && !window._catalogKwLoaded) {
+    try { window.ensureCatalogKeywordsLoaded(); } catch (e) {}
+  }
+  if (typeof loadAllLangKeywordsAsync === 'function' && !window._allLangKeywordsLoaded) {
+    try { loadAllLangKeywordsAsync(); } catch (e) {}
+  }
+  const list = getSortedCustomReminders();
+  const existing = editId ? list.find(x => x.id === editId) : null;
+  window._crDraft = existing ? {
+    editId: existing.id,
+    text: existing.text || '',
+    date: existing.date || _crTodayYmd(),
+    linkOn: !!(existing.fileType && existing.fileId),
+    fileType: existing.fileType || '',
+    fileId: existing.fileId || '',
+    fileTitle: existing.fileTitle || '',
+    fileSub: existing.fileSub || '',
+    query: '',
+    startTime: existing.startTime || '00:00',
+    endTime: existing.endTime || '23:59',
+    repeatYearly: !!existing.repeatYearly
+  } : {
+    editId: '',
+    text: '',
+    date: _crTodayYmd(),
+    linkOn: false,
+    fileType: '',
+    fileId: '',
+    fileTitle: '',
+    fileSub: '',
+    query: '',
+    startTime: '00:00',
+    endTime: '23:59',
+    repeatYearly: false
+  };
+  const m = _ensureCrModal();
+  renderCustomReminderModal();
+  m.classList.add('active');
+  try { history.pushState({ view: 'modal', name: 'custom-reminder' }, ''); } catch (e) {}
+  if (typeof initLucide === 'function') initLucide();
+}
+
+function closeCustomReminderModal() {
+  const m = document.getElementById('custom-reminder-modal');
+  if (m) m.classList.remove('active');
+  window._crDraft = null;
+}
+
+function _syncCrDraftInputs() {
+  const d = window._crDraft;
+  if (!d) return;
+  const tEl = document.getElementById('cr-text-in');
+  const dEl = document.getElementById('cr-date-in');
+  const sEl = document.getElementById('cr-start-in');
+  const eEl = document.getElementById('cr-end-in');
+  const rEl = document.getElementById('cr-repeat-in');
+  const qEl = document.getElementById('cr-file-search');
+  if (tEl) d.text = tEl.value;
+  if (dEl) d.date = dEl.value;
+  if (sEl) d.startTime = sEl.value;
+  if (eEl) d.endTime = eEl.value;
+  if (rEl) d.repeatYearly = !!rEl.checked;
+  if (qEl) d.query = qEl.value;
+}
+
+function renderCustomReminderFileResults() {
+  const box = document.getElementById('cr-file-results');
+  const d = window._crDraft;
+  if (!box || !d) return;
+  const q = (d.query || '').trim();
+  if (!q) {
+    box.innerHTML = '';
+    box.style.display = 'none';
+    return;
+  }
+  const all = buildAllLinkableAppFiles();
+  const qLow = q.toLowerCase();
+  const matches = all.map(f => {
+    let sc = 0;
+    if (typeof scoreMatch === 'function') {
+      sc = scoreMatch(q, f.titles, f.keywords);
+    } else {
+      const hay = [...f.titles, ...f.keywords].join(' ').toLowerCase();
+      sc = hay.includes(qLow) ? 10 : 0;
+    }
+    if (sc === 0) {
+      const rawHay = [...f.titles, ...f.keywords].join(' ').toLowerCase();
+      if (rawHay.includes(qLow)) sc = 5;
+    }
+    return { f, sc };
+  }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc || a.f.title.localeCompare(b.f.title));
+
+  box.style.display = 'block';
+  if (!matches.length) {
+    box.innerHTML = `<div class="cr-no-match">${_crEsc(_crT('crNoMatch'))}</div>`;
+    return;
+  }
+  // Show EVERY matching file (never hide duplicate names!)
+  box.innerHTML = matches.map(({ f }) => {
+    const sel = (d.fileType === f.fileType && d.fileId === f.fileId);
+    const encTitle = encodeURIComponent(f.title);
+    const encSub = encodeURIComponent(f.sub || '');
+    return `
+      <button type="button" class="cr-file-opt${sel ? ' active' : ''}" onclick="selectCustomReminderFile('${f.fileType}','${_crEsc(f.fileId)}',decodeURIComponent('${encTitle}'),decodeURIComponent('${encSub}'))">
+        <div class="cr-file-opt-main">
+          <div class="cr-file-opt-title">${_crEsc(f.title)}</div>
+          ${f.sub ? `<div class="cr-file-opt-sub">${f.isUpload ? '<span class="cr-up-dot">●</span>' : ''}${_crEsc(f.sub)}</div>` : ''}
+        </div>
+        <span class="cr-file-opt-chk">${sel ? '✓' : '+'}</span>
+      </button>`;
+  }).join('');
+}
+
+window.onCustomReminderLinkToggle = function (chk) {
+  _syncCrDraftInputs();
+  if (!window._crDraft) return;
+  window._crDraft.linkOn = !!chk.checked;
+  if (!window._crDraft.linkOn) {
+    window._crDraft.fileType = '';
+    window._crDraft.fileId = '';
+    window._crDraft.fileTitle = '';
+    window._crDraft.fileSub = '';
+    window._crDraft.query = '';
+  }
+  renderCustomReminderModal();
+  if (window._crDraft && window._crDraft.linkOn) {
+    const sEl = document.getElementById('cr-file-search');
+    if (sEl) sEl.focus();
+  }
+};
+
+window.onCustomReminderFileSearch = function (val) {
+  if (!window._crDraft) return;
+  window._crDraft.query = val || '';
+  renderCustomReminderFileResults();
+};
+
+window.selectCustomReminderFile = function (fileType, fileId, title, sub) {
+  _syncCrDraftInputs();
+  if (!window._crDraft) return;
+  window._crDraft.linkOn = true;
+  window._crDraft.fileType = fileType;
+  window._crDraft.fileId = fileId;
+  window._crDraft.fileTitle = title || fileId;
+  window._crDraft.fileSub = sub || '';
+  window._crDraft.query = '';
+  renderCustomReminderModal();
+};
+
+window.clearCustomReminderFile = function () {
+  _syncCrDraftInputs();
+  if (!window._crDraft) return;
+  window._crDraft.fileType = '';
+  window._crDraft.fileId = '';
+  window._crDraft.fileTitle = '';
+  window._crDraft.fileSub = '';
+  renderCustomReminderModal();
+};
+
+window.saveCustomReminder = function () {
+  _syncCrDraftInputs();
+  const d = window._crDraft;
+  if (!d) return;
+  const text = String(d.text || '').trim();
+  const date = String(d.date || '').trim();
+  const startTime = String(d.startTime || '00:00').trim();
+  const endTime = String(d.endTime || '23:59').trim();
+  if (!text) {
+    if (typeof showAppToast === 'function') showAppToast(_crT('crNeedText'));
+    return;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    if (typeof showAppToast === 'function') showAppToast(_crT('crNeedDate'));
+    return;
+  }
+  if (_crParseTimeMin(endTime, 1439) <= _crParseTimeMin(startTime, 0)) {
+    if (typeof showAppToast === 'function') showAppToast(_crT('crBadTime'));
+    return;
+  }
+  const hasFile = !!(d.linkOn && d.fileType && d.fileId);
+  const rec = {
+    id: d.editId || ('cr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    text,
+    date,
+    startTime,
+    endTime,
+    repeatYearly: !!d.repeatYearly,
+    fileType: hasFile ? d.fileType : '',
+    fileId: hasFile ? String(d.fileId) : '',
+    fileTitle: hasFile ? String(d.fileTitle || '') : '',
+    fileSub: hasFile ? String(d.fileSub || '') : '',
+    createdAt: Date.now()
+  };
+  let list = pruneExpiredCustomReminders();
+  if (d.editId) {
+    const idx = list.findIndex(x => x.id === d.editId);
+    if (idx >= 0) list[idx] = rec; else list.push(rec);
+  } else {
+    list.push(rec);
+  }
+  saveCustomRemindersRaw(list);
+  window._crDraft = {
+    editId: '',
+    text: '',
+    date: _crTodayYmd(),
+    linkOn: false,
+    fileType: '',
+    fileId: '',
+    fileTitle: '',
+    fileSub: '',
+    query: '',
+    startTime: '00:00',
+    endTime: '23:59',
+    repeatYearly: false
+  };
+  renderCustomReminderModal();
+  if (typeof showAppToast === 'function') showAppToast(_crT('crSavedToast'));
+  if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+  const nModal = document.getElementById('notifications-modal');
+  if (nModal && nModal.classList.contains('active') && typeof renderNotificationsModalContent === 'function') {
+    renderNotificationsModalContent();
+  }
+};
+
+window.deleteCustomReminder = function (id) {
+  const list = getCustomRemindersRaw().filter(x => x.id !== id);
+  saveCustomRemindersRaw(list);
+  if (window._crDraft && window._crDraft.editId === id) {
+    window._crDraft.editId = '';
+  }
+  renderCustomReminderModal();
+  if (typeof showAppToast === 'function') showAppToast(_crT('crDeletedToast'));
+  if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+  const nModal = document.getElementById('notifications-modal');
+  if (nModal && nModal.classList.contains('active') && typeof renderNotificationsModalContent === 'function') {
+    renderNotificationsModalContent();
+  }
+};
+
+window.editCustomReminder = function (id) {
+  openCustomReminderModal(id);
+  const sc = document.getElementById('cr-scroll-body');
+  if (sc) sc.scrollTop = 0;
+};
+
+function renderCustomReminderModal() {
+  const modal = document.getElementById('custom-reminder-modal');
+  const d = window._crDraft;
+  if (!modal || !d) return;
+  const savedList = getSortedCustomReminders();
+  const isEditing = !!d.editId;
+  const hasFile = !!(d.fileType && d.fileId);
+
+  const linkAreaHtml = d.linkOn ? `
+    <div class="cr-link-area">
+      ${hasFile ? `
+        <div class="cr-selected-chip">
+          <div class="cr-selected-meta">
+            <div class="cr-selected-lbl">${_crEsc(_crT('crSelectedLbl'))}</div>
+            <div class="cr-selected-name">${_crEsc(d.fileTitle)}</div>
+            ${d.fileSub ? `<div class="cr-selected-sub">${_crEsc(d.fileSub)}</div>` : ''}
+          </div>
+          <button type="button" class="cr-chip-rm" onclick="clearCustomReminderFile()" aria-label="Remove file">✕</button>
+        </div>
+      ` : ''}
+      <input type="search" id="cr-file-search" class="zk-input cr-search-in" placeholder="${_crEsc(_crT('crSearchPh'))}" value="${_crEsc(d.query || '')}" oninput="onCustomReminderFileSearch(this.value)" autocomplete="off" />
+      <div id="cr-file-results" class="cr-file-results" style="display:none;"></div>
+      <div class="cr-hint">${_crEsc(_crT('crOneFileHint'))}</div>
+    </div>
+  ` : '';
+
+  const listHtml = savedList.length ? savedList.map(r => {
+    const winTxt = `${_crFmtTime(r.startTime || '00:00')} – ${_crFmtTime(r.endTime || '23:59')}`;
+    return `
+      <div class="cr-saved-card">
+        <div class="cr-saved-main">
+          <div class="cr-saved-text">${_crEsc(r.text)}</div>
+          <div class="cr-saved-meta">
+            <span class="cr-meta-pill">${_crEsc(_crFmtDate(r.date))}</span>
+            <span class="cr-meta-pill">${_crEsc(winTxt)}</span>
+            <span class="cr-meta-pill ${r.repeatYearly ? 'is-yr' : 'is-once'}">${_crEsc(_crT(r.repeatYearly ? 'crYearly' : 'crOneTime'))}</span>
+          </div>
+          ${r.fileTitle ? `<div class="cr-saved-file">📄 ${_crEsc(r.fileTitle)}</div>` : ''}
+        </div>
+        <div class="cr-saved-acts">
+          <button type="button" class="cr-act-btn" onclick="editCustomReminder('${_crEsc(r.id)}')" aria-label="Edit"><i data-lucide="pencil" style="width:14px;height:14px;"></i></button>
+          <button type="button" class="cr-act-btn is-del" onclick="deleteCustomReminder('${_crEsc(r.id)}')" aria-label="Delete"><i data-lucide="trash-2" style="width:14px;height:14px;"></i></button>
+        </div>
+      </div>`;
+  }).join('') : `<div class="cr-empty-list">${_crEsc(_crT('crListEmpty'))}</div>`;
+
+  modal.innerHTML = `
+    <div class="modal-sheet zakat-sheet cr-sheet" onclick="event.stopPropagation()">
+      <div class="zk-header">
+        <h3 class="zk-title"><span class="zk-title-text">${_crEsc(_crT('crTitle'))}</span></h3>
+        <button type="button" class="zk-close-btn" onclick="closeCustomReminderModal()" aria-label="Close"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+      </div>
+      <div class="zk-scroll cr-scroll" id="cr-scroll-body">
+        <div class="zk-group cr-form">
+          <div class="zk-field">
+            <label for="cr-text-in">${_crEsc(_crT('crWhatLbl'))}</label>
+            <input type="text" id="cr-text-in" class="zk-input" placeholder="${_crEsc(_crT('crWhatPh'))}" value="${_crEsc(d.text || '')}" />
+          </div>
+          <div class="zk-field">
+            <label for="cr-date-in">${_crEsc(_crT('crDateLbl'))}</label>
+            <input type="date" id="cr-date-in" class="zk-input" value="${_crEsc(d.date || _crTodayYmd())}" />
+          </div>
+          <div class="cr-switch-card">
+            <label class="cr-switch-row" for="cr-link-in">
+              <span class="cr-switch-lbl">${_crEsc(_crT('crLinkAsk'))}</span>
+              <span class="tracker-switch">
+                <input type="checkbox" id="cr-link-in" ${d.linkOn ? 'checked' : ''} onchange="onCustomReminderLinkToggle(this)" />
+                <span class="tracker-switch-slider"></span>
+              </span>
+            </label>
+            ${linkAreaHtml}
+          </div>
+          <div class="cr-time-grid">
+            <div class="zk-field">
+              <label for="cr-start-in">${_crEsc(_crT('crStartLbl'))}</label>
+              <input type="time" id="cr-start-in" class="zk-input" value="${_crEsc(d.startTime || '00:00')}" />
+            </div>
+            <div class="zk-field">
+              <label for="cr-end-in">${_crEsc(_crT('crEndLbl'))}</label>
+              <input type="time" id="cr-end-in" class="zk-input" value="${_crEsc(d.endTime || '23:59')}" />
+            </div>
+          </div>
+          <div class="cr-switch-card">
+            <label class="cr-switch-row" for="cr-repeat-in">
+              <span class="cr-switch-lbl">${_crEsc(_crT('crRepeatLbl'))}</span>
+              <span class="tracker-switch">
+                <input type="checkbox" id="cr-repeat-in" ${d.repeatYearly ? 'checked' : ''} />
+                <span class="tracker-switch-slider"></span>
+              </span>
+            </label>
+            <div class="cr-hint">${_crEsc(_crT('crRepeatHint'))}</div>
+          </div>
+          <div class="cr-btn-row">
+            <button type="button" class="zk-primary-btn cr-save-btn" onclick="saveCustomReminder()">${_crEsc(_crT(isEditing ? 'crUpdate' : 'crSave'))}</button>
+            ${isEditing ? `<button type="button" class="cr-cancel-btn" onclick="openCustomReminderModal()">${_crEsc(_crT('crCancelEdit'))}</button>` : ''}
+          </div>
+        </div>
+        <div class="cr-list-section">
+          <div class="cr-list-title">${_crEsc(_crT('crListTitle'))}</div>
+          <div class="cr-list-stack">${listHtml}</div>
+        </div>
+      </div>
+    </div>`;
+  renderCustomReminderFileResults();
+  if (typeof initLucide === 'function') initLucide();
 }
