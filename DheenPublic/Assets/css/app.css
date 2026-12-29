@@ -5611,19 +5611,26 @@ body.dark .qibla-dial-wrapper,
 .qibla-metrics-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
+  gap: 6px;
   width: 100%;
+  align-items: stretch;
+  box-sizing: border-box;
 }
 
 .qibla-metric-box {
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   background:
     linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(243, 247, 245, 0.90) 52%, rgba(231, 239, 236, 0.94) 100%) padding-box,
     linear-gradient(135deg, #9E7214 0%, #F5D061 24%, #C5941F 48%, #FFF2B2 72%, #9E7214 100%) border-box !important;
   border: 1.3px solid transparent !important;
   border-radius: 16px;
-  padding: 0.68rem 0.45rem;
+  padding: 9px 5px;
   text-align: center;
   box-shadow:
     0 10px 22px -6px rgba(13, 59, 46, 0.14),
@@ -5673,12 +5680,17 @@ body.dark .qibla-guide-card::before,
 }
 
 .qibla-metric-label {
-  font-size: clamp(0.68rem, calc(0.74rem * var(--ui-scale, 1)), 0.86rem);
+  font-size: clamp(9.5px, calc(10.5px * var(--ui-scale, 1)), 13.5px);
+  line-height: 1.2;
   color: #4A5F57;
-  margin-bottom: 3px;
+  margin-bottom: 0;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.015em;
   font-weight: 700;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
 }
 
 body.dark .qibla-metric-label,
@@ -5687,9 +5699,15 @@ body.dark .qibla-metric-label,
 }
 
 .qibla-metric-val {
-  font-size: clamp(1rem, calc(1.12rem * var(--ui-scale, 1)), 1.32rem);
+  font-size: clamp(13px, calc(15px * var(--ui-scale, 1)), 18px);
+  line-height: 1.18;
   font-weight: 800;
   color: #0F231C;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .qibla-metric-val--emerald {

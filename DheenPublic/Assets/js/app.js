@@ -19127,24 +19127,12 @@ function incrementTasbih() {
     playAsmrClink(isCycleCompleted);
   }
 
-  // 2. Tactile Vibration (Vibrate or All)
+  // 2. Tactile Vibration (Single crisp haptic on every count including cycle completion)
   if (fbMode === 'all' || fbMode === 'vibrate') {
     if (window.NativeTasbih && typeof window.NativeTasbih.vibrate === 'function') {
-      if (isCycleCompleted) {
-        if (typeof window.NativeTasbih.vibratePattern === 'function') {
-          window.NativeTasbih.vibratePattern("70,70,140");
-        } else {
-          window.NativeTasbih.vibrate(140);
-        }
-      } else {
-        window.NativeTasbih.vibrate(35);
-      }
+      window.NativeTasbih.vibrate(35);
     } else if (window.navigator && window.navigator.vibrate) {
-      if (isCycleCompleted) {
-        window.navigator.vibrate([70, 70, 140]);
-      } else {
-        window.navigator.vibrate(20);
-      }
+      window.navigator.vibrate(20);
     }
   }
 
@@ -22856,7 +22844,7 @@ function renderNotificationsModalContent() {
 
   const { lat: _nLat, lon: _nLon } = getPrayerCoords();
   const upcomingHtml = buildHijriKeyDatesHtml(info, _nLat, _nLon, isMl);
-  body.innerHTML = headerCard + cardsHtml + upcomingHtml + syncAlertHtml;
+  body.innerHTML = cardsHtml + upcomingHtml + syncAlertHtml;
   body.scrollTop = savedNotifScroll;
   initLucide();
   requestAnimationFrame(() => {
