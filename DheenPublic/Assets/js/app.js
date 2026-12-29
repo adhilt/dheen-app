@@ -4752,25 +4752,12 @@ function renderApp() {
           </button>
           <div class="tracker-head-tools" dir="ltr">
             <button type="button" class="tracker-head-tool" onclick="openAzanMoonAlarmModal()" aria-label="${_f5('tileAlarm')}">
-              <span class="tracker-head-ico" aria-hidden="true"><i data-lucide="alarm-clock" style="width:1.05rem;height:1.05rem;"></i></span>
+              <span class="tracker-head-ico" aria-hidden="true"><i data-lucide="alarm-clock" style="width:1rem;height:1rem;"></i></span>
               <span class="tracker-head-lbl">${_f5('tileAlarm')}</span>
             </button>
             <button type="button" class="tracker-head-tool" onclick="openZakatCalculatorModal()" aria-label="${_f5('tileZakatCalc')}">
-              <span class="tracker-head-ico is-zakat" aria-hidden="true"><i data-lucide="calculator" style="width:1.05rem;height:1.05rem;"></i></span>
+              <span class="tracker-head-ico is-zakat" aria-hidden="true"><i data-lucide="calculator" style="width:1rem;height:1rem;"></i></span>
               <span class="tracker-head-lbl">${_f5('tileZakatCalc')}</span>
-            </button>
-            <button type="button" id="tracker-hajj-tile" class="tracker-head-tool ${isHajjTravelModeEnabled() ? 'is-hajj-on' : ''}" onclick="openHajjUmrahModal()" aria-label="${_f5('tileHajj')}">
-              <span class="tracker-head-ico is-hajj" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-                  <path d="M12 2.5L20 6.8V17.2L12 21.5L4 17.2V6.8L12 2.5Z" fill="#0f172a" stroke="#f5d061" stroke-width="1.35" stroke-linejoin="round"/>
-                  <path d="M4 6.8L12 11.1L20 6.8" stroke="#f5d061" stroke-width="1.15" stroke-linejoin="round"/>
-                  <path d="M12 11.1V21.5" stroke="#d4af37" stroke-width="0.9" stroke-opacity="0.7"/>
-                  <path d="M4 10.2L12 14.4L20 10.2" stroke="#f5d061" stroke-width="2.1" stroke-linejoin="round"/>
-                  <path d="M14.4 14.2L16.8 12.9V16.7L14.4 18.0Z" fill="#fde047"/>
-                </svg>
-                <span class="tracker-quick-dot ${isHajjTravelModeEnabled() ? 'is-on' : ''}" aria-hidden="true"></span>
-              </span>
-              <span class="tracker-head-lbl">${_f5('tileHajj')}</span>
             </button>
           </div>
         </div>
@@ -7041,14 +7028,14 @@ function renderHomeMainContent(isMl, sectionsList) {
     if (typeof restoreHomeHeroPagerState === 'function') restoreHomeHeroPagerState();
   }, 0);
   const favList = getFavourites();
-  const heroTracker = (typeof getHomeHeroTrackerState === 'function') ? getHomeHeroTrackerState() : { any: false };
-  const heroHasTracker = !!(heroTracker && heroTracker.any);
   let heroTrackerHtml = '';
-  if (heroHasTracker && typeof renderHomeHeroTrackerInnerHtml === 'function') {
+  if (typeof renderHomeHeroTrackerInnerHtml === 'function') {
     try { heroTrackerHtml = renderHomeHeroTrackerInnerHtml(isMl); } catch (e) { heroTrackerHtml = ''; }
   }
-  const heroSwipeOn = heroHasTracker && !!heroTrackerHtml;
-  const heroCurPage = (heroSwipeOn && window._heroTrackerPageIdx === 1) ? 1 : 0;
+  const heroTotalPages = 3;
+  const heroRawIdx = Number(window._heroTrackerPageIdx) || 0;
+  const heroCurPage = Math.max(0, Math.min(2, heroRawIdx));
+  const heroCalcPageIdx = 2;
   let heroHijri = '';
   let heroNowLabel = isMl ? 'ഇന്നത്തെ നിസ്കാര സമയം' : 'Today\'s Prayer & Occasions';
   let heroNextLabel = '';
@@ -7102,10 +7089,10 @@ function renderHomeMainContent(isMl, sectionsList) {
       </div>
     </div>
 
-    <!-- Signature Islamic Sanctuary Hero Card (swipeable to daily tracker when enabled) -->
-    <div id="home-islamic-hero" class="home-islamic-hero${heroSwipeOn ? ' has-tracker-swipe' : ''}" role="region" aria-label="Prayer times and Hijri date">
+    <!-- Signature Islamic Sanctuary Hero Card (swipeable to tracker & Calculator) -->
+    <div id="home-islamic-hero" class="home-islamic-hero has-tracker-swipe" role="region" aria-label="Prayer times and Hijri date">
       <div class="home-hero-pattern" aria-hidden="true"></div>
-      <div id="home-hero-track" class="home-hero-track" dir="ltr" ${heroSwipeOn ? 'onscroll="onHomeHeroTrackScroll(this)"' : ''}>
+      <div id="home-hero-track" class="home-hero-track" dir="ltr" onscroll="onHomeHeroTrackScroll(this)">
         <div id="home-hero-slide-main" class="home-hero-slide home-hero-slide-main" onclick="handleHomeHeroMainClick(event)" role="button" aria-label="Prayer times and Hijri date">
           <div class="home-hero-content">
             <div class="home-hero-top-row">
@@ -7124,16 +7111,61 @@ function renderHomeMainContent(isMl, sectionsList) {
             </div>
           </div>
         </div>
-        ${heroSwipeOn ? `
         <div id="home-hero-slide-tracker" class="home-hero-slide home-hero-slide-tracker">
           <div class="home-hero-tracker-abs" id="home-hero-tracker-body">${heroTrackerHtml}</div>
-        </div>` : ''}
+        </div>
+        <div id="home-hero-slide-calc" class="home-hero-slide home-hero-slide-calc" onclick="if (typeof openZakatCalculatorModal === 'function') openZakatCalculatorModal();" role="button" aria-label="${_f5('tileZakatCalc')}">
+          <div class="home-hero-calc-abs">
+            <div class="home-hero-calc-ico" aria-hidden="true">
+              <svg viewBox="0 0 80 80" class="home-hero-calc-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="hcGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FFF4C2"/>
+                    <stop offset="45%" stop-color="#F5D061"/>
+                    <stop offset="100%" stop-color="#B8862D"/>
+                  </linearGradient>
+                  <linearGradient id="hcBody" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#135A43"/>
+                    <stop offset="100%" stop-color="#082E22"/>
+                  </linearGradient>
+                  <linearGradient id="hcScreen" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#072219"/>
+                    <stop offset="100%" stop-color="#0D3C2D"/>
+                  </linearGradient>
+                </defs>
+                <!-- Ornate 8-point Islamic Rub el Hizb star backdrop -->
+                <rect x="14" y="14" width="52" height="52" rx="9" fill="url(#hcGold)" fill-opacity="0.16" stroke="url(#hcGold)" stroke-width="1.3" stroke-opacity="0.65"/>
+                <rect x="14" y="14" width="52" height="52" rx="9" transform="rotate(45 40 40)" fill="url(#hcGold)" fill-opacity="0.14" stroke="url(#hcGold)" stroke-width="1.3" stroke-opacity="0.65"/>
+                <!-- Arched Mihrab Calculator Body -->
+                <path d="M22 25C22 18.5 31 12 40 10C49 12 58 18.5 58 25V60C58 64.4 54.4 68 50 68H30C25.6 68 22 64.4 22 60V25Z" fill="url(#hcBody)" stroke="url(#hcGold)" stroke-width="2.4" stroke-linejoin="round"/>
+                <!-- Inner gold arch filigree -->
+                <path d="M26 26C26 21 33 16 40 14.3C47 16 54 21 54 26V59C54 61.8 51.8 64 49 64H31C28.2 64 26 61.8 26 59V26Z" stroke="url(#hcGold)" stroke-width="0.9" stroke-opacity="0.45"/>
+                <!-- Display Screen with Islamic Crescent + Star -->
+                <rect x="28.5" y="22.5" width="23" height="14" rx="4" fill="url(#hcScreen)" stroke="url(#hcGold)" stroke-width="1.4"/>
+                <path d="M38.2 25.5C35.8 25.9 34 28 34 30.4C34 32.9 36.1 35 38.7 35C40.1 35 41.3 34.4 42.1 33.4C41.5 33.6 40.9 33.7 40.2 33.7C37.9 33.7 36.1 31.9 36.1 29.6C36.1 27.8 36.9 26.3 38.2 25.5Z" fill="#FDE68A"/>
+                <path d="M43.8 26.5L44.5 28.3L46.4 28.4L44.9 29.6L45.4 31.4L43.8 30.3L42.2 31.4L42.7 29.6L41.2 28.4L43.1 28.3L43.8 26.5Z" fill="#FDE68A"/>
+                <!-- Gold Divider Line -->
+                <line x1="29" y1="40.5" x2="51" y2="40.5" stroke="url(#hcGold)" stroke-width="0.9" stroke-opacity="0.5"/>
+                <!-- Sculpted Calculator Keys (3x3 Islamic emerald & gold keypad) -->
+                <rect x="29" y="43.5" width="6" height="5" rx="1.6" fill="#1F7A5B" stroke="#F5D061" stroke-width="0.8"/>
+                <rect x="37" y="43.5" width="6" height="5" rx="1.6" fill="#1F7A5B" stroke="#F5D061" stroke-width="0.8"/>
+                <rect x="45" y="43.5" width="6" height="5" rx="1.6" fill="url(#hcGold)"/>
+                <rect x="29" y="50.5" width="6" height="5" rx="1.6" fill="#1F7A5B" stroke="#F5D061" stroke-width="0.8"/>
+                <rect x="37" y="50.5" width="6" height="5" rx="1.6" fill="#1F7A5B" stroke="#F5D061" stroke-width="0.8"/>
+                <rect x="45" y="50.5" width="6" height="5" rx="1.6" fill="#1F7A5B" stroke="#F5D061" stroke-width="0.8"/>
+                <rect x="29" y="57.5" width="14" height="4.8" rx="1.8" fill="#1F7A5B" stroke="#F5D061" stroke-width="0.8"/>
+                <rect x="45" y="57.5" width="6" height="4.8" rx="1.8" fill="url(#hcGold)"/>
+              </svg>
+            </div>
+            <div class="home-hero-calc-title">${_f5('tileZakatCalc')}</div>
+          </div>
+        </div>
       </div>
-      ${heroSwipeOn ? `
       <div class="home-hero-dots" id="home-hero-dots" aria-label="Hero pages">
         <button type="button" class="home-hero-dot${heroCurPage === 0 ? ' active' : ''}" onclick="event.stopPropagation(); goHomeHeroPage(0)" aria-label="Prayer info"></button>
         <button type="button" class="home-hero-dot${heroCurPage === 1 ? ' active' : ''}" onclick="event.stopPropagation(); goHomeHeroPage(1)" aria-label="Daily checklist"></button>
-      </div>` : ''}
+        <button type="button" class="home-hero-dot${heroCurPage === heroCalcPageIdx ? ' active' : ''}" onclick="event.stopPropagation(); goHomeHeroPage(${heroCalcPageIdx})" aria-label="${_f5('tileZakatCalc')}"></button>
+      </div>
     </div>
 
     <div class="sections-hub-grid">
@@ -9549,6 +9581,99 @@ function renderHtmlInReader(item, container) {
         }
         body.light hr.a-hr, body.light hr {
           border-top: 1px solid #CBD5E1 !important;
+        }
+
+        /* Responsive visual branching tree diagrams exported from NotebookLM */
+        .dheen-diagram-tree {
+          margin: 12px 0 14px 0 !important;
+          padding: 12px 10px !important;
+          border-radius: 14px !important;
+          background: #F4F7F5 !important;
+          border: 1.2px solid rgba(15, 92, 68, 0.22) !important;
+          box-sizing: border-box !important;
+          max-width: 100% !important;
+          overflow: hidden !important;
+        }
+        .dheen-diagram-root,
+        body.light .Section1 .dheen-diagram-root,
+        body.dark .Section1 .dheen-diagram-root {
+          background: linear-gradient(135deg, #065F46 0%, #047857 100%) !important;
+          color: #FFFFFF !important;
+          border: 1.2px solid #D4AF37 !important;
+          border-radius: 11px !important;
+          padding: 8px 14px !important;
+          text-align: center !important;
+          font-weight: 800 !important;
+          font-size: calc(var(--doc-font-size, 16px) * 0.96) !important;
+          line-height: 1.35 !important;
+          display: inline-block !important;
+        }
+        .dheen-diagram-root *,
+        body.light .Section1 .dheen-diagram-root *,
+        body.dark .Section1 .dheen-diagram-root * {
+          color: #FFFFFF !important;
+        }
+        .dheen-diagram-stem {
+          width: 2px !important;
+          height: 12px !important;
+          background: #059669 !important;
+          margin: 0 auto !important;
+        }
+        .dheen-diagram-bar {
+          height: 2px !important;
+          background: #059669 !important;
+          margin: 0 18% 8px 18% !important;
+          border-radius: 2px !important;
+        }
+        .dheen-diagram-table {
+          width: 100% !important;
+          border-collapse: separate !important;
+          border-spacing: 6px !important;
+          table-layout: fixed !important;
+          margin: 0 !important;
+        }
+        .dheen-diagram-node {
+          background: #FFFFFF !important;
+          border: 1px solid rgba(15, 92, 68, 0.22) !important;
+          border-top: 3px solid #D4AF37 !important;
+          border-radius: 10px !important;
+          padding: 8px 7px !important;
+          vertical-align: top !important;
+          text-align: center !important;
+          word-wrap: break-word !important;
+          overflow-wrap: break-word !important;
+        }
+        .dheen-diagram-title,
+        body.light .Section1 .dheen-diagram-title {
+          font-size: calc(var(--doc-font-size, 16px) * 0.80) !important;
+          font-weight: 800 !important;
+          line-height: 1.3 !important;
+          color: #065F46 !important;
+        }
+        .dheen-diagram-sub,
+        body.light .Section1 .dheen-diagram-sub {
+          font-size: calc(var(--doc-font-size, 16px) * 0.72) !important;
+          font-weight: 600 !important;
+          line-height: 1.35 !important;
+          color: #334155 !important;
+          margin-top: 3px !important;
+        }
+        body.dark .dheen-diagram-tree {
+          background: #0C1C16 !important;
+          border-color: rgba(212, 175, 55, 0.34) !important;
+        }
+        body.dark .dheen-diagram-node {
+          background: #122921 !important;
+          border-color: rgba(43, 212, 150, 0.26) !important;
+          border-top-color: #D4AF37 !important;
+        }
+        body.dark .Section1 .dheen-diagram-title,
+        body.dark .dheen-diagram-title {
+          color: #6EE7B7 !important;
+        }
+        body.dark .Section1 .dheen-diagram-sub,
+        body.dark .dheen-diagram-sub {
+          color: #E2E8F0 !important;
         }
 
         p, li, td, blockquote,
@@ -22850,19 +22975,28 @@ function openNotificationsModal(opts) {
     modal.onclick = (e) => { if (e.target === modal) closeNotificationsModal(); };
     modal.innerHTML = `
       <div class="modal-sheet" style="max-width: 96vw; width: 96vw; padding: 0.85rem 0.75rem 1rem 0.75rem; max-height: 88vh; display: flex; flex-direction: column; border: 1.5px solid rgba(212, 175, 55, 0.55);">
-        <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;padding:0.15rem 0.2rem 0.65rem 0.2rem;border-bottom:1px solid rgba(212,175,55,0.28);margin-bottom:0.5rem;">
-          <h3 style="display:flex;align-items:center;gap:9px;margin:0;flex:1;font-size:1.12rem;font-weight:800;">
-            <span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#064e3b,#047857);border:1px solid #D4AF37;display:inline-flex;align-items:center;justify-content:center;color:#fef3c7;flex-shrink:0;">
-              <i data-lucide="bell" style="width:1rem;height:1rem;"></i>
-            </span>
+        <div class="modal-header notif-modal-head">
+          <div class="notif-head-left">
+            <button type="button" class="nav-back-icon-btn notif-back-btn" onclick="closeNotificationsModal()" aria-label="${t('back')}">
+              <i data-lucide="arrow-left" style="width: 1.2rem; height: 1.2rem;"></i>
+            </button>
+          </div>
+          <h3 class="notif-modal-title">
             <span id="notifications-modal-title">${uiTx('അറിയിപ്പുകൾ', 'Notifications', 'notifBtn')}</span>
           </h3>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <button type="button" class="icon-btn notif-add-btn" id="notif-add-rem-btn" onclick="openCustomReminderModal()" title="${typeof window._itT === 'function' ? window._itT('crAddBtn') : 'Add Reminder'}" aria-label="Add Reminder">
-              <i data-lucide="plus" style="width:1.15rem;height:1.15rem;"></i>
+          <div class="notif-head-actions">
+            <button type="button" class="icon-btn notif-hajj-btn ${isHajjTravelModeEnabled() ? 'is-hajj-on' : ''}" id="notif-hajj-btn" onclick="openHajjUmrahModal()" title="${_f5('tileHajj')}" aria-label="${_f5('tileHajj')}">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                <path d="M12 2.5L20 6.8V17.2L12 21.5L4 17.2V6.8L12 2.5Z" fill="#0f172a" stroke="#f5d061" stroke-width="1.35" stroke-linejoin="round"/>
+                <path d="M4 6.8L12 11.1L20 6.8" stroke="#f5d061" stroke-width="1.15" stroke-linejoin="round"/>
+                <path d="M12 11.1V21.5" stroke="#d4af37" stroke-width="0.9" stroke-opacity="0.7"/>
+                <path d="M4 10.2L12 14.4L20 10.2" stroke="#f5d061" stroke-width="2.1" stroke-linejoin="round"/>
+                <path d="M14.4 14.2L16.8 12.9V16.7L14.4 18.0Z" fill="#fde047"/>
+              </svg>
+              <span class="tracker-quick-dot ${isHajjTravelModeEnabled() ? 'is-on' : ''}" aria-hidden="true"></span>
             </button>
-            <button class="icon-btn" onclick="closeNotificationsModal()" aria-label="Close" style="flex-shrink:0;">
-              <i data-lucide="x" style="width:1.15rem;height:1.15rem;"></i>
+            <button type="button" class="icon-btn notif-add-btn" id="notif-add-rem-btn" onclick="openCustomReminderModal()" title="${typeof window._itT === 'function' ? window._itT('crAddBtn') : 'Add Reminder'}" aria-label="Add Reminder">
+              <i data-lucide="plus" style="width:1.12rem;height:1.12rem;"></i>
             </button>
           </div>
         </div>
@@ -22873,6 +23007,15 @@ function openNotificationsModal(opts) {
   } else {
     const titleEl = document.getElementById('notifications-modal-title');
     if (titleEl) titleEl.textContent = uiTx('അറിയിപ്പുകൾ', 'Notifications', 'notifBtn');
+    const hBtn = document.getElementById('notif-hajj-btn');
+    if (hBtn) {
+      const hOn = isHajjTravelModeEnabled();
+      hBtn.classList.toggle('is-hajj-on', hOn);
+      hBtn.title = _f5('tileHajj');
+      hBtn.setAttribute('aria-label', _f5('tileHajj'));
+      const hDot = hBtn.querySelector('.tracker-quick-dot');
+      if (hDot) hDot.classList.toggle('is-on', hOn);
+    }
   }
   modal.style.display = '';
   modal.style.visibility = '';
@@ -28191,31 +28334,47 @@ function getHomeHeroTrackerState() {
 
 function renderHomeHeroTrackerInnerHtml(isMl) {
   const st = getHomeHeroTrackerState();
-  if (!st.any) return '';
   const now = new Date();
-  const qCount = (st.hasAlarm ? getQuranTargets().length : 0) + (st.hasKhatam ? st.khNamed.filter(x => !x.done).length : 0);
-  const pCount = st.hasPrayer ? getPrayerPending().length : 0;
-  const bookSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>';
-  const moonSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
-  const qHeadHtml = st.hasQuran ? `
+  const qOn = st.hasQuran;
+  const pOn = st.hasPrayer;
+  const qSwitchOn = !!(st.qCfg && st.qCfg.enabled);
+  const qHint = tx('ദിവസ/വഖ്ത് അടിസ്ഥാന ഖുർആൻ പാരായണ ഭാഗങ്ങൾ', 'Daily/waqt-based Quran recitation portions', 'quranRemHint');
+  const pHint = tx('നിസ്കാരം ടിക്ക് ചെയ്യാം, ഇല്ലെങ്കിൽ ഖളാഅ് ആയി പരിഗണിക്കും', 'Tick prayers done, otherwise counted as Qaza', 'prayerTrackHint');
+  const gearSvgBig = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg>';
+
+  const qHeadHtml = `
     <div class="home-hero-tracker-head is-quran">
-      <span class="home-hero-tracker-head-l">${bookSvg}<span>${tx('ഖുർആൻ', 'Quran', 'quranRemLabel')}</span></span>
-      <span class="home-hero-tracker-cnt">${qCount}</span>
-    </div>` : '';
-  const pHeadHtml = st.hasPrayer ? `
+      <span class="home-hero-tracker-head-l">
+        <label class="tracker-switch is-hero-sw" onclick="event.stopPropagation();" aria-label="Quran Reminder Toggle">
+          <input type="checkbox" id="hero-quran-toggle" ${qSwitchOn ? 'checked' : ''} onchange="toggleQuranReminderEnabled()">
+          <span class="tracker-switch-slider"></span>
+        </label>
+        <span>${tx('ഖുർആൻ', 'Quran', 'quranRemLabel')}</span>
+      </span>
+    </div>`;
+  const pHeadHtml = `
     <div class="home-hero-tracker-head is-prayer">
-      <span class="home-hero-tracker-head-l">${moonSvg}<span>${tx('നിസ്കാരം', 'Prayer', 'prayerTrackLabel')}</span></span>
-      <span class="home-hero-tracker-cnt is-prayer">${pCount}</span>
-    </div>` : '';
-  const qScrollHtml = st.hasQuran ? `
+      <span class="home-hero-tracker-head-l">
+        <label class="tracker-switch is-hero-sw" onclick="event.stopPropagation();" aria-label="Prayer Tracker Toggle">
+          <input type="checkbox" id="hero-prayer-toggle" ${pOn ? 'checked' : ''} onchange="togglePrayerTrackerEnabled()">
+          <span class="tracker-switch-slider"></span>
+        </label>
+        <span>${tx('നിസ്കാരം', 'Prayer', 'prayerTrackLabel')}</span>
+      </span>
+    </div>`;
+  const qScrollHtml = `
     <div class="home-hero-tracker-scroll is-quran-col" data-hero-scroll="quran" onscroll="saveHomeHeroScrollTops()">
-      ${renderTrackerQuranListHtml(st.qCfg, isMl, { alwaysExpanded: true, fromHome: true })}
-    </div>` : '';
-  const pScrollHtml = st.hasPrayer ? `
+      ${qOn ? renderTrackerQuranListHtml(st.qCfg, isMl, { alwaysExpanded: true, fromHome: true }) : `
+        <div class="home-hero-off-hint has-cfg" onclick="event.stopPropagation(); openQuranRecitationAlarmModal();" role="button" aria-label="Configure Quran reminder">
+          <span class="home-hero-cfg-big-btn" aria-hidden="true">${gearSvgBig}</span>
+          <span class="home-hero-off-txt">${qHint}</span>
+        </div>`}
+    </div>`;
+  const pScrollHtml = `
     <div class="home-hero-tracker-scroll is-prayer-col" data-hero-scroll="prayer" onscroll="saveHomeHeroScrollTops()">
-      ${renderTrackerPrayerListHtml(st.pCfg, now, isMl, { inlineIcons: true })}
-    </div>` : '';
-  return `<div class="home-hero-tracker-grid ${st.both ? 'is-both' : 'is-single'}">${qHeadHtml}${pHeadHtml}${qScrollHtml}${pScrollHtml}</div>`;
+      ${pOn ? renderTrackerPrayerListHtml(st.pCfg, now, isMl, { inlineIcons: true }) : `<div class="home-hero-off-hint is-prayer">${pHint}</div>`}
+    </div>`;
+  return `<div class="home-hero-tracker-grid is-both">${qHeadHtml}${pHeadHtml}${qScrollHtml}${pScrollHtml}</div>`;
 }
 
 function saveHomeHeroScrollTops() {
@@ -28227,18 +28386,16 @@ function saveHomeHeroScrollTops() {
 
 function restoreHomeHeroPagerState() {
   const track = document.getElementById('home-hero-track');
-  const slide2 = document.getElementById('home-hero-slide-tracker');
-  if (!track || !slide2) {
+  if (!track) {
     window._heroTrackerPageIdx = 0;
     return;
   }
-  const idx = window._heroTrackerPageIdx === 1 ? 1 : 0;
-  track.scrollLeft = idx ? track.clientWidth : 0;
   const dots = document.querySelectorAll('#home-hero-dots .home-hero-dot');
-  if (dots.length === 2) {
-    dots[0].classList.toggle('active', idx === 0);
-    dots[1].classList.toggle('active', idx === 1);
-  }
+  const maxIdx = Math.max(0, dots.length - 1);
+  const idx = Math.max(0, Math.min(maxIdx, Number(window._heroTrackerPageIdx) || 0));
+  window._heroTrackerPageIdx = idx;
+  track.scrollLeft = idx * track.clientWidth;
+  dots.forEach((d, i) => d.classList.toggle('active', i === idx));
   const saved = window._heroTrackerScrollTops || {};
   document.querySelectorAll('#home-hero-tracker-body [data-hero-scroll]').forEach(el => {
     const k = el.dataset.heroScroll;
@@ -28255,14 +28412,12 @@ window.handleHomeHeroMainClick = function (e) {
 window.goHomeHeroPage = function (idx) {
   const track = document.getElementById('home-hero-track');
   if (!track) return;
-  const target = idx ? 1 : 0;
-  window._heroTrackerPageIdx = target;
-  track.scrollTo({ left: target ? track.clientWidth : 0, behavior: 'smooth' });
   const dots = document.querySelectorAll('#home-hero-dots .home-hero-dot');
-  if (dots.length === 2) {
-    dots[0].classList.toggle('active', target === 0);
-    dots[1].classList.toggle('active', target === 1);
-  }
+  const maxIdx = Math.max(0, dots.length - 1);
+  const target = Math.max(0, Math.min(maxIdx, Number(idx) || 0));
+  window._heroTrackerPageIdx = target;
+  track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
+  dots.forEach((d, i) => d.classList.toggle('active', i === target));
 };
 
 window.onHomeHeroTrackScroll = function (track) {
@@ -28270,13 +28425,11 @@ window.onHomeHeroTrackScroll = function (track) {
   window._heroScrollRaf = requestAnimationFrame(() => {
     window._heroScrollRaf = 0;
     const w = track.clientWidth || 1;
-    const idx = track.scrollLeft > w * 0.45 ? 1 : 0;
-    window._heroTrackerPageIdx = idx;
     const dots = document.querySelectorAll('#home-hero-dots .home-hero-dot');
-    if (dots.length === 2) {
-      dots[0].classList.toggle('active', idx === 0);
-      dots[1].classList.toggle('active', idx === 1);
-    }
+    const maxIdx = Math.max(0, dots.length - 1);
+    const idx = Math.max(0, Math.min(maxIdx, Math.round(track.scrollLeft / w)));
+    window._heroTrackerPageIdx = idx;
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
   });
 };
 
@@ -28287,19 +28440,8 @@ function refreshHomeHeroTrackerIfPresent() {
   }
   const hero = document.getElementById('home-islamic-hero');
   if (!hero) return;
-  const st = getHomeHeroTrackerState();
   const body = document.getElementById('home-hero-tracker-body');
-  const hasDom = !!body;
-  if (hasDom !== st.any) {
-    const homeContainer = document.getElementById('home-content-container');
-    if (homeContainer && (!state.currentView || state.currentView === 'sections' || state.currentView === 'home') && !state.searchQuery) {
-      if (!st.any) window._heroTrackerPageIdx = 0;
-      homeContainer.innerHTML = renderHomeMainContent(state.lang === 'ml', getSectionsList(state.lang === 'ml'));
-      if (typeof initLucide === 'function') initLucide();
-    }
-    return;
-  }
-  if (!st.any || !body) return;
+  if (!body) return;
   saveHomeHeroScrollTops();
   body.innerHTML = renderHomeHeroTrackerInnerHtml(state.lang === 'ml');
   const saved = window._heroTrackerScrollTops || {};
@@ -28956,13 +29098,13 @@ function openHajjUmrahModal() {
       <button type="button" class="zk-close-btn" onclick="_closeOverlayClean('hajj-mode-modal','hajj-mode')" aria-label="Close"><i data-lucide="x" style="width:16px;height:16px;"></i></button>`;
     if (scr) scr.innerHTML = `
       <div class="zk-banner">${_zv2('hajjExplain')}</div>
-      <div class="zk-card" style="gap:10px;">
+      <div class="zk-card hm-status-card ${on ? 'is-on' : 'is-off'}" style="gap:10px;">
         <div class="zk-res-row">
           <span style="font-weight:800;">${_f5('hajjModeBadge')}</span>
-          <span class="zk-badge ${on ? 'is-due' : 'is-exempt'}">${on ? _zv2('hajjStatusOn') : _zv2('hajjStatusOff')}</span>
+          <span class="hm-state-pill ${on ? 'is-on' : 'is-off'}"><span class="hm-state-dot" aria-hidden="true"></span>${on ? _zv2('hajjStatusOn') : _zv2('hajjStatusOff')}</span>
         </div>
-        <button type="button" id="hm-toggle-btn" class="${on ? 'zk-secondary-btn' : 'zk-primary-btn'}">
-          ${on ? _zv2('hajjDisableBtn') : _zv2('hajjEnableBtn')}
+        <button type="button" id="hm-toggle-btn" class="hm-action-btn ${on ? 'is-turn-off' : 'is-turn-on'}">
+          <span class="hm-seg-dot" aria-hidden="true"></span>${on ? _zv2('hajjDisableBtn') : _zv2('hajjEnableBtn')}
         </button>
         ${on ? `<button type="button" id="hm-open-notif" class="zk-guide-link"><span>${_zv2('hajjOpenNotif')}</span><span aria-hidden="true">→</span></button>` : ''}
       </div>
@@ -28974,11 +29116,17 @@ function openHajjUmrahModal() {
     if (tbtn) tbtn.onclick = () => {
       const next = !isHajjTravelModeEnabled();
       toggleHajjTravelMode(next);
-      const tile = document.getElementById('tracker-hajj-tile');
-      if (tile) {
-        tile.classList.toggle('is-hajj-on', next);
-        const dot = tile.querySelector('.tracker-quick-dot');
-        if (dot) dot.classList.toggle('is-on', next);
+      ['tracker-hajj-tile', 'notif-hajj-btn'].forEach(btnId => {
+        const tile = document.getElementById(btnId);
+        if (tile) {
+          tile.classList.toggle('is-hajj-on', next);
+          const dot = tile.querySelector('.tracker-quick-dot');
+          if (dot) dot.classList.toggle('is-on', next);
+        }
+      });
+      const nModal = document.getElementById('notifications-modal');
+      if (nModal && nModal.classList.contains('active') && typeof renderNotificationsModalContent === 'function') {
+        renderNotificationsModalContent();
       }
       render();
     };
