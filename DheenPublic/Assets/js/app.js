@@ -29105,16 +29105,16 @@ function renderSituationsStripHtml() {
 }
 
 // === 4-MADHAB FULL ZAKAT CALCULATOR (SHAFII / HANAFI / MALIKI / HANBALI) ===
-function computeCamelZakatParts(n, madhab) {
+function computeCamelZakatOptions(n, madhab) {
   n = Math.floor(Math.max(0, Number(n) || 0));
-  if (n < 5) return null;
-  if (n <= 24) return [{ count: Math.floor(n / 5), unitKey: 'zUnitSheep' }];
-  if (n <= 35) return [{ count: 1, unitKey: 'zUnitBintMakhad' }];
-  if (n <= 45) return [{ count: 1, unitKey: 'zUnitBintLabun' }];
-  if (n <= 60) return [{ count: 1, unitKey: 'zUnitHiqqah' }];
-  if (n <= 75) return [{ count: 1, unitKey: 'zUnitJadhaah' }];
-  if (n <= 90) return [{ count: 2, unitKey: 'zUnitBintLabun' }];
-  if (n <= 120) return [{ count: 2, unitKey: 'zUnitHiqqah' }];
+  if (n < 5) return [];
+  if (n <= 24) return [[{ count: Math.floor(n / 5), unitKey: 'zUnitSheep' }]];
+  if (n <= 35) return [[{ count: 1, unitKey: 'zUnitBintMakhad' }]];
+  if (n <= 45) return [[{ count: 1, unitKey: 'zUnitBintLabun' }]];
+  if (n <= 60) return [[{ count: 1, unitKey: 'zUnitHiqqah' }]];
+  if (n <= 75) return [[{ count: 1, unitKey: 'zUnitJadhaah' }]];
+  if (n <= 90) return [[{ count: 2, unitKey: 'zUnitBintLabun' }]];
+  if (n <= 120) return [[{ count: 2, unitKey: 'zUnitHiqqah' }]];
   if (madhab === 'hanafi') {
     // Hanafi (Al-Hidayah / Mukhtasar al-Quduri): resets every 50 after 120
     if (n <= 149) {
@@ -29122,52 +29122,82 @@ function computeCamelZakatParts(n, madhab) {
       const res = [{ count: 2, unitKey: 'zUnitHiqqah' }];
       if (r >= 25) res.push({ count: 1, unitKey: 'zUnitBintMakhad' });
       else if (r >= 5) res.push({ count: Math.floor(r / 5), unitKey: 'zUnitSheep' });
-      return res;
+      return [res];
     }
     const base = Math.floor(n / 50);
     const rem = n - base * 50;
-    if (rem >= 46) return [{ count: base + 1, unitKey: 'zUnitHiqqah' }];
+    if (rem >= 46) return [[{ count: base + 1, unitKey: 'zUnitHiqqah' }]];
     const res = [{ count: base, unitKey: 'zUnitHiqqah' }];
     if (rem >= 36) res.push({ count: 1, unitKey: 'zUnitBintLabun' });
     else if (rem >= 25) res.push({ count: 1, unitKey: 'zUnitBintMakhad' });
     else if (rem >= 5) res.push({ count: Math.floor(rem / 5), unitKey: 'zUnitSheep' });
-    return res;
+    return [res];
   }
-  // Jumhur (Shafi'i / Maliki / Hanbali): optimal combination of 40s (bint labun) and 50s (hiqqah)
-  let best = { rem: 999, b40: 0, h50: 0 };
+  // Jumhur (Shafi'i / Maliki / Hanbali): ALL optimal (h50, b40) combinations minimizing remainder (covers 200, 240, 250, 280, 300, etc.)
+  let minRem = 999;
+  const cands = [];
   for (let h50 = 0; h50 * 50 <= n; h50++) {
     const left = n - h50 * 50;
     const b40 = Math.floor(left / 40);
     const rem = left - b40 * 40;
-    if (rem < best.rem || (rem === best.rem && (b40 + h50) < (best.b40 + best.h50))) {
-      best = { rem, b40, h50 };
+    if (rem < minRem) {
+      minRem = rem;
+      cands.length = 0;
+      cands.push({ h50, b40, rem });
+    } else if (rem === minRem) {
+      cands.push({ h50, b40, rem });
     }
   }
-  const res = [];
-  if (best.h50 > 0) res.push({ count: best.h50, unitKey: 'zUnitHiqqah' });
-  if (best.b40 > 0) res.push({ count: best.b40, unitKey: 'zUnitBintLabun' });
-  return res;
+  // Keep distinct combos; prefer highest-efficiency exact hits first (fewer animals)
+  cands.sort((a, b) => (a.h50 + a.b40) - (b.h50 + b.b40));
+  return cands.map(c => {
+    const res = [];
+    if (c.h50 > 0) res.push({ count: c.h50, unitKey: 'zUnitHiqqah' });
+    if (c.b40 > 0) res.push({ count: c.b40, unitKey: 'zUnitBintLabun' });
+    return res;
+  });
 }
 
-function computeCattleZakatParts(n) {
+function computeCamelZakatParts(n, madhab) {
+  const opts = computeCamelZakatOptions(n, madhab);
+  return opts.length ? opts[0] : null;
+}
+
+function computeCattleZakatOptions(n) {
   n = Math.floor(Math.max(0, Number(n) || 0));
-  if (n < 30) return null;
-  if (n <= 39) return [{ count: 1, unitKey: 'zUnitTabi' }];
-  if (n <= 59) return [{ count: 1, unitKey: 'zUnitMusinnah' }];
-  let best = { rem: 999, t30: 0, m40: 0 };
+  if (n < 30) return [];
+  if (n <= 39) return [[{ count: 1, unitKey: 'zUnitTabi' }]];
+  if (n <= 59) return [[{ count: 1, unitKey: 'zUnitMusinnah' }]];
+  // ALL optimal (m40, t30) combinations minimizing remainder (covers 120, 150, 180, 200, 210, 240, etc.)
+  let minRem = 999;
+  const cands = [];
   for (let m40 = 0; m40 * 40 <= n; m40++) {
     const left = n - m40 * 40;
     const t30 = Math.floor(left / 30);
     const rem = left - t30 * 30;
-    if (rem < best.rem || (rem === best.rem && (t30 + m40) < (best.t30 + best.m40))) {
-      best = { rem, t30, m40 };
+    if (rem < minRem) {
+      minRem = rem;
+      cands.length = 0;
+      cands.push({ m40, t30, rem });
+    } else if (rem === minRem) {
+      cands.push({ m40, t30, rem });
     }
   }
-  const res = [];
-  if (best.m40 > 0) res.push({ count: best.m40, unitKey: 'zUnitMusinnah' });
-  if (best.t30 > 0) res.push({ count: best.t30, unitKey: 'zUnitTabi' });
-  return res;
+  cands.sort((a, b) => (a.m40 + a.t30) - (b.m40 + b.t30));
+  return cands.map(c => {
+    const res = [];
+    if (c.m40 > 0) res.push({ count: c.m40, unitKey: 'zUnitMusinnah' });
+    if (c.t30 > 0) res.push({ count: c.t30, unitKey: 'zUnitTabi' });
+    return res;
+  });
 }
+
+function computeCattleZakatParts(n) {
+  const opts = computeCattleZakatOptions(n);
+  return opts.length ? opts[0] : null;
+}
+window.computeCamelZakatOptions = computeCamelZakatOptions;
+window.computeCattleZakatOptions = computeCattleZakatOptions;
 
 function computeSheepZakatCount(n) {
   n = Math.floor(Math.max(0, Number(n) || 0));
@@ -29358,8 +29388,9 @@ function _getZakatState() {
     selItems: { '01': true }, // ticked item IDs from _ZAKAT_GUIDE_MATRIX ('01'..'23')
     pickFilter: 'all',        // 'all' | 'wealth' | 'animals' | 'crops' | 'exempt'
     madhab: settingsMadhab,
-    members: 1, saKg: 2.7, hanafiGrain: 'wheat', grainPrice: '',
-    nisabType: 'silver', goldRate: '', silverRate: '',
+    members: 1, saKg: 2.7, hanafiGrain: 'wheat', grainPrice: '', fitrHasDebt: false, fitrWifeUnderPoor: false,
+    nisabType: 'silver', cashNisabStd: 'gold', goldRate: '', silverRate: '',
+    debtMode: 'classical', recvDebtType: 'strong', rainMonths: 6,
     cash: '', goldG: '', silverG: '', jewelryVal: '', invVal: '', fxInCash: 0, fxBaseCur: '', fxMode: 'exclusive',
     bizVal: '', fishFarmVal: '', poultryVal: '',
     diamondTradeVal: '', resalePropVal: '', propMode: 'bought', sukukKuriVal: '',
@@ -29377,7 +29408,7 @@ function _getZakatState() {
         merged.section = raw.tab === 'fitr' ? 'fitr' : 'annual';
         merged.annualStep = 'pick';
       }
-      if (!['menu', 'fitr', 'annual', 'fidyah', 'kaffarah', 'dam', 'hawl', 'faraid'].includes(merged.section)) merged.section = 'menu';
+      if (!['menu', 'fitr', 'annual', 'fidyah', 'kaffarah', 'dam', 'hawl', 'faraid'].includes(merged.section) && !(typeof window._isExtCalcSection === 'function' && window._isExtCalcSection(merged.section))) merged.section = 'menu';
       if (!['pick', 'calc'].includes(merged.annualStep)) merged.annualStep = 'pick';
       if (raw.selItems && typeof raw.selItems === 'object') {
         const clean = {};
@@ -29449,7 +29480,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     st.selItems = st.selItems || {};
     st.selItems['01'] = true;
     try { const fxRaw = JSON.parse(localStorage.getItem('dheen_fx_v2') || '{}'); fxRaw.inlineOpen = true; localStorage.setItem('dheen_fx_v2', JSON.stringify(fxRaw)); } catch (e) {}
-  } else if (['fitr', 'fidyah', 'kaffarah', 'dam', 'hawl', 'faraid'].includes(tabOverride)) {
+  } else if (['fitr', 'fidyah', 'kaffarah', 'dam', 'hawl', 'faraid'].includes(tabOverride) || (typeof window._isExtCalcSection === 'function' && window._isExtCalcSection(tabOverride))) {
     st.section = tabOverride;
     window._cmFlowSteps[tabOverride] = subTabOverride === 'calc' ? 'calc' : 'pick';
   } else if (tabOverride === 'annual' || tabOverride === 'guide') {
@@ -29533,13 +29564,20 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       (has('26') && st.propMode !== 'inhGift' && !(rule.id === 'maliki' && st.propMode === 'muhtakir') ? (parseFloat(st.resalePropVal) || 0) : 0) +
       (has('27') ? (parseFloat(st.sukukKuriVal) || 0) : 0);
     const onlyGoldOwned = has('02') && !hasAny('01', '04', '05', '07', '14', '16', '17', '18', '19', '25', '26', '27') && otherCash <= 0;
+    // Pure gold only -> Gold Nisab; cash/mixed/silver -> Hanafi/Hanbali locked to Silver (612.36g / 595g); Shafi'i/Maliki respect explicit Gold (85g) vs Silver (595g) Cash Nisab toggle!
     let mode = 'silver';
     let nisabG = rule.silverG;
     let rate = sRate;
-    if (onlyGoldOwned || (sRate <= 0 && gRate > 0)) {
-      mode = 'gold';
-      nisabG = rule.goldG;
-      rate = gRate;
+    const prefGoldCash = (rule.id === 'shafii' || rule.id === 'maliki') && st.cashNisabStd !== 'silver';
+    if (onlyGoldOwned || prefGoldCash || (sRate <= 0 && gRate > 0)) {
+      mode = (rule.id === 'hanafi' || rule.id === 'hanbali') && !onlyGoldOwned && sRate > 0 ? 'silver' : 'gold';
+      nisabG = mode === 'gold' ? rule.goldG : rule.silverG;
+      rate = mode === 'gold' ? gRate : sRate;
+    }
+    if (mode === 'gold' && gRate <= 0 && sRate > 0) {
+      mode = 'silver';
+      nisabG = rule.silverG;
+      rate = sRate;
     }
     const val = nisabG * rate;
     const line = rate > 0
@@ -29563,8 +29601,13 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     const _silPur = Number(st.silverPur) === 0.925 ? 0.925 : 0.999;
     const _gRawG = has('02') ? Math.max(0, parseFloat(st.goldG) || 0) : 0;
     const _sRawG = has('02') ? Math.max(0, parseFloat(st.silverG) || 0) : 0;
-    const _gEffNisabG = rule.id === 'hanafi' ? (_goldK > 12 ? _gRawG : 0) : (_gRawG * (_goldK / 24));
-    const _sEffNisabG = rule.id === 'hanafi' ? (_silPur > 0.5 ? _sRawG : 0) : (_sRawG * _silPur);
+    // Radd al-Muhtar 2/300: in Hanafi, >50% alloy (14K-24K) counts full weight; <=50% (9K/12K) counts PURE gold/silver fraction (NOT zero!).
+    const _gEffNisabG = rule.id === 'hanafi'
+      ? (_goldK > 12 ? _gRawG : (_gRawG * (_goldK / 24)))
+      : (_gRawG * (_goldK / 24));
+    const _sEffNisabG = rule.id === 'hanafi'
+      ? (_silPur > 0.5 ? _sRawG : (_sRawG * _silPur))
+      : (_sRawG * _silPur);
     const _gPureEl = document.getElementById('zk-gold-pure-line');
     if (_gPureEl && typeof window._itT === 'function') {
       _gPureEl.textContent = _gRawG > 0 ? window._itT('zkPureEqFmt', { p: fmt(_gRawG * (_goldK / 24)), n: rule.goldG }) : '';
@@ -29579,10 +29622,12 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
 
     if (st.section === 'fitr') {
       const m = Math.max(0, Math.min(200, parseInt(st.members, 10) || 0));
+      const fitrBlockedByDebt = (activeMadhab === 'shafii') && !!st.fitrHasDebt;
+      const fitrRichWifeExempt = (activeMadhab === 'shafii') && !!st.fitrWifeUnderPoor;
       const kg = rule.fitrHanafi
-        ? (st.hanafiGrain === 'dates' ? 3.5 : 1.75)
+        ? (st.hanafiGrain === 'dates' || st.hanafiGrain === 'raisins' ? 3.5 : 1.75)
         : Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
-      const totalKg = m * kg;
+      const totalKg = (fitrBlockedByDebt || fitrRichWifeExempt) ? 0 : m * kg;
       const gp = Math.max(0, parseFloat(st.grainPrice) || 0);
       const _fSuf = activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh';
       const _fSplitMsg = m === 0 ? '' : (activeMadhab === 'shafii'
@@ -29592,23 +29637,24 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const _curF = _fxF.total > 0 && _fxF.base ? _fxF.base : (typeof window._itT === 'function' ? window._itT('fgLocalCur') : 'money (your local currency)');
       const _fGiveItems = [];
       const _tF = (k, v, fb) => (typeof window._itT === 'function' ? window._itT(k, v) : fb);
-      if (m > 0) {
+      if (m > 0 && !fitrBlockedByDebt && !fitrRichWifeExempt) {
         const _fitrL = (totalKg * 1.15).toFixed(1);
         const _splitNoteF = _fSplitMsg ? _tF('fgSplitInsideFmt', { txt: _fSplitMsg }, _fSplitMsg) : '';
         if (rule.fitrHanafi) {
+          const _haGrainKey = st.hanafiGrain === 'dates' ? 'fgHaDatesFmt' : st.hanafiGrain === 'raisins' ? 'fgHaRaisinsFmt' : 'fgHaWheatFmt';
           if (gp > 0) {
             _fGiveItems.push({
-              title: _tF('finalGiveFitrHa', undefined, 'Wheat / Dates (or cash value) — Fitr'),
+              title: _tF('finalGiveFitrHa', undefined, 'Wheat / Dates / Raisins (or cash value) — Fitr'),
               mode: 'or',
               options: [
-                { tag: _tF('fgOptionFmt', { n: 1 }, 'OPTION 1'), text: _tF(st.hanafiGrain === 'dates' ? 'fgHaDatesFmt' : 'fgHaWheatFmt', { kg: fmt(totalKg) }, `${fmt(totalKg)} kg`) },
+                { tag: _tF('fgOptionFmt', { n: 1 }, 'OPTION 1'), text: _tF(_haGrainKey, { kg: fmt(totalKg) }, `${fmt(totalKg)} kg`) },
                 { tag: _tF('fgOptionFmt', { n: 2 }, 'OPTION 2'), text: _tF('fgCashOptFmt', { v: fmt(totalKg * gp), cur: _curF }, `${fmt(totalKg * gp)} — ${_curF}`) }
               ],
               notes: _splitNoteF ? [_splitNoteF] : []
             });
           } else {
             _fGiveItems.push({
-              title: _tF('finalGiveFitrHa', undefined, 'Wheat / Dates (or cash value) — Fitr'),
+              title: _tF('finalGiveFitrHa', undefined, 'Wheat / Dates / Raisins (or cash value) — Fitr'),
               mode: 'single',
               value: _tF('fgFitrUnitVal_ha', { kg: fmt(totalKg), l: _fitrL }, `${fmt(totalKg)} kg`),
               notes: _splitNoteF ? [_splitNoteF] : []
@@ -29628,7 +29674,9 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           });
         }
       }
-      box.innerHTML = m === 0
+      box.innerHTML = (fitrBlockedByDebt || fitrRichWifeExempt)
+        ? `<div class="zk-summary-head">${_zv2('summaryTitle')}</div><div class="zk-res-row"><span>${fitrBlockedByDebt ? _tF('ftDebtExemptMsg', undefined, 'Exempt due to unpaid debts (Tuhfah / Fath al-Mu\'in).') : _tF('ftRichWifeExemptMsg', undefined, 'Exempt: rich obedient wife under poor husband (Fath al-Mu\'in 1/240).')}</span><span class="zk-res-big">0 kg</span></div>`
+        : m === 0
         ? `<div class="zk-summary-head">${_zv2('summaryTitle')}</div><div class="zk-res-row"><span>${_tF('fitrZeroHint', undefined, '0 people — 0 kg')}</span><span class="zk-res-big">0 kg</span></div>`
         : `
         <div class="zk-summary-head">${_zv2('summaryTitle')}</div>
@@ -29671,12 +29719,15 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const _zRate = st.solarYear ? 0.02577 : 0.025;
       const _badVal = has('19') ? Math.max(0, parseFloat(st.recvBadVal) || 0) : 0;
       const _badYrs = Math.max(1, Math.min(40, parseInt(st.recvBadYrs, 10) || 1));
-      // Recovered doubtful/bad debt (Dayn Ghayr Marju):
-      // - Shafi'i / Hanbali: all past lunar years upon collection
+      const _recvType = st.recvDebtType || 'strong';
+      // Recovered doubtful/bad debt (Dayn Ghayr Marju / Da'if) + Hanafi Dayn Qawi/Mutawassit/Da'if:
+      // - Shafi'i / Hanbali: all past lunar years upon collection (Shafi'i Dayn Hal from solvent debtor is due immediately above via recvStrongVal)
       // - Maliki: 1 year ONLY upon collection
-      // - Hanafi: 0 until 1 full lunar year passes AFTER collection
+      // - Hanafi: Dayn Qawi / Mutawassit = past years upon collection; Dayn Da'if/Dimar = 0 until 1 full lunar year AFTER collection
       const _badDue = _badVal <= 0 ? 0
-        : (rule.id === 'hanafi' ? 0 : (rule.id === 'maliki' ? _badVal * 0.025 : _badVal * 0.025 * _badYrs));
+        : (rule.id === 'hanafi'
+            ? (_recvType === 'weak' ? 0 : _badVal * 0.025 * _badYrs)
+            : (rule.id === 'maliki' ? _badVal * 0.025 : _badVal * 0.025 * _badYrs));
       const _fxInfo = (typeof window._getFxLiveInfo === 'function') ? window._getFxLiveInfo() : { total: 0, base: '', codes: [] };
       const _otherGross =
         _fxInfo.total +
@@ -29755,7 +29806,10 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         const gross = _otherGross + _gVal + _sVal;
         const debt = (has('20') && rule.deductsDebts) ? Math.max(0, parseFloat(st.debts) || 0) : 0;
         const net = Math.max(0, gross - debt);
-        const due = !minorExemptNow && nis.rate > 0 && net >= nis.val;
+        // Maliki & Hanbali classical Ajza' (fraction-of-nisab) rule for gold + silver when both are held without debt canceling them!
+        const _ajzaDue = (rule.id === 'maliki' || rule.id === 'hanbali') && (_gRawG > 0 && _sRawG > 0) && debt <= 0 &&
+          ((_gEffNisabG / rule.goldG) + (_sEffNisabG / rule.silverG) + (nis.val > 0 ? (_otherGross / nis.val) : 0)) >= 1;
+        const due = !minorExemptNow && ((nis.rate > 0 && net >= nis.val) || _ajzaDue);
         const amt = (due ? net * _zRate * _qazaYrs : 0) + _badDue;
         if (amt > 0) {
           giveItems.push({
@@ -29792,20 +29846,25 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       } else {
         const _cmN = Math.floor(Math.max(0, parseFloat(st.camels) || 0));
         const _ctN = Math.floor(Math.max(0, parseFloat(st.cattle) || 0));
-        const cParts = computeCamelZakatParts(_cmN, activeMadhab);
-        const ctParts = computeCattleZakatParts(_ctN);
+        const cOpts = computeCamelZakatOptions(_cmN, activeMadhab);
+        const ctOpts = computeCattleZakatOptions(_ctN);
+        const cParts = cOpts.length ? cOpts[0] : null;
+        const ctParts = ctOpts.length ? ctOpts[0] : null;
         const shCnt = computeSheepZakatCount(st.sheep);
         if (_cmN > 0) {
-          aRows.push(`<div class="zk-res-row" style="align-items:flex-start;flex-direction:column;gap:3px;"><span>${_f5('zCamels')} (${_cmN})${_cmN >= 5 && _cmN <= 24 ? ` — ${_itKF('fgCamelSheepNote', { n: _cmN }, '')}` : ''}</span><span>${fmtParts(cParts, activeMadhab)}${(_cmN >= 200 && _cmN % 200 === 0) ? `<div class="zk-vlist" style="opacity:0.85;"><span>${_itK('finalGiveOr', 'OR')} ${_cmN / 40} ${_f5('zUnitBintLabun')}</span></div>` : ''}</span></div>`);
+          const _cAltHtml = cOpts.length > 1
+            ? cOpts.slice(1).map(op => `<div class="zk-vlist" style="opacity:0.88;"><span>${_itK('finalGiveOr', 'OR')} ${op.map(p => `${p.count} × ${_unitSpec(p.unitKey, activeMadhab)}`).join(' + ')}</span></div>`).join('')
+            : '';
+          aRows.push(`<div class="zk-res-row" style="align-items:flex-start;flex-direction:column;gap:3px;"><span>${_f5('zCamels')} (${_cmN})${_cmN >= 5 && _cmN <= 24 ? ` — ${_itKF('fgCamelSheepNote', { n: _cmN }, '')}` : ''}</span><span>${fmtParts(cParts, activeMadhab)}${_cAltHtml}</span></div>`);
           if (cParts) {
-            if (_cmN >= 200 && _cmN % 200 === 0) {
+            if (cOpts.length > 1) {
               giveItems.push({
                 title: `${_f5('zCamels')} (${_cmN})`,
                 mode: 'or',
-                options: [
-                  { tag: _itKF('fgOptionFmt', { n: 1 }, 'OPTION 1'), text: cParts.map(p => `${p.count} × ${_unitSpec(p.unitKey, activeMadhab)}`).join(' • ') },
-                  { tag: _itKF('fgOptionFmt', { n: 2 }, 'OPTION 2'), text: `${_cmN / 40} × ${_unitSpec('zUnitBintLabun', activeMadhab)}` }
-                ]
+                options: cOpts.map((op, oi) => ({
+                  tag: _itKF('fgOptionFmt', { n: oi + 1 }, `OPTION ${oi + 1}`),
+                  text: op.map(p => `${p.count} × ${_unitSpec(p.unitKey, activeMadhab)}`).join(' • ')
+                }))
               });
             } else {
               cParts.forEach(p => giveItems.push({ title: `${_cmN >= 5 && _cmN <= 24 ? _itKF('fgCamelSheepNote', { n: _cmN }, '') + ' • ' : ''}${_unitSpec(p.unitKey, activeMadhab)}`, mode: 'single', value: `${p.count}` }));
@@ -29813,16 +29872,19 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           }
         }
         if (_ctN > 0) {
-          aRows.push(`<div class="zk-res-row" style="align-items:flex-start;flex-direction:column;gap:3px;"><span>${_f5('zCattle')}</span><span>${fmtParts(ctParts, activeMadhab)}${(_ctN >= 120 && _ctN % 120 === 0) ? `<div class="zk-vlist" style="opacity:0.85;"><span>${_itK('finalGiveOr', 'OR')} ${_ctN / 30} ${_f5('zUnitTabi')}</span></div>` : ''}</span></div>`);
+          const _ctAltHtml = ctOpts.length > 1
+            ? ctOpts.slice(1).map(op => `<div class="zk-vlist" style="opacity:0.88;"><span>${_itK('finalGiveOr', 'OR')} ${op.map(p => `${p.count} × ${_f5(p.unitKey)}`).join(' + ')}</span></div>`).join('')
+            : '';
+          aRows.push(`<div class="zk-res-row" style="align-items:flex-start;flex-direction:column;gap:3px;"><span>${_f5('zCattle')} (${_ctN})</span><span>${fmtParts(ctParts, activeMadhab)}${_ctAltHtml}</span></div>`);
           if (ctParts) {
-            if (_ctN >= 120 && _ctN % 120 === 0) {
+            if (ctOpts.length > 1) {
               giveItems.push({
                 title: `${_f5('zCattle')} (${_ctN})`,
                 mode: 'or',
-                options: [
-                  { tag: _itKF('fgOptionFmt', { n: 1 }, 'OPTION 1'), text: ctParts.map(p => `${p.count} × ${_f5(p.unitKey)}`).join(' • ') },
-                  { tag: _itKF('fgOptionFmt', { n: 2 }, 'OPTION 2'), text: `${_ctN / 30} × ${_f5('zUnitTabi')}` }
-                ]
+                options: ctOpts.map((op, oi) => ({
+                  tag: _itKF('fgOptionFmt', { n: oi + 1 }, `OPTION ${oi + 1}`),
+                  text: op.map(p => `${p.count} × ${_f5(p.unitKey)}`).join(' • ')
+                }))
               });
             } else {
               ctParts.forEach(p => giveItems.push({ title: _f5(p.unitKey), mode: 'single', value: `${p.count}` }));
@@ -29848,17 +29910,25 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
     if (hasAny('11', '15')) {
       const ck = Math.max(0, parseFloat(st.cropKg) || 0);
       const _minCrop = (rule.cropMinKg > 0 && st.cropHusked === 'unhusked') ? 1306 : rule.cropMinKg;
-      const cropDue = (ck >= _minCrop && ck > 0) ? ck * (parseFloat(st.irrigRate) || 0.10) : 0;
+      let _effRate = parseFloat(st.irrigRate) || 0.10;
+      if (rule.id === 'hanafi' && Math.abs(_effRate - 0.075) < 0.001) _effRate = 0.10;
+      if (rule.id === 'shafii' && Math.abs(_effRate - 0.075) < 0.001) {
+        const rm = Math.max(0, Math.min(12, parseFloat(st.rainMonths) !== undefined && !isNaN(parseFloat(st.rainMonths)) ? parseFloat(st.rainMonths) : 6));
+        _effRate = (rm / 12) * 0.10 + ((12 - rm) / 12) * 0.05;
+      }
+      const cropDue = (ck >= _minCrop && ck > 0) ? ck * _effRate : 0;
       const _cTag = rule.cropMinKg > 0 ? ` (${_itK(st.cropHusked === 'unhusked' ? 'zkCropUnhuskedTag' : 'zkCropHuskedTag', '')})` : '';
-      if (cropDue > 0) giveItems.push({ title: `${_itK('finalGiveCrop', 'Dry Grain / Crop Harvest Zakat')}${_cTag}`, mode: 'single', value: _itKF('fgCropUnitVal', { kg: fmt(cropDue) }, `${fmt(cropDue)} kg`) });
-      blocks.push(`<div class="zk-res-row"><span>${_f5('zCropsDue')}${rule.cropMinKg > 0 ? ` (≥${_minCrop} kg)` : ''}</span><span class="zk-res-big">${fmt(cropDue)} kg</span></div><div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:2px;">${_itK(rule.id === 'hanafi' ? 'fgCropSpecNote_ha' : 'fgCropSpecNote', '')}</div>`);
+      if (cropDue > 0) giveItems.push({ title: `${_itK('finalGiveCrop', 'Dry Grain / Crop Harvest Zakat')}${_cTag} • ${(Math.round(_effRate * 10000) / 100)}%`, mode: 'single', value: _itKF('fgCropUnitVal', { kg: fmt(cropDue) }, `${fmt(cropDue)} kg`) });
+      blocks.push(`<div class="zk-res-row"><span>${_f5('zCropsDue')}${rule.cropMinKg > 0 ? ` (≥${_minCrop} kg)` : ''} • ${(Math.round(_effRate * 10000) / 100)}%</span><span class="zk-res-big">${fmt(cropDue)} kg</span></div><div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:2px;">${_itK(rule.id === 'hanafi' ? 'fgCropSpecNote_ha' : 'fgCropSpecNote', '')}</div>`);
     }
 
     if (has('12') && rule.id === 'hanafi') {
       const ok = Math.max(0, parseFloat(st.cropOtherKg) || 0);
-      const oDue = ok > 0 ? ok * (parseFloat(st.irrigOtherRate) || 0.10) : 0;
+      let _oRate = parseFloat(st.irrigOtherRate) || 0.10;
+      if (Math.abs(_oRate - 0.075) < 0.001) _oRate = 0.10;
+      const oDue = ok > 0 ? ok * _oRate : 0;
       if (oDue > 0) giveItems.push({ title: _itK('finalGiveCropOther', 'Other Crop Zakat'), mode: 'single', value: _itKF('fgCropUnitVal', { kg: fmt(oDue) }, `${fmt(oDue)} kg`) });
-      blocks.push(`<div class="zk-res-row"><span>${_zv2('gi12')}</span><span class="zk-res-big">${fmt(oDue)} kg</span></div>`);
+      blocks.push(`<div class="zk-res-row"><span>${_zv2('gi12')} • ${Math.round(_oRate * 100)}%</span><span class="zk-res-big">${fmt(oDue)} kg</span></div>`);
     }
 
     if (has('13')) {
@@ -29964,7 +30034,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       return;
     }
 
-    if (['fidyah', 'kaffarah', 'dam', 'hawl', 'fx', 'faraid'].includes(st.section)) {
+    if (['fidyah', 'kaffarah', 'dam', 'hawl', 'fx', 'faraid'].includes(st.section) || (typeof window._isExtCalcSection === 'function' && window._isExtCalcSection(st.section))) {
       const fStep = window._cmFlowSteps[st.section] || 'pick';
       const setStep = (ns) => { modal.classList.add('zk-no-anim'); window._cmFlowSteps[st.section] = ns; render(true); };
       if (st.section === 'fidyah' && window._renderFidyahFlow) window._renderFidyahFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _doneTxt);
@@ -29973,6 +30043,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       else if (st.section === 'hawl' && window._renderHawlFlow) window._renderHawlFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _jumpAnnual, _doneTxt);
       else if (st.section === 'fx' && window._renderFxFlow) window._renderFxFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _jumpAnnual, _doneTxt);
       else if (st.section === 'faraid' && window._renderFaraidFlow) window._renderFaraidFlow(scrEl, ftrEl, fStep, _goMenu, setStep, _doneTxt);
+      else if (typeof window._renderExtCalcSection === 'function') window._renderExtCalcSection(st.section, scrEl, ftrEl, fStep, _goMenu, setStep, _doneTxt);
       scrEl.scrollTop = resetScroll ? 0 : prevScroll;
       if (typeof initLucide === 'function') initLucide();
       return;
@@ -30027,17 +30098,24 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         </div>`;
       const saCtrl = rule.fitrHanafi ? `
         <div class="zk-seg-sm">
-          <button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' ? 'active' : ''}" data-hgrain="wheat">${_f5('zFitrGrainWheat')}</button>
+          <button type="button" class="zk-pill ${st.hanafiGrain !== 'dates' && st.hanafiGrain !== 'raisins' ? 'active' : ''}" data-hgrain="wheat">${_f5('zFitrGrainWheat')}</button>
           <button type="button" class="zk-pill ${st.hanafiGrain === 'dates' ? 'active' : ''}" data-hgrain="dates">${_f5('zFitrGrainDates')}</button>
+          <button type="button" class="zk-pill ${st.hanafiGrain === 'raisins' ? 'active' : ''}" data-hgrain="raisins">${_itLbl('fitrGrainRaisinsHa', 'Raisins (~3.5 kg)')}</button>
         </div>` : `
         <div class="zk-seg-sm" style="margin-bottom:4px;">
           ${[2.5, 2.7, 3.0].map(v => `<button type="button" class="zk-pill ${Math.abs(saVal - v) < 0.01 ? 'active' : ''}" data-sapreset="${v}">${v} kg</button>`).join('')}
         </div>
         <input type="number" step="0.05" min="2.0" max="4.0" class="zk-input" id="zk-sa-kg" value="${saVal}" placeholder="2.7">`;
+      const shafiiFitrExtra = activeMadhab === 'shafii' ? `
+        <div class="zk-field" style="border-top:1px solid var(--zk-border);padding-top:8px;">
+          <label class="zk-check-row"><input type="checkbox" id="zk-fitr-debt-cb" ${st.fitrHasDebt ? 'checked' : ''}><span>${_itLbl('ftDebtCbLbl', 'I have unpaid debts (even deferred) leaving less than Fitr surplus')}</span></label>
+          <label class="zk-check-row"><input type="checkbox" id="zk-fitr-richwife-cb" ${st.fitrWifeUnderPoor ? 'checked' : ''}><span>${_itLbl('ftRichWifeCbLbl', 'Obedient rich wife under poor husband (neither owes Fitr)')}</span></label>
+        </div>` : '';
       bodyHtml = `
         <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="zk-fitr-back">← ${_itLbl('cmBackPick', 'Change Selection')}</button></div>
         <div class="zk-group">
           ${fitrCountsHtml}
+          ${shafiiFitrExtra}
           <div class="zk-field">
             <label>${_f5('zakatSaWeight')}</label>
             ${saCtrl}
@@ -30144,6 +30222,13 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
               ${showGoldRate ? `<div class="zk-field"><label>${_zpr('goldRateLbl', activeMadhab)}</label><input type="number" step="any" min="0" class="zk-input" id="zk-gold-rate" value="${st.goldRate}" placeholder="0"></div>` : ''}
             </div>
             <div class="zk-hint" id="zk-auto-nisab-line" style="font-weight:700;color:var(--zk-accent-ink);"></div>
+            ${(rule.id === 'shafii' || rule.id === 'maliki') ? `<div class="zk-field" style="margin-top:4px;">
+              <label>${_itLbl('zkCashNisabStdLbl', 'Cash/Money Nisab Standard')}</label>
+              <div class="zk-seg-sm">
+                <button type="button" class="zk-pill ${st.cashNisabStd !== 'silver' ? 'active' : ''}" data-cnisab="gold">${_itLbl('zkCashNisabGold', 'Gold (85 g)')}</button>
+                <button type="button" class="zk-pill ${st.cashNisabStd === 'silver' ? 'active' : ''}" data-cnisab="silver">${_itLbl('zkCashNisabSilver', 'Silver (595 g — cautious)')}</button>
+              </div>
+            </div>` : ''}
             ${(!has('01') && typeof window._renderAnnualInlineFxHtml === 'function') ? window._renderAnnualInlineFxHtml(st) : ''}
           </div>
         `);
@@ -30266,8 +30351,15 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           </div>
           <div class="zk-grid-2">
             <div class="zk-field"><label>${_itLbl('zkRecvBadLbl', 'Recovered Doubtful / Bad Debt')}</label><input type="number" step="any" min="0" class="zk-input" id="zk-recv-bad" value="${st.recvBadVal || ''}" placeholder="0"></div>
-            ${rule.id !== 'hanafi' && rule.id !== 'maliki' ? `<div class="zk-field"><label>${_itLbl('zkRecvBadYrsLbl', 'Past unpaid lunar years')}</label><input type="number" min="1" max="40" step="1" class="zk-input" id="zk-recv-bad-yrs" value="${st.recvBadYrs || 1}"></div>` : ''}
+            ${(rule.id !== 'maliki' && !(rule.id === 'hanafi' && (st.recvDebtType || 'strong') === 'weak')) ? `<div class="zk-field"><label>${_itLbl('zkRecvBadYrsLbl', 'Past unpaid lunar years')}</label><input type="number" min="1" max="40" step="1" class="zk-input" id="zk-recv-bad-yrs" value="${st.recvBadYrs || 1}"></div>` : ''}
           </div>
+          ${rule.id === 'hanafi' ? `<div class="zk-field">
+            <label>${_itLbl('zkRecvTypeLbl_ha', 'Receivable Debt Type (Hanafi)')}</label>
+            <div class="zk-seg-sm">
+              <button type="button" class="zk-pill ${(st.recvDebtType || 'strong') === 'strong' ? 'active' : ''}" data-recvtype="strong">${_itLbl('zkRecvQawi_ha', 'Strong / Medium')}</button>
+              <button type="button" class="zk-pill ${st.recvDebtType === 'weak' ? 'active' : ''}" data-recvtype="weak">${_itLbl('zkRecvDaif_ha', 'Weak / Hopeless')}</button>
+            </div>
+          </div>` : ''}
           <div class="zk-hint">${_itLbl('zkRecvBadNote_' + _rSuf, '')}</div>
         `);
       }
@@ -30345,13 +30437,18 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
 
       // Debts YOU Owe (20) — madhhab-pure rule!
       if (has('20')) {
+        const _dSuf = rule.id === 'hanafi' ? 'ha' : rule.id === 'maliki' ? 'ma' : 'hb';
         parts.push(rule.deductsDebts ? `
           <div class="zk-group">
             <div class="zk-field">
               <label>${_f5('zakatDebts')}</label>
+              <div class="zk-seg-sm" style="margin-bottom:4px;">
+                <button type="button" class="zk-pill ${st.debtMode !== 'modern12' ? 'active' : ''}" data-debtmode="classical">${_itLbl('zkDebtModeClassical', 'Classical Book Rule')}</button>
+                <button type="button" class="zk-pill ${st.debtMode === 'modern12' ? 'active' : ''}" data-debtmode="modern12">${_itLbl('zkDebtModeModern12', '12-Mo Installments')}</button>
+              </div>
               <input type="number" step="any" min="0" class="zk-input" id="zk-debts" value="${st.debts}" placeholder="0">
               <div class="zk-hint">${_zpr('r20', activeMadhab)}</div>
-              <div class="zk-hint" style="color:var(--zk-gold);font-weight:600;">${(typeof window._itT === 'function') ? window._itT('zkDebtShortNote') : 'Deduct only currently due debts / immediate 12-month installments — NOT full 20-year remaining mortgage principal.'}</div>
+              <div class="zk-hint" style="color:var(--zk-gold);font-weight:600;">${_itLbl(st.debtMode === 'modern12' ? 'zkDebtShortNote' : 'zkDebtClassicalNote_' + _dSuf, '')}</div>
             </div>
           </div>
         ` : `
@@ -30400,9 +30497,10 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
               <div class="zk-seg-sm">
                 <button type="button" class="zk-pill ${Number(st.irrigRate) === 0.10 ? 'active' : ''}" data-irrig="0.10">${_f5('zIrrigRain')}</button>
                 <button type="button" class="zk-pill ${Number(st.irrigRate) === 0.05 ? 'active' : ''}" data-irrig="0.05">${_f5('zIrrigArt')}</button>
-                <button type="button" class="zk-pill ${Number(st.irrigRate) === 0.075 ? 'active' : ''}" data-irrig="0.075">${_f5('zIrrigMix')}</button>
+                ${rule.id !== 'hanafi' ? `<button type="button" class="zk-pill ${Number(st.irrigRate) === 0.075 ? 'active' : ''}" data-irrig="0.075">${rule.id === 'shafii' ? _itLbl('zkIrrigPropBtn', 'Proportional Mix') : _f5('zIrrigMix')}</button>` : ''}
               </div>
-              <div class="zk-hint">${_f5('zIrrigHelp')}</div>
+              ${(rule.id === 'shafii' && Math.abs(Number(st.irrigRate) - 0.075) < 0.001) ? `<div class="zk-field" style="margin-top:5px;"><label>${_itLbl('zkRainMonthsLbl', 'Months watered by rain (out of 12)')}</label><input type="number" min="0" max="12" step="0.5" class="zk-input" id="zk-rain-months" value="${st.rainMonths !== undefined ? st.rainMonths : 6}"></div>` : ''}
+              <div class="zk-hint">${rule.id === 'hanafi' ? _itLbl('zkIrrigHaNo75', 'Hanafi: No 7.5% rate — use the majority method for the year (10% rain or 5% pumped).') : _f5('zIrrigHelp')}</div>
             </div>
           `);
         }
@@ -30420,7 +30518,6 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
               <div class="zk-seg-sm">
                 <button type="button" class="zk-pill ${Number(st.irrigOtherRate) === 0.10 ? 'active' : ''}" data-oirrig="0.10">${_f5('zIrrigRain')}</button>
                 <button type="button" class="zk-pill ${Number(st.irrigOtherRate) === 0.05 ? 'active' : ''}" data-oirrig="0.05">${_f5('zIrrigArt')}</button>
-                <button type="button" class="zk-pill ${Number(st.irrigOtherRate) === 0.075 ? 'active' : ''}" data-oirrig="0.075">${_f5('zIrrigMix')}</button>
               </div>
             `);
           } else {
@@ -30556,6 +30653,10 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       });
       bindNum('zk-sa-kg', 'saKg');
       bindNum('zk-grain-price', 'grainPrice');
+      const fDebtCb = document.getElementById('zk-fitr-debt-cb');
+      if (fDebtCb) fDebtCb.onchange = () => { st.fitrHasDebt = !!fDebtCb.checked; _saveZakatState(st); renderLiveSummary(); };
+      const fRichWifeCb = document.getElementById('zk-fitr-richwife-cb');
+      if (fRichWifeCb) fRichWifeCb.onchange = () => { st.fitrWifeUnderPoor = !!fRichWifeCb.checked; _saveZakatState(st); renderLiveSummary(); };
       scrEl.querySelectorAll('[data-sapreset]').forEach(b => {
         b.onclick = () => { st.saKg = Number(b.dataset.sapreset); const s = document.getElementById('zk-sa-kg'); if (s) s.value = st.saKg; scrEl.querySelectorAll('[data-sapreset]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
       });
@@ -30621,8 +30722,17 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       scrEl.querySelectorAll('[data-feed]').forEach(b => {
         b.onclick = () => { st.feedMode = b.dataset.feed; scrEl.querySelectorAll('[data-feed]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
       });
+      scrEl.querySelectorAll('[data-cnisab]').forEach(b => {
+        b.onclick = () => { st.cashNisabStd = b.dataset.cnisab; scrEl.querySelectorAll('[data-cnisab]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
+      });
+      scrEl.querySelectorAll('[data-debtmode]').forEach(b => {
+        b.onclick = () => { modal.classList.add('zk-no-anim'); st.debtMode = b.dataset.debtmode; _saveZakatState(st); render(false); };
+      });
+      scrEl.querySelectorAll('[data-recvtype]').forEach(b => {
+        b.onclick = () => { modal.classList.add('zk-no-anim'); st.recvDebtType = b.dataset.recvtype; _saveZakatState(st); render(false); };
+      });
       scrEl.querySelectorAll('[data-irrig]').forEach(b => {
-        b.onclick = () => { st.irrigRate = Number(b.dataset.irrig); scrEl.querySelectorAll('[data-irrig]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
+        b.onclick = () => { modal.classList.add('zk-no-anim'); st.irrigRate = Number(b.dataset.irrig); _saveZakatState(st); render(false); };
       });
       scrEl.querySelectorAll('[data-oirrig]').forEach(b => {
         b.onclick = () => { st.irrigOtherRate = Number(b.dataset.oirrig); scrEl.querySelectorAll('[data-oirrig]').forEach(x => x.classList.toggle('active', x === b)); _saveZakatState(st); renderLiveSummary(); };
@@ -30656,7 +30766,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         ['zk-rent-val', 'rentCashVal'], ['zk-recv-val', 'recvStrongVal'],
         ['zk-recv-bad', 'recvBadVal'], ['zk-recv-bad-yrs', 'recvBadYrs'], ['zk-qaza-yrs', 'qazaYears'],
         ['zk-camels', 'camels'], ['zk-cattle', 'cattle'], ['zk-sheep', 'sheep'],
-        ['zk-crop-kg', 'cropKg'], ['zk-crop-other-kg', 'cropOtherKg'], ['zk-crop-profit', 'cropProfitVal'],
+        ['zk-crop-kg', 'cropKg'], ['zk-rain-months', 'rainMonths'], ['zk-crop-other-kg', 'cropOtherKg'], ['zk-crop-profit', 'cropProfitVal'],
         ['zk-honey-kg', 'honeyKg'], ['zk-rikaz', 'rikazVal'], ['zk-madin', 'madinVal']
       ].forEach(([i, k]) => bindNum(i, k));
       renderLiveSummary();
