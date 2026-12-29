@@ -12691,8 +12691,9 @@ async function renderJuzPaginated(juzNum, container, targetRange = null) {
     }
   }
 
-  // Pre-render first 3 pages
-  for (let p = 0; p < Math.min(3, allPageSheets.length); p++) {
+  // Pre-render first 3 pages (or all pages for small Quran Alarm targets so none appear blank while scrolling)
+  const _preRenderCount = targetRange ? Math.min(12, allPageSheets.length) : Math.min(3, allPageSheets.length);
+  for (let p = 0; p < _preRenderCount; p++) {
     renderSingleJuzPage(p);
   }
 
@@ -28065,9 +28066,10 @@ function saveQuranRecitationAlarm() {
   const mode = ((document.getElementById('qa-mode-val') || {}).value === 'waqt') ? 'waqt' : 'day';
   const prev = getQuranAlarmConfig() || {};
   const prevMode = prev.mode === 'waqt' ? 'waqt' : 'day';
+  const curKey = getCurrentPeriodKey(mode);
   let nextLastKey = prev.lastPeriodKey || '';
   if (nextLastKey && prevMode !== mode) {
-    nextLastKey = getCurrentPeriodKey(mode);
+    nextLastKey = curKey;
   }
   const cfg = {
     enabled: true,
@@ -28076,6 +28078,20 @@ function saveQuranRecitationAlarm() {
     nextPage: prev.nextPage || 1,
     lastPeriodKey: nextLastKey
   };
+  const targets = getQuranTargets();
+  const lastKeyNorm = _normalizeLegacyPeriodKey(cfg.lastPeriodKey, mode);
+  if (targets.length > 0 && lastKeyNorm === curKey) {
+    const last = targets[targets.length - 1];
+    if (last) {
+      const sp = Math.max(1, Math.min(604, Number(last.sp || last.startPage) || 1));
+      const newEp = Math.min(604, sp + pages - 1);
+      last.sp = sp;
+      last.ep = newEp;
+      last.m = mode;
+      cfg.nextPage = (newEp >= 604) ? 1 : (newEp + 1);
+      saveQuranTargets(targets);
+    }
+  }
   localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(cfg));
   syncQuranRecitationTargets(false);
   if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
@@ -28156,7 +28172,25 @@ function syncQuranRecitationTargets(forceNew) {
   const mode = cfg.mode === 'waqt' ? 'waqt' : 'day';
   const curKey = getCurrentPeriodKey(mode);
   const lastKey = _normalizeLegacyPeriodKey(cfg.lastPeriodKey, mode);
-  if (!forceNew && lastKey === curKey) return;
+  if (!forceNew && lastKey === curKey) {
+    const curTargets = getQuranTargets();
+    if (curTargets.length > 0) {
+      const last = curTargets[curTargets.length - 1];
+      const sp = Math.max(1, Math.min(604, Number(last.sp || last.startPage) || 1));
+      const curEp = Math.max(sp, Math.min(604, Number(last.ep || last.endPage) || sp));
+      const expectedNext = (curEp >= 604) ? 1 : (curEp + 1);
+      const newEp = Math.min(604, sp + Math.max(1, Number(cfg.pages) || 4) - 1);
+      if ((Number(cfg.nextPage) || 1) === expectedNext && curEp !== newEp) {
+        last.sp = sp;
+        last.ep = newEp;
+        last.m = mode;
+        cfg.nextPage = (newEp >= 604) ? 1 : (newEp + 1);
+        saveQuranTargets(curTargets);
+        localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(cfg));
+      }
+    }
+    return;
+  }
 
   const targets = getQuranTargets();
   if (forceNew || !lastKey) {
