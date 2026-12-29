@@ -4671,30 +4671,30 @@ function getCategorySearchPlaceholder() {
 function getSessionTitle() {
   const isMl = state.lang === 'ml';
   if (state.currentView === 'qibla') {
-    return isMl ? 'ഖിബ്‌ല കോമ്പസ്' : 'Qibla Compass';
+    return uiTx('ഖിബ്‌ല കോമ്പസ്', 'Qibla Compass', 'qiblaCompassTitle');
   }
   if (state.currentView === 'favourites') {
-    return isMl ? 'ഇഷ്ടപ്പെട്ടവ' : 'Favourites';
+    return uiTx('ഇഷ്ടപ്പെട്ടവ', 'Favourites', 'favTitle');
   }
   if (state.currentView === 'quran') {
-    return isMl ? 'വിശുദ്ധ ഖുർആൻ' : "Qur'an";
+    return isMl ? 'വിശുദ്ധ ഖുർആൻ' : t('quran');
   }
   if (state.currentView === 'tracker') {
     return tx('ഓർമ്മപ്പെടുത്തൽ', 'Reminder', 'trackerFull');
   }
   if (state.currentView === 'category') {
     const catNames = {
-      quran: { en: "Holy Qur'an", ml: "വിശുദ്ധ ഖുർആൻ" },
+      quran: { en: t('quran'), ml: "വിശുദ്ധ ഖുർആൻ" },
       traditional: { en: "Traditional", ml: "പരമ്പരാഗത" },
-      dikr: { en: "Dikr", ml: "ദിക്റുകൾ" },
-      dua: { en: "Dua", ml: "ദുആകൾ" },
-      swalath: { en: "Salawat", ml: "സ്വലാത്തുകൾ" },
-      moulid: { en: "Mawlid", ml: "മൗലിദുകൾ" },
-      baith: { en: "Baith & Qasidah", ml: "ബൈത്തുകൾ" },
-      malapatt: { en: "Malappattu", ml: "മാലപ്പാട്ടുകൾ" },
-      ratheeb: { en: "Ratheeb", ml: "റാത്തീബുകൾ" },
-      hajj: { en: "Hajj & Umrah", ml: "ഹജ്ജ് & ഉംറ" },
-      others: { en: "Others", ml: "മറ്റുള്ളവ" },
+      dikr: { en: t('dikr'), ml: "ദിക്റുകൾ" },
+      dua: { en: t('dua'), ml: "ദുആകൾ" },
+      swalath: { en: t('swalath'), ml: "സ്വലാത്തുകൾ" },
+      moulid: { en: t('moulid'), ml: "മൗലിദുകൾ" },
+      baith: { en: t('baith'), ml: "ബൈത്തുകൾ" },
+      malapatt: { en: t('malapatt'), ml: "മാലപ്പാട്ടുകൾ" },
+      ratheeb: { en: t('ratheeb'), ml: "റാത്തീബുകൾ" },
+      hajj: { en: t('hajj'), ml: "ഹജ്ജ് & ഉംറ" },
+      others: { en: t('others'), ml: "മറ്റുള്ളവ" },
       others_general: { en: tx('പൊതുവായവ', 'General', 'generalFolder'), ml: "പൊതുവായവ" }
     };
     if (state.customCategories) {
@@ -6388,8 +6388,8 @@ function toggleFavouriteItem(favData) {
 
   const name = favData.title || favData.id;
   const msg = added
-    ? (isMl ? `"${name}" ഇഷ്ടപ്പെട്ടവയിലേക്ക് ചേർത്തു` : `Added "${name}" to Favourites`)
-    : (isMl ? `"${name}" ഇഷ്ടപ്പെട്ടവയിൽ നിന്ന് നീക്കംചെയ്തു` : `Removed "${name}" from Favourites`);
+    ? uiTx(`"${name}" ഇഷ്ടപ്പെട്ടവയിലേക്ക് ചേർത്തു`, `Added "${name}" to Favourites`, 'favAddedFmt', { name })
+    : uiTx(`"${name}" ഇഷ്ടപ്പെട്ടവയിൽ നിന്ന് നീക്കംചെയ്തു`, `Removed "${name}" from Favourites`, 'favRemovedFmt', { name });
   showFavToast(msg, added);
 
   refreshFavouritesUI();
@@ -6425,8 +6425,8 @@ function removeFavouriteById(type, id) {
     const isMl = state.lang === 'ml';
     const name = item ? (item.title || item.id) : id;
     const msg = (typeStr === 'doc' || (item && item.filePath))
-      ? (isMl ? `"${name}" ഇഷ്ടപ്പെട്ടവയിൽ നിന്നും ആപ്പിൽ നിന്നും നീക്കംചെയ്തു` : `Removed "${name}" from favourites & app`)
-      : (isMl ? `"${name}" ഇഷ്ടപ്പെട്ടവയിൽ നിന്ന് നീക്കംചെയ്തു` : `Removed "${name}" from Favourites`);
+      ? uiTx(`"${name}" ഇഷ്ടപ്പെട്ടവയിൽ നിന്നും ആപ്പിൽ നിന്നും നീക്കംചെയ്തു`, `Removed "${name}" from favourites & app`, 'favRemovedAllFmt', { name })
+      : uiTx(`"${name}" ഇഷ്ടപ്പെട്ടവയിൽ നിന്ന് നീക്കംചെയ്തു`, `Removed "${name}" from Favourites`, 'favRemovedFmt', { name });
     showFavToast(msg, false);
     refreshFavouritesUI();
     return true;
@@ -6479,7 +6479,7 @@ function refreshFavouritesUI() {
   if (state.currentView === 'favourites') {
     const heroCount = document.getElementById('favourites-hero-count');
     if (heroCount) {
-      heroCount.textContent = `${allFavs.length} ${isMl ? 'ഇനങ്ങൾ' : 'items'} • ${isMl ? 'നീക്കാൻ 2 സെക്കൻഡ് പിടിക്കുക' : 'Hold 2s to remove'}`;
+      heroCount.textContent = `${allFavs.length} ${isMl ? 'ഇനങ്ങൾ' : t('itemsUnit')} • ${uiTx('നീക്കാൻ 2 സെക്കൻഡ് പിടിക്കുക', 'Hold 2s to remove', 'favHoldRemove')}`;
     }
     const container = document.getElementById('favourites-items-container');
     if (container) {
@@ -6726,7 +6726,7 @@ async function shareActiveReaderFile() {
       const s = (state.quranMeta && state.quranMeta.surahs || []).find(item => item.number === state.activeSurah);
       if (s) {
         const title = `${isMl ? s.name_ml : s.name_en} (${s.name_ar || ''})`;
-        let textToShare = `${title}\n${s.totalAyahs} ${isMl ? 'സൂക്തങ്ങൾ' : 'Verses'}\n\n`;
+        let textToShare = `${title}\n${s.totalAyahs} ${t('verses')}\n\n`;
         const verses = state.quranData && state.quranData[s.number];
         if (Array.isArray(verses)) {
           verses.forEach(v => {
@@ -6872,7 +6872,7 @@ async function shareActiveReaderFile() {
     }
   } catch (err) {
     console.error('Sharing failed:', err);
-    alert(isMl ? 'പങ്കുവെക്കാൻ കഴിഞ്ഞില്ല' : 'Failed to share');
+    alert(uiTx('പങ്കുവെക്കാൻ കഴിഞ്ഞില്ല', 'Failed to share', 'shareFailed'));
   }
 }
 
@@ -6885,7 +6885,7 @@ function toggleActiveReaderFavourite() {
         type: 'surah',
         id: s.number,
         title: isMl ? s.name_ml : s.name_en,
-        sub: `${isMl ? s.name_en : s.name_ml} • ${s.totalAyahs} ${isMl ? 'സൂക്തങ്ങൾ' : 'Verses'}`,
+        sub: `${isMl ? s.name_en : s.name_ml} • ${s.totalAyahs} ${t('verses')}`,
         arabic: (s.name_ar || '').replace(/^سُورَةُ\s*/, '').trim(),
         catKey: 'quran'
       });
@@ -6897,7 +6897,7 @@ function toggleActiveReaderFavourite() {
       toggleFavouriteItem({
         type: 'tafsir',
         id: s.number,
-        title: isMl ? `തഫ്സീർ: ${s.name_ml}` : `Tafsir: ${s.name_en}`,
+        title: `${t('tafsir')}: ${isMl ? s.name_ml : s.name_en}`,
         sub: `${isMl ? s.name_en : s.name_ml} തഫ്സീർ`,
         arabic: (s.name_ar || '').replace(/^سُورَةُ\s*/, '').trim(),
         catKey: 'quran'
@@ -7062,9 +7062,9 @@ function renderHomeMainContent(isMl, sectionsList) {
   const heroCurPage = Math.max(0, Math.min(2, heroRawIdx));
   const heroCalcPageIdx = 2;
   let heroHijri = '';
-  let heroNowLabel = isMl ? 'ഇന്നത്തെ നിസ്കാര സമയം' : 'Today\'s Prayer & Occasions';
+  let heroNowLabel = uiTx('ഇന്നത്തെ നിസ്കാര സമയം', 'Today\'s Prayer & Occasions', 'todayPrayerOcc');
   let heroNextLabel = '';
-  let heroAdhanLabel = isMl ? 'അടുത്ത ബാങ്ക്' : 'Next Adhan';
+  let heroAdhanLabel = uiTx('അടുത്ത ബാങ്ക്', 'Next Adhan', 'nextAdhan');
   let heroAdhanTime = '';
   try {
     const info = typeof getActiveIslamicOccasions === 'function' ? getActiveIslamicOccasions(new Date()) : null;
@@ -7121,7 +7121,7 @@ function renderHomeMainContent(isMl, sectionsList) {
         <div id="home-hero-slide-main" class="home-hero-slide home-hero-slide-main" onclick="handleHomeHeroMainClick(event)" role="button" aria-label="Prayer times and Hijri date">
           <div class="home-hero-content">
             <div class="home-hero-top-row">
-              <span id="home-hero-hijri" class="home-hero-hijri-pill">${heroHijri || (isMl ? 'ഹിജ്റ കലണ്ടർ' : 'Hijri Calendar')}</span>
+              <span id="home-hero-hijri" class="home-hero-hijri-pill">${heroHijri || uiTx('ഹിജ്റ കലണ്ടർ', 'Hijri Calendar', 'hijriCalendar')}</span>
               <span class="home-hero-chevron"><i data-lucide="chevron-right" style="width: 1rem; height: 1rem;"></i></span>
             </div>
             <div class="home-hero-main-row">
@@ -7607,15 +7607,15 @@ function renderGlobalSearchResults() {
     return `
       <div style="text-align: center; padding: 3rem 1rem; color: var(--text-tertiary);">
         <i data-lucide="search-x" style="width: 2.8rem; height: 2.8rem; margin: 0 auto 0.75rem auto;"></i>
-        <p style="font-weight: 600; font-size: 1rem; color: var(--text-secondary);">${isMl ? 'ഫലങ്ങളൊന്നും കണ്ടെത്തിയില്ല' : 'No results found'}</p>
-        <p style="font-size: 0.82rem; margin-top: 0.35rem;">${isMl ? 'സൂറത്തിന്റെ പേര്, നമ്പർ, അല്ലെങ്കിൽ ഗ്രന്ഥത്തിന്റെ പേര് നൽകി തിരയുക' : 'Search by Surah name, number, or book title'}</p>
+        <p style="font-weight: 600; font-size: 1rem; color: var(--text-secondary);">${uiTx('ഫലങ്ങളൊന്നും കണ്ടെത്തിയില്ല', 'No results found', 'noResultsFound')}</p>
+        <p style="font-size: 0.82rem; margin-top: 0.35rem;">${uiTx('സൂറത്തിന്റെ പേര്, നമ്പർ, അല്ലെങ്കിൽ ഗ്രന്ഥത്തിന്റെ പേര് നൽകി തിരയുക', 'Search by Surah name, number, or book title', 'searchHintSub')}</p>
       </div>
     `;
   }
 
   let html = `
     <div style="margin-bottom: 0.85rem; font-size: 0.88rem; font-weight: 700; color: var(--text-secondary);">
-      ${isMl ? `"${state.searchQuery}" ന് ${totalResults} ഫലങ്ങൾ കണ്ടെത്തി` : `Found ${totalResults} results for "${state.searchQuery}"`}
+      ${uiTx(`"${state.searchQuery}" ന് ${totalResults} ഫലങ്ങൾ കണ്ടെത്തി`, `Found ${totalResults} results for "${state.searchQuery}"`, 'searchFoundFmt', { n: totalResults, q: state.searchQuery })}
     </div>
   `;
 
@@ -11117,7 +11117,7 @@ async function renderAlQuranPaginated(surahNum, container, startAyah = 1, juzNum
         ${isMl ? `${meta.name_ml || ''} (${meta.name_en || ''})` : `${meta.name_en || ''} (${meta.name_ml || ''})`}
       </div>
       <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.25rem;">
-        ${isMl ? `സൂക്തം ${startAyah} മുതൽ ആരംഭിക്കുന്നു` : `Starting from Ayah ${startAyah}`}
+        ${uiTx(`സൂക്തം ${startAyah} മുതൽ ആരംഭിക്കുന്നു`, `Starting from Ayah ${startAyah}`, 'startingAyahFmt', { n: startAyah })}
       </div>
     `;
     container.appendChild(banner);
@@ -12716,8 +12716,8 @@ async function renderJuzPaginated(juzNum, container, targetRange = null) {
     }
   }
 
-  // Pre-render first 3 pages (or all pages for small Quran Alarm targets so none appear blank while scrolling)
-  const _preRenderCount = targetRange ? Math.min(12, allPageSheets.length) : Math.min(3, allPageSheets.length);
+  // Pre-render first 3 pages (or all pages for Quran Alarm targets up to 50 so none appear blank while scrolling)
+  const _preRenderCount = targetRange ? Math.min(50, allPageSheets.length) : Math.min(3, allPageSheets.length);
   for (let p = 0; p < _preRenderCount; p++) {
     renderSingleJuzPage(p);
   }
@@ -15971,7 +15971,7 @@ function resetReadingBookmarkAndScrollToStart() {
   if (hadBookmark) {
     showAppToast(uiTx('ബുക്ക്മാർക്ക് നീക്കം ചെയ്തു, ആരംഭത്തിലേക്ക് മടങ്ങി', 'Bookmark reset, returned to start', 'bookmarkResetToast'));
   } else {
-    showAppToast(isMl ? 'ആരംഭത്തിലേക്ക് മടങ്ങി' : 'Returned to start');
+    showAppToast(uiTx('ആരംഭത്തിലേക്ക് മടങ്ങി', 'Returned to start', 'returnedToStart'));
   }
 
   const iframe = document.querySelector('.doc-html-iframe, #unified-doc-frame');
@@ -16018,7 +16018,7 @@ function resetReadingBookmarkAndScrollToStart() {
 
 function toggleAutoscrollMode() {
   if (typeof isPdfReaderActive === 'function' && isPdfReaderActive()) {
-    showToast(state.lang === 'ml' ? 'PDF-ൽ സാധാരണ സ്ക്രോൾ മാത്രമാണ് പ്രവർത്തിക്കുക' : 'PDF documents use continuous autoscroll');
+    showToast(uiTx('PDF-ൽ സാധാരണ സ്ക്രോൾ മാത്രമാണ് പ്രവർത്തിക്കുക', 'PDF documents use continuous autoscroll', 'pdfAutoScrollOnly'));
     return;
   }
   const flowOrder = ['continuous', 'word', 'fluid', 'color'];
@@ -16613,8 +16613,8 @@ function renderGlassyBookmarkElement(bookmark) {
   pill.id = 'active-reading-bookmark-pill';
   const isDarkBg = isReaderBackgroundDark();
   pill.className = 'liquid-glass-pill ' + (isDarkBg ? 'glassy-opposite-light' : 'glassy-opposite-dark');
-  pill.setAttribute('title', state.lang === 'ml' ? 'വായനാ അടയാളം' : 'Reading Bookmark');
-  pill.setAttribute('aria-label', 'Reading Bookmark');
+  pill.setAttribute('title', uiTx('വായനാ അടയാളം', 'Reading Bookmark', 'readingBookmark'));
+  pill.setAttribute('aria-label', uiTx('വായനാ അടയാളം', 'Reading Bookmark', 'readingBookmark'));
   pill.innerHTML = ``;
 
   let _pillHoldTimer = null;
@@ -16632,7 +16632,7 @@ function renderGlassyBookmarkElement(bookmark) {
       if (typeof updateHeaderBookmarkButtonState === 'function') updateHeaderBookmarkButtonState();
       if (navigator.vibrate) { try { navigator.vibrate([80, 50, 80]); } catch (err) {} }
       const isMl = state.lang === 'ml';
-      showAppToast(isMl ? 'വായനാ അടയാളം നീക്കം ചെയ്തു' : 'Reading bookmark removed');
+      showAppToast(uiTx('വായനാ അടയാളം നീക്കം ചെയ്തു', 'Reading bookmark removed', 'bookmarkRemoved'));
     }, 3000);
   };
   const cancelPillHold = () => {
@@ -16655,7 +16655,7 @@ function renderGlassyBookmarkElement(bookmark) {
       return;
     }
     const isMl = state.lang === 'ml';
-    showAppToast(isMl ? 'നിങ്ങൾ അവസാനം വായിച്ച സ്ഥലം ഇതാണ്' : 'Your saved reading position');
+    showAppToast(uiTx('നിങ്ങൾ അവസാനം വായിച്ച സ്ഥലം ഇതാണ്', 'Your saved reading position', 'savedReadingPos'));
     if (navigator.vibrate) {
       try { navigator.vibrate(30); } catch (err) {}
     }
@@ -16730,7 +16730,7 @@ function jumpToReadingBookmark() {
   const isMl = state.lang === 'ml';
 
   if (!bookmark) {
-    showAppToast(isMl ? 'വായനാ അടയാളം വെക്കാൻ 3 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക' : 'To place reading bookmark: hold for 3s');
+    showAppToast(uiTx('വായനാ അടയാളം വെക്കാൻ 3 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക', 'To place reading bookmark: hold for 3s', 'hold3sBookmarkHint'));
     return;
   }
 
@@ -16760,7 +16760,7 @@ function jumpToReadingBookmark() {
     if (window.guidedReader) {
       window.guidedReader.hasPlayed = false;
     }
-    showAppToast(isMl ? 'അടയാളപ്പെടുത്തിയ വായനാ സ്ഥലത്തെത്തി' : 'Jumped to reading bookmark');
+    showAppToast(uiTx('അടയാളപ്പെടുത്തിയ വായനാ സ്ഥലത്തെത്തി', 'Jumped to reading bookmark', 'jumpedToBookmark'));
     return;
   }
 
@@ -16801,7 +16801,7 @@ function jumpToReadingBookmark() {
     window.guidedReader.hasPlayed = false;
   }
 
-  showAppToast(isMl ? 'അടയാളപ്പെടുത്തിയ വായനാ സ്ഥലത്തെത്തി' : 'Jumped to reading bookmark');
+  showAppToast(uiTx('അടയാളപ്പെടുത്തിയ വായനാ സ്ഥലത്തെത്തി', 'Jumped to reading bookmark', 'jumpedToBookmark'));
 }
 
 function handleHighlightJumpGesture(clientX, clientY) {
@@ -17243,10 +17243,10 @@ function updateHeaderBookmarkButtonState() {
 
   if (bookmark) {
     bookmarkBtn.classList.add('has-bookmark');
-    bookmarkBtn.setAttribute('title', isMl ? 'ബട്ടൺ (അടയാളം ഉണ്ട് - തൊട്ടാൽ അവിടെയെത്തും)' : 'Button (Bookmark Saved - Click to Jump)');
+    bookmarkBtn.setAttribute('title', uiTx('ബട്ടൺ (അടയാളം ഉണ്ട് - തൊട്ടാൽ അവിടെയെത്തും)', 'Button (Bookmark Saved - Tap to Jump)', 'bookmarkBtnSaved'));
   } else {
     bookmarkBtn.classList.remove('has-bookmark');
-    bookmarkBtn.setAttribute('title', isMl ? 'ബട്ടൺ (വായനാ അടയാളം)' : 'Button (Reading Marker)');
+    bookmarkBtn.setAttribute('title', uiTx('ബട്ടൺ (വായനാ അടയാളം)', 'Button (Reading Marker)', 'bookmarkBtnDefault'));
   }
 }
 
@@ -19242,12 +19242,12 @@ function showFloatingTasbihHUD(count, target, cycles, isCycleCompleted) {
 
   const isMl = state.lang === 'ml';
   const targetText = target > 0 ? ` / ${target}` : '';
-  const cycleText = cycles > 0 ? ` • ${isMl ? 'വട്ടം' : 'Cycle'}: ${cycles}` : '';
+  const cycleText = cycles > 0 ? ` • ${uiTx('വട്ടം', 'Cycle', 'tasbihCycle')}: ${cycles}` : '';
 
   hud.innerHTML = `
     <span style="font-size: 1.2rem; line-height: 1; flex-shrink: 0;">📿</span>
     <span style="color: ${isCycleCompleted ? '#10B981' : '#F8FAFC'}; font-size: 1.32rem; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; flex-shrink: 0;">${count}</span><span style="color: #CBD5E1; font-size: 0.88rem; font-weight: 600; white-space: nowrap; flex-shrink: 0;">${targetText}${cycleText}</span>
-    ${isCycleCompleted ? `<span style="background: #10B981; color: #fff; font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 9999px; margin-left: 2px; white-space: nowrap; flex-shrink: 0; line-height: 1.2;">✓ ${isMl ? 'പൂർത്തിയായി' : 'Done'}</span>` : ''}
+    ${isCycleCompleted ? `<span style="background: #10B981; color: #fff; font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 9999px; margin-left: 2px; white-space: nowrap; flex-shrink: 0; line-height: 1.2;">✓ ${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}</span>` : ''}
   `;
 
   hud.style.opacity = '1';
@@ -19480,7 +19480,7 @@ function openCustomTasbihTargetModal() {
   modal.innerHTML = `
     <div class="modal-sheet" onclick="event.stopPropagation()" style="max-width: 92vw; width: 380px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
-        <h3 style="font-size: 1.1rem; font-weight: 800; margin:0;">${isMl ? 'പുതിയ ലക്ഷ്യം ചേർക്കുക' : 'Create Custom Target'}</h3>
+        <h3 style="font-size: 1.1rem; font-weight: 800; margin:0;">${uiTx('പുതിയ ലക്ഷ്യം ചേർക്കുക', 'Create Custom Target', 'tasbihCustomTarget')}</h3>
         <button class="icon-btn" onclick="closeCustomTasbihTargetModal()"><i data-lucide="x"></i></button>
       </div>
       <div style="margin-bottom: 1rem;">
@@ -19489,8 +19489,8 @@ function openCustomTasbihTargetModal() {
                onkeydown="if (event.key === 'Enter') saveCustomTasbihTarget()">
       </div>
       <div style="display:flex; gap: 0.6rem; justify-content: flex-end;">
-        <button class="back-btn" onclick="closeCustomTasbihTargetModal()" style="padding: 0.55rem 1rem; border-radius: 10px;">${isMl ? 'റദ്ദാക്കുക' : 'Cancel'}</button>
-        <button class="back-btn" onclick="saveCustomTasbihTarget()" style="padding: 0.55rem 1.2rem; border-radius: 10px; background: var(--accent-emerald); color: #fff; border-color: var(--accent-emerald); font-weight: 700;">${isMl ? 'സേവ്' : 'Save'}</button>
+        <button class="back-btn" onclick="closeCustomTasbihTargetModal()" style="padding: 0.55rem 1rem; border-radius: 10px;">${uiTx('റദ്ദാക്കുക', 'Cancel', 'btnCancel')}</button>
+        <button class="back-btn" onclick="saveCustomTasbihTarget()" style="padding: 0.55rem 1.2rem; border-radius: 10px; background: var(--accent-emerald); color: #fff; border-color: var(--accent-emerald); font-weight: 700;">${uiTx('സേവ്', 'Save', 'btnSave')}</button>
       </div>
     </div>
   `;
@@ -21117,21 +21117,21 @@ function getActiveIslamicOccasions(nowDate) {
         badgeEn: '1st Ashr (Mercy)',
         arabic: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ أَسْتَغْفِرُ اللَّهَ وَأَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ • اللَّهُمَّ إِنَّا نَسْأَلُكَ رِضَاكَ وَالْجَنَّةَ وَنَعُوذُ بِكَ مِنْ سَخَطِكَ وَالنَّارِ • اللَّهُمَّ ارْحَمْنِي يَا أَرْحَمَ الرَّاحِمِينَ',
         detailMl: `${rw.prayerMl} നിസ്കാര ശേഷം (റമളാൻ 1–10): 3 തവണ ശഹാദത്ത്-ജന്നത്ത് ദിക്റും "അല്ലാഹുമ്മർഹംനീ യാ അർഹമർ റാഹിമീൻ" (رَبِّ اغْفِرْ وَارْحَمْ وَأَنْتَ خَيْرُ الرَّاحِمِينَ) എന്നതും ചൊല്ലുക.`,
-        detailEn: `After ${rw.prayerEn} (Ramadan Days 1–10): Recite the Ramadan Shahadah-Paradise dikr 3x with the 1st Ashr Mercy dua.`
+        detailEn: uiTx(`${rw.prayerMl} നിസ്കാര ശേഷം (റമളാൻ 1–10): 3 തവണ ശഹാദത്ത്-ജന്നത്ത് ദിക്റും "അല്ലാഹുമ്മർഹംനീ യാ അർഹമർ റാഹിമീൻ" എന്നതും ചൊല്ലുക.`, `After ${rw.prayerEn} (Ramadan Days 1–10): Recite the Ramadan Shahadah-Paradise dikr 3x with the 1st Ashr Mercy dua.`, 'occ_ashr1_d', { p: tx(rw.prayerMl, rw.prayerEn, 'prayer' + activePrayerKey.charAt(0).toUpperCase() + activePrayerKey.slice(1)) })
       },
       2: {
         badgeMl: 'രണ്ടാം പത്ത് (മഗ്‌ഫിറത്ത്)',
         badgeEn: '2nd Ashr (Forgiveness)',
         arabic: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ أَسْتَغْفِرُ اللَّهَ وَأَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ • اللَّهُمَّ إِنَّا نَسْأَلُكَ رِضَاكَ وَالْجَنَّةَ وَنَعُوذُ بِكَ مِنْ سَخَطِكَ وَالنَّارِ • اللَّهُمَّ اغْفِرْ لِي ذُنُوبِي يَا رَبَّ الْعَالَمِينَ',
         detailMl: `${rw.prayerMl} നിസ്കാര ശേഷം (റമളാൻ 11–20): 3 തവണ ശഹാദത്ത്-ജന്നത്ത് ദിക്റും "അല്ലാഹുമ്മഗ്ഫിർലീ ദുനൂബീ യാ റബ്ബൽ ആലമീൻ" എന്നതും ചൊല്ലുക.`,
-        detailEn: `After ${rw.prayerEn} (Ramadan Days 11–20): Recite the Ramadan Shahadah-Paradise dikr 3x with the 2nd Ashr Forgiveness dua.`
+        detailEn: uiTx(`${rw.prayerMl} നിസ്കാര ശേഷം (റമളാൻ 11–20): 3 തവണ ശഹാദത്ത്-ജന്നത്ത് ദിക്റും "അല്ലാഹുമ്മഗ്ഫിർലീ ദുനൂബീ യാ റബ്ബൽ ആലമീൻ" എന്നതും ചൊല്ലുക.`, `After ${rw.prayerEn} (Ramadan Days 11–20): Recite the Ramadan Shahadah-Paradise dikr 3x with the 2nd Ashr Forgiveness dua.`, 'occ_ashr2_d', { p: tx(rw.prayerMl, rw.prayerEn, 'prayer' + activePrayerKey.charAt(0).toUpperCase() + activePrayerKey.slice(1)) })
       },
       3: {
         badgeMl: 'മൂന്നാം പത്ത് (നരകമോചനം)',
         badgeEn: '3rd Ashr (Protection from Fire)',
         arabic: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ أَسْتَغْفِرُ اللَّهَ وَأَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ • اللَّهُمَّ إِنَّا نَسْأَلُكَ رِضَاكَ وَالْجَنَّةَ وَنَعُوذُ بِكَ مِنْ سَخَطِكَ وَالنَّارِ • اللَّهُمَّ أَعْتِقْنِي مِنَ النَّارِ وَأَدْخِلْنِي الْجَنَّةَ يَا رَبَّ الْعَالَمِينَ • اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
         detailMl: `${rw.prayerMl} നിസ്കാര ശേഷം (റമളാൻ 21–30): 3 തവണ ശഹാദത്ത്-ജന്നത്ത് ദിക്റും "അല്ലാഹുമ്മ അഅ്തിഖ്നീ മിനന്നാർ..." + "അല്ലാഹുമ്മ ഇന്നക അഫുവ്വുൻ..." എന്നിവയും ചൊല്ലുക.`,
-        detailEn: `After ${rw.prayerEn} (Ramadan Days 21–30): Recite the Ramadan Shahadah-Paradise dikr 3x followed by "Allahumma A'tiqni..." and "Allahumma Innaka 'Afuwwun...".`
+        detailEn: uiTx(`${rw.prayerMl} നിസ്കാര ശേഷം (റമളാൻ 21–30): 3 തവണ ശഹാദത്ത്-ജന്നത്ത് ദിക്റും "അല്ലാഹുമ്മ അഅ്തിഖ്നീ മിനന്നാർ..." + "അല്ലാഹുമ്മ ഇന്നക അഫുവ്വുൻ..." എന്നിവയും ചൊല്ലുക.`, `After ${rw.prayerEn} (Ramadan Days 21–30): Recite the Ramadan Shahadah-Paradise dikr 3x followed by "Allahumma A'tiqni..." and "Allahumma Innaka 'Afuwwun...".`, 'occ_ashr3_d', { p: tx(rw.prayerMl, rw.prayerEn, 'prayer' + activePrayerKey.charAt(0).toUpperCase() + activePrayerKey.slice(1)) })
       }
     };
     const aInfo = ashrMap[ashrNum];
@@ -21259,7 +21259,7 @@ function getActiveIslamicOccasions(nowDate) {
         titleMl: 'ഫത്ഹു മക്ക (മക്കാ വിജയ ദിനം)',
         titleEn: 'Fathu Makkah (Conquest of Makkah)',
         detailMl: 'ഹിജ്റ 8 റമളാൻ 20-നാണ് മക്കാ വിജയം നടന്നത്. ശുക്റും തസ്ബീഹും അധികരിപ്പിക്കുക.',
-        detailEn: 'Commemorating the Conquest of Makkah on 20th Ramadan 8 AH.',
+        detailEn: uiTx('ഹിജ്റ 8 റമളാൻ 20-നാണ് മക്കാ വിജയം നടന്നത്. ശുക്റും തസ്ബീഹും അധികരിപ്പിക്കുക.', 'Commemorating the Conquest of Makkah on 20th Ramadan 8 AH.', 'occ_fath_makkah_d'),
         windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`,
         windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`,
         priority: 3
@@ -21275,7 +21275,7 @@ function getActiveIslamicOccasions(nowDate) {
         titleMl: 'ഇമാം അലി (റ) സ്മരണ',
         titleEn: 'Imam Ali (r) Remembrance',
         detailMl: 'നാലാം ഖലീഫ സയ്യിദുനാ അലി (റ) യുടെ ശഹാദത്ത് സ്മരണയും ഫാതിഹയും.',
-        detailEn: 'Remembrance and Fatiha for the fourth Caliph Sayyiduna Ali (r).',
+        detailEn: uiTx('നാലാം ഖലീഫ സയ്യിദുനാ അലി (റ) യുടെ ശഹാദത്ത് സ്മരണയും ഫാതിഹയും.', 'Remembrance and Fatiha for the fourth Caliph Sayyiduna Ali (r).', 'occ_ali_r_d'),
         windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`,
         windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`,
         priority: 4
@@ -21353,7 +21353,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleEn: _niU('tarawihGuideTitle', 'Tarawih Prayer, Tasbih & Dua'),
       arabic: 'سُبْحَانَ ذِي الْمُلْكِ وَالْمَلَكُوتِ، سُبْحَانَ ذِي الْعِزَّةِ وَالْعَظَمَةِ وَالْقُدْرَةِ وَالْكِبْرِيَاءِ وَالْجَبَرُوتِ',
       detailMl: 'തറാവീഹിൽ 4 റക്അത്തിന് ശേഷം തസ്ബീഹും, ശേഷം തറാവീഹ് ദുആയും നിർവഹിക്കുക.',
-      detailEn: 'Recite the Tarawih Tasbih after every 4 rak\'ahs and the Tarawih Dua upon completion.',
+      detailEn: uiTx('തറാവീഹിൽ 4 റക്അത്തിന് ശേഷം തസ്ബീഹും, ശേഷം തറാവീഹ് ദുആയും നിർവഹിക്കുക.', 'Recite the Tarawih Tasbih after every 4 rak\'ahs and the Tarawih Dua upon completion.', 'occ_tarawih_d'),
       windowMl: `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) വരെ`,
       windowEn: `Until Subh (${formatMinutesTime(pt.fajr)})`,
       priority: 1
@@ -21370,7 +21370,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'റമളാൻ 16 മുതൽ വിത്റിൽ ഖുനൂത്ത് സുന്നത്ത്',
       titleEn: 'Qunut in Witr (Ramadan 16 Onwards)',
       detailMl: 'ശാഫിഈ മദ്ഹബ് പ്രകാരം റമളാൻ രണ്ടാം പകുതിയിൽ വിത്റിന്റെ അവസാന റക്അത്തിൽ ഖുനൂത്ത് സുന്നത്താണ്.',
-      detailEn: 'In the Shafi\'i school, Qunut is Sunnah in the final rak\'ah of Witr from Ramadan 16 until the end of Ramadan.',
+      detailEn: uiTx('ശാഫിഈ മദ്ഹബ് പ്രകാരം റമളാൻ രണ്ടാം പകുതിയിൽ വിത്റിന്റെ അവസാന റക്അത്തിൽ ഖുനൂത്ത് സുന്നത്താണ്.', 'In the Shafi\'i school, Qunut is Sunnah in the final rak\'ah of Witr from Ramadan 16 until the end of Ramadan.', 'occ_witr_qunut_d'),
       windowMl: untilLabelMl,
       windowEn: untilLabelEn,
       priority: 2
@@ -21388,7 +21388,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleEn: `Seek Laylatul Qadr (Ramadan Night ${hijriNight.hd})`,
       arabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
       detailMl: 'ഇശാഅ്-സുബ്ഹ് ജമാഅത്ത്, ഇഅ്തികാഫ് നിയ്യത്ത്, ഖുർആൻ പാരായണം, തസ്ബീഹ് & ഈ ദുആ ധാരാളമായി ചൊല്ലുക.',
-      detailEn: 'Pray Isha & Subh in congregation, make Niyyah for I\'tikaf, recite Quran, and repeat this Dua abundantly.',
+      detailEn: uiTx('ഇശാഅ്-സുബ്ഹ് ജമാഅത്ത്, ഇഅ്തികാഫ് നിയ്യത്ത്, ഖുർആൻ പാരായണം, തസ്ബീഹ് & ഈ ദുആ ധാരാളമായി ചൊല്ലുക.', 'Pray Isha & Subh in congregation, make Niyyah for I\'tikaf, recite Quran, and repeat this Dua abundantly.', 'occ_itikaf_d'),
       windowMl: `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) വരെ`,
       windowEn: `Until Subh (${formatMinutesTime(pt.fajr)})`,
       priority: 1
@@ -21405,7 +21405,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'പെരുന്നാൾ നിസ്കാരത്തിന് മുമ്പ് ഫിത്ർ സകാത്ത് നൽകുക',
       titleEn: 'Pay Zakat al-Fitr Before Eid Prayer',
       detailMl: 'കുടുംബത്തിലെ ഓരോ വ്യക്തിക്കും വേണ്ടി ഫിത്ർ സകാത്ത് (അരി/പ്രധാന ഭക്ഷ്യധാന്യം) പെരുന്നാൾ നിസ്കാരത്തിന് മുമ്പായി അർഹരിലേക്ക് എത്തിക്കുക.',
-      detailEn: 'Ensure Zakat al-Fitr is distributed for every household member before the Eid al-Fitr prayer.',
+      detailEn: uiTx('കുടുംബത്തിലെ ഓരോ വ്യക്തിക്കും വേണ്ടി ഫിത്ർ സകാത്ത് (അരി/പ്രധാന ഭക്ഷ്യധാന്യം) പെരുന്നാൾ നിസ്കാരത്തിന് മുമ്പായി അർഹരിലേക്ക് എത്തിക്കുക.', 'Ensure Zakat al-Fitr is distributed for every household member before the Eid al-Fitr prayer.', 'occ_fitr_rem_d'),
       windowMl: hijriDay.hm === 10 ? 'പെരുന്നാൾ നിസ്കാരം വരെ' : 'റമളാൻ അവസാന ദിനങ്ങൾ',
       windowEn: hijriDay.hm === 10 ? 'Until Eid Prayer' : 'Final Days of Ramadan',
       priority: 1
@@ -21445,7 +21445,7 @@ function getActiveIslamicOccasions(nowDate) {
       badgeMl: 'മുഹർറം 1 • ആയത്തുൽ കുർസി', badgeEn: 'Muharram 1 • Ayatul Kursi',
       titleMl: 'ആയത്തുൽ കുർസി 360 തവണ (കാവൽ)', titleEn: 'Ayatul Kursi 360x (Year Protection)',
       detailMl: 'പുതുവർഷ കാവലിനും ബറകത്തിനും മുഹർറം 1-ന് ബിസ്മിയോടെ 360 തവണ ആയത്തുൽ കുർസി ഓതുന്ന സുന്നത്ത് പതിവ്.',
-      detailEn: 'Recite Ayatul Kursi 360 times with Bismillah on 1st Muharram for protection throughout the year.',
+      detailEn: uiTx('പുതുവർഷ കാവലിനും ബറകത്തിനും മുഹർറം 1-ന് ബിസ്മിയോടെ 360 തവണ ആയത്തുൽ കുർസി ഓതുന്ന സുന്നത്ത് പതിവ്.', 'Recite Ayatul Kursi 360 times with Bismillah on 1st Muharram for protection throughout the year.', 'occ_muh1_d'),
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 2
     });
   }
@@ -21466,7 +21466,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'ആശൂറാ ദിവസ ദിക്ർ • ഇമാം ഹുസൈൻ (റ) സ്മരണ', titleEn: 'Muharram 10 Ashura Dikr • Imam Husain (r)',
       arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ نِعْمَ الْمَوْلَى وَنِعْمَ النَّصِيرُ (70×)',
       detailMl: '70 തവണ ഹസ്ബുനല്ലാഹ് ദിക്ർ, ആശൂറാ ദുആ, കുടുംബത്തിന് വിശാലത (തൗസീഅ്) & യതീമുകളോട് കരുണ കാണിക്കൽ.',
-      detailEn: 'Recite Hasbunallahu wa Ni\'mal Wakeel 70x, Ashura Dua, and show generosity to family & orphans.',
+      detailEn: uiTx('70 തവണ ഹസ്ബുനല്ലാഹ് ദിക്ർ, ആശൂറാ ദുആ, കുടുംബത്തിന് വിശാലത (തൗസീഅ്) & യതീമുകളോട് കരുണ കാണിക്കൽ.', 'Recite Hasbunallahu wa Ni\'mal Wakeel 70x, Ashura Dua, and show generosity to family & orphans.', 'occ_ashura_d'),
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
     });
   }
@@ -21496,7 +21496,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'സഫർ ഒടുവിലത്തെ ബുധൻ ദുആ', titleEn: 'Safar Month Last Wednesday Dua',
       arabic: 'سَلَامٌ قَوْلًا مِنْ رَبٍّ رَحِيمٍ (7 സലാം ആയത്തുകൾ)',
       detailMl: 'സൂറത്ത് യാസീൻ പാരായണം, 7 സലാം ആയത്തുകൾ & സഫർ ഒടുവിലെ ബുധൻ ദുആ.',
-      detailEn: 'Recite Surah Yaseen, the 7 Salam verses, and the Last Wednesday of Safar Dua.',
+      detailEn: uiTx('സൂറത്ത് യാസീൻ പാരായണം, 7 സലാം ആയത്തുകൾ & സഫർ ഒടുവിലെ ബുധൻ ദുആ.', 'Recite Surah Yaseen, the 7 Salam verses, and the Last Wednesday of Safar Dua.', 'occ_safar_wed_d'),
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
     });
   }
@@ -21522,7 +21522,7 @@ function getActiveIslamicOccasions(nowDate) {
         badgeMl: 'റബീഉൽ അവ്വൽ 12 • നബിദിനം', badgeEn: 'Rabi I 12 • Mawlid',
         titleMl: '12-ാം രാവ് മൗലിദ്, സ്വലാത്ത് & സ്വദഖ', titleEn: '12th Night Mawlid, Salawat & Sadaqah',
         detailMl: 'സുബ്ഹിക്ക് മുമ്പുള്ള മൗലിദ് സമയം, ശറഫുൽ അനാം / മൻഖൂസ് മൗലിദ്, സ്വലാത്തുകൾ & സ്വദഖ അധികരിപ്പിക്കുക.',
-        detailEn: 'Observe the pre-dawn Mawlid, increase Salawat upon the Prophet ﷺ, and give charity.',
+        detailEn: uiTx('സുബ്ഹിക്ക് മുമ്പുള്ള മൗലിദ് സമയം, ശറഫുൽ അനാം / മൻഖൂസ് മൗലിദ്, സ്വലാത്തുകൾ & സ്വദഖ അധികരിപ്പിക്കുക.', 'Observe the pre-dawn Mawlid, increase Salawat upon the Prophet ﷺ, and give charity.', 'occ_mawlid_d'),
         windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
       });
     }
@@ -21597,7 +21597,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: `ദുആക്ക് ഉത്തരം ലഭിക്കുന്ന രാവ് : ${ijabahReasonsMl.join(' • ')}`,
       titleEn: `Laylatul Ijabah : ${ijabahReasonsEn.join(' • ')}`,
       detailMl: 'ദുആക്ക് ഉത്തരം ലഭിക്കുന്ന 5 വിശുദ്ധ രാവുകളിൽ ഒന്നാണിത്. സുബ്ഹ് വരെ ദുആയും ഇസ്തിഗ്ഫാറും അധികരിപ്പിക്കുക.',
-      detailEn: 'One of the 5 sacred nights when Duas are accepted. Increase Dua and Istighfar until Subh.',
+      detailEn: uiTx('ദുആക്ക് ഉത്തരം ലഭിക്കുന്ന 5 വിശുദ്ധ രാവുകളിൽ ഒന്നാണിത്. സുബ്ഹ് വരെ ദുആയും ഇസ്തിഗ്ഫാറും അധികരിപ്പിക്കുക.', 'One of the 5 sacred nights when Duas are accepted. Increase Dua and Istighfar until Subh.', 'occ_ijabah_d'),
       windowMl: `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) വരെ`,
       windowEn: `Until Subh (${formatMinutesTime(pt.fajr)})`,
       priority: 1
@@ -21636,7 +21636,7 @@ function getActiveIslamicOccasions(nowDate) {
       badgeMl: 'ബറാഅത്ത് 3 യാസീൻ', badgeEn: 'Bara\'ath 3 Yaseen',
       titleMl: 'സൂറത്ത് യാസീൻ (ബറാഅത്ത് രാവ് 3 നിയ്യത്തോടെ)', titleEn: 'Surah Yaseen (3x with 3 Niyyahs)',
       detailMl: 'മഗ്‌രിബ്–ഇശാഅ് ഇടയിൽ 3 കാര്യങ്ങൾക്ക് നിയ്യത്ത് ചെയ്ത് 3 യാസീൻ: (1) ദീർഘായുസ്സും ഇബാദത്തിൽ ബറകത്തും, (2) ബലാഅ്/ആപത്തുകൾ നീങ്ങാനും ഹലാലായ റിസ്ഖിനും, (3) ഹുസ്നുൽ ഖാതിമയ്ക്കും. ഓരോന്നിനും ശേഷം ബറാഅത്ത് ദുആ.',
-      detailEn: 'Recite Surah Yaseen 3 times (Maghrib–Isha) for: (1) Long blessed life in obedience, (2) Protection from calamities & halal rizq, (3) Good ending (Husnul Khatimah), followed by Bara\'ath Dua.',
+      detailEn: uiTx('മഗ്‌രിബ്–ഇശാഅ് ഇടയിൽ 3 കാര്യങ്ങൾക്ക് നിയ്യത്ത് ചെയ്ത് 3 യാസീൻ: (1) ദീർഘായുസ്സും ഇബാദത്തിൽ ബറകത്തും, (2) ബലാഅ്/ആപത്തുകൾ നീങ്ങാനും ഹലാലായ റിസ്ഖിനും, (3) ഹുസ്നുൽ ഖാതിമയ്ക്കും.', 'Recite Surah Yaseen 3 times (Maghrib–Isha) for: (1) Long blessed life in obedience, (2) Protection from calamities & halal rizq, (3) Good ending (Husn al-Khatimah).', 'occ_baraah_yaseen_d'),
       windowMl: isAfterMaghrib ? `ഇശാഅ് / സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) വരെ` : 'ശഅ്ബാൻ 15 മഗ്‌രിബ് വരെ',
       windowEn: isAfterMaghrib ? `Until Isha / Subh (${formatMinutesTime(pt.fajr)})` : 'Until Sha\'ban 15 Maghrib',
       priority: 1
@@ -21649,7 +21649,7 @@ function getActiveIslamicOccasions(nowDate) {
       badgeMl: 'ചെറിയ പെരുന്നാൾ', badgeEn: 'Eid al-Fitr',
       titleMl: 'ചെറിയ പെരുന്നാൾ തക്ബീർ & പ്രഭാത സുന്നത്തുകൾ', titleEn: 'Eid al-Fitr Takbeer & Morning Sunnahs',
       detailMl: 'പെരുന്നാൾ കുളി, നല്ല വസ്ത്രം, സുഗന്ധം, നിസ്കാരത്തിന് മുമ്പ് ഒറ്റ സംഖ്യയിൽ (3/5) ഈത്തപ്പഴം, ഫിത്ർ സകാത്ത് ഉറപ്പാക്കൽ & തക്ബീർ.',
-      detailEn: 'Eid Ghusl, best clothes, perfume, eat odd number of dates before prayer, ensure Zakat al-Fitr, and recite Takbeer.',
+      detailEn: uiTx('പെരുന്നാൾ കുളി, നല്ല വസ്ത്രം, സുഗന്ധം, നിസ്കാരത്തിന് മുമ്പ് ഒറ്റ സംഖ്യയിൽ (3/5) ഈത്തപ്പഴം, ഫിത്ർ സകാത്ത് ഉറപ്പാക്കൽ & തക്ബീർ.', 'Eid Ghusl, best clothes, perfume, eat odd number of dates before prayer, ensure Zakat al-Fitr, and recite Takbeer.', 'occ_eid_fitr_d'),
       windowMl: `പെരുന്നാൾ നിസ്കാരം / ളുഹ്ർ വരെ`, windowEn: 'Until Eid Prayer / Dhuhr', priority: 1
     });
     if (hijriDay.hm === 10 && hijriDay.hd === 1 && nowMin < pt.dhuhr) {
@@ -21681,7 +21681,9 @@ function getActiveIslamicOccasions(nowDate) {
       badgeMl: `ദുൽഹിജ്ജ ${hijriDay.hd}`, badgeEn: `Dhul Hijjah ${hijriDay.hd}`,
       titleMl: 'ദുൽഹിജ്ജ 10 ലെ ദിക്റുകളും തഹ്‌ലീൽ/തക്ബീറും', titleEn: 'Dhul Hijjah 10 Days Adhkar & Takbeer',
       detailMl: hijriDay.hd <= 9 ? 'ഉള്ഹിയ്യത്ത് കരുതുന്നവർ മുടിയും നഖവും നീക്കാതിരിക്കൽ സുന്നത്താണ്. തഹ്‌ലീൽ, തക്ബീർ, തഹ്‌മീദ് അധികരിപ്പിക്കുക.' : 'ഉള്ഹിയ്യത്ത് മാംസം ഭക്ഷിക്കുന്നത് വരെ ഭക്ഷണം ഒഴിവാക്കൽ സുന്നത്ത്.',
-      detailEn: hijriDay.hd <= 9 ? 'Those intending Qurbani refrain from cutting hair/nails. Increase Tahlil, Takbeer, and Tahmid.' : 'Sunnah to delay eating on Eid al-Adha morning until after Eid prayer / Qurbani.',
+      detailEn: hijriDay.hd <= 9
+        ? uiTx('ഉള്ഹിയ്യത്ത് കരുതുന്നവർ മുടിയും നഖവും നീക്കാതിരിക്കൽ സുന്നത്താണ്. തഹ്‌ലീൽ, തക്ബീർ, തഹ്‌മീദ് അധികരിപ്പിക്കുക.', 'Those intending Qurbani refrain from cutting hair/nails. Increase Tahlil, Takbeer, and Tahmid.', 'occ_dh10_pre_d')
+        : uiTx('ഉള്ഹിയ്യത്ത് മാംസം ഭക്ഷിക്കുന്നത് വരെ ഭക്ഷണം ഒഴിവാക്കൽ സുന്നത്ത്.', 'Sunnah to delay eating on Eid al-Adha until after prayer / Qurbani sacrifice.', 'occ_dh10_eid_d'),
       windowMl: 'ദുൽഹിജ്ജ 10 വരെ', windowEn: 'Dhul Hijjah Days 1–10', priority: 2
     });
   }
@@ -21692,7 +21694,9 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'അറഫാ ദിന ദിക്റുകൾ (ദുൽഹിജ്ജ 9)', titleEn: 'Arafa Day Adhkar (Dhul Hijjah 9)',
       arabic: nowMin >= pt.asr ? 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ' : '',
       detailMl: nowMin >= pt.asr ? 'അറഫാ ദിനത്തിലെ അസ്വർ–മഗ്‌രിബ് വിശേഷ ദുആ സമയം!' : 'ഇഖ്‌ലാസോടെ ദിക്റുകളും ദുആകളും അധികരിപ്പിക്കുക.',
-      detailEn: nowMin >= pt.asr ? 'Prime Arafah Dua window (Asr to Maghrib)!' : 'Increase Adhkar and sincere Dua throughout the Day of Arafah.',
+      detailEn: nowMin >= pt.asr
+        ? uiTx('അറഫാ ദിനത്തിലെ അസ്വർ–മഗ്‌രിബ് വിശേഷ ദുആ സമയം!', 'Prime Arafah Dua window (Asr to Maghrib)!', 'occ_arafa_prime_d')
+        : uiTx('ഇഖ്‌ലാസോടെ ദിക്റുകളും ദുആകളും അധികരിപ്പിക്കുക.', 'Increase Adhkar and sincere Dua throughout the Day of Arafah.', 'occ_arafa_day_d'),
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
     });
     pushOccasion({
@@ -21755,7 +21759,7 @@ function getActiveIslamicOccasions(nowDate) {
       badgeMl: 'വർഷാവസാന ദുആ', badgeEn: 'Year-End Dua',
       titleMl: 'ഹിജ്റ വർഷാവസാന പാപമോചന ദുആ', titleEn: 'Hijri Year-End Forgiveness Dua',
       detailMl: 'ദുൽഹിജ്ജ അവസാന ദിനം അസ്വർ മുതൽ മഗ്‌രിബ് വരെ ഒരു വർഷത്തെ പാപമോചനത്തിനായുള്ള വർഷാവസാന ദുആ ഓതുക.',
-      detailEn: 'Recite the Hijri Year-End Dua between Asr and Maghrib on the final day of Dhul Hijjah.',
+      detailEn: uiTx('ദുൽഹിജ്ജ അവസാന ദിനം അസ്വർ മുതൽ മഗ്‌രിബ് വരെ ഒരു വർഷത്തെ പാപമോചനത്തിനായുള്ള വർഷാവസാന ദുആ ഓതുക.', 'Recite the Hijri Year-End Dua between Asr and Maghrib on the final day of Dhul Hijjah.', 'occ_yearend_d'),
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
     });
   }
@@ -21895,7 +21899,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'അത്താഴവും നോമ്പ് നിയ്യത്തും ഉറപ്പിക്കാനുള്ള സമയം',
       titleEn: 'Suhoor Time & Confirm Fasting Niyyah',
       detailMl: `സുബ്ഹ് വാങ്കിന് (${formatMinutesTime(pt.fajr)}) മുമ്പുള്ള അവസാന 60 മിനിറ്റ്: അത്താഴത്തിൽ ബറകത്തുണ്ട്; ഇസ്തിഗ്ഫാറും തഹജ്ജുദും നിർവഹിക്കുക.`,
-      detailEn: `Last 60 minutes before Subh (${formatMinutesTime(pt.fajr)}): Eat Suhoor for blessing, make Istighfar, and confirm your Niyyah.`,
+      detailEn: uiTx(`സുബ്ഹ് വാങ്കിന് (${formatMinutesTime(pt.fajr)}) മുമ്പുള്ള അവസാന 60 മിനിറ്റ്: അത്താഴത്തിൽ ബറകത്തുണ്ട്; ഇസ്തിഗ്ഫാറും തഹജ്ജുദും നിർവഹിക്കുക.`, `Last 60 minutes before Subh (${formatMinutesTime(pt.fajr)}): Eat Suhoor for blessing, make Istighfar, and confirm your Niyyah.`, 'occ_suhoor_d', { t: formatMinutesTime(pt.fajr) }),
       windowMl: `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) വരെ`,
       windowEn: `Until Subh (${formatMinutesTime(pt.fajr)})`,
       priority: 1
@@ -21913,7 +21917,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleEn: _niU('iftarCallLine', 'Iftar Dua — Break Fast Now'),
       arabic: 'اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ، ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ',
       detailMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) സമയത്ത് നോമ്പ് തുറക്കുമ്പോൾ ഈ ദുആയും ഇഷ്ടമുള്ള ദുആകളും ചോദിക്കുക.`,
-      detailEn: `Recite when breaking fast at Maghrib (${formatMinutesTime(pt.maghrib)}); Dua at Iftar is accepted.`,
+      detailEn: uiTx(`മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) സമയത്ത് നോമ്പ് തുറക്കുമ്പോൾ ഈ ദുആയും ഇഷ്ടമുള്ള ദുആകളും ചോദിക്കുക.`, `Recite when breaking fast at Maghrib (${formatMinutesTime(pt.maghrib)}); Dua at Iftar is accepted.`, 'occ_iftar_d', { t: formatMinutesTime(pt.maghrib) }),
       windowMl: _niU('iftarWin', `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)})`),
       windowEn: `${_niU('iftarWin', 'Maghrib')} (${formatMinutesTime(pt.maghrib)})`,
       priority: 1
@@ -21962,7 +21966,7 @@ function getActiveIslamicOccasions(nowDate) {
       badgeMl: 'ഇശ്റാഖ് നിസ്കാരം', badgeEn: 'Ishraq Prayer',
       titleMl: 'ഇശ്റാഖ് (2 റക്അത്ത്) നിസ്കാര സമയം', titleEn: 'Ishraq Sunnah Prayer (2 Rak\'ahs)',
       detailMl: `സൂര്യോദയത്തിന് (${formatMinutesTime(pt.sunrise)}) 15–20 മിനിറ്റ് കഴിഞ്ഞ് ഇശ്റാഖ് നിസ്കാരം നിർവഹിക്കുക.`,
-      detailEn: `Pray 2 Rak'ahs of Ishraq 15–20 minutes after sunrise (${formatMinutesTime(pt.sunrise)}).`,
+      detailEn: uiTx(`സൂര്യോദയത്തിന് (${formatMinutesTime(pt.sunrise)}) 15–20 മിനിറ്റ് കഴിഞ്ഞ് ഇശ്റാഖ് നിസ്കാരം നിർവഹിക്കുക.`, `Pray 2 Rak'ahs of Ishraq 15–20 minutes after sunrise (${formatMinutesTime(pt.sunrise)}).`, 'occ_ishraq_d', { t: formatMinutesTime(pt.sunrise) }),
       windowMl: `ളുഹാ (${formatMinutesTime(pt.sunrise + 75)}) വരെ`, windowEn: `Until ${formatMinutesTime(pt.sunrise + 75)}`, priority: 2
     });
   }
@@ -21982,7 +21986,7 @@ function getActiveIslamicOccasions(nowDate) {
       badgeMl: 'അവ്വാബീൻ നിസ്കാരം', badgeEn: 'Awwabeen Prayer',
       titleMl: _niU('awwabeenGuideTitle', 'അവ്വാബീൻ സുന്നത്ത് നിസ്കാരം (6 റക്അത്ത്)'), titleEn: _niU('awwabeenGuideTitle', 'Awwabeen Sunnah Prayer (6 Rak\'ahs)'),
       detailMl: `മഗ്‌രിബിനും ഇശാഇനും ഇടയിൽ 6 റക്അത്ത് (2 വീതം) അവ്വാബീൻ നിസ്കാരം നിർവഹിക്കുക.`,
-      detailEn: `Pray 6 Rak'ahs of Awwabeen between Maghrib and Isha (${formatMinutesTime(pt.isha)}).`,
+      detailEn: uiTx(`മഗ്‌രിബിനും ഇശാഇനും ഇടയിൽ 6 റക്അത്ത് (2 വീതം) അവ്വാബീൻ നിസ്കാരം നിർവഹിക്കുക.`, `Pray 6 Rak'ahs of Awwabeen between Maghrib and Isha (${formatMinutesTime(pt.isha)}).`, 'occ_awwabeen_d', { t: formatMinutesTime(pt.isha) }),
       windowMl: `ഇശാഅ് (${formatMinutesTime(pt.isha)}) വരെ`, windowEn: `Until Isha (${formatMinutesTime(pt.isha)})`, priority: 2
     });
   }
@@ -22011,7 +22015,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'ബാങ്കിന് ശേഷമുള്ള ദുആയും ഇടയിലുള്ള പ്രാർത്ഥനയും', titleEn: 'Dua After Adhan & Before Iqamah',
       arabic: 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
       detailMl: 'ബാങ്കിന് ഉത്തരം നൽകിയ ശേഷം ഈ ദുആയും സ്വലാത്തും ചൊല്ലുക. ബാങ്കിനും ഇഖാമത്തിനും ഇടയിലുള്ള ദുആ നിരസിക്കപ്പെടുകയില്ല.',
-      detailEn: 'Recite after Adhan. Supplications between Adhan and Iqamah are not rejected.',
+      detailEn: uiTx('ബാങ്കിന് ഉത്തരം നൽകിയ ശേഷം ഈ ദുആയും സ്വലാത്തും ചൊല്ലുക. ബാങ്കിനും ഇഖാമത്തിനും ഇടയിലുള്ള ദുആ നിരസിക്കപ്പെടുകയില്ല.', 'Recite after Adhan. Supplications between Adhan and Iqamah are not rejected.', 'occ_adhan_iqamah_d'),
       windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 2
     });
   }
@@ -22087,7 +22091,7 @@ function getActiveIslamicOccasions(nowDate) {
         titleMl: 'വെള്ളിയാഴ്ച രാവ് സ്വലാത്ത് (ഹദ്ദാദ് & ٤٠ സ്വലാത്ത്)', titleEn: 'Eve of Jumu\'ah Swalath (Haddad & 40 Salawat)',
         arabic: 'الصَّلَاةُ وَالسَّلَامُ عَلَيْكَ يَا سَيِّدِي يَا رَسُولَ اللَّهِ، خُذْ بِأَيْدِينَا قَلَّتْ حِيلَتُنَا أَدْرِكْنَا يَا رَسُولَ اللَّهِ',
         detailMl: 'വെള്ളിയാഴ്ച രാവ് (വ്യാഴം മഗ്‌രിബ് ശേഷം) ചൊല്ലുന്ന ഹദ്ദാദ്, ١٠٠ സ്വലാത്തുകൾ & ٤٠ അസ്സലാത്തു വസ്സലാമു അലൈക്ക.',
-        detailEn: 'Complete Eve of Jumu\'ah Swalath sequence: Fatiha, Ratib al-Haddad, 100x Salawat, Khuz bi aydeena, and 40 Assalathu Wassalamu Alaika.',
+        detailEn: uiTx('വെള്ളിയാഴ്ച രാവ് (വ്യാഴം മഗ്‌രിബ് ശേഷം) ചൊല്ലുന്ന ഹദ്ദാദ്, 100 സ്വലാത്തുകൾ & 40 അസ്സലാത്തു വസ്സലാമു അലൈക്ക.', 'Complete Eve of Jumu\'ah Swalath sequence: Fatiha, Ratib al-Haddad, 100x Salawat, Khuz bi aydeena, and 40 Assalathu Wassalamu Alaika.', 'occ_jumu_night_d'),
         windowMl: `സുബ്ഹ് (${formatMinutesTime(pt.fajr)}) വരെ`, windowEn: `Until Subh (${formatMinutesTime(pt.fajr)})`, priority: 1
       });
       if (nextWeekHijri.hm !== hijriNight.hm) {
@@ -22128,7 +22132,7 @@ function getActiveIslamicOccasions(nowDate) {
           titleMl: 'ജുമുഅ കുളി, നഖം വെട്ടൽ, സുഗന്ധം & നേരത്തെ പള്ളിയിൽ പോകൽ',
           titleEn: 'Jumu\'ah Ghusl, Nails, Perfume & Early Masjid',
           detailMl: 'വെള്ളിയാഴ്ച ജുമുഅക്ക് മുമ്പ് കുളിക്കുക, നഖം വെട്ടുക, നല്ല വസ്ത്രവും സുഗന്ധവും ഉപയോഗിച്ച് നേരത്തെ പള്ളിയിലെത്തുക.',
-          detailEn: 'Take Jumu\'ah Ghusl, trim nails, wear clean clothes & perfume, and arrive early at the Masjid.',
+          detailEn: uiTx('വെള്ളിയാഴ്ച ജുമുഅക്ക് മുമ്പ് കുളിക്കുക, നഖം വെട്ടുക, നല്ല വസ്ത്രവും സുഗന്ധവും ഉപയോഗിച്ച് നേരത്തെ പള്ളിയിലെത്തുക.', 'Take Jumu\'ah Ghusl, trim nails, wear clean clothes & perfume, and arrive early at the Masjid.', 'occ_jumu_sunnah_d'),
           windowMl: `ജുമുഅ (${formatMinutesTime(pt.dhuhr)}) വരെ`, windowEn: `Until Jumu'ah (${formatMinutesTime(pt.dhuhr)})`, priority: 2
         });
       }
@@ -22140,7 +22144,7 @@ function getActiveIslamicOccasions(nowDate) {
           titleEn: 'Friday Asr–Maghrib: 80x Salawat & Hour of Acceptance',
           arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَسَلِّمْ تَسْلِيمًا (80×)',
           detailMl: 'വെള്ളിയാഴ്ച അസ്വറിന് ശേഷം ഈ സ്വലാത്ത് 80 തവണ ചൊല്ലുക; അസ്വർ–മഗ്‌രിബ് ഇടയിൽ ദുആക്ക് ഉത്തരം ലഭിക്കുന്ന സഅത്തുൽ ഇജാബയാണ്.',
-          detailEn: 'Recite this Salawat 80 times after Friday Asr; Asr to Maghrib is the prime Hour of Acceptance.',
+          detailEn: uiTx('വെള്ളിയാഴ്ച അസ്വറിന് ശേഷം ഈ സ്വലാത്ത് 80 തവണ ചൊല്ലുക; അസ്വർ–മഗ്‌രിബ് ഇടയിൽ ദുആക്ക് ഉത്തരം ലഭിക്കുന്ന സഅത്തുൽ ഇജാബയാണ്.', 'Recite this Salawat 80 times after Friday Asr; Asr to Maghrib is the prime Hour of Acceptance.', 'occ_jumu_salawat_d'),
           windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 1
         });
       }
@@ -22154,7 +22158,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: dow === 1 ? 'തിങ്കളാഴ്ച: അമലുകൾ സമർപ്പിക്കപ്പെടുന്ന ദിനം' : 'വ്യാഴാഴ്ച: അമലുകൾ സമർപ്പിക്കപ്പെടുന്ന ദിനം',
       titleEn: dow === 1 ? 'Monday: Deeds Presented to Allah' : 'Thursday: Deeds Presented to Allah',
       detailMl: 'തിങ്കളും വ്യാഴവും അമലുകൾ അല്ലാഹുവിലേക്ക് ഉയർത്തപ്പെടുന്ന ദിനങ്ങളാണ്; ദിക്റും സ്വലാത്തും ഇസ്തിഗ്ഫാറും വർധിപ്പിക്കുക.',
-      detailEn: 'Deeds are presented to Allah on Mondays and Thursdays; increase Dikr, Salawat, and Istighfar.',
+      detailEn: uiTx('തിങ്കളും വ്യാഴവും അമലുകൾ അല്ലാഹുവിലേക്ക് ഉയർത്തപ്പെടുന്ന ദിനങ്ങളാണ്; ദിക്റും സ്വലാത്തും ഇസ്തിഗ്ഫാറും വർധിപ്പിക്കുക.', 'Deeds are presented to Allah on Mondays and Thursdays; increase Dikr, Salawat, and Istighfar.', 'occ_mon_thu_d'),
       windowMl: `മഗ്‌രിബ് (${formatMinutesTime(pt.maghrib)}) വരെ`, windowEn: `Until Maghrib (${formatMinutesTime(pt.maghrib)})`, priority: 4
     });
   }
@@ -22447,7 +22451,7 @@ function updateNotificationBellBadge() {
   const hijriText = isMl ? info.hijriLabelMl : info.hijriLabelEn;
   if (heroHijriEl) heroHijriEl.textContent = hijriText;
   const adhanMin = info.nextPrayerMin !== undefined ? info.nextPrayerMin : (info.prayerTimes && info.activePrayerKey ? info.prayerTimes[info.activePrayerKey] : null);
-  const adhanLabelText = (isMl ? info.nextPrayerLabelMl : info.nextPrayerLabelEn) || (isMl ? 'അടുത്ത ബാങ്ക്' : 'Next Adhan');
+  const adhanLabelText = (isMl ? info.nextPrayerLabelMl : info.nextPrayerLabelEn) || uiTx('അടുത്ത ബാങ്ക്', 'Next Adhan', 'nextAdhan');
   const adhanTimeText = (adhanMin !== null && adhanMin !== undefined) ? formatMinutesTime(adhanMin).replace(/^0/, '') : '';
   if (heroAdhanLabelEl) heroAdhanLabelEl.textContent = adhanLabelText;
   if (heroAdhanTimeEl && adhanTimeText) {
@@ -22455,7 +22459,7 @@ function updateNotificationBellBadge() {
     if (heroAdhanBox) heroAdhanBox.style.display = '';
   }
   window._heroMeta = {
-    hijri: hijriText || (isMl ? 'ഹിജ്റ കലണ്ടർ' : 'Hijri Calendar'),
+    hijri: hijriText || uiTx('ഹിജ്റ കലണ്ടർ', 'Hijri Calendar', 'hijriCalendar'),
     adhanLabel: adhanLabelText,
     adhanTime: adhanTimeText
   };
@@ -22674,42 +22678,40 @@ function buildHijriKeyDatesHtml(info, lat, lon, isMl) {
   const safarWed = getSafarLastWed(yr);
   const muhYr = info.hijriDay.hm >= 10 ? (yr + 1) : yr;
   const rows = [
-    { ml: `മുഹറം 1 (പുതുവർഷം ${muhYr})`, en: `Muharram 1 (New Year ${muhYr})`, d: getGregForHijri(muhYr, 1, 1) },
-    { ml: `മുഹറം 7 (മമ്പുറം ആണ്ട്)`, en: 'Muharram 7 (Mamburam Thangal Commemoration)', d: getGregForHijri(muhYr, 1, 7) },
-    { ml: `മുഹറം 9 (താസൂആഅ് നോമ്പ്)`, en: 'Muharram 9 (Tasu\'a Fast)', d: getGregForHijri(muhYr, 1, 9) },
-    { ml: `മുഹറം 10 (ആശൂറാ / ഇമാം ഹുസൈൻ (റ))`, en: 'Muharram 10 (Ashura / Imam Husain (r))', d: getGregForHijri(muhYr, 1, 10) },
-    { ml: 'സഫർ 28 (ഇമാം ഹസൻ (റ) ആണ്ട്)', en: 'Safar 28 (Imam Hasan (r) Commemoration)', d: getGregForHijri(yr, 2, 28) },
-    { ml: 'സഫർ ഒടുവിലെ ബുധൻ', en: 'Safar Last Wednesday', d: safarWed },
-    { ml: 'റബീഉൽ അവ്വൽ 12 (നബിദിനം)', en: 'Rabi al-Awwal 12 (Mawlid al-Nabi ﷺ)', d: getGregForHijri(yr, 3, 12) },
-    { ml: 'റബീഉൽ ആഖിർ 11 (മുഹ്‌യിദ്ദീൻ ശൈഖ് ആണ്ട്)', en: 'Rabi al-Thani 11 (Shaikh Abdul Qadir Jilani Commemoration)', d: getGregForHijri(yr, 4, 11) },
-    { ml: 'ജുമാദുൽ അവ്വൽ 12 (രിഫാഈ ശൈഖ് ആണ്ട്)', en: 'Jumada al-Awwal 12 (Shaikh Ahmad Rifa\'ee Commemoration)', d: getGregForHijri(yr, 5, 12) },
-    { ml: 'റജബ് 1 (റജബ് മാസാരംഭം)', en: 'Rajab 1 (Start of Rajab)', d: getGregForHijri(yr, 7, 1) },
-    { ml: 'റജബ് 6 (അജ്മീർ ആണ്ട്)', en: 'Rajab 6 (Khwaja Mu\'inuddin Chishti Commemoration)', d: getGregForHijri(yr, 7, 6) },
-    { ml: 'റജബ് 27 (ഇസ്റാഅ് മിഅ്റാജ് & നോമ്പ്)', en: 'Rajab 27 (Isra & Miraj Fast)', d: getGregForHijri(yr, 7, 27) },
-    { ml: 'ശഅ്ബാൻ 1 (ശഅ്ബാൻ മാസാരംഭം)', en: 'Sha\'ban 1 (Start of Sha\'ban)', d: getGregForHijri(yr, 8, 1) },
-    { ml: 'ശഅ്ബാൻ 15 (ബറാഅത്ത് & നോമ്പ്)', en: 'Sha\'ban 15 (Laylat al-Bara\'ah Fast)', d: getGregForHijri(yr, 8, 15) },
-    { ml: 'റമളാൻ 1 (ജുസ്അ് 1-30 ആരംഭം)', en: 'Ramadan 1 (Juz 1–30 Start)', d: getGregForHijri(yr, 9, 1) },
-    { ml: 'റമളാൻ 3 (ഫാത്തിമ ബീവി (റ) ആണ്ട്)', en: 'Ramadan 3 (Sayyidah Fathima (r) Commemoration)', d: getGregForHijri(yr, 9, 3) },
-    { ml: 'റമളാൻ 10 (ഖദീജ ബീവി (റ) ആണ്ട്)', en: 'Ramadan 10 (Sayyidah Khadeeja (r) Commemoration)', d: getGregForHijri(yr, 9, 10) },
-    { ml: 'റമളാൻ 16 (വിത്‌ർ ഖുനൂത്ത് ആരംഭം)', en: 'Ramadan 16 (Witr Qunut Begins)', d: getGregForHijri(yr, 9, 16) },
-    { ml: 'റമളാൻ 17 (ബദ്‌രീങ്ങളുടെ ആണ്ട്)', en: 'Ramadan 17 (People of Badr Commemoration)', d: getGregForHijri(yr, 9, 17) },
-    { ml: 'റമളാൻ 20 (ഫത്‌ഹ് മക്ക)', en: 'Ramadan 20 (Conquest of Makkah)', d: getGregForHijri(yr, 9, 20) },
-    { ml: 'റമളാൻ 21 (ഇമാം അലി (റ) & ഒറ്റ രാവുകൾ ആരംഭം)', en: 'Ramadan 21 (Imam Ali (r) & Odd Nights Begin)', d: getGregForHijri(yr, 9, 21) },
-    { ml: 'റമളാൻ 27 (ലൈലത്തുൽ ഖദ്ർ & ഖത്മുൽ ഖുർആൻ)', en: 'Ramadan 27 (Laylat al-Qadr & Khatmul Quran)', d: getGregForHijri(yr, 9, 27) },
-    { ml: 'ശവ്വാൽ 1 (ചെറിയ പെരുന്നാൾ)', en: 'Shawwal 1 (Eid al-Fitr)', d: getGregForHijri(yr, 10, 1) },
-    { ml: 'ദുൽഹിജ്ജ 1 (ദുൽഹിജ്ജ നോമ്പ് ആരംഭം)', en: 'Dhul Hijjah 1 (Dhul Hijjah Fasts)', d: getGregForHijri(yr, 12, 1) },
-    { ml: 'ദുൽഹിജ്ജ 9 (അറഫാ ദിനം & നോമ്പ്)', en: 'Dhul Hijjah 9 (Day of Arafah & Fast)', d: getGregForHijri(yr, 12, 9) },
-    { ml: 'ദുൽഹിജ്ജ 10 (വലിയ പെരുന്നാൾ)', en: 'Dhul Hijjah 10 (Eid al-Adha)', d: getGregForHijri(yr, 12, 10) },
-    { ml: 'ദുൽഹിജ്ജ 11–13 (അയ്യാമുത്തശ്‌രീഖ് തക്ബീർ)', en: 'Dhul Hijjah 11–13 (Days of Tashriq Takbeer)', d: getGregForHijri(yr, 12, 11) },
-    { ml: 'ദുൽഹിജ്ജ 29 (ഹിജ്‌റ വർഷാന്ത്യ ദുആ)', en: 'Dhul Hijjah 29 (Hijri Year-End Dua)', d: getGregForHijri(yr, 12, 29) }
+    { k: 'hkd_1_1', vars: { y: muhYr }, ml: `മുഹറം 1 (പുതുവർഷം ${muhYr})`, en: `Muharram 1 (New Year ${muhYr})`, d: getGregForHijri(muhYr, 1, 1) },
+    { k: 'hkd_1_7', ml: `മുഹറം 7 (മമ്പുറം ആണ്ട്)`, en: 'Muharram 7 (Mamburam Thangal Commemoration)', d: getGregForHijri(muhYr, 1, 7) },
+    { k: 'hkd_1_9', ml: `മുഹറം 9 (താസൂആഅ് നോമ്പ്)`, en: 'Muharram 9 (Tasu\'a Fast)', d: getGregForHijri(muhYr, 1, 9) },
+    { k: 'hkd_1_10', ml: `മുഹറം 10 (ആശൂറാ / ഇമാം ഹുസൈൻ (റ))`, en: 'Muharram 10 (Ashura / Imam Husain (r))', d: getGregForHijri(muhYr, 1, 10) },
+    { k: 'hkd_2_28', ml: 'സഫർ 28 (ഇമാം ഹസൻ (റ) ആണ്ട്)', en: 'Safar 28 (Imam Hasan (r) Commemoration)', d: getGregForHijri(yr, 2, 28) },
+    { k: 'hkd_2_lw', ml: 'സഫർ ഒടുവിലെ ബുധൻ', en: 'Safar Last Wednesday', d: safarWed },
+    { k: 'hkd_3_12', ml: 'റബീഉൽ അവ്വൽ 12 (നബിദിനം)', en: 'Rabi al-Awwal 12 (Mawlid al-Nabi ﷺ)', d: getGregForHijri(yr, 3, 12) },
+    { k: 'hkd_4_11', ml: 'റബീഉൽ ആഖിർ 11 (മുഹ്‌യിദ്ദീൻ ശൈഖ് ആണ്ട്)', en: 'Rabi al-Thani 11 (Shaikh Abdul Qadir Jilani Commemoration)', d: getGregForHijri(yr, 4, 11) },
+    { k: 'hkd_5_12', ml: 'ജുമാദുൽ അവ്വൽ 12 (രിഫാഈ ശൈഖ് ആണ്ട്)', en: 'Jumada al-Awwal 12 (Shaikh Ahmad Rifa\'ee Commemoration)', d: getGregForHijri(yr, 5, 12) },
+    { k: 'hkd_7_1', ml: 'റജബ് 1 (റജബ് മാസാരംഭം)', en: 'Rajab 1 (Start of Rajab)', d: getGregForHijri(yr, 7, 1) },
+    { k: 'hkd_7_6', ml: 'റജബ് 6 (അജ്മീർ ആണ്ട്)', en: 'Rajab 6 (Khwaja Mu\'inuddin Chishti Commemoration)', d: getGregForHijri(yr, 7, 6) },
+    { k: 'hkd_7_27', ml: 'റജബ് 27 (ഇസ്റാഅ് മിഅ്റാജ് & നോമ്പ്)', en: 'Rajab 27 (Isra & Miraj Fast)', d: getGregForHijri(yr, 7, 27) },
+    { k: 'hkd_8_1', ml: 'ശഅ്ബാൻ 1 (ശഅ്ബാൻ മാസാരംഭം)', en: 'Sha\'ban 1 (Start of Sha\'ban)', d: getGregForHijri(yr, 8, 1) },
+    { k: 'hkd_8_15', ml: 'ശഅ്ബാൻ 15 (ബറാഅത്ത് & നോമ്പ്)', en: 'Sha\'ban 15 (Laylat al-Bara\'ah Fast)', d: getGregForHijri(yr, 8, 15) },
+    { k: 'hkd_9_1', ml: 'റമളാൻ 1 (ജുസ്അ് 1-30 ആരംഭം)', en: 'Ramadan 1 (Juz 1–30 Start)', d: getGregForHijri(yr, 9, 1) },
+    { k: 'hkd_9_3', ml: 'റമളാൻ 3 (ഫാത്തിമ ബീവി (റ) ആണ്ട്)', en: 'Ramadan 3 (Sayyidah Fathima (r) Commemoration)', d: getGregForHijri(yr, 9, 3) },
+    { k: 'hkd_9_10', ml: 'റമളാൻ 10 (ഖദീജ ബീവി (റ) ആണ്ട്)', en: 'Ramadan 10 (Sayyidah Khadeeja (r) Commemoration)', d: getGregForHijri(yr, 9, 10) },
+    { k: 'hkd_9_16', ml: 'റമളാൻ 16 (വിത്‌ർ ഖുനൂത്ത് ആരംഭം)', en: 'Ramadan 16 (Witr Qunut Begins)', d: getGregForHijri(yr, 9, 16) },
+    { k: 'hkd_9_17', ml: 'റമളാൻ 17 (ബദ്‌രീങ്ങളുടെ ആണ്ട്)', en: 'Ramadan 17 (People of Badr Commemoration)', d: getGregForHijri(yr, 9, 17) },
+    { k: 'hkd_9_20', ml: 'റമളാൻ 20 (ഫത്‌ഹ് മക്ക)', en: 'Ramadan 20 (Conquest of Makkah)', d: getGregForHijri(yr, 9, 20) },
+    { k: 'hkd_9_21', ml: 'റമളാൻ 21 (ഇമാം അലി (റ) & ഒറ്റ രാവുകൾ ആരംഭം)', en: 'Ramadan 21 (Imam Ali (r) & Odd Nights Begin)', d: getGregForHijri(yr, 9, 21) },
+    { k: 'hkd_9_27', ml: 'റമളാൻ 27 (ലൈലത്തുൽ ഖദ്ർ & ഖത്മുൽ ഖുർആൻ)', en: 'Ramadan 27 (Laylat al-Qadr & Khatmul Quran)', d: getGregForHijri(yr, 9, 27) },
+    { k: 'hkd_10_1', ml: 'ശവ്വാൽ 1 (ചെറിയ പെരുന്നാൾ)', en: 'Shawwal 1 (Eid al-Fitr)', d: getGregForHijri(yr, 10, 1) },
+    { k: 'hkd_12_1', ml: 'ദുൽഹിജ്ജ 1 (ദുൽഹിജ്ജ നോമ്പ് ആരംഭം)', en: 'Dhul Hijjah 1 (Dhul Hijjah Fasts)', d: getGregForHijri(yr, 12, 1) },
+    { k: 'hkd_12_9', ml: 'ദുൽഹിജ്ജ 9 (അറഫാ ദിനം & നോമ്പ്)', en: 'Dhul Hijjah 9 (Day of Arafah & Fast)', d: getGregForHijri(yr, 12, 9) },
+    { k: 'hkd_12_10', ml: 'ദുൽഹിജ്ജ 10 (വലിയ പെരുന്നാൾ)', en: 'Dhul Hijjah 10 (Eid al-Adha)', d: getGregForHijri(yr, 12, 10) },
+    { k: 'hkd_12_11', ml: 'ദുൽഹിജ്ജ 11–13 (അയ്യാമുത്തശ്‌രീഖ് തക്ബീർ)', en: 'Dhul Hijjah 11–13 (Days of Tashriq Takbeer)', d: getGregForHijri(yr, 12, 11) },
+    { k: 'hkd_12_29', ml: 'ദുൽഹിജ്ജ 29 (ഹിജ്‌റ വർഷാന്ത്യ ദുആ)', en: 'Dhul Hijjah 29 (Hijri Year-End Dua)', d: getGregForHijri(yr, 12, 29) }
   ];
-  const upTitle = (typeof txExt === 'function' ? txExt('upcomingDatesTitle') : '') || t('upcomingDatesTitle');
-  const cleanUpTitle = (upTitle && upTitle !== 'upcomingDatesTitle') ? upTitle : 'Upcoming Hijri Key Dates';
   return `
     <details id="hijri-key-dates-details" ${window._hijriKeyDatesExpanded ? 'open' : ''} ontoggle="window._hijriKeyDatesExpanded = this.open" style="margin-top:2px; padding:0.65rem 0.85rem; border-radius:12px; background:rgba(148,163,184,0.08); border:1px solid rgba(148,163,184,0.22);">
-      <summary style="cursor:pointer; font-weight:800; font-size:clamp(0.78rem,calc(0.86rem * var(--ui-text-scale, 1)),1.05rem); opacity:0.94;">${isMl ? `${yr} ഹിജ്റ വർഷത്തെ പ്രധാന ദിനങ്ങൾ` : `${cleanUpTitle} • ${yr} AH`}</summary>
+      <summary style="cursor:pointer; font-weight:800; font-size:clamp(0.78rem,calc(0.86rem * var(--ui-text-scale, 1)),1.05rem); opacity:0.94;">${uiTx(`${yr} ഹിജ്റ വർഷത്തെ പ്രധാന ദിനങ്ങൾ`, `Upcoming Hijri Key Dates • ${yr} AH`, 'hijriYearDatesFmt', { y: yr })}</summary>
       <div style="margin-top:8px; font-size:clamp(0.72rem,calc(0.80rem * var(--ui-text-scale, 1)),0.98rem); line-height:1.68; opacity:0.9;">
-        ${rows.map(r => `<div>• ${isMl ? r.ml : loc(r.en)}: <b>${r.d}</b></div>`).join('')}
+        ${rows.map(r => `<div>• ${uiTx(r.ml, r.en, r.k, r.vars)}: <b>${r.d}</b></div>`).join('')}
       </div>
     </details>
   `;
@@ -24205,9 +24207,9 @@ function buildAndSyncSanctuaryTimeline() {
     let prevKey = '';
     for (const ms of sorted) {
       const info = getActiveIslamicOccasions(new Date(ms));
-      const hijri = (isMl ? info.hijriLabelMl : info.hijriLabelEn) || (isMl ? 'ഹിജ്റ കലണ്ടർ' : 'Hijri Calendar');
+      const hijri = (isMl ? info.hijriLabelMl : info.hijriLabelEn) || uiTx('ഹിജ്റ കലണ്ടർ', 'Hijri Calendar', 'hijriCalendar');
       const adhanMin = info.nextPrayerMin !== undefined ? info.nextPrayerMin : (info.prayerTimes && info.activePrayerKey ? info.prayerTimes[info.activePrayerKey] : null);
-      const adhanLabel = (isMl ? info.nextPrayerLabelMl : info.nextPrayerLabelEn) || (isMl ? 'അടുത്ത ബാങ്ക്' : 'Next Adhan');
+      const adhanLabel = (isMl ? info.nextPrayerLabelMl : info.nextPrayerLabelEn) || uiTx('അടുത്ത ബാങ്ക്', 'Next Adhan', 'nextAdhan');
       const adhanTime = (adhanMin !== null && adhanMin !== undefined) ? formatMinutesTime(adhanMin).replace(/^0/, '') : '';
       const slides = [
         { title: (isMl ? info.prayerMl : info.prayerEn) || '', sub: (isMl ? info.untilLabelMl : info.untilLabelEn) || '' },
@@ -24634,7 +24636,7 @@ function saveCustomCategoriesToStorage(cats) {
 }
 
 function deleteCustomSection(catKey) {
-  if (!confirm(state.lang === 'ml' ? 'ഈ സെക്ഷനും ഇതിലുള്ള രേഖകളും നീക്കം ചെയ്യണോ?' : 'Delete this custom section and all its documents?')) return;
+  if (!confirm(uiTx('ഈ സെക്ഷനും ഇതിലുള്ള രേഖകളും നീക്കം ചെയ്യണോ?', 'Delete this custom section and all its documents?', 'delCustomSecConfirm'))) return;
   state.customCategories = (state.customCategories || []).filter(c => c.key !== catKey);
   saveCustomCategoriesToStorage(state.customCategories);
   const itemsToDelete = (state.catalog.items || []).filter(it => it.category === catKey);
@@ -24757,7 +24759,7 @@ function showAppToast(msg) {
 
 async function submitUpload() {
   if (!uploadedFileCache) {
-    alert(state.lang === 'ml' ? 'ദയവായി ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക (PDF, Word, TXT, Markdown, HTML, RTF, CSV, JSON)' : 'Please choose a file (PDF, Word, TXT, Markdown, HTML, RTF, CSV, JSON)');
+    alert(uiTx('ദയവായി ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക (PDF, Word, TXT, Markdown, HTML, RTF, CSV, JSON)', 'Please choose a file (PDF, Word, TXT, Markdown, HTML, RTF, CSV, JSON)', 'uploadChooseFileErr'));
     return;
   }
 
@@ -24775,7 +24777,7 @@ async function submitUpload() {
     const newSecInput = document.getElementById('upload-new-section-name');
     const customSecName = newSecInput ? newSecInput.value.trim() : '';
     if (!customSecName) {
-      alert(state.lang === 'ml' ? 'ദയവായി പുതിയ സെക്ഷന്റെ പേര് നൽകുക' : 'Please enter a name for the new section');
+      alert(uiTx('ദയവായി പുതിയ സെക്ഷന്റെ പേര് നൽകുക', 'Please enter a name for the new section', 'uploadNewSecNameErr'));
       if (newSecInput) newSecInput.focus();
       return;
     }
@@ -24915,11 +24917,11 @@ async function submitUpload() {
     closeUploadModal();
     uploadedFileCache = null;
 
-    showAppToast(state.lang === 'ml' ? 'രേഖ വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു!' : 'Document uploaded successfully!');
+    showAppToast(uiTx('രേഖ വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു!', 'Document uploaded successfully!', 'uploadSuccess'));
     openSection(category);
   } catch (err) {
     console.error('Upload processing error:', err);
-    alert((state.lang === 'ml' ? 'അപ്‌ലോഡ് പരാജയപ്പെട്ടു: ' : 'Upload failed: ') + err.message);
+    alert(uiTx('അപ്‌ലോഡ് പരാജയപ്പെട്ടു: ', 'Upload failed: ', 'uploadFailed') + err.message);
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
@@ -25567,9 +25569,9 @@ async function openTafsirReader(surahNum) {
     if (data && state.activeTafsirSurah === surahNum) {
       renderTafsirContent(data, readerBody);
     } else if (ok && !data) {
-      readerBody.innerHTML = `<p style="padding: 2rem; text-align: center; color: var(--text-secondary);">${state.lang === 'ml' ? 'തഫ്സീർ ലഭ്യമായില്ല.' : 'Tafsir not found.'}</p>`;
+      readerBody.innerHTML = `<p style="padding: 2rem; text-align: center; color: var(--text-secondary);">${uiTx('തഫ്സീർ ലഭ്യമായില്ല.', 'Tafsir not available.', 'tafsirNotAvail')}</p>`;
     } else if (!ok) {
-      readerBody.innerHTML = `<p style="padding: 2rem; text-align: center; color: var(--accent-red);">${state.lang === 'ml' ? 'തഫ്സീർ ലോഡ് ചെയ്യുന്നതിൽ പിശക് സംഭവിച്ചു.' : 'Error loading Tafsir.'}</p>`;
+      readerBody.innerHTML = `<p style="padding: 2rem; text-align: center; color: var(--accent-red);">${uiTx('തഫ്സീർ ലോഡ് ചെയ്യുന്നതിൽ പിശക് സംഭവിച്ചു.', 'Error loading Tafsir.', 'tafsirLoadErr')}</p>`;
     }
   });
 }
@@ -25631,7 +25633,7 @@ function renderTafsirContent(data, container) {
   container.innerHTML = `
     <div class="tafsir-container">
       <div class="tafsir-hero-banner">
-        <div class="tafsir-hero-badge">${state.lang === 'ml' ? 'വിശുദ്ധ ഖുർആൻ വ്യാഖ്യാനം' : 'Tafsir Al-Quran'}</div>
+        <div class="tafsir-hero-badge">${uiTx('വിശുദ്ധ ഖുർആൻ വ്യാഖ്യാനം', 'Tafsir Al-Quran', 'tafsirBadge')}</div>
         <h1 class="tafsir-hero-title">${data.name_ml} (${data.name_en})</h1>
         <div class="tafsir-hero-ar">${data.name_ar}</div>
         <div class="tafsir-hero-meta">
@@ -26059,17 +26061,17 @@ function openRenameCategoryModal(e, catKey) {
     <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 1rem;">${t('editCategory')}</h3>
     
     <div style="margin-bottom: 0.9rem;">
-      <label class="form-label">${isMl ? 'ഇംഗ്ലീഷ് പേര് (English Name)' : 'English Name'}</label>
+      <label class="form-label">${uiTx('ഇംഗ്ലീഷ് പേര് (English Name)', 'English Name', 'lblEnglishName')}</label>
       <input type="text" id="rename-cat-en" class="search-input" value="${curEn}">
     </div>
 
     <div style="margin-bottom: 0.9rem;">
-      <label class="form-label">${isMl ? 'മലയാളം പേര് (Malayalam Name)' : 'Malayalam Name'}</label>
+      <label class="form-label">${uiTx('മലയാളം പേര് (Malayalam Name)', 'Malayalam Name', 'lblMalayalamName')}</label>
       <input type="text" id="rename-cat-ml" class="search-input" value="${curMl}">
     </div>
 
     <div style="margin-bottom: 1.25rem;">
-      <label class="form-label">${isMl ? 'കാറ്റഗറി ലോഗോ / ചിഹ്നം' : 'Category Logo / Icon'}</label>
+      <label class="form-label">${uiTx('കാറ്റഗറി ലോഗോ / ചിഹ്നം', 'Category Logo / Icon', 'lblCatLogo')}</label>
       <div style="display: flex; align-items: center; gap: 0.85rem;">
         <input type="file" id="rename-cat-logo-input" accept="image/*" style="display: none;" onchange="onRenameCategoryLogoSelected(event)">
         <button type="button" class="btn-secondary" style="height: 2.4rem; padding: 0 0.85rem; font-size: 0.82rem;" onclick="document.getElementById('rename-cat-logo-input').click()">
@@ -26162,17 +26164,17 @@ function openRenameItemModal(e, itemId) {
     <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 1rem;">${t('editItem')}</h3>
     
     <div style="margin-bottom: 0.9rem;">
-      <label class="form-label">${isMl ? 'ഇംഗ്ലീഷ് പേര് (English Title)' : 'English Title'}</label>
+      <label class="form-label">${uiTx('ഇംഗ്ലീഷ് പേര് (English Title)', 'English Name', 'lblEnglishName')}</label>
       <input type="text" id="rename-item-en" class="search-input" value="${curEn}">
     </div>
 
     <div style="margin-bottom: 0.9rem;">
-      <label class="form-label">${isMl ? 'മലയാളം പേര് (Malayalam Title)' : 'Malayalam Title'}</label>
+      <label class="form-label">${uiTx('മലയാളം പേര് (Malayalam Title)', 'Malayalam Name', 'lblMalayalamName')}</label>
       <input type="text" id="rename-item-ml" class="search-input" value="${curMl}">
     </div>
 
     <div style="margin-bottom: 0.9rem;">
-      <label class="form-label">${isMl ? 'കാറ്റഗറി (Category)' : 'Category'}</label>
+      <label class="form-label">${uiTx('കാറ്റഗറി (Category)', 'Category', 'lblCategory')}</label>
       <select id="rename-item-category" class="search-input" style="height: 2.6rem;">
         ${renderCategorySelectOptions(item.category)}
       </select>
@@ -26181,7 +26183,7 @@ function openRenameItemModal(e, itemId) {
     <div style="margin-bottom: 1.25rem;">
       <label class="form-label" style="display:flex; justify-content:space-between;">
         <span>${t('keywordsLabel')}</span>
-        <span style="font-size:0.7rem;color:var(--text-secondary);">${isMl ? 'കോമയോ പുതിയ വരിയോ' : 'Comma or line separated'}</span>
+        <span style="font-size:0.7rem;color:var(--text-secondary);">${uiTx('കോമയോ പുതിയ വരിയോ', 'Comma or line separated', 'lblCommaLineSep')}</span>
       </label>
       <textarea id="rename-item-keywords" class="search-input" rows="2" style="height:auto; min-height:54px; padding:0.6rem 0.85rem; font-size:0.88rem; line-height:1.4;">${curKeywordsText}</textarea>
       <div class="form-hint" style="font-size:0.72rem;margin-top:0.35rem;color:var(--text-secondary);">
@@ -26609,13 +26611,13 @@ function updateQiblaDOM() {
   // Smart Context Hint below Compass
   if (smartHint) {
     if (state.qibla.activeSource === 'sensor') {
-      smartHint.innerHTML = `🟢 <b>${isMl ? 'മാഗ്നറ്റിക് സെൻസർ ആക്ടീവ്' : 'Magnetic Compass Active'}</b> • ☀️ ${isMl ? 'സൂര്യൻ' : 'Sun'}: ${Math.round(solarAzimuth)}°`;
+      smartHint.innerHTML = `🟢 <b>${uiTx('മാഗ്നറ്റിക് സെൻസർ ആക്ടീവ്', 'Magnetic Compass Active', 'magActive')}</b> • ☀️ ${uiTx('സൂര്യൻ', 'Sun', 'sun')}: ${Math.round(solarAzimuth)}°`;
     } else if (state.qibla.activeSource === 'walking') {
-      smartHint.innerHTML = `🚶 <b>${isMl ? 'GPS നടത്ത ദിശ' : 'GPS Walking'}</b>: ${Math.round(state.qibla.walkingHeading || 0)}° • ${state.qibla.speed} km/h`;
+      smartHint.innerHTML = `🚶 <b>${uiTx('GPS നടത്ത ദിശ', 'GPS Walking', 'gpsWalk')}</b>: ${Math.round(state.qibla.walkingHeading || 0)}° • ${state.qibla.speed} km/h`;
     } else if (state.qibla.activeSource === 'manual') {
-      smartHint.innerHTML = `👆 <b>${isMl ? 'മാനുവൽ അലൈൻമെന്റ്' : 'Manual Rotation'}</b> • ☀️ ${isMl ? 'സൂര്യനുമായി ക്രമീകരിക്കുക' : 'Align with Sun / Shadow'}`;
+      smartHint.innerHTML = `👆 <b>${uiTx('മാനുവൽ അലൈൻമെന്റ്', 'Manual Rotation', 'manualRot')}</b> • ☀️ ${uiTx('സൂര്യനുമായി ക്രമീകരിക്കുക', 'Align with Sun / Shadow', 'alignSun')}`;
     } else {
-      smartHint.innerHTML = `🔥 <b>${isMl ? 'സൂചിയുടെ ചൂട് കൂടിയ അഗ്രം കഅ്ബയിലേക്ക് തിരിക്കുക' : 'Rotate phone until glowing hot needle points to Kaaba'}</b>`;
+      smartHint.innerHTML = `🔥 <b>${uiTx('സൂചിയുടെ ചൂട് കൂടിയ അഗ്രം കഅ്ബയിലേക്ക് തിരിക്കുക', 'Rotate phone until glowing needle points to Kaaba', 'qiblaPointKaaba')}</b>`;
     }
   }
 }
@@ -28119,7 +28121,10 @@ function selectQuranAlarmMode(mode) {
 }
 
 function saveQuranRecitationAlarm() {
-  const pages = Math.max(1, Math.min(50, parseInt((document.getElementById('qa-pages-input') || {}).value || '4', 10) || 4));
+  const _rawPg = String((document.getElementById('qa-pages-input') || {}).value || '4')
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+  const pages = Math.max(1, Math.min(50, parseInt(_rawPg, 10) || 4));
   const mode = ((document.getElementById('qa-mode-val') || {}).value === 'waqt') ? 'waqt' : 'day';
   const prev = getQuranAlarmConfig() || {};
   const prevMode = prev.mode === 'waqt' ? 'waqt' : 'day';
@@ -28136,18 +28141,20 @@ function saveQuranRecitationAlarm() {
     lastPeriodKey: nextLastKey
   };
   const targets = getQuranTargets();
-  const lastKeyNorm = _normalizeLegacyPeriodKey(cfg.lastPeriodKey, mode);
-  if (targets.length > 0 && lastKeyNorm === curKey) {
-    const last = targets[targets.length - 1];
-    if (last) {
-      const sp = Math.max(1, Math.min(604, Number(last.sp || last.startPage) || 1));
-      const newEp = Math.min(604, sp + pages - 1);
-      last.sp = sp;
-      last.ep = newEp;
-      last.m = mode;
-      cfg.nextPage = (newEp >= 604) ? 1 : (newEp + 1);
-      saveQuranTargets(targets);
+  if (targets.length > 0) {
+    // Recalculate ALL pending target cards sequentially from the first card's startPage
+    // so every card's number, mode pill, and rendered page range match the saved pages count.
+    let cursor = Math.max(1, Math.min(604, Number(targets[0].sp || targets[0].startPage) || 1));
+    for (let i = 0; i < targets.length; i++) {
+      const sp = cursor;
+      const ep = Math.min(604, sp + pages - 1);
+      targets[i].sp = sp;
+      targets[i].ep = ep;
+      targets[i].m = mode;
+      cursor = (ep >= 604) ? 1 : (ep + 1);
     }
+    cfg.nextPage = cursor;
+    saveQuranTargets(targets);
   }
   localStorage.setItem('dheen_quran_alarm_cfg', JSON.stringify(cfg));
   syncQuranRecitationTargets(false);

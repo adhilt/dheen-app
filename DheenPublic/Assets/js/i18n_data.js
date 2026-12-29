@@ -102,9 +102,10 @@ function localizeOccasionText(str, lang) {
     const pKeyMap = { Subh: 'prayerFajr', Fajr: 'prayerFajr', Dhuhr: 'prayerDhuhr', "Jumu'ah": 'prayerJumuah', Asr: 'prayerAsr', Maghrib: 'prayerMaghrib', Isha: 'prayerIsha' };
     const pTrans = (pKeyMap[pNameRaw] && pack[pKeyMap[pNameRaw]]) ? pack[pKeyMap[pNameRaw]] : pNameRaw;
     const uWord = pack.untilLabel || 'Until';
+    const tIso = `\u2066(${tPart})\u2069`;
     return (lang === 'hi' || lang === 'ta' || lang === 'kn' || lang === 'bn' || lang === 'tr')
-      ? `${pTrans} (${tPart}) ${uWord}`
-      : `${uWord} ${pTrans} (${tPart})`;
+      ? `${pTrans} ${tIso} ${uWord}`
+      : `${uWord} ${pTrans} ${tIso}`;
   }
 
   const rawM = str.match(/^Rawatib Sunnah\s*•\s*(.+)$/);
@@ -119,12 +120,13 @@ function localizeOccasionText(str, lang) {
   if (niyyahBeforeM) {
     const tPart = niyyahBeforeM[2].trim();
     const pTrans = pack.prayerFajr || 'Subh';
+    const tIso = `\u2066(${tPart})\u2069`;
     const niyyahWords = {
-      ar: `النية قبل ${pTrans} (${tPart})`, hi: `${pTrans} (${tPart}) से पहले नियत`, ta: `${pTrans} (${tPart}) முன் நிய்யத்`,
-      kn: `${pTrans} (${tPart}) ಮುನ್ನ ನಿಯ್ಯತ್`, bn: `${pTrans} (${tPart}) এর আগে নিয়ত`, id: `Niat sebelum ${pTrans} (${tPart})`,
-      ms: `Niat sebelum ${pTrans} (${tPart})`, tr: `${pTrans} (${tPart}) öncesi niyet`, fa: `نیت پیش از ${pTrans} (${tPart})`,
-      fr: `Intention avant ${pTrans} (${tPart})`, es: `Intención antes de ${pTrans} (${tPart})`, zh: `${pTrans} (${tPart}) 前举意`,
-      la: `Intentio ante ${pTrans} (${tPart})`
+      ar: `النية قبل ${pTrans} ${tIso}`, hi: `${pTrans} ${tIso} से पहले नियत`, ta: `${pTrans} ${tIso} முன் நிய்யத்`,
+      kn: `${pTrans} ${tIso} ಮುನ್ನ ನಿಯ್ಯತ್`, bn: `${pTrans} ${tIso} এর আগে নিয়ত`, id: `Niat sebelum ${pTrans} ${tIso}`,
+      ms: `Niat sebelum ${pTrans} ${tIso}`, tr: `${pTrans} ${tIso} öncesi niyet`, fa: `نیت پیش از ${pTrans} ${tIso}`,
+      fr: `Intention avant ${pTrans} ${tIso}`, es: `Intención antes de ${pTrans} ${tIso}`, zh: `${pTrans} ${tIso} 前举意`,
+      la: `Intentio ante ${pTrans} ${tIso}`
     };
     return niyyahWords[lang] || str;
   }
