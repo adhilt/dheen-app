@@ -1054,9 +1054,10 @@
       const _hbGuardianNote = (mId === 'hanbali' && (p.preg || p.bf) && !isFearSelf) ? `<div class="zk-hint" style="color:#fde047;">${_itT('fidHanbaliGuardianNote')}</div>` : '';
       const _shNoTajilNote = (isSh && p.perm) ? `<div class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('fidShafiiNoTajilNote')}</div>` : '';
       const _haTajilOkNote = (isHa && p.perm) ? `<div class="zk-hint" style="color:var(--zk-sum-muted);">${_itT('fidHanafiTajilOkNote')}</div>` : '';
+      const _pbDelayYrs = (isSh && (p.preg || p.bf) && !isFearSelf) ? _nonNegInt(st.pbDelayYrs, 40) : 0;
       const dPerm = p.perm ? _computeFidyah(mId, _nonNegInt(st.daysPerm, 3650), 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      const dPreg = (p.preg && !isHa && !isMa) ? _computeFidyah(mId, _nonNegInt(st.daysPreg, 365), 0, st.muddKg, st.price, st.hanafiGrain) : null;
-      const dBf = (p.bf && !isHa) ? _computeFidyah(mId, _nonNegInt(st.daysBf, 365), 0, st.muddKg, st.price, st.hanafiGrain) : null;
+      const dPreg = (p.preg && !isHa && !isMa) ? _computeFidyah(mId, _nonNegInt(st.daysPreg, 365), _pbDelayYrs, st.muddKg, st.price, st.hanafiGrain) : null;
+      const dBf = (p.bf && !isHa) ? _computeFidyah(mId, _nonNegInt(st.daysBf, 365), _pbDelayYrs, st.muddKg, st.price, st.hanafiGrain) : null;
       let delayKg = 0, delayM = 0, delaySub = '';
       if (p.delay && !isHa) {
         if (isSh) {
@@ -1124,6 +1125,7 @@
     if (p.perm) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPerm')}</label><input type="number" min="0" max="3650" class="zk-input" data-fdi="daysPerm" value="${st.daysPerm}"></div>`);
     if (p.preg && !isHa && !isMa && !isFearSelf) fields.push(`<div class="zk-field"><label>${_itT('fidDaysPreg')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysPreg" value="${st.daysPreg}"></div>`);
     if (p.bf && !isHa && !isFearSelf) fields.push(`<div class="zk-field"><label>${_itT('fidDaysBf')}</label><input type="number" min="0" max="365" class="zk-input" data-fdi="daysBf" value="${st.daysBf}"></div>`);
+    if (isSh && (p.preg || p.bf) && !isFearSelf) fields.push(`<div class="zk-field"><label>${_itT('fidPbDelayLbl')}</label><input type="number" min="0" max="40" class="zk-input" data-fdi="pbDelayYrs" value="${_nonNegInt(st.pbDelayYrs, 40)}"></div>`);
     if (p.delay && !isHa) {
       if (isSh) {
         st.delayRows.forEach((rw, idx) => {
@@ -1150,9 +1152,7 @@
         <div class="zk-field"><label>${_itT('fidGrainPrice')}</label><input type="number" step="any" min="0" class="zk-input" data-fdi="price" value="${st.price}" placeholder="0"></div>
       </div>`}
       <div class="zk-summary" id="it-fd-res"></div>
-      ${isQazaOnly ? '' : _whoBoxHtml('fdWho_' + suf, false)}
-      ${_termsBoxHtml('fidyah')}
-      <details class="zk-details"><summary><span>${_itT('tRulesSrcBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT(isHa ? 'fidHanafiNote' : mId === 'maliki' ? 'fidMalikiNote' : mId === 'hanbali' ? 'fidHanbaliNote' : 'fidShafiiNote')}</div></div></details>`;
+      ${isQazaOnly ? '' : _whoBoxHtml('fdWho_' + suf, false)}`;
     ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     scrEl.querySelectorAll('[data-fdi]').forEach(el => { el.oninput = () => { st[el.dataset.fdi] = el.value; _setJson('dheen_fidyah_v2', st); drawRes(); }; });
@@ -1222,7 +1222,10 @@
       const oathCnt = (p.oath ? _nonNegInt(st.nOath, 100) : 0) + (p.nadhr ? _nonNegInt(st.nNadhr, 100) : 0) + ((p.ghamus && mId === 'shafii') ? _nonNegInt(st.nGhamus, 100) : 0);
       if (oathCnt > 0) {
         const totKgO = _fmtNum(10 * oathCnt * perPoorKg, 2);
-        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('fidKaffOathTitle')} (×${oathCnt})</strong><span>${_itT('kaffOathRes', { n: 10 * oathCnt, kg: totKgO, fd: 3 * oathCnt })}</span>${_inSumDetHtml('tWhoShort', `${_itT('kfOathWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgO })}\n\n${_itT('fgGarmentSpec_' + suf)}`)}</div>`);
+        const _garmentTxt = oathCnt > 1
+          ? `${_itT('fgGarmentMultiFmt', { n: 10 * oathCnt, c: oathCnt })}\n${_itT('fgGarmentSpec_' + suf)}`
+          : _itT('fgGarmentSpec_' + suf);
+        lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:4px;"><strong>${_itT('fidKaffOathTitle')} (×${oathCnt})</strong><span>${_itT('kaffOathRes', { n: 10 * oathCnt, kg: totKgO, fd: 3 * oathCnt })}</span>${_inSumDetHtml('tWhoShort', `${_itT('kfOathWho_' + suf, { kg: _fmtNum(perPoorKg, 3), tot: totKgO })}\n\n${_garmentTxt}`)}</div>`);
       }
       if (p.ghamus && mId !== 'shafii') lines.push(`<div class="zk-res-row" style="flex-direction:column;align-items:flex-start;gap:3px;"><strong>${_itT('kaffC_ghamus')}</strong><span>${_itT('kaffC_ghamusD_' + suf)}</span></div>`);
       if (p.laghv) lines.push(`<div class="zk-res-row"><span>${_itT('kaffLaghvRes')}</span></div>`);
@@ -1248,9 +1251,10 @@
           mode: 'or',
           options: [
             { tag: _itT('fgOptionFmt', { n: 1 }), text: _itT(mId === 'hanafi' ? 'fgFeedHaFmt' : 'fgFeedDistinctFmt', { n: 10 * oathCnt, kg: totKgO }) },
-            { tag: _itT('fgOptionFmt', { n: 2 }), text: _itT('fgGarmentSpec_' + suf) },
+            { tag: _itT('fgOptionFmt', { n: 2 }), text: oathCnt > 1 ? `${_itT('fgGarmentMultiFmt', { n: 10 * oathCnt, c: oathCnt })} — ${_itT('fgGarmentSpec_' + suf)}` : _itT('fgGarmentSpec_' + suf) },
             { tag: _itT('fgIfUnableFmt', { n: 3 }), text: _itT(mId === 'hanafi' || mId === 'hanbali' ? 'fgFast3Consec' : 'fgFast3Any', { d: 3 * oathCnt }), fallback: true }
-          ]
+          ],
+          notes: (oathCnt > 1 && mId === 'shafii') ? [_itT('kfShafiiSame10Note', { c: oathCnt })] : []
         });
       }
       if (p.zihar) {
@@ -1289,9 +1293,7 @@
       <div class="zk-edit-bar"><button type="button" class="zk-link-btn" id="cm-bk-pick">← ${_itT('cmBackPick')}</button></div>
       ${fields.length ? `<div class="zk-group">${fields.join('')}</div>` : ''}
       <div class="zk-summary" id="it-kf-res"></div>
-      <details class="zk-details"><summary><span>${_itT('zkDeepEdgesTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT(mId === 'hanafi' ? 'calcExtraEdgeKaff_ha' : 'calcExtraEdgeKaff')}</div></div></details>
-      ${_termsBoxHtml('kaffarah')}
-      <details class="zk-details"><summary><span>${_itT('tRulesSrcBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('fidKaffOathBody_' + suf)}${(p.sex || p.eat) ? '\n\n' + _itT(ramNoteKey) : ''}${mId === 'hanafi' && (p.sex || p.eat) ? '\n\n' + _itT('kaffHanafiMergeNote') : ''}</div></div></details>`;
+      <details class="zk-details"><summary><span>${_itT('zkDeepEdgesTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT(mId === 'hanafi' ? 'calcExtraEdgeKaff_ha' : 'calcExtraEdgeKaff')}</div></div></details>`;
     ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     scrEl.querySelectorAll('[data-kfi]').forEach(el => { el.oninput = () => { st[el.dataset.kfi] = el.value; _setJson('dheen_kaff_v2', st); drawRes(); }; });
@@ -1308,6 +1310,10 @@
     const items = ['tam', 'wajib', 'ihram', 'hunt', 'block', 'inter', 'after1', 'umrahInt', 'fawat'];
     if (st.picks.block && (st.picks.tam || st.picks.wajib || st.picks.inter || st.picks.after1 || st.picks.fawat)) {
       delete st.picks.tam; delete st.picks.wajib; delete st.picks.inter; delete st.picks.after1; delete st.picks.fawat;
+    }
+    const _mutEx = ['inter', 'after1', 'fawat', 'umrahInt'].filter(k => !!st.picks[k]);
+    if (_mutEx.length > 1) {
+      _mutEx.slice(1).forEach(k => { delete st.picks[k]; });
     }
     if (step === 'pick') {
       const cnt = () => items.filter(k => !!st.picks[k]).length;
@@ -1341,6 +1347,11 @@
               ['tam', 'wajib', 'inter', 'after1', 'fawat'].forEach(ck => { if (st.picks[ck]) { delete st.picks[ck]; conflicted = true; } });
             } else if (['tam', 'wajib', 'inter', 'after1', 'fawat'].includes(id) && st.picks.block) {
               delete st.picks.block; conflicted = true;
+            }
+            if (['inter', 'after1', 'fawat', 'umrahInt'].includes(id)) {
+              ['inter', 'after1', 'fawat', 'umrahInt'].forEach(ck => {
+                if (ck !== id && st.picks[ck]) { delete st.picks[ck]; conflicted = true; }
+              });
             }
             if (conflicted && typeof showAppToast === 'function') showAppToast(_itT('damConflictBlockInter'));
           } else {
@@ -2352,6 +2363,57 @@
         shafiiRadd: st.shafiiRadd !== false
       };
       const res = _computeFaraid(inp, mId);
+      // === UNBORN FETUS (HAML) REAL ESCROW RESERVE MATH ===
+      let fetusEscrow = null;
+      if (st.flagFetus && !ded.insolvent && res.rows.length > 0 && totalEst > 0) {
+        if (mId === 'maliki') {
+          fetusEscrow = { mode: 'freeze', pct: 100, amt: totalEst, distRows: [] };
+        } else {
+          let scenarios = [];
+          if (mId === 'hanafi') {
+            scenarios = [
+              _computeFaraid({ ...inp, sons: inp.sons + 1 }, mId),
+              _computeFaraid({ ...inp, daughters: inp.daughters + 1 }, mId)
+            ];
+          } else if (mId === 'hanbali') {
+            scenarios = [
+              _computeFaraid({ ...inp, sons: inp.sons + 2 }, mId),
+              _computeFaraid({ ...inp, daughters: inp.daughters + 2 }, mId)
+            ];
+          } else {
+            const minRows = [];
+            if (inp.husband) minRows.push({ key: 'husband', label: _itT('frSpouseF').replace(/\s*\(.*?\)/, ''), share: 1 / 4 });
+            if (inp.wives > 0) minRows.push({ key: 'wives', label: `${_itT('frSpouseM').replace(/\s*\(.*?\)/, '')} (${inp.wives})`, share: 1 / 8 });
+            if (inp.father) minRows.push({ key: 'father', label: _itT('frFather'), share: 1 / 6 });
+            if (inp.mother) minRows.push({ key: 'mother', label: _itT('frMother'), share: 1 / 6 });
+            if (!inp.mother && (inp.matGm || (inp.patGm && !inp.father))) minRows.push({ key: 'gm', label: _itT('frMatGm'), share: 1 / 6 });
+            if (!inp.father && inp.grandFather) minRows.push({ key: 'grandFather', label: _itT('frGrandFather'), share: 1 / 6 });
+            const usedFrac = minRows.reduce((s, x) => s + x.share, 0);
+            const escFrac = Math.max(0, 1 - usedFrac);
+            fetusEscrow = {
+              mode: 'escrow',
+              pct: escFrac * 100,
+              amt: totalEst * escFrac,
+              distRows: minRows.map(x => ({ ...x, pct: x.share * 100, amount: totalEst * x.share }))
+            };
+          }
+          if (scenarios.length === 2) {
+            const distRows = [];
+            let sumShare = 0;
+            res.rows.forEach(r => {
+              const r1 = scenarios[0].rows.find(x => x.key === r.key);
+              const r2 = scenarios[1].rows.find(x => x.key === r.key);
+              const minSh = Math.min(r1 ? r1.share : 0, r2 ? r2.share : 0);
+              if (minSh > 1e-6) {
+                distRows.push({ key: r.key, label: r.label, share: minSh, pct: minSh * 100, amount: totalEst * minSh });
+                sumShare += minSh;
+              }
+            });
+            const escFrac = Math.max(0, 1 - sumShare);
+            fetusEscrow = { mode: 'escrow', pct: escFrac * 100, amt: totalEst * escFrac, distRows };
+          }
+        }
+      }
       const box = scrEl.querySelector('#it-fr-res'); if (!box) return;
       const zeroHintEl = scrEl.querySelector('#it-fr-zero-note');
       if (zeroHintEl) {
@@ -2383,23 +2445,29 @@
       if (_dReason === 'zina' && st.deceased === 'female' && ((st.disq.sons || 0) > 0 || (st.disq.daughters || 0) > 0)) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">${_itT('frDisqZinaFemNote')}</div>`);
       if (st.flagMissing) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">⚠ ${_itT('frFlagMissing')}</div>`);
       if (st.flagSimul) extraAlerts.push(`<div class="zk-hint" style="color:#fde047;">⚠ ${_itT(mId === 'hanbali' ? 'frFlagSimul_hb' : 'frFlagSimul')}</div>`);
-      const heirFinalItems = ded.insolvent ? [] : res.rows.map(r => {
+      const heirFinalItems = ded.insolvent ? [] : (fetusEscrow ? [
+        ...fetusEscrow.distRows.map(r => ({ title: r.label, mode: 'single', value: `${_fmtNum(r.pct, 2)}% • ${_fmtNum(r.amount)} ${_fCur}` })),
+        { title: _itT('frEscrowFetusLbl'), mode: 'single', value: `${_fmtNum(fetusEscrow.pct, 2)}% • ${_fmtNum(fetusEscrow.amt)} ${_fCur}` }
+      ] : res.rows.map(r => {
         const amtTxt = r.amount > 0 ? `${_fmtNum(r.pct, 2)}% • ${_fmtNum(r.amount)} ${_fCur}` : `${_fmtNum(r.pct, 2)}% ${_itT('fgEstateShareOnly')}`;
         const notes = (r.count > 1 && r.roleKey)
           ? [_itT('frEachFmt', { role: _itT(r.roleKey), pct: _fmtNum(r.perPersonPct, 2), amt: r.perPersonAmt > 0 ? ` • ${_fmtNum(r.perPersonAmt)} ${_fCur}` : '' })]
           : [];
         return { title: r.label, mode: 'single', value: amtTxt, notes };
-      });
+      }));
       const frFinalList = [
         ...(frPreGive.length ? [{ section: _itT('fgPayFirstHd') }, ...frPreGive] : []),
         ...(heirFinalItems.length ? [{ section: _itT('fgThenHeirsHd') }, ...heirFinalItems] : [])
       ];
       box.innerHTML = `
-        <div class="zk-summary-head">${_madhabCap(mId)} • ${_itT('frAslLbl')}: ${res.aslTag || '—'} • ${_itT('frTotalCheck')}: ${_fmtNum(res.totalFrac * 100, 1)}%</div>
+        <div class="zk-summary-head">${_madhabCap(mId)} • ${fetusEscrow ? `${_itT('frEscrowModeHd')} • ` : ''}${_itT('frAslLbl')}: ${res.aslTag || '—'} • ${_itT('frTotalCheck')}: ${fetusEscrow ? _fmtNum(100 - fetusEscrow.pct, 1) + '% + ' + _fmtNum(fetusEscrow.pct, 1) + '% ' + _itT('frEscrowTag') : _fmtNum(res.totalFrac * 100, 1) + '%'}</div>
         ${fxLive.total > 0 ? `<div class="zk-res-row"><span>${_itT('fxRowLabel')} (${fxLive.codes.join(', ')})</span><span>+ ${_fmtNum(fxLive.total)} ${fxLive.base}</span></div>` : ''}
         ${totalGross > 0 && fxLive.total > 0 ? `<div class="zk-res-row" style="font-weight:800;"><span>${_itT('frEstate')}</span><span>${_fmtNum(totalGross)} ${fxLive.base}</span></div>` : ''}
         ${dedSummaryLines.join('')}
-        ${ded.insolvent ? '' : res.rows.map(r => `
+        ${ded.insolvent ? '' : (fetusEscrow ? `
+          ${fetusEscrow.distRows.map(r => `<div class="zk-fr-row"><div class="zk-fr-top"><span style="font-weight:700;">${r.label} (${_itT('frCertainNow')})</span><span style="font-weight:800;white-space:nowrap;">${_fmtNum(r.pct, 2)}% • ${_fmtNum(r.amount)}</span></div></div>`).join('')}
+          <div class="zk-fr-row" style="border-color:#fde047;"><div class="zk-fr-top"><span style="font-weight:800;color:#fde047;">⏳ ${_itT('frEscrowFetusLbl')}</span><span style="font-weight:800;color:#fde047;white-space:nowrap;">${_fmtNum(fetusEscrow.pct, 2)}% • ${_fmtNum(fetusEscrow.amt)}</span></div></div>
+        ` : res.rows.map(r => `
           <div class="zk-fr-row">
             <div class="zk-fr-top">
               <span style="font-weight:700;">${r.label}</span>
@@ -2407,7 +2475,7 @@
             </div>
             ${(r.fracStr || r.reasonStr) ? `<div class="zk-fr-meta">${r.fracStr ? `<strong>${r.fracStr}</strong>` : ''}${r.fracStr && r.reasonStr ? ' • ' : ''}${r.reasonStr || ''}</div>` : ''}
             ${r.count > 1 && r.roleKey ? `<div class="zk-fr-each">↳ ${_itT('frEachFmt', { role: _itT(r.roleKey), pct: _fmtNum(r.perPersonPct, 2), amt: r.perPersonAmt > 0 ? ` • ${_fmtNum(r.perPersonAmt)}` : '' })}</div>` : ''}
-          </div>`).join('')}
+          </div>`).join(''))}
         ${!ded.insolvent && res.baytAlMal > 1e-6 ? `<div class="zk-res-row"><span>${_itT('frBaytAlMal')}</span><span>${_fmtNum(res.baytAlMal * 100, 2)}%</span></div>` : ''}
         ${disqRows.length ? `<div class="zk-res-row" style="color:#fecdd3;"><span>${_itT('frDisqResTag')}: ${disqRows.join(', ')}</span><span>0%</span></div>` : ''}
         ${res.blocked.length ? `<div class="zk-res-row" style="opacity:0.78;"><span>${_itT('frBlocked')}: ${res.blocked.join(', ')}</span><span>0%</span></div>` : ''}
@@ -2470,18 +2538,15 @@
         <summary><span style="display:flex;flex-direction:column;gap:2px;min-width:0;"><span>${_itT('frDisqCardT')}</span><span style="font-size:0.76em;font-weight:500;opacity:0.78;">${_itT('frDisqSub')}</span></span><span aria-hidden="true">▾</span></summary>
         <div class="zk-details-body" style="display:flex;flex-direction:column;gap:8px;">
           ${p.spouse ? `<div class="zk-field"><label>${_itT('frDisqSpouseStatus')}</label><select id="it-fr-disq-sp" class="zk-input">${_spouseOpts.map(([v, lk]) => `<option value="${v}" ${st.disqSpouse === v ? 'selected' : ''}>${_itT(lk)}</option>`).join('')}</select></div>` : ''}
-          ${_disqHeirsList.length ? `<div class="zk-field"><label>${_itT('frDisqCountLbl')}</label><select id="it-fr-disq-rsn" class="zk-input">${[['killInt', 'frDisqKillInt'], ['killAcc', 'frDisqKillAcc'], ['relig', 'frDisqRelig'], ['zina', 'frDisqZina']].map(([v, lk]) => `<option value="${v}" ${st.disqReason === v ? 'selected' : ''}>${_itT(lk)}</option>`).join('')}</select></div>${_disqInputsHtml}` : ''}
+          ${_disqHeirsList.length ? `<div class="zk-hint" style="margin-bottom:2px;">${_itT('frDisqApplyHint')}</div><div class="zk-field"><label>${_itT('frDisqCountLbl')}</label><select id="it-fr-disq-rsn" class="zk-input">${[['killInt', 'frDisqKillInt'], ['killAcc', 'frDisqKillAcc'], ['relig', 'frDisqRelig'], ['zina', 'frDisqZina']].map(([v, lk]) => `<option value="${v}" ${st.disqReason === v ? 'selected' : ''}>${_itT(lk)}</option>`).join('')}</select></div>${_disqInputsHtml}` : ''}
           <div class="zk-field"><label>${_itT('frDisqSpecialFlags')}</label>
-            <label class="zk-check-row"><input type="checkbox" id="it-fr-ffetus" ${st.flagFetus ? 'checked' : ''}><span>${_itT('frFlagFetus')}</span></label>
+            <label class="zk-check-row"><input type="checkbox" id="it-fr-ffetus" ${st.flagFetus ? 'checked' : ''}><span>${_itT('frFlagFetus_' + suf)}</span></label>
             <label class="zk-check-row"><input type="checkbox" id="it-fr-fmiss" ${st.flagMissing ? 'checked' : ''}><span>${_itT('frFlagMissing')}</span></label>
             <label class="zk-check-row"><input type="checkbox" id="it-fr-fsimul" ${st.flagSimul ? 'checked' : ''}><span>${_itT(mId === 'hanbali' ? 'frFlagSimul_hb' : 'frFlagSimul')}</span></label>
           </div>
         </div>
       </details>
-      <div class="zk-summary" id="it-fr-res"></div>
-      <details class="zk-details"><summary><span>${_itT('frEdgesTitle')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('frEdgesBody_' + suf)}</div></div></details>
-      ${_termsBoxHtml('faraid')}
-      <details class="zk-details"><summary><span>${_itT('tRulesSrcBtn')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itT('frDisclaimer')}</div></div></details>`;
+      <div class="zk-summary" id="it-fr-res"></div>`;
     ftrEl.innerHTML = '';
     scrEl.querySelector('#cm-bk-pick').onclick = () => onSetStep('pick');
     const frDet = scrEl.querySelector('#it-fr-fx-det');

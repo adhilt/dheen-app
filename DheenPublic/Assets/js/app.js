@@ -29486,6 +29486,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
   } else if (tabOverride === 'annual' || tabOverride === 'guide') {
     st.section = 'annual';
     if (tabOverride === 'guide') st.annualStep = 'pick';
+    else if (subTabOverride === 'calc' || subTabOverride === 'pick') st.annualStep = subTabOverride;
   } else if (tabOverride === 'wealth') {
     st.section = 'annual'; st.annualStep = 'calc'; st.selItems['01'] = true;
   } else if (tabOverride === 'livestock') {
@@ -29624,10 +29625,13 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const m = Math.max(0, Math.min(200, parseInt(st.members, 10) || 0));
       const fitrBlockedByDebt = (activeMadhab === 'shafii') && !!st.fitrHasDebt;
       const fitrRichWifeExempt = (activeMadhab === 'shafii') && !!st.fitrWifeUnderPoor;
+      const fSelLive = (typeof window._getFitrSelection === 'function') ? window._getFitrSelection() : { role: 'man', picks: {} };
+      const richWifeOnlyReduces = fitrRichWifeExempt && fSelLive.role === 'man' && !!(fSelLive.picks && fSelLive.picks.wives) && m > 1;
+      const effM = richWifeOnlyReduces ? Math.max(0, m - Math.max(0, parseInt((fSelLive.counts || {}).wives, 10) || 1)) : m;
       const kg = rule.fitrHanafi
         ? (st.hanafiGrain === 'dates' || st.hanafiGrain === 'raisins' ? 3.5 : 1.75)
         : Math.max(2.0, Math.min(4.0, parseFloat(st.saKg) || 2.7));
-      const totalKg = (fitrBlockedByDebt || fitrRichWifeExempt) ? 0 : m * kg;
+      const totalKg = (fitrBlockedByDebt || (fitrRichWifeExempt && !richWifeOnlyReduces)) ? 0 : effM * kg;
       const gp = Math.max(0, parseFloat(st.grainPrice) || 0);
       const _fSuf = activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh';
       const _fSplitMsg = m === 0 ? '' : (activeMadhab === 'shafii'
@@ -29637,7 +29641,7 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const _curF = _fxF.total > 0 && _fxF.base ? _fxF.base : (typeof window._itT === 'function' ? window._itT('fgLocalCur') : 'money (your local currency)');
       const _fGiveItems = [];
       const _tF = (k, v, fb) => (typeof window._itT === 'function' ? window._itT(k, v) : fb);
-      if (m > 0 && !fitrBlockedByDebt && !fitrRichWifeExempt) {
+      if (effM > 0 && !fitrBlockedByDebt && !(fitrRichWifeExempt && !richWifeOnlyReduces)) {
         const _fitrL = (totalKg * 1.15).toFixed(1);
         const _splitNoteF = _fSplitMsg ? _tF('fgSplitInsideFmt', { txt: _fSplitMsg }, _fSplitMsg) : '';
         if (rule.fitrHanafi) {
@@ -29674,13 +29678,13 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
           });
         }
       }
-      box.innerHTML = (fitrBlockedByDebt || fitrRichWifeExempt)
-        ? `<div class="zk-summary-head">${_zv2('summaryTitle')}</div><div class="zk-res-row"><span>${fitrBlockedByDebt ? _tF('ftDebtExemptMsg', undefined, 'Exempt due to unpaid debts (Tuhfah / Fath al-Mu\'in).') : _tF('ftRichWifeExemptMsg', undefined, 'Exempt: rich obedient wife under poor husband (Fath al-Mu\'in 1/240).')}</span><span class="zk-res-big">0 kg</span></div>`
-        : m === 0
+      box.innerHTML = (fitrBlockedByDebt || (fitrRichWifeExempt && !richWifeOnlyReduces))
+        ? `<div class="zk-summary-head">${_zv2('summaryTitle')}</div><div class="zk-res-row"><span>${fitrBlockedByDebt ? _tF('ftDebtExemptMsg', undefined, 'Exempt due to unpaid debts (Tuhfat al-Muhtaj / Fath al-Mu\'in).') : _tF('ftRichWifeExemptMsg', undefined, 'Exempt: rich obedient wife under poor husband (Fath al-Mu\'in 1/240).')}</span><span class="zk-res-big">0 kg</span></div>`
+        : effM === 0
         ? `<div class="zk-summary-head">${_zv2('summaryTitle')}</div><div class="zk-res-row"><span>${_tF('fitrZeroHint', undefined, '0 people — 0 kg')}</span><span class="zk-res-big">0 kg</span></div>`
         : `
         <div class="zk-summary-head">${_zv2('summaryTitle')}</div>
-        <div class="zk-res-row"><span>${m} × ${fmt(kg)} kg</span><span class="zk-res-big">${fmt(totalKg)} kg</span></div>
+        <div class="zk-res-row"><span>${effM} × ${fmt(kg)} kg${richWifeOnlyReduces ? ` (${_tF('ftWifeExcludedTag', undefined, 'wife excluded')})` : ''}</span><span class="zk-res-big">${fmt(totalKg)} kg</span></div>
         <div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:3px;">${_tF(rule.fitrHanafi ? 'fgFitrSpecNote_ha' : 'fgFitrSpecNote', undefined, '')}</div>
         ${(gp > 0 && rule.fitrHanafi) ? `<div class="zk-res-row is-stacked"><span>${_f5('zakatEstValue')}</span><span>${fmt(totalKg * gp)} — ${_curF}</span></div>` : ''}
         ${typeof window._renderFinalGiveHtml === 'function' ? window._renderFinalGiveHtml(_fGiveItems) : ''}
@@ -29786,19 +29790,19 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
             notes: [`${_itK('fgSplitMin3', 'If split among min. 3 needy Muslims (each)')}: ~${fmt(cashTotal / 3)} — ${_curTag}`]
           });
         }
-        const anyDue = gDue || sDue || cDue || _badDue > 0;
+        const cashBadgeDue = cDue || _badDue > 0;
         blocks.push(`
-          <div class="zk-res-row"><span>${_zv2('moneySub')}${_moneyTag}</span><span class="zk-badge ${anyDue ? 'is-due' : 'is-exempt'}">${anyDue ? _f5('zakatStatusYes') : _f5('zakatStatusNo')}</span></div>
-          ${_gRawG > 0 ? `<div class="zk-res-row"><span>${_f5('zGoldGrams')} (${fmt(_gGrams)}g / ${rule.goldG}g)</span><span>${gDue ? `${fmt(gDueG)} g (≈ ${fmt(gAmt)} ${_fxTop.total > 0 && _fxTop.base ? _fxTop.base : _curTag})` : _f5('zBelowNisab')}</span></div>` : ''}
-          ${_sRawG > 0 ? `<div class="zk-res-row"><span>${_f5('zSilverGrams')} (${fmt(_sGrams)}g / ${rule.silverG}g)</span><span>${sDue ? `${fmt(sDueG)} g (≈ ${fmt(sAmt)} ${_fxTop.total > 0 && _fxTop.base ? _fxTop.base : _curTag})` : _f5('zBelowNisab')}</span></div>` : ''}
+          <div class="zk-res-row"><span>${_zv2('moneySub')}${_moneyTag}</span><span class="zk-badge ${cashBadgeDue ? 'is-due' : 'is-exempt'}">${cashBadgeDue ? _f5('zakatStatusYes') : _f5('zBelowNisab')}</span></div>
+          ${_gRawG > 0 ? `<div class="zk-res-row"><span>${_f5('zGoldGrams')} (${fmt(_gGrams)}g / ${rule.goldG}g)</span><span>${gDue ? `${fmt(gDueG)} g (≈ ${fmt(gAmt)} ${_curTag})` : _f5('zBelowNisab')}</span></div>` : ''}
+          ${_sRawG > 0 ? `<div class="zk-res-row"><span>${_f5('zSilverGrams')} (${fmt(_sGrams)}g / ${rule.silverG}g)</span><span>${sDue ? `${fmt(sDueG)} g (≈ ${fmt(sAmt)} ${_curTag})` : _f5('zBelowNisab')}</span></div>` : ''}
           ${_fxInfo.total > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('fxRowLabel') : 'Foreign Currencies'} (${_fxInfo.codes.join(', ')})</span><span>+ ${fmt(_fxInfo.total)} ${_fxInfo.base}</span></div>` : ''}
           ${_otherGross > 0 ? `<div class="zk-res-row"><span>${_zv2('grossLabel')} (${nis.nisabG}g)</span><span>${cDue ? `${fmt(cAmt)} — ${_curTag}` : _f5('zBelowNisab')}</span></div>` : ''}
           ${_badVal > 0 ? `<div class="zk-res-row"><span>${typeof window._itT === 'function' ? window._itT('zkRecvBadLbl') : 'Recovered bad debt'} (${_badYrs} yr)</span><span>${fmt(_badDue)} — ${_curTag}</span></div>` : ''}
-          <div class="zk-hint" style="color:var(--zk-sum-muted);font-size:0.7em;">${(typeof window._itT === 'function') ? window._itT('zkShafiiNoDamm') : "Shafi'i: Gold & Silver are checked separately (no damm)."}</div>
+          <div class="zk-hint" style="color:var(--zk-sum-muted);font-size:0.72em;">${(typeof window._itT === 'function') ? window._itT('zkShafiiNoDamm') : "Shafi'i: Gold & Silver are checked separately (no damm)."}</div>
           ${st.solarYear ? `<div class="zk-hint" style="color:#fde047;">${window._itT('zkSolarActiveNote')}</div>` : ''}
           ${_rateWarns.map(w => `<div class="zk-hint" style="color:#fde047;font-weight:700;">⚠ ${w}</div>`).join('')}
-          <div class="zk-res-row"><span>${_f5('zakatDueLabel')}</span><span class="zk-res-big">${fmt(totalAmt)}${_fxTop.total > 0 && _fxTop.base ? ` <span style="font-size:0.55em;opacity:0.85;">${_fxTop.base}</span>` : ''}</span></div>
-          ${totalAmt > 0 ? `<div class="zk-split-pill">${typeof window._itT === 'function' ? window._itT('zkSplitMin3Fmt', { each: `${fmt(totalAmt / 3)} (${_curTag})`, tot: `${fmt(totalAmt)} (${_curTag})` }) : ''}</div>` : ''}
+          <div class="zk-res-row"><span>${_itK('zkCombinedEstLbl', 'Est. Combined Value (NOT extra — see Final List)')}</span><span class="zk-res-big">${fmt(totalAmt)}${_fxTop.total > 0 && _fxTop.base ? ` <span style="font-size:0.55em;opacity:0.85;">${_fxTop.base}</span>` : ''}</span></div>
+          ${totalAmt > 0 ? `<div class="zk-hint" style="color:#fde047;font-weight:600;margin-top:2px;">${_itK('zkCombinedNoDoubleNote', 'Pay ONLY the separate boxes inside the Final List below (do NOT pay this combined sum separately!).')}</div>` : ''}
           ${(hasAny('16', '25', '26', '27') && cashTotal > 0) ? `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:3px;">${_itKF('fgPaidInCashHint', { cur: _curTag }, '')}</div>` : ''}
           ${totalAmt > 0 ? `<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:3px;">${typeof window._itT === 'function' ? window._itT('zkMustTransfer') : ''}</div>` : ''}
         `);
@@ -29902,7 +29906,12 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       if (!feedExempt && ((parseFloat(st.camels) || 0) > 0 || (parseFloat(st.cattle) || 0) > 0 || (parseFloat(st.sheep) || 0) > 0)) {
         const _ageSuf = activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh';
         aRows.push(`<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:3px;">${_itK('zkAnimalAgeNote_' + _ageSuf, '')}</div>`);
-        aRows.push(`<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:2px;">${_itK('fgAnimalSubNote_' + _ageSuf, '')}</div>`);
+        const _cmChkSub = Math.floor(Math.max(0, parseFloat(st.camels) || 0));
+        if (activeMadhab === 'hanafi' || (_cmChkSub >= 25 && _cmChkSub <= 35)) {
+          aRows.push(`<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:2px;">${_itK('fgAnimalSubNote_' + _ageSuf, '')}</div>`);
+        } else {
+          aRows.push(`<div class="zk-hint" style="color:var(--zk-sum-muted);margin-top:2px;">${_itK('fgAnimalNoCashNote', '')}</div>`);
+        }
       }
       blocks.push(aRows.join(''));
     }
@@ -29938,7 +29947,8 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       const honeyTxt = rule.honeyRate > 0
         ? (honeyDue > 0 ? `${fmt(honeyDue)} kg` : _f5('zBelowNisab'))
         : _zv2('stExempt');
-      blocks.push(`<div class="zk-res-row"><span>${_zv2('honeyDueLabel')}</span><span>${honeyTxt}</span></div>`);
+      const honeyLbl = rule.honeyRate > 0 ? _zv2('honeyDueLabel') : _zv2('gi13');
+      blocks.push(`<div class="zk-res-row"><span>${honeyLbl}</span><span>${honeyTxt}</span></div>`);
     }
 
     if (has('22')) {
@@ -30130,7 +30140,6 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         <div id="zk-who-host"></div>
         <details class="zk-details"><summary><span>${_itLbl('ftEdgesTitle', 'Edge Cases (Priority, Divorce, Non-Muslims)')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('ftEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}\n\n${_itLbl('calcExtraEdgeFitr', '')}</div></div></details>
         ${typeof window._renderTermsBoxHtml === 'function' ? window._renderTermsBoxHtml('fitr') : ''}
-        <details class="zk-details"><summary><span>${_itLbl('tRulesSrcBtn', 'Rules & Sources')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl(activeMadhab === 'hanafi' ? 'fitrRuleHa' : activeMadhab === 'maliki' ? 'fitrRuleMa' : activeMadhab === 'hanbali' ? 'fitrRuleHb' : 'fitrRuleSh', '')}\n\n${_zpr('fitrNote', activeMadhab)}\n\n${_zpr('sources', activeMadhab)}</div></div></details>
       `;
       footerHtml = '';
     } else if (st.annualStep === 'pick') {
@@ -30208,15 +30217,13 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
         parts.push(`<div class="zk-note">${_zv2('noDoubleCount')}</div>`);
       }
 
+      const _shAutoSub = (rule.id === 'shafii' || rule.id === 'maliki') ? _itLbl('autoNisabSubToggle', subText) : subText;
       if (needsMoneyRate(rule)) {
-        const subText = _zpr('autoNisabSub', activeMadhab)
-          .replace('{sg}', String(rule.silverG))
-          .replace('{gg}', String(rule.goldG));
         const showGoldRate = has('02') || hasAny('01', '03', '04', '05', '07', '12', '14', '16', '17', '18', '19', '23', '25', '26', '27');
         parts.push(`
           <div class="zk-group">
             <h4 class="zk-group-title"><i data-lucide="scale" style="width:15px;height:15px;"></i><span>${_zpr('autoNisabTitle', activeMadhab)}</span></h4>
-            <div class="zk-hint">${subText}</div>
+            <div class="zk-hint">${_shAutoSub}</div>
             <div class="zk-grid-2">
               <div class="zk-field"><label>${_zpr('silverRateLbl', activeMadhab)}</label><input type="number" step="any" min="0" class="zk-input" id="zk-silver-rate" value="${st.silverRate}" placeholder="0"></div>
               ${showGoldRate ? `<div class="zk-field"><label>${_zpr('goldRateLbl', activeMadhab)}</label><input type="number" step="any" min="0" class="zk-input" id="zk-gold-rate" value="${st.goldRate}" placeholder="0"></div>` : ''}
@@ -30584,9 +30591,6 @@ function openZakatCalculatorModal(tabOverride, subTabOverride) {
       parts.push(`<div class="zk-summary" id="zakat-live-result"></div>`);
       parts.push(`<div id="zk-who-host"></div>`);
       parts.push(`<details class="zk-details"><summary><span>${_itLbl('zkDeepEdgesTitle', 'Important Extra Edge Cases')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_itLbl('zkDeepEdgesBody_' + (activeMadhab === 'hanafi' ? 'ha' : activeMadhab === 'maliki' ? 'ma' : activeMadhab === 'hanbali' ? 'hb' : 'sh'), '')}\n\n${_itLbl('calcExtraEdgeAnnual', '')}</div></div></details>`);
-      if (typeof window._renderTermsBoxHtml === 'function') parts.push(window._renderTermsBoxHtml('annual'));
-      if (typeof window._renderDetailedKitabModernRulesHtml === 'function') parts.push(window._renderDetailedKitabModernRulesHtml(activeMadhab));
-      parts.push(`<details class="zk-details"><summary><span>${_itLbl('tRulesSrcBtn', 'Rules & Sources')}</span><span aria-hidden="true">▾</span></summary><div class="zk-details-body"><div class="zk-who-body">${_zpr('sources', activeMadhab)}</div></div></details>`);
       bodyHtml = parts.join('');
       footerHtml = '';
     }
