@@ -12810,6 +12810,7 @@ class ButteryAutoScroller {
     this.speed = state.autoScrollSpeed !== undefined ? state.autoScrollSpeed : 30;
     this.isRunning = false;
     this.hasPlayed = false;
+    this._restartFromBeginningOnPlay = false;
     this.accumulatedY = container ? container.scrollTop : 0;
     this.lastTimestamp = null;
     this.rafId = null;
@@ -12980,10 +12981,27 @@ class ButteryAutoScroller {
     this._runGen = (this._runGen || 0) + 1;
     const gen = this._runGen;
     this.isRunning = true;
-    if (!this.hasPlayed) {
+    const startCurY = this.getCurrentScrollY();
+    const startMaxY = this.getMaxScrollY();
+    const isAtBottom = startMaxY > 8 && startCurY >= startMaxY - 3;
+    if (this._restartFromBeginningOnPlay || isAtBottom) {
+      this._restartFromBeginningOnPlay = false;
+      this.hasPlayed = true; // Never hijack restart back to a mid-doc bookmark pill
+      const iframe = this.getIframe();
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.scrollTo(0, 0);
+        const fDoc = iframe.contentDocument;
+        if (fDoc && fDoc.scrollingElement) fDoc.scrollingElement.scrollTop = 0;
+        if (fDoc && fDoc.documentElement) fDoc.documentElement.scrollTop = 0;
+        if (fDoc && fDoc.body) fDoc.body.scrollTop = 0;
+      } else if (this.container) {
+        this.container.scrollTop = 0;
+      }
+      this.resetTransform();
+      this.accumulatedY = 0;
+    } else if (!this.hasPlayed) {
       this.hasPlayed = true;
-      const curY = this.getCurrentScrollY();
-      if (curY < 40) {
+      if (startCurY < 40) {
         const fileKey = getActiveReaderFileKey();
         const bm = fileKey ? getReadingBookmark(fileKey) : null;
         const pill = document.getElementById('active-reading-bookmark-pill');
@@ -12991,8 +13009,10 @@ class ButteryAutoScroller {
           jumpToReadingBookmark();
         }
       }
+      this.accumulatedY = this.getCurrentScrollY();
+    } else {
+      this.accumulatedY = startCurY;
     }
-    this.accumulatedY = this.getCurrentScrollY();
     this.lastTimestamp = null;
     this.dpr = window.devicePixelRatio || 2;
     if (this.container) {
@@ -13038,13 +13058,14 @@ class ButteryAutoScroller {
     if (!this.userInteracting && this.speed > 0) {
       this.accumulatedY += this.speed * safeDelta;
       const maxScroll = this.getMaxScrollY();
-      if (this.accumulatedY >= maxScroll) {
+      if (this.accumulatedY >= maxScroll - 0.5) {
         this.accumulatedY = maxScroll;
         if (isFrame && this.getIframe()?.contentWindow) {
           this.getIframe().contentWindow.scrollTo(0, maxScroll);
         } else if (scrollDoc) {
           scrollDoc.scrollTop = maxScroll;
         }
+        this._restartFromBeginningOnPlay = true;
         this.resetTransform();
         this.stop();
         updateAutoscrollPlayBtn(false);
@@ -13070,7 +13091,11 @@ class ButteryAutoScroller {
       }
       if (!isFrame) this.applySubpixelTransform(frac);
     } else if (this.userInteracting) {
+      const maxScroll = this.getMaxScrollY();
       this.accumulatedY = this.getCurrentScrollY();
+      if (this._restartFromBeginningOnPlay && maxScroll > 24 && this.accumulatedY < maxScroll - 24) {
+        this._restartFromBeginningOnPlay = false;
+      }
     }
 
     this.rafId = requestAnimationFrame((t) => this.step(t, gen !== undefined ? gen : this._runGen));
@@ -13615,6 +13640,7 @@ class GuidedReadingEngine {
     this.container = container;
     this.isRunning = false;
     this.hasPlayed = false;
+    this._restartFromBeginningOnPlay = false;
     this.currentPIndex = 0;
     this.currentCharIndex = 0;
     this.currentWordIndex = 0;
@@ -14260,20 +14286,23 @@ class GuidedReadingEngine {
     cancelReturnToHighlight();
     if (this._restartFromBeginningOnPlay) {
       this._restartFromBeginningOnPlay = false;
-      if (this.currentAyahIdx === 0 && this.currentPIndex === 0) {
-        this.clearHighlights();
-        this.currentAyahIdx = 0;
-        this.currentAyahWordIdx = 0;
-        this.currentWordCharIdx = 1;
-        this.currentPIndex = 0;
-        this.currentWordIndex = 0;
-        this.currentCharIndex = 0;
-        const win = this.getScrollWindow();
-        if (win) {
-          win.scrollTo({ top: 0, behavior: 'smooth' });
-        } else if (this.container) {
-          this.container.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+      this.hasPlayed = true;
+      this.clearHighlights();
+      this.currentAyahIdx = 0;
+      this.currentAyahWordIdx = 0;
+      this.currentWordCharIdx = 1;
+      this.currentPIndex = 0;
+      this.currentWordIndex = 0;
+      this.currentCharIndex = 0;
+      const win = this.getScrollWindow();
+      if (win && win !== window) {
+        win.scrollTo({ top: 0, behavior: 'auto' });
+        const fDoc = win.document;
+        if (fDoc && fDoc.scrollingElement) fDoc.scrollingElement.scrollTop = 0;
+        if (fDoc && fDoc.documentElement) fDoc.documentElement.scrollTop = 0;
+        if (fDoc && fDoc.body) fDoc.body.scrollTop = 0;
+      } else if (this.container) {
+        this.container.scrollTop = 0;
       }
     } else if (!this.hasPlayed) {
       this.initElements();
@@ -15068,6 +15097,7 @@ class GuidedReadingEngine {
         this.currentCharIndex = 0;
         this.clearHighlights();
         this._restartFromBeginningOnPlay = true;
+        updateAutoscrollPlayBtn(false);
         return;
       }
 
@@ -15677,6 +15707,7 @@ class GuidedReadingEngine {
           this.currentWordCharIdx = 1;
           this.clearHighlights();
           this._restartFromBeginningOnPlay = true;
+          updateAutoscrollPlayBtn(false);
           return;
         }
 
@@ -15842,6 +15873,7 @@ class GuidedReadingEngine {
           this.currentWordCharIdx = 1;
           this.clearHighlights();
           this._restartFromBeginningOnPlay = true;
+          updateAutoscrollPlayBtn(false);
           return;
         }
 
