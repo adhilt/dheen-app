@@ -5567,9 +5567,9 @@ function renderApp() {
               <span>${uiTx('ലിപി / ഫോണ്ട് (Font)', 'Calligraphy Font', 'calligFont')}</span>
               <span id="label-quran-font" class="typo-value-pill">${state.quranFontFamily === 'MadinaMushaf' ? 'Madina Mushaf' : 'Al-Quran (Andalus)'}</span>
             </div>
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
-              <button type="button" class="btn-secondary font-mode-btn ${state.quranFontFamily !== 'MadinaMushaf' ? 'active-font-pill' : ''}" style="flex: 1; height: 38px; font-size: 0.82rem;" onclick="setQuranFontFamily('AlQuranFont')">Al-Quran (Andalus)</button>
-              <button type="button" class="btn-secondary font-mode-btn ${state.quranFontFamily === 'MadinaMushaf' ? 'active-font-pill' : ''}" style="flex: 1; height: 38px; font-size: 0.82rem;" onclick="setQuranFontFamily('MadinaMushaf')">Madina Mushaf</button>
+            <div class="typo-btn-pair">
+              <button type="button" data-font-mode="AlQuranFont" class="btn-secondary font-mode-btn ${state.quranFontFamily !== 'MadinaMushaf' ? 'active-font-pill' : ''}" onclick="setQuranFontFamily('AlQuranFont')">Al-Quran (Andalus)</button>
+              <button type="button" data-font-mode="MadinaMushaf" class="btn-secondary font-mode-btn ${state.quranFontFamily === 'MadinaMushaf' ? 'active-font-pill' : ''}" onclick="setQuranFontFamily('MadinaMushaf')">Madina Mushaf</button>
             </div>
           </div>
 
@@ -5579,9 +5579,9 @@ function renderApp() {
               <span>${uiTx('കാഴ്ചാരീതി (Display Mode)', 'View Layout', 'viewLayout')}</span>
               <span id="label-quran-mode" class="typo-value-pill">${state.quranViewMode === 'mushaf' ? tx('തുടർച്ചയായ മുസ്ഹഫ്', 'Continuous Mushaf', 'viewContinuousMushaf') : tx('ആയത്ത് തോറും', 'Ayah-by-Ayah', 'viewAyahByAyah')}</span>
             </div>
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
-              <button type="button" class="btn-secondary view-mode-btn ${state.quranViewMode !== 'mushaf' ? 'active-font-pill' : ''}" style="flex: 1; height: 38px; font-size: 0.82rem;" onclick="setQuranViewMode('ayahs')">${tx('ആയത്ത് തോറും', 'Ayah-by-Ayah', 'viewAyahByAyah')}</button>
-              <button type="button" class="btn-secondary view-mode-btn ${state.quranViewMode === 'mushaf' ? 'active-font-pill' : ''}" style="flex: 1; height: 38px; font-size: 0.82rem;" onclick="setQuranViewMode('mushaf')">${tx('തുടർച്ചയായ മുസ്ഹഫ്', 'Continuous Mushaf', 'viewContinuousMushaf')}</button>
+            <div class="typo-btn-pair">
+              <button type="button" data-view-mode="ayahs" class="btn-secondary view-mode-btn ${state.quranViewMode !== 'mushaf' ? 'active-font-pill' : ''}" onclick="setQuranViewMode('ayahs')">${tx('ആയത്ത് തോറും', 'Ayah-by-Ayah', 'viewAyahByAyah')}</button>
+              <button type="button" data-view-mode="mushaf" class="btn-secondary view-mode-btn ${state.quranViewMode === 'mushaf' ? 'active-font-pill' : ''}" onclick="setQuranViewMode('mushaf')">${tx('തുടർച്ചയായ മുസ്ഹഫ്', 'Continuous Mushaf', 'viewContinuousMushaf')}</button>
             </div>
           </div>
 
@@ -5601,9 +5601,9 @@ function renderApp() {
               <span id="label-quran-weight" class="typo-value-pill">${state.quranFontWeight >= 700 ? tx('ബോൾഡ്', 'Bold', 'weightBold') + ' (' + state.quranFontWeight + ')' : tx('സാധാരണം', 'Normal', 'weightNormal') + ' (' + state.quranFontWeight + ')'}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <button type="button" class="btn-secondary" style="width:32px;height:32px;padding:0;font-weight:800;flex-shrink:0;" onclick="nudgeQuranFontWeight(-50)">−</button>
+              <button type="button" class="btn-secondary typo-nudge-btn" onclick="nudgeQuranFontWeight(-50)">−</button>
               <input type="range" id="input-quran-weight" min="100" max="900" step="50" value="${state.quranFontWeight}" class="quran-slider" style="flex:1;touch-action:none;" oninput="setQuranFontWeight(this.value, true)" onchange="setQuranFontWeight(this.value, false)">
-              <button type="button" class="btn-secondary" style="width:32px;height:32px;padding:0;font-weight:800;flex-shrink:0;" onclick="nudgeQuranFontWeight(50)">+</button>
+              <button type="button" class="btn-secondary typo-nudge-btn" onclick="nudgeQuranFontWeight(50)">+</button>
             </div>
           </div>
 
@@ -5614,9 +5614,9 @@ function renderApp() {
               <span id="label-quran-stroke" class="typo-value-pill">${state.quranStrokeWidth > 0 ? state.quranStrokeWidth + 'px' : tx('ഇല്ല', 'None', 'strokeNone')}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <button type="button" class="btn-secondary" style="width:32px;height:32px;padding:0;font-weight:800;flex-shrink:0;" onclick="nudgeQuranStrokeWidth(-0.1)">−</button>
+              <button type="button" class="btn-secondary typo-nudge-btn" onclick="nudgeQuranStrokeWidth(-0.1)">−</button>
               <input type="range" id="input-quran-stroke" min="0" max="3" step="0.1" value="${state.quranStrokeWidth}" class="quran-slider" style="flex:1;touch-action:none;" oninput="setQuranStrokeWidth(this.value, true)" onchange="setQuranStrokeWidth(this.value, false)">
-              <button type="button" class="btn-secondary" style="width:32px;height:32px;padding:0;font-weight:800;flex-shrink:0;" onclick="nudgeQuranStrokeWidth(0.1)">+</button>
+              <button type="button" class="btn-secondary typo-nudge-btn" onclick="nudgeQuranStrokeWidth(0.1)">+</button>
             </div>
           </div>
 
@@ -5650,7 +5650,7 @@ function renderApp() {
                 <input type="color" value="${state.quranStrokeColor}" class="color-picker-input" oninput="setQuranStrokeColor(this.value)" onchange="setQuranStrokeColor(this.value)">
               </div>
             </div>
-            <div class="color-swatches-grid" id="quran-font-color-swatches">
+            <div class="color-swatches-grid" id="quran-stroke-color-swatches">
               <button class="stroke-swatch-btn ${state.quranStrokeColor === '#000000' ? 'active' : ''}" data-color="#000000" style="background-color: #000000;" onclick="setQuranStrokeColor('#000000')" title="Black"></button>
               <button class="stroke-swatch-btn ${state.quranStrokeColor === '#00796B' ? 'active' : ''}" data-color="#00796B" style="background-color: #00796B;" onclick="setQuranStrokeColor('#00796B')" title="Teal"></button>
               <button class="stroke-swatch-btn ${state.quranStrokeColor === '#C69214' ? 'active' : ''}" data-color="#C69214" style="background-color: #C69214;" onclick="setQuranStrokeColor('#C69214')" title="Gold"></button>
@@ -5709,21 +5709,21 @@ function renderApp() {
             </div>
 
             <!-- Style Selector: Liquid Glass vs Color Highlight -->
-            <div style="display: flex; gap: 0.5rem; margin-bottom: 0.65rem;">
-              <button class="btn-secondary" id="guided-style-glass-btn-quran" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedStyle === 'glass' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedStyle('glass')">
+            <div class="typo-btn-pair" style="margin-bottom: 8px;">
+              <button type="button" class="btn-secondary" id="guided-style-glass-btn-quran" style="font-weight: 700; ${state.guidedStyle === 'glass' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedStyle('glass')">
                 ${tx('ദ്രവ ഗ്ലാസ്', 'Liquid Glass', 'guidedStyleGlass')}
               </button>
-              <button class="btn-secondary" id="guided-style-color-btn-quran" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedStyle === 'color' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedStyle('color')">
+              <button type="button" class="btn-secondary" id="guided-style-color-btn-quran" style="font-weight: 700; ${state.guidedStyle === 'color' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedStyle('color')">
                 ${tx('കളർ ഹൈലൈറ്റ്', 'Color Tint', 'guidedStyleColor')}
               </button>
             </div>
 
             <!-- Flow Mode Selector: Continuous Fluid vs Word by Word -->
-            <div style="display: flex; gap: 0.5rem; margin-bottom: 0.85rem;">
-              <button class="btn-secondary" id="guided-flow-fluid-btn-quran" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedFlowMode !== 'word' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedFlowMode('fluid')">
+            <div class="typo-btn-pair" style="margin-bottom: 10px;">
+              <button type="button" class="btn-secondary" id="guided-flow-fluid-btn-quran" style="font-weight: 700; ${state.guidedFlowMode !== 'word' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedFlowMode('fluid')">
                 ${tx('ദ്രവ പ്രവാഹം', 'Fluid Flow', 'guidedFlowFluid')}
               </button>
-              <button class="btn-secondary" id="guided-flow-word-btn-quran" style="flex: 1; padding: 0.45rem 0.5rem; font-size: 0.8rem; font-weight: 700; ${state.guidedFlowMode === 'word' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedFlowMode('word')">
+              <button type="button" class="btn-secondary" id="guided-flow-word-btn-quran" style="font-weight: 700; ${state.guidedFlowMode === 'word' ? 'border-color: #009688; color: #009688; background: rgba(0, 150, 136, 0.12);' : ''}" onclick="setGuidedFlowMode('word')">
                 ${tx('വാക്ക് തോറും', 'Word by Word', 'guidedFlowWord')}
               </button>
             </div>
@@ -25030,8 +25030,8 @@ function setQuranFontFamily(val) {
   const lbl = document.getElementById('label-quran-font');
   if (lbl) lbl.textContent = val === 'MadinaMushaf' ? 'Madina Mushaf' : 'Al-Quran (Andalus)';
   document.querySelectorAll('.font-mode-btn').forEach(b => {
-    const isMadina = b.textContent.includes('Madina');
-    b.classList.toggle('active-font-pill', val === 'MadinaMushaf' ? isMadina : !isMadina);
+    const mode = b.dataset.fontMode || (b.textContent.includes('Madina') ? 'MadinaMushaf' : 'AlQuranFont');
+    b.classList.toggle('active-font-pill', mode === val);
   });
   applyQuranTypography();
   if (state.activeSurah && typeof renderCurrentSurah === 'function') {
@@ -25043,10 +25043,10 @@ function setQuranViewMode(val) {
   state.quranViewMode = val;
   localStorage.setItem('sunnah_quran_view_mode', val);
   const lbl = document.getElementById('label-quran-mode');
-  if (lbl) lbl.textContent = val === 'mushaf' ? 'Continuous Mushaf' : 'Ayah-by-Ayah';
+  if (lbl) lbl.textContent = val === 'mushaf' ? tx('തുടർച്ചയായ മുസ്ഹഫ്', 'Continuous Mushaf', 'viewContinuousMushaf') : tx('ആയത്ത് തോറും', 'Ayah-by-Ayah', 'viewAyahByAyah');
   document.querySelectorAll('.view-mode-btn').forEach(b => {
-    const isMushaf = b.textContent.includes('Continuous');
-    b.classList.toggle('active-font-pill', val === 'mushaf' ? isMushaf : !isMushaf);
+    const mode = b.dataset.viewMode || (b.textContent.includes('Continuous') ? 'mushaf' : 'ayahs');
+    b.classList.toggle('active-font-pill', mode === val);
   });
   applyQuranTypography();
   if ((state.activeSurah || state.activeJuz) && typeof renderCurrentSurah === 'function') {
@@ -25213,6 +25213,19 @@ function closeQuranTypographyModal() {
 }
 
 function syncQuranTypographyUI() {
+  const fontLbl = document.getElementById('label-quran-font');
+  if (fontLbl) fontLbl.textContent = state.quranFontFamily === 'MadinaMushaf' ? 'Madina Mushaf' : 'Al-Quran (Andalus)';
+  document.querySelectorAll('.font-mode-btn').forEach(b => {
+    const mode = b.dataset.fontMode || (b.textContent.includes('Madina') ? 'MadinaMushaf' : 'AlQuranFont');
+    b.classList.toggle('active-font-pill', mode === (state.quranFontFamily === 'MadinaMushaf' ? 'MadinaMushaf' : 'AlQuranFont'));
+  });
+  const modeLbl = document.getElementById('label-quran-mode');
+  if (modeLbl) modeLbl.textContent = state.quranViewMode === 'mushaf' ? tx('തുടർച്ചയായ മുസ്ഹഫ്', 'Continuous Mushaf', 'viewContinuousMushaf') : tx('ആയത്ത് തോറും', 'Ayah-by-Ayah', 'viewAyahByAyah');
+  document.querySelectorAll('.view-mode-btn').forEach(b => {
+    const mode = b.dataset.viewMode || (b.textContent.includes('Continuous') ? 'mushaf' : 'ayahs');
+    b.classList.toggle('active-font-pill', mode === (state.quranViewMode === 'mushaf' ? 'mushaf' : 'ayahs'));
+  });
+
   const sizeInput = document.getElementById('input-quran-size');
   if (sizeInput) sizeInput.value = state.quranFontSize;
   const sizeLbl = document.getElementById('label-quran-size');
@@ -25221,12 +25234,12 @@ function syncQuranTypographyUI() {
   const weightInput = document.getElementById('input-quran-weight');
   if (weightInput) weightInput.value = state.quranFontWeight;
   const weightLbl = document.getElementById('label-quran-weight');
-  if (weightLbl) weightLbl.textContent = state.quranFontWeight >= 700 ? `Bold (${state.quranFontWeight})` : `Normal (${state.quranFontWeight})`;
+  if (weightLbl) weightLbl.textContent = state.quranFontWeight >= 700 ? `${tx('ബോൾഡ്', 'Bold', 'weightBold')} (${state.quranFontWeight})` : `${tx('സാധാരണം', 'Normal', 'weightNormal')} (${state.quranFontWeight})`;
 
   const strokeInput = document.getElementById('input-quran-stroke');
   if (strokeInput) strokeInput.value = state.quranStrokeWidth;
   const strokeLbl = document.getElementById('label-quran-stroke');
-  if (strokeLbl) strokeLbl.textContent = state.quranStrokeWidth > 0 ? state.quranStrokeWidth + 'px' : 'None';
+  if (strokeLbl) strokeLbl.textContent = state.quranStrokeWidth > 0 ? state.quranStrokeWidth + 'px' : tx('ഇല്ല', 'None', 'strokeNone');
 
   const colorLbl = document.getElementById('label-quran-color');
   if (colorLbl) colorLbl.textContent = state.quranFontColor;
@@ -31539,7 +31552,8 @@ function showDheenSyncPromptModal() {
   modal.id = 'dheen-sync-modal';
   modal.style.cssText = 'position:fixed;inset:0;z-index:12500;background:rgba(4,18,13,0.76);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:16px;';
   modal.innerHTML = `
-    <div style="width:100%;max-width:400px;background:${cardBg};color:${txtClr};border-radius:22px;border:1.5px solid #D4AF37;box-shadow:0 22px 54px rgba(0,0,0,0.45);padding:22px 18px;text-align:center;">
+    <div style="position:relative;width:100%;max-width:400px;background:${cardBg};color:${txtClr};border-radius:22px;border:1.5px solid #D4AF37;box-shadow:0 22px 54px rgba(0,0,0,0.45);padding:22px 18px;text-align:center;box-sizing:border-box;">
+      <button type="button" onclick="onDheenSyncChoiceNo()" aria-label="Close" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid ${noBorder};background:${noBg};color:${txtClr};font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;">×</button>
       <div style="width:54px;height:54px;border-radius:16px;margin:0 auto 12px auto;background:linear-gradient(135deg,#059669,#047857);display:flex;align-items:center;justify-content:center;border:1.5px solid #D4AF37;box-shadow:0 8px 20px rgba(5,150,105,0.35);">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -31548,11 +31562,12 @@ function showDheenSyncPromptModal() {
           <path d="M16 16h5v5"/>
         </svg>
       </div>
-      <div style="font-size:1.18rem;font-weight:800;margin-bottom:8px;">${_syncEscHtml(_syncTx('syncModalTitle', 'Sync Old Data?'))}</div>
-      <div style="font-size:0.86rem;line-height:1.55;color:${subClr};margin-bottom:18px;text-align:left;">${_syncEscHtml(_syncTx('syncModalBody', 'Your settings, manually added reminders, qaza prayers, Quran alarm, Khatam, and favourites are kept in a single file named DheenApp_Sync_Data_v1.txt. Tap Yes to allow storage access and automatically find and restore it. Tap No to keep backup off without creating a file.'))}</div>
+      <div style="font-size:1.15rem;font-weight:800;margin-bottom:8px;padding:0 24px;overflow-wrap:anywhere;">${_syncEscHtml(_syncTx('syncModalTitle', 'Sync Old Data?'))}</div>
+      <div style="font-size:0.86rem;line-height:1.55;color:${subClr};margin-bottom:16px;text-align:left;overflow-wrap:anywhere;">${_syncEscHtml(_syncTx('syncModalBody', 'Your settings, manually added reminders, qaza prayers, Quran alarm, Khatam, and favourites are kept in a single file named DheenApp_Sync_Data_v1.txt. Tap Yes to allow storage access and automatically find and restore it. Tap No to keep backup off without creating a file.'))}</div>
       <div style="display:flex;flex-direction:column;gap:9px;">
-        <button type="button" id="dheen-sync-yes-btn" onclick="onDheenSyncChoiceYes()" style="width:100%;padding:0.82rem 1rem;border-radius:14px;border:1px solid #D4AF37;background:linear-gradient(135deg,#059669,#047857);color:#ffffff;font-weight:800;font-size:0.95rem;cursor:pointer;">${_syncEscHtml(_syncTx('syncBtnYes', 'Yes, Sync Old Data'))}</button>
-        <button type="button" id="dheen-sync-no-btn" onclick="onDheenSyncChoiceNo()" style="width:100%;padding:0.76rem 1rem;border-radius:14px;border:1px solid ${noBorder};background:${noBg};color:${txtClr};font-weight:700;font-size:0.9rem;cursor:pointer;">${_syncEscHtml(_syncTx('syncBtnNo', 'No, Start Fresh'))}</button>
+        <button type="button" id="dheen-sync-yes-btn" onclick="onDheenSyncChoiceYes()" style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid #D4AF37;background:linear-gradient(135deg,#059669,#047857);color:#ffffff;font-weight:800;font-size:14px;line-height:1.3;cursor:pointer;">${_syncEscHtml(_syncTx('syncBtnYes', 'Yes, Sync Old Data'))}</button>
+        <button type="button" id="dheen-sync-no-btn" onclick="onDheenSyncChoiceNo()" style="width:100%;padding:11px 14px;border-radius:14px;border:1px solid rgba(220,38,38,0.38);background:rgba(220,38,38,0.08);color:#dc2626;font-weight:800;font-size:13.5px;line-height:1.3;cursor:pointer;">${_syncEscHtml(_syncTx('syncBtnNo', 'No, Start Fresh'))}</button>
+        <div style="font-size:11.5px;line-height:1.4;color:${subClr};margin-top:1px;">${_syncEscHtml(_syncTx('syncStatusOff', 'Off — no file created or updated'))}</div>
       </div>
     </div>
   `;
