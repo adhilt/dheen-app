@@ -9500,12 +9500,20 @@ function renderHtmlInReader(item, container) {
           user-select: none !important;
           -webkit-touch-callout: none !important;
         }
-        html, body {
+        html {
+          background-color: var(--doc-bg-color) !important;
+          color: var(--doc-text-color) !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          overflow-x: hidden !important;
+          scroll-behavior: auto !important;
+        }
+        body {
           background-color: var(--doc-bg-color) !important;
           color: var(--doc-text-color) !important;
           font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
           line-height: var(--doc-line-height) !important;
-          padding: 1rem 0.85rem 55vh 0.85rem !important;
+          padding: 16px 14px 48px 14px !important;
           box-sizing: border-box !important;
           margin: 0 !important;
           overflow-x: hidden !important;
