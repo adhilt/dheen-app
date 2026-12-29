@@ -754,7 +754,14 @@
   const UI_DEEP = {"ar":{"searchFav":"ابحث في المفضلة...","notifBtn":"التنبيهات","calligFont":"الخط العربي","viewLayout":"نمط العرض","fontSize":"حجم الخط","textBold":"سماكة الخط","strokeWidth":"سماكة الإطار","fontColor":"لون الخط","strokeColor":"لون الإطار","paperTheme":"لون الخلفية","guided":"المتابعة الموجهة","liquidGlass":"زجاج سائل","colorTint":"تمييز لوني","fluidFlow":"انسياب سائل","wordByWord":"كلمة بكلمة","ayahHl":"تمييز الآية والشفافية","wordHl":"لون متابعة الكلمة","resetDef":"استعادة الافتراضي","readerDisplay":"الخط والعرض","lineSpacing":"تباعد الأسطر","textColor":"لون النص","liveGps":"GPS مباشر","sun":"الشمس","magActive":"البوصلة المغناطيسية نشطة","gpsWalk":"مسار المشي GPS","manualRot":"تدوير يدوي","alignSun":"قم بالمحاذاة مع الشمس","connecting":"جاري الاتصال بالمستشعرات وGPS...","sndVib":"صوت واهتزاز","vibOnly":"اهتزاز فقط","silent":"صامت","turnR":"اتجه {n}° يميناً","turnL":"اتجه {n}° يساراً","goNextSurah":"الانتقال إلى السورة التالية"}};
   window.uiTx = function (mlText, enText, key, vars) {
     const lang = (typeof state !== 'undefined' && state && state.lang) ? state.lang : 'ml';
-    let s = (lang === 'ml') ? mlText : ((lang === 'en') ? enText : (((UI_DEEP[lang] || (window._UI_DEEP_DYNAMIC && window._UI_DEEP_DYNAMIC[lang])) || {})[key] || enText));
+    const itTbl = (typeof window !== 'undefined' && window._ISLAMIC_TOOLS_I18N) ? window._ISLAMIC_TOOLS_I18N : null;
+    let s = (lang === 'ml')
+      ? mlText
+      : ((lang === 'en')
+        ? enText
+        : ((((UI_DEEP[lang] || (window._UI_DEEP_DYNAMIC && window._UI_DEEP_DYNAMIC[lang])) || {})[key])
+          || (itTbl && itTbl[lang] && itTbl[lang][key])
+          || enText));
     if (vars) Object.keys(vars).forEach(k => { s = s.replace(`{${k}}`, vars[k]); });
     return s;
   };

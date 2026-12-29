@@ -4935,16 +4935,16 @@ function renderApp() {
 
         <div style="margin-bottom: 0.85rem;">
           <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.35rem;">
-            ${state.lang === 'ml' ? 'ഇംഗ്ലീഷ് പേര് (English Name - ആൽഫബെറ്റിക് ക്രമത്തിന്)' : 'English Name (for Alphabetical Ordering)'}
+            ${uiTx('ഇംഗ്ലീഷ് പേര് (ആൽഫബെറ്റിക് ക്രമത്തിന്)', 'English Name (for Alphabetical Ordering)', 'uploadEnNameLabel')}
           </label>
-          <input type="text" id="upload-custom-title-en" class="search-input" style="height: 2.6rem;" placeholder="e.g. Qasida Burda, Daily Adhkar..." oninput="this.dataset.autofilled = 'false'">
+          <input type="text" id="upload-custom-title-en" class="search-input" style="height: 2.6rem;" placeholder="${uiTx('ഉദാ: Qasida Burda, Daily Adhkar...', 'e.g. Qasida Burda, Daily Adhkar...', 'uploadEnNamePh')}" oninput="this.dataset.autofilled = 'false'">
         </div>
 
         <div style="margin-bottom: 0.85rem;">
           <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.35rem;">
-            ${state.lang === 'ml' ? 'മലയാളം പേര് (Malayalam Name)' : 'Malayalam Name'}
+            ${uiTx('മലയാളം പേര്', 'Malayalam Name', 'uploadMlNameLabel')}
           </label>
-          <input type="text" id="upload-custom-title-ml" class="search-input" style="height: 2.6rem;" placeholder="ഉദാ: ഖസീദത്തുൽ ബുർദ, ദിനചര്യ ദിക്റുകൾ..." oninput="this.dataset.autofilled = 'false'">
+          <input type="text" id="upload-custom-title-ml" class="search-input" style="height: 2.6rem;" placeholder="${uiTx('ഉദാ: ഖസീദത്തുൽ ബുർദ, ദിനചര്യ ദിക്റുകൾ...', 'Malayalam Title (optional)...', 'uploadMlNamePh')}" oninput="this.dataset.autofilled = 'false'">
         </div>
         <div style="margin-bottom: 1rem;">
           <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.35rem;">${t('selectCategory')}</label>
@@ -4954,13 +4954,13 @@ function renderApp() {
         </div>
         <div id="upload-new-section-group" style="display: none; margin-bottom: 1.15rem; background: var(--bg-card); padding: 1rem; border-radius: 12px; border: 1px dashed var(--border-color);">
           <label class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
-            <span>${isMl ? 'പുതിയ കാറ്റഗറിയുടെ പേര്' : 'New Category Name'}</span>
-            <span style="font-size: 0.72rem; color: var(--accent-emerald); font-weight: 600;">Custom Section</span>
+            <span>${uiTx('പുതിയ കാറ്റഗറിയുടെ പേര്', 'New Category Name', 'uploadNewCatName')}</span>
+            <span style="font-size: 0.72rem; color: var(--accent-emerald); font-weight: 600;">${uiTx('കസ്റ്റം സെക്ഷൻ', 'Custom Section', 'uploadCustomSecBadge')}</span>
           </label>
-          <input type="text" id="upload-new-section-name" class="search-input" placeholder="${isMl ? 'ഉദാ: പ്രാർത്ഥനകൾ, മൗലിദ്...' : 'e.g., Special Duas, Books...'}">
+          <input type="text" id="upload-new-section-name" class="search-input" placeholder="${uiTx('ഉദാ: പ്രാർത്ഥനകൾ, മൗലിദ്...', 'e.g., Special Duas, Books...', 'uploadNewCatPh')}">
           
           <div style="margin-top: 0.85rem;">
-            <label class="form-label">${isMl ? 'കാറ്റഗറി ലോഗോ / ചിഹ്നം (ഓപ്ഷണൽ)' : 'Category Logo / Icon (Optional)'}</label>
+            <label class="form-label">${uiTx('കാറ്റഗറി ലോഗോ / ചിഹ്നം (ഓപ്ഷണൽ)', 'Category Logo / Icon (Optional)', 'uploadCatLogoOpt')}</label>
             <div style="display: flex; align-items: center; gap: 0.85rem;">
               <input type="file" id="upload-cat-logo-input" accept="image/*" style="display: none;" onchange="onCategoryLogoSelected(event)">
               <button type="button" class="btn-secondary" style="height: 2.4rem; padding: 0 0.85rem; font-size: 0.82rem;" onclick="document.getElementById('upload-cat-logo-input').click()">
@@ -4968,14 +4968,14 @@ function renderApp() {
                 <span>${t('uploadLogo')}</span>
               </button>
               <div id="upload-cat-logo-preview" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(0,0,0,0.15); font-size: 0.7rem; color: var(--text-secondary);">
-                <span>No Logo</span>
+                <span>${uiTx('ലോഗോ ഇല്ല', 'No Logo', 'uploadNoLogo')}</span>
               </div>
               <button type="button" id="upload-cat-logo-clear-btn" class="icon-btn" style="display: none; width: 32px; height: 32px; color: #ef4444;" onclick="clearCategoryLogo()">
                 <i data-lucide="trash-2" style="width: 0.95rem; height: 0.95rem;"></i>
               </button>
             </div>
             <div class="form-hint" style="font-size: 0.72rem; margin-top: 0.35rem; color: var(--text-secondary);">
-              ${isMl ? 'PNG, JPEG, WebP, SVG ഏത് ഫോർമാറ്റും ഉപയോഗിക്കാം' : 'Supports PNG, JPEG, WebP, SVG or any image format'}
+              ${uiTx('PNG, JPEG, WebP, SVG ഏത് ഫോർമാറ്റും ഉപയോഗിക്കാം', 'Supports PNG, JPEG, WebP, SVG or any image format', 'uploadLogoHint')}
             </div>
           </div>
         </div>
@@ -7626,7 +7626,7 @@ function renderGlobalSearchResults() {
     html += `
       <div style="margin: 0.5rem 0 0.45rem 0; font-size: 0.82rem; font-weight: 700; color: #059669; display: flex; align-items: center; gap: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px;">
         <i data-lucide="compass" style="width: 1rem; height: 1rem;"></i>
-        <span>${isMl ? 'നേരിട്ടുള്ള സൂക്തം' : 'Direct Ayah Jump'}</span>
+        <span>${uiTx('നേരിട്ടുള്ള സൂക്തം', 'Direct Ayah Jump', 'directAyahJump')}</span>
       </div>
       <div class="items-grid" style="margin-bottom: 1.15rem;">
         <div class="item-card" onclick="openSurahReader(${ds.number}, ${da})" style="border: 1.5px solid rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.07);">
@@ -7875,14 +7875,14 @@ function saveNotebookLMUrl(url) {
   const val = (url && url.trim()) ? url.trim() : '';
   if (val && (val.startsWith('http://') || val.startsWith('https://'))) {
     localStorage.setItem('sunnah_custom_notebooklm_url', val);
-    showToast(state.lang === 'ml' ? 'കസ്റ്റം ലിങ്ക് സേവ് ചെയ്തു' : 'Custom notebook link saved');
+    showToast(uiTx('കസ്റ്റം ലിങ്ക് സേവ് ചെയ്തു', 'Custom notebook link saved', 'customUrlSaved'));
   } else {
     localStorage.removeItem('sunnah_custom_notebooklm_url');
     localStorage.removeItem('sunnah_notebooklm_url');
     if (val) {
-      showToast(state.lang === 'ml' ? 'ശരിയായ ലിങ്ക് നൽകുക (http/https)' : 'Please enter a valid URL');
+      showToast(uiTx('ശരിയായ ലിങ്ക് നൽകുക (http/https)', 'Please enter a valid URL', 'customUrlInvalid'));
     } else {
-      showToast(state.lang === 'ml' ? 'ആപ്പിലെ സാധാരണ നോട്ട്ബുക്കിലേക്ക് മാറി' : 'Using default app notebook');
+      showToast(uiTx('ആപ്പിലെ സാധാരണ നോട്ട്ബുക്കിലേക്ക് മാറി', 'Using default app notebook', 'defaultNbRestored'));
     }
   }
   const input = document.getElementById('settings-notebooklm-url');
@@ -7894,7 +7894,7 @@ function resetNotebookLMUrl() {
   localStorage.removeItem('sunnah_notebooklm_url');
   const input = document.getElementById('settings-notebooklm-url');
   if (input) input.value = '';
-  showToast(state.lang === 'ml' ? 'ആപ്പിലെ സാധാരണ നോട്ട്ബുക്കിലേക്ക് മാറി' : 'Reset to default app notebook');
+  showToast(uiTx('ആപ്പിലെ സാധാരണ നോട്ട്ബുക്കിലേക്ക് മാറി', 'Reset to default app notebook', 'defaultNbRestored'));
 }
 
 function openDoubtGuidePage() {
@@ -7969,7 +7969,7 @@ window.addNotebookLMExportToOthers = async function(exportData) {
       renderCategoryView();
     }
 
-    showAppToast(state.lang === 'ml' ? 'Word ഫയൽ "മറ്റുള്ളവ" വിഭാഗത്തിൽ സേവ് ചെയ്തു!' : 'Word file saved to "Others" section successfully!');
+    showAppToast(uiTx('Word ഫയൽ "മറ്റുള്ളവ" വിഭാഗത്തിൽ സേവ് ചെയ്തു!', 'Word file saved to "Others" section successfully!', 'wordSavedToOthers'));
     return true;
   } catch (err) {
     console.error('Failed to save NotebookLM export to others:', err);
@@ -8684,7 +8684,7 @@ async function renderPdfInReader(item, container) {
     container.innerHTML = `
       <div id="pdf-loading-indicator" style="text-align: center; padding: 4rem 1rem; color: var(--text-secondary);">
         <div class="loading-spinner" style="margin: 0 auto 1rem auto;"></div>
-        <p style="font-weight: 600;">${isMl ? 'രേഖ തുറക്കുന്നു...' : 'Opening Document...'}</p>
+        <p style="font-weight: 600;">${uiTx('രേഖ തുറക്കുന്നു...', 'Opening Document...', 'openingDoc')}</p>
       </div>
     `;
 
@@ -15969,7 +15969,7 @@ function resetReadingBookmarkAndScrollToStart() {
   }
 
   if (hadBookmark) {
-    showAppToast(isMl ? 'ബുക്ക്മാർക്ക് നീക്കം ചെയ്തു, ആരംഭത്തിലേക്ക് മടങ്ങി' : 'Bookmark reset, returned to start');
+    showAppToast(uiTx('ബുക്ക്മാർക്ക് നീക്കം ചെയ്തു, ആരംഭത്തിലേക്ക് മടങ്ങി', 'Bookmark reset, returned to start', 'bookmarkResetToast'));
   } else {
     showAppToast(isMl ? 'ആരംഭത്തിലേക്ക് മടങ്ങി' : 'Returned to start');
   }
@@ -21575,7 +21575,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'റജബ്–ശഅ്ബാൻ ബറകത്ത് ദുആ', titleEn: 'Rajab & Sha\'ban Blessing Dua',
       arabic: 'اللَّهُمَّ بَارِكْ لَنَا فِي رَجَبَ وَشَعْبَانَ وَبَلِّغْنَا رَمَضَانَ',
       detailMl: 'റജബിലും ശഅ്ബാനിലും ബറകത്ത് ലഭിക്കാനും റമളാനിലേക്ക് എത്താനും ഈ ദുആ അധികരിപ്പിക്കുക.',
-      detailEn: 'O Allah, bless us in Rajab and Sha\'ban and let us reach Ramadan.',
+      detailEn: uiTx('റജബിലും ശഅ്ബാനിലും ബറകത്ത് ലഭിക്കാനും റമളാനിലേക്ക് എത്താനും ഈ ദുആ അധികരിപ്പിക്കുക.', "O Allah, bless us in Rajab and Sha'ban and let us reach Ramadan.", 'rajabShabanDuaDetail'),
       windowMl: hijriDay.hm === 7 ? 'റജബ് മാസം മുഴുവൻ' : 'ശഅ്ബാൻ മാസം മുഴുവൻ',
       windowEn: hijriDay.hm === 7 ? 'Active during Rajab' : 'Active during Sha\'ban',
       priority: 3
@@ -21947,7 +21947,7 @@ function getActiveIslamicOccasions(nowDate) {
       titleMl: 'ആയത്തുൽ കുർസി, ബഖറ അവസാന 2 ആയത്ത്, 3 ഖുൽ (3×) & തസ്ബീഹ് ഫാത്വിമ',
       titleEn: 'Ayatul Kursi, Last 2 of Baqarah, 3 Quls (3x) & Tasbih Fatimah',
       detailMl: 'ഉറങ്ങുന്നതിന് മുമ്പ്: ആയത്തുൽ കുർസി, സൂറത്തുൽ ബഖറ അവസാന 2 ആയത്തുകൾ, ഇഖ്‌ലാസ്-ഫലഖ്-നാസ് (3 തവണ), തസ്ബീഹ് ഫാത്വിമ (33 സുബ്ഹാനല്ലാഹ്, 33 അൽഹംദുലില്ലാഹ്, 34 അല്ലാഹു അക്ബർ).',
-      detailEn: 'Before sleep: Ayatul Kursi, last 2 verses of Al-Baqarah, 3 Quls (3x), and Tasbih Fatimah (33-33-34).',
+      detailEn: uiTx('ഉറങ്ങുന്നതിന് മുമ്പ്: ആയത്തുൽ കുർസി, സൂറത്തുൽ ബഖറ അവസാന 2 ആയത്തുകൾ, ഇഖ്‌ലാസ്-ഫലഖ്-നാസ് (3 തവണ), തസ്ബീഹ് ഫാത്വിമ (33-33-34).', 'Before sleep: Ayatul Kursi, last 2 verses of Al-Baqarah, 3 Quls (3x), and Tasbih Fatimah (33-33-34).', 'beforeSleepSunnahDetail'),
       windowMl: untilLabelMl, windowEn: untilLabelEn, priority: 3
     });
     if (nowMin >= 120 && nowMin < pt.fajr) {
@@ -24668,30 +24668,30 @@ function onUploadCategoryChange(val) {
 function renderCategorySelectOptions(selectedKey) {
   const isMl = state.lang === 'ml';
   const categories = [
-    { key: 'dikr', en: 'Dikr (ദിക്റുകൾ)', ml: 'ദിക്റുകൾ (Dikr)' },
-    { key: 'dua', en: 'Dua (ദുആകൾ)', ml: 'ദുആകൾ (Dua)' },
-    { key: 'swalath', en: 'Swalath (സ്വലാത്തുകൾ)', ml: 'സ്വലാത്തുകൾ (Swalath)' },
-    { key: 'moulid', en: 'Moulid (മൗലിദുകൾ)', ml: 'മൗലിദുകൾ (Moulid)' },
-    { key: 'baith', en: 'Baith (ബൈത്തുകൾ)', ml: 'ബൈത്തുകൾ (Baith)' },
-    { key: 'malapatt', en: 'Malapatt (മാലപ്പാട്ടുകൾ)', ml: 'മാലപ്പാട്ടുകൾ (Malapatt)' },
-    { key: 'ratheeb', en: 'Ratheeb (റാത്തീബുകൾ)', ml: 'റാത്തീബുകൾ (Ratheeb)' },
-    { key: 'hajj', en: 'Hajj & Umrah (ഹജ്ജ് & ഉംറ)', ml: 'ഹജ്ജ് & ഉംറ (Hajj & Umrah)' },
-    { key: 'others', en: 'Others (മറ്റുള്ളവ)', ml: 'മറ്റുള്ളവ (Others)' }
+    { key: 'dikr', label: t('dikr') },
+    { key: 'dua', label: t('dua') },
+    { key: 'swalath', label: t('swalath') },
+    { key: 'moulid', label: t('moulid') },
+    { key: 'baith', label: t('baith') },
+    { key: 'malapatt', label: t('malapatt') },
+    { key: 'ratheeb', label: t('ratheeb') },
+    { key: 'hajj', label: t('hajj') },
+    { key: 'others', label: t('others') }
   ];
 
   let html = categories.map(c => `
-    <option value="${c.key}" ${c.key === selectedKey ? 'selected' : ''}>${isMl ? c.ml : c.en}</option>
+    <option value="${c.key}" ${c.key === selectedKey ? 'selected' : ''}>${c.label}</option>
   `).join('');
 
   if (state.customCategories && state.customCategories.length > 0) {
-    html += `<optgroup label="${isMl ? 'നിങ്ങൾ ഉണ്ടാക്കിയ സെക്ഷനുകൾ' : 'Custom Sections'}">`;
+    html += `<optgroup label="${uiTx('നിങ്ങൾ ഉണ്ടാക്കിയ സെക്ഷനുകൾ', 'Custom Sections', 'uploadCustomSectionsLbl')}">`;
     state.customCategories.forEach(c => {
       html += `<option value="${c.key}" ${c.key === selectedKey ? 'selected' : ''}>📁 ${isMl ? c.ml : c.en}</option>`;
     });
     html += `</optgroup>`;
   }
 
-  html += `<option value="__new__">✨ ${isMl ? '+ പുതിയ സെക്ഷൻ ഉണ്ടാക്കുക...' : '+ Create New Section...'}</option>`;
+  html += `<option value="__new__">✨ ${uiTx('+ പുതിയ സെക്ഷൻ ഉണ്ടാക്കുക...', '+ Create New Section...', 'uploadCreateNewSec')}</option>`;
   return html;
 }
 
@@ -26751,7 +26751,7 @@ function renderQiblaView() {
       <!-- Unified Multi-Sensor Fusion Intelligence Banner -->
       <div class="qibla-guide-card" style="text-align: center; padding: 0.85rem 1rem;">
         <div id="qibla-smart-hint" style="font-size: 0.84rem; line-height: 1.5; color: inherit;">
-          🧭 ${isMl ? 'സെൻസർ കണക്റ്റുചെയ്യുന്നു...' : 'Connecting to Hardware Sensors & GPS...'}
+          🧭 ${uiTx('സെൻസർ കണക്റ്റുചെയ്യുന്നു...', 'Connecting to Hardware Sensors & GPS...', 'connecting')}
         </div>
       </div>
 

@@ -35,7 +35,7 @@ async function ensureLanguageLoaded(lang) {
       const b = JSON.parse(text);
       if (b.hijri) HIJRI_MONTHS_I18N[lang] = b.hijri;
       if (b.extra || b.ui25) {
-        I18N_EXTRA[lang] = Object.assign({}, b.extra || {}, b.ui25 || {});
+        I18N_EXTRA[lang] = Object.assign({}, I18N_EXTRA[lang] || {}, b.extra || {}, b.ui25 || {});
       }
       if (b.occ) {
         Object.keys(b.occ).forEach(k => {
@@ -74,7 +74,10 @@ function tx(ml, en, key) {
   if (lang === 'ml') return ml;
   if (lang === 'en') return en;
   const pack = I18N_EXTRA[lang];
-  return (pack && key && pack[key] !== undefined) ? pack[key] : en;
+  if (pack && key && pack[key] !== undefined && pack[key] !== '') return pack[key];
+  const itTbl = (typeof window !== 'undefined' && window._ISLAMIC_TOOLS_I18N) ? window._ISLAMIC_TOOLS_I18N : null;
+  if (itTbl && key && itTbl[lang] && itTbl[lang][key] !== undefined && itTbl[lang][key] !== '') return itTbl[lang][key];
+  return en;
 }
 window.tx = tx;
 

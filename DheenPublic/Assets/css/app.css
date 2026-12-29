@@ -8409,8 +8409,8 @@ body.dark .access-popup-card {
   overflow-wrap: anywhere;
 }
 .access-popup-actions {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  display: flex;
+  flex-direction: column-reverse;
   gap: 8px;
 }
 .access-popup-btn-ghost {
