@@ -6056,11 +6056,16 @@ function renderMainView() {
 }
 
 function zoomGuideText(delta) {
-  if (!state.guideFontSize) state.guideFontSize = 19;
-  state.guideFontSize = Math.max(14, Math.min(48, state.guideFontSize + delta));
+  let z = Number(state.guideZoom);
+  if (!Number.isFinite(z) || z <= 0) {
+    const saved = parseFloat(localStorage.getItem('sunnah_guide_zoom') || '1');
+    z = (Number.isFinite(saved) && saved >= 0.75 && saved <= 1.45) ? saved : 1.0;
+  }
+  const step = delta > 0 ? 0.08 : -0.08;
+  state.guideZoom = Number(Math.max(0.75, Math.min(1.45, z + step)).toFixed(2));
   const el = document.getElementById('doubt-guide-full-page');
-  if (el) el.style.setProperty('--guide-font-size', `${state.guideFontSize}px`);
-  localStorage.setItem('sunnah_guide_font_size', state.guideFontSize);
+  if (el) el.style.setProperty('--guide-zoom', String(state.guideZoom));
+  localStorage.setItem('sunnah_guide_zoom', String(state.guideZoom));
 }
 
 let guidePinchDist = 0;
@@ -6099,7 +6104,16 @@ function initGuidePinchZoom() {
 
 function renderDoubtGuideFullView() {
   const isMl = state.lang === 'ml';
-  const fSize = state.guideFontSize || 19;
+  let gZoom = Number(state.guideZoom);
+  if (!Number.isFinite(gZoom) || gZoom <= 0) {
+    const savedZ = parseFloat(localStorage.getItem('sunnah_guide_zoom') || '1');
+    gZoom = (Number.isFinite(savedZ) && savedZ >= 0.75 && savedZ <= 1.45) ? savedZ : 1.0;
+    state.guideZoom = gZoom;
+  }
+  // Retire legacy oversized fixed-px sunnah_guide_font_size so page strictly syncs to --ui-text-scale + fitScale
+  if (localStorage.getItem('sunnah_guide_font_size')) {
+    try { localStorage.removeItem('sunnah_guide_font_size'); } catch (e) {}
+  }
   const isDark = (state.theme === 'dark' || document.body.classList.contains('dark'));
   const descColor = isDark ? '#F8FAFC' : '#0F172A';
   const cardBg = isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF';
@@ -6114,44 +6128,44 @@ function renderDoubtGuideFullView() {
   }
 
   return `
-    <div id="doubt-guide-full-page" class="doubt-guide-full-page" style="--guide-font-size: ${fSize}px; padding: 1.25rem 1rem 6.5rem 1rem; max-width: 760px; margin: 0 auto; user-select: text;">
+    <div id="doubt-guide-full-page" class="doubt-guide-full-page" style="--guide-zoom: ${gZoom}; --guide-font-size: clamp(13px, calc(var(--main-title-size) * var(--guide-zoom, 1)), 28px); padding: 14px 12px calc(110px + env(safe-area-inset-bottom, 0px)) 12px; max-width: 760px; margin: 0 auto; user-select: text; box-sizing: border-box; width: 100%; overflow-x: hidden;">
       
       <!-- Big Header / Title Banner -->
-      <div class="nb-hero-banner" style="background: linear-gradient(135deg, rgba(6,78,59,0.92) 0%, rgba(2,44,34,0.98) 100%); border: 1.5px solid #10b981; border-radius: 16px; padding: 1.25rem 1.15rem; margin-bottom: 1.35rem; box-shadow: 0 6px 24px rgba(0,0,0,0.4);">
-        <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.75rem;">
-          <div class="nb-hero-icon" style="width: 2.8rem; height: 2.8rem; border-radius: 12px; background: #059669; border: 1.5px solid #fef08a; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
-            <span style="font-size: 1.6rem; font-weight: 900; color: #ffffff;">?</span>
+      <div class="nb-hero-banner" style="background: linear-gradient(135deg, rgba(6,78,59,0.92) 0%, rgba(2,44,34,0.98) 100%); border: 1.5px solid #10b981; border-radius: 16px; padding: 16px 14px; margin-bottom: 18px; box-shadow: 0 6px 24px rgba(0,0,0,0.4); box-sizing: border-box; max-width: 100%; overflow: hidden;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-width: 0;">
+          <div class="nb-hero-icon" style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: #059669; border: 1.5px solid #fef08a; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
+            <span style="font-size: 24px; font-weight: 900; color: #ffffff;">?</span>
           </div>
-          <div>
-            <h2 style="font-size: 1.35rem; font-weight: 900; color: #ffffff; margin: 0; line-height: 1.2;">
+          <div style="min-width: 0; flex: 1;">
+            <h2 style="font-size: clamp(16px, calc(var(--guide-font-size) * 1.06), 26px); font-weight: 900; color: #ffffff; margin: 0; line-height: 1.25; overflow-wrap: anywhere; word-break: break-word;">
               ${isMl ? 'സംശയം · ചോദ്യ നിർദ്ദേശങ്ങൾ' : t('doubtHeader')}
             </h2>
-            <div style="font-size: 0.85rem; font-weight: 700; color: #a7f3d0; margin-top: 0.2rem;">
+            <div style="font-size: clamp(11px, var(--sub-text-size), 18px); font-weight: 700; color: #a7f3d0; margin-top: 3px; overflow-wrap: anywhere;">
               NotebookLM Research Companion
             </div>
           </div>
         </div>
         <!-- NotebookLM Scope Topics Notice (Islam, Atheism, Sunni, Wahabi) -->
-        <div class="nb-scope-box" style="background: rgba(0, 0, 0, 0.28); border: 1.5px solid rgba(254, 240, 138, 0.45); border-radius: 12px; padding: 0.85rem 1rem; margin-top: 0.85rem; margin-bottom: 0.85rem;">
-          <p style="font-size: calc(var(--guide-font-size) * 0.98); font-weight: 700; color: #ffffff; margin: 0; line-height: 1.65;">
+        <div class="nb-scope-box" style="background: rgba(0, 0, 0, 0.28); border: 1.5px solid rgba(254, 240, 138, 0.45); border-radius: 12px; padding: 12px 14px; margin-top: 10px; margin-bottom: 12px; box-sizing: border-box; max-width: 100%; overflow: hidden;">
+          <p style="font-size: clamp(13px, calc(var(--guide-font-size) * 0.96), 26px); font-weight: 700; color: #ffffff; margin: 0; line-height: 1.62; overflow-wrap: anywhere; word-break: break-word;">
             ${tx('ഇസ്‌ലാം, നിരീശ്വരവാദം (Atheism), സുന്നി, വഹാബി തുടങ്ങിയ വിഷയങ്ങളിലെ സംശയങ്ങൾക്കും ചോദ്യങ്ങൾക്കുമുള്ള ഉത്തരങ്ങൾ ഈ NotebookLM-ൽ അടങ്ങിയിരിക്കുന്നു.', 'This NotebookLM contains authentic answers to doubts and questions on Islam, Atheism, Sunni, and Wahhabi/Salafi topics.', 'doubtScopeNotice')}
           </p>
         </div>
 
-        <p class="nb-intro-text" style="font-size: calc(var(--guide-font-size) * 1.05); font-weight: 800; color: #fef08a; margin: 0; line-height: 1.55; text-shadow: 0 1px 3px rgba(0,0,0,0.4);">
+        <p class="nb-intro-text" style="font-size: clamp(13px, var(--guide-font-size), 26px); font-weight: 800; color: #fef08a; margin: 0; line-height: 1.55; text-shadow: 0 1px 3px rgba(0,0,0,0.4); overflow-wrap: anywhere; word-break: break-word;">
           ${tx('നിങ്ങൾ എന്തൊക്കെ ചോദ്യം ടൈപ്പ് ചെയ്താലും അതിൽ ഈ വാക്കുകൾ ഉപയോഗിച്ചാൽ -', 'Whenever you type any question, using these prompt keywords will:', 'doubtPromptIntro')}
         </p>
       </div>
 
       <!-- Instruction Cards List -->
-      <div style="display: flex; flex-direction: column; gap: 1.15rem;">
+      <div style="display: flex; flex-direction: column; gap: 14px;">
 
         <!-- 1. @proof -->
         <div class="guide-item-card" style="border-left: 4px solid #10b981; background: ${cardBg}; border: ${cardBorder}; box-shadow: ${cardShadow};">
-          <div class="guide-tag" style="background: #059669; color: #ffffff; font-size: calc(var(--guide-font-size) * 0.95); font-weight: 900; letter-spacing: 0.5px; border-radius: 6px; padding: 0.25rem 0.65rem;">
+          <div class="guide-tag" style="background: #059669; color: #ffffff; font-size: clamp(12px, calc(var(--guide-font-size) * 0.92), 24px); font-weight: 900; letter-spacing: 0.4px; border-radius: 6px; padding: 4px 10px;">
             @proof
           </div>
-          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.65; margin: 0; font-weight: 500;">
+          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.62; margin: 0; font-weight: 500;">
             ${isMl
               ? `<strong style="color: ${descColor}; font-weight: 900;">ഉത്തരത്തിനൊപ്പം</strong> പുസ്തകത്തിന്റെ പേര്, വാല്യം, പേജ് നമ്പർ എന്നിവ ഉള്ളതെല്ലാം <strong style="color: ${descColor}; font-weight: 900;">തെളിവായി (ബ്രാക്കറ്റിൽ)</strong> നൽകുന്നു.`
               : tx('', 'Along with the answer, provides the book title, volume, and page number as references (in brackets).', 'doubtProofDesc')}
@@ -6160,10 +6174,10 @@ function renderDoubtGuideFullView() {
 
         <!-- 2. @detail -->
         <div class="guide-item-card" style="border-left: 4px solid #0284c7; background: ${cardBg}; border: ${cardBorder}; box-shadow: ${cardShadow};">
-          <div class="guide-tag" style="background: #0284c7; color: #ffffff; font-size: calc(var(--guide-font-size) * 0.95); font-weight: 900; letter-spacing: 0.5px; border-radius: 6px; padding: 0.25rem 0.65rem;">
+          <div class="guide-tag" style="background: #0284c7; color: #ffffff; font-size: clamp(12px, calc(var(--guide-font-size) * 0.92), 24px); font-weight: 900; letter-spacing: 0.4px; border-radius: 6px; padding: 4px 10px;">
             @detail
           </div>
-          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.65; margin: 0; font-weight: 500;">
+          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.62; margin: 0; font-weight: 500;">
             ${isMl
               ? `പ്രയാസമുള്ള <strong style="color: ${descColor}; font-weight: 900;">അറബി, സാങ്കേതിക പദങ്ങൾക്ക്</strong> തൊട്ടടുത്തായി ബ്രാക്കറ്റിൽ അവയുടെ <strong style="color: ${descColor}; font-weight: 900;">അർത്ഥം</strong> നൽകുന്നു.`
               : tx('', 'Provides clear meanings in brackets right beside difficult Arabic and technical terms.', 'doubtDetailDesc')}
@@ -6172,22 +6186,22 @@ function renderDoubtGuideFullView() {
 
         <!-- 3. only & continue -->
         <div class="guide-item-card" style="border-left: 4px solid #f59e0b; background: ${isDark ? 'rgba(245, 158, 11, 0.08)' : '#FFFBEB'}; border: ${isDark ? cardBorder : '1.5px solid #FDE68A'}; box-shadow: ${cardShadow};">
-          <div class="guide-tag" style="background: #d97706; color: #ffffff; font-size: calc(var(--guide-font-size) * 0.95); font-weight: 900; border-radius: 6px; padding: 0.25rem 0.65rem;">
+          <div class="guide-tag" style="background: #d97706; color: #ffffff; font-size: clamp(12px, calc(var(--guide-font-size) * 0.92), 24px); font-weight: 900; border-radius: 6px; padding: 4px 10px;">
             ${tx('only (ചോദ്യത്തിന്റെ അവസാനം)', 'only (at the end of your question)', 'doubtOnlyTag')}
           </div>
-          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.65; margin: 0 0 0.85rem 0; font-weight: 500;">
+          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.62; margin: 0 0 12px 0; font-weight: 500;">
             ${isMl
               ? `വിഷയത്തെക്കുറിച്ച് ചുരുക്കാതെ വളരെ ആഴത്തിലുള്ള വലിയൊരു <strong style="color: ${descColor}; font-weight: 900;">പഠനം (Big Deep Dive)</strong> ആരംഭിക്കുന്നു.`
               : tx('', 'Starts an exhaustive, unabridged in-depth study (Big Deep Dive) on the topic.', 'doubtOnlyDesc')}
           </p>
 
           <!-- Sub-instruction continue -->
-          <div style="background: ${isDark ? 'rgba(0, 0, 0, 0.55)' : '#FFFFFF'}; border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 0.85rem 1rem;">
-            <div style="display: flex; align-items: center; gap: 0.4rem; font-weight: 900; color: ${isDark ? '#fde047' : '#b45309'}; font-size: calc(var(--guide-font-size) * 0.95); margin-bottom: 0.45rem;">
+          <div style="background: ${isDark ? 'rgba(0, 0, 0, 0.55)' : '#FFFFFF'}; border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 11px 12px; box-sizing: border-box; max-width: 100%; overflow: hidden;">
+            <div style="display: flex; align-items: center; gap: 6px; font-weight: 900; color: ${isDark ? '#fde047' : '#b45309'}; font-size: clamp(12px, calc(var(--guide-font-size) * 0.94), 24px); margin-bottom: 6px;">
               <span>* continue</span>
-              <span style="font-size: 1.2rem;">👇</span>
+              <span style="font-size: 1.15em;">👇</span>
             </div>
-            <p style="font-size: calc(var(--guide-font-size) * 0.92); color: ${descColor}; line-height: 1.7; margin: 0; font-weight: 500;">
+            <p style="font-size: clamp(12px, calc(var(--guide-font-size) * 0.92), 25px); color: ${descColor}; line-height: 1.65; margin: 0; font-weight: 500;">
               ${isMl
                 ? `<strong style="color: ${descColor}; font-weight: 900;">only</strong> ഉപയോഗിച്ച ശേഷം ഉത്തരത്തിൽ ഈ <strong style="color: ${descColor}; font-weight: 900;">👇 ചിഹ്നം</strong> കാണിച്ചാൽ, അടുത്ത ചോദ്യം മുതൽ മറ്റൊന്നും ചോദിക്കാതെ <strong style="color: ${descColor}; font-weight: 900;">continue</strong> എന്ന് മാത്രം എഴുതുക. (മുഴുവൻ തീർന്നാൽ <strong style="color: ${descColor}; font-weight: 900;">End</strong> എന്ന് കാണിക്കും അത് വരെ ചോദ്യ ബോക്സിൽ <strong style="color: ${descColor}; font-weight: 900;">Continue</strong> എന്ന് മാത്രം എഴുതി <strong style="color: ${descColor}; font-weight: 900;">ok</strong> അമർത്തുക).`
                 : tx('', 'After using only, if you see this 👇 symbol at the end of the reply, simply type continue in the next prompt and send (keep typing Continue until it shows End).', 'doubtContinueDesc')}
@@ -6197,10 +6211,10 @@ function renderDoubtGuideFullView() {
 
         <!-- 4. @human -->
         <div class="guide-item-card" style="border-left: 4px solid #8b5cf6; background: ${cardBg}; border: ${cardBorder}; box-shadow: ${cardShadow};">
-          <div class="guide-tag" style="background: #7c3aed; color: #ffffff; font-size: calc(var(--guide-font-size) * 0.95); font-weight: 900; border-radius: 6px; padding: 0.25rem 0.65rem;">
+          <div class="guide-tag" style="background: #7c3aed; color: #ffffff; font-size: clamp(12px, calc(var(--guide-font-size) * 0.92), 24px); font-weight: 900; border-radius: 6px; padding: 4px 10px;">
             @human
           </div>
-          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.65; margin: 0; font-weight: 500;">
+          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.62; margin: 0; font-weight: 500;">
             ${isMl
               ? `<strong style="color: ${descColor}; font-weight: 900;">ബുള്ളറ്റ് പോയിന്റുകളോ ഹെഡിങ്ങുകളോ ഇല്ലാതെ</strong> സാധാരണ മനുഷ്യർ എഴുതുന്ന <strong style="color: ${descColor}; font-weight: 900;">ലളിതമായ ശൈലിയിൽ</strong> ഉത്തരം ലഭിക്കുന്നു.`
               : tx('', 'Writes the answer in a natural, flowing human style without bullet points or headings.', 'doubtHumanDesc')}
@@ -6209,12 +6223,12 @@ function renderDoubtGuideFullView() {
 
         <!-- 5. Social Media Limits -->
         <div class="guide-item-card" style="border-left: 4px solid #ec4899; background: ${cardBg}; border: ${cardBorder}; box-shadow: ${cardShadow};">
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.65rem;">
-            <span class="guide-tag" style="background: #dc2626; color: #ffffff; font-weight: 900; font-size: calc(var(--guide-font-size) * 0.9); border-radius: 6px; padding: 0.25rem 0.65rem;">@youtube</span>
-            <span class="guide-tag" style="background: #db2777; color: #ffffff; font-weight: 900; font-size: calc(var(--guide-font-size) * 0.9); border-radius: 6px; padding: 0.25rem 0.65rem;">@instagram</span>
-            <span class="guide-tag" style="background: #2563eb; color: #ffffff; font-weight: 900; font-size: calc(var(--guide-font-size) * 0.9); border-radius: 6px; padding: 0.25rem 0.65rem;">@facebook</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+            <span class="guide-tag" style="background: #dc2626; color: #ffffff; font-weight: 900; font-size: clamp(12px, calc(var(--guide-font-size) * 0.88), 22px); border-radius: 6px; padding: 4px 10px;">@youtube</span>
+            <span class="guide-tag" style="background: #db2777; color: #ffffff; font-weight: 900; font-size: clamp(12px, calc(var(--guide-font-size) * 0.88), 22px); border-radius: 6px; padding: 4px 10px;">@instagram</span>
+            <span class="guide-tag" style="background: #2563eb; color: #ffffff; font-weight: 900; font-size: clamp(12px, calc(var(--guide-font-size) * 0.88), 22px); border-radius: 6px; padding: 4px 10px;">@facebook</span>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 0.55rem; font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.65; font-weight: 500;">
+          <div style="display: flex; flex-direction: column; gap: 8px; font-size: var(--guide-font-size); color: ${descColor}; line-height: 1.62; font-weight: 500;">
             <div>• <strong style="color: #dc2626; font-weight: 900;">@youtube</strong> — ${isMl ? `ഉത്തരത്തിന്റെ നീളം കൃത്യം <strong style="color: ${descColor}; font-weight: 900;">2,751 അക്ഷരങ്ങളിൽ (Characters)</strong> പരിമിതപ്പെടുത്തുന്നു.` : tx('', 'Limits the reply length to exactly {n} characters.', 'doubtCharLimitFmt').replace('{n}', '2,751')}</div>
             <div>• <strong style="color: #db2777; font-weight: 900;">@instagram</strong> — ${isMl ? `ഉത്തരത്തിന്റെ നീളം കൃത്യം <strong style="color: ${descColor}; font-weight: 900;">2,042 അക്ഷരങ്ങളിൽ (Characters)</strong> പരിമിതപ്പെടുത്തുന്നു.` : tx('', 'Limits the reply length to exactly {n} characters.', 'doubtCharLimitFmt').replace('{n}', '2,042')}</div>
             <div>• <strong style="color: #2563eb; font-weight: 900;">@facebook</strong> — ${isMl ? `ഉത്തരത്തിന്റെ നീളം കൃത്യം <strong style="color: ${descColor}; font-weight: 900;">3,284 അക്ഷരങ്ങളിൽ (Characters)</strong> പരിമിതപ്പെടുത്തുന്നു.` : tx('', 'Limits the reply length to exactly {n} characters.', 'doubtCharLimitFmt').replace('{n}', '3,284')}</div>
@@ -6223,10 +6237,10 @@ function renderDoubtGuideFullView() {
 
         <!-- 6. .. (രണ്ട് കുത്തുകൾ) -->
         <div class="guide-item-card" style="border-left: 4px solid #ef4444; background: ${isDark ? 'rgba(239, 68, 68, 0.08)' : '#FEF2F2'}; border: ${isDark ? cardBorder : '1.5px solid #FECACA'}; box-shadow: ${cardShadow};">
-          <div class="guide-tag" style="background: #b91c1c; color: #ffffff; font-size: calc(var(--guide-font-size) * 0.95); font-weight: 900; border-radius: 6px; padding: 0.25rem 0.65rem;">
+          <div class="guide-tag" style="background: #b91c1c; color: #ffffff; font-size: clamp(12px, calc(var(--guide-font-size) * 0.92), 24px); font-weight: 900; border-radius: 6px; padding: 4px 10px;">
             ${tx('.. (രണ്ട് കുത്തുകൾ)', '.. (Double Dots)', 'doubtDotsTag')}
           </div>
-          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; font-weight: 700; line-height: 1.65; margin: 0;">
+          <p class="guide-item-desc" style="font-size: var(--guide-font-size); color: ${descColor}; font-weight: 700; line-height: 1.62; margin: 0;">
             ${isMl
               ? `<strong style="color: #b91c1c; font-weight: 900;">ഇസ്ലാമിനോ അഹ്ലുസ്സുന്നത്തി വൽ ജമാഅത്തിനോ വിരുദ്ധമായ ആശയങ്ങൾ</strong> ഉത്തരത്തിൽ വന്നാൽ അവയ്ക്ക് അടുത്ത് <strong style="color: ${descColor}; font-weight: 900;">ഈ അടയാളം</strong> ഉണ്ടായിരിക്കും.`
               : tx('', 'If any ideas contrary to Islam or Ahlus Sunnah wal Jama\'ah appear in the answer, they will be marked with this symbol (..) nearby.', 'doubtDotsDesc')}

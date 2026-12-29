@@ -6808,11 +6808,40 @@ body.large-text-mode .tafsir-ar-line {
 }
 
 /* NotebookLM & Doubt Prompt Guide Styles */
+#doubt-guide-full-page,
+#doubt-guide-full-page * {
+  box-sizing: border-box;
+}
+#doubt-guide-full-page {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 760px;
+}
+#doubt-guide-full-page .nb-hero-banner,
+#doubt-guide-full-page .nb-scope-box,
+#doubt-guide-full-page .guide-item-card {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+#doubt-guide-full-page .nb-scope-box p,
+#doubt-guide-full-page .nb-intro-text,
+#doubt-guide-full-page .guide-item-desc,
+#doubt-guide-full-page .guide-item-card p,
+#doubt-guide-full-page .guide-item-card div,
+#doubt-guide-full-page .guide-tag,
+#doubt-guide-full-page h2 {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
 .guide-item-card {
   background: var(--card-bg, rgba(255, 255, 255, 0.05));
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.09));
   border-radius: 12px;
-  padding: 0.75rem 0.95rem;
+  padding: 12px 14px;
 }
 
 body.light .guide-item-card {
