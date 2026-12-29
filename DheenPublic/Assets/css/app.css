@@ -5744,7 +5744,8 @@ body.light-theme .katex .stretchy.fbox,
   z-index: 0;
 }
 
-.home-islamic-hero:active {
+.home-islamic-hero:not(.has-tracker-swipe):active,
+.home-hero-slide-main:active {
   transform: scale(0.985);
 }
 
@@ -12154,4 +12155,274 @@ body.dark .tracker-sub-card.is-khatam-sub .tracker-sub-count {
   cursor: pointer;
   padding: 0 4px;
   line-height: 1;
+}
+
+/* === Swipeable Home Hero Banner Daily Tracker (Quran / Khatam & Prayer) === */
+.home-islamic-hero.has-tracker-swipe {
+  padding: 0 !important;
+  cursor: default;
+}
+.home-hero-track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.home-hero-track::-webkit-scrollbar {
+  display: none;
+}
+.home-hero-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.home-islamic-hero.has-tracker-swipe .home-hero-slide-main {
+  padding: clamp(10px, calc(13px * var(--ui-scale, 1)), 26px) clamp(12px, calc(15px * var(--ui-scale, 1)), 30px) clamp(16px, calc(19px * var(--ui-scale, 1)), 32px);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.home-hero-slide-tracker {
+  position: relative;
+  overflow: hidden;
+}
+.home-hero-tracker-abs {
+  position: absolute;
+  inset: 0;
+  padding: clamp(8px, calc(10px * var(--ui-scale, 1)), 18px) clamp(10px, calc(12px * var(--ui-scale, 1)), 22px) clamp(16px, calc(18px * var(--ui-scale, 1)), 30px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.home-hero-tracker-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: 5px;
+  column-gap: 0;
+  width: 100%;
+  overflow: hidden;
+  align-items: stretch;
+}
+.home-hero-tracker-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home-hero-tracker-grid.is-both {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.home-hero-tracker-grid.is-both .is-quran {
+  padding-right: 7px;
+}
+.home-hero-tracker-grid.is-both .is-quran-col {
+  padding-right: 7px;
+}
+.home-hero-tracker-grid.is-both .is-prayer,
+.home-hero-tracker-grid.is-both .is-prayer-col {
+  padding-left: 7px;
+  border-left: 1px solid rgba(245, 208, 97, 0.24);
+}
+.home-hero-tracker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  color: #fde68a;
+  font-size: clamp(0.66rem, calc(0.73rem * var(--ui-text-scale, 1)), 0.96rem);
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  line-height: 1.24;
+  padding-bottom: 1px;
+  box-sizing: border-box;
+}
+.home-hero-tracker-head.is-prayer {
+  color: #dbeafe;
+}
+.home-hero-tracker-head-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.home-hero-tracker-head-l > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-hero-tracker-head-l svg {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+.home-hero-tracker-cnt {
+  flex-shrink: 0;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: clamp(0.58rem, calc(0.64rem * var(--ui-text-scale, 1)), 0.82rem);
+  font-weight: 800;
+  text-align: center;
+  background: rgba(245, 208, 97, 0.2);
+  border: 1px solid rgba(245, 208, 97, 0.4);
+  color: #fef3c7;
+  font-variant-numeric: tabular-nums;
+}
+.home-hero-tracker-cnt.is-prayer {
+  background: rgba(96, 165, 250, 0.22);
+  border-color: rgba(147, 197, 253, 0.45);
+  color: #eff6ff;
+}
+.home-hero-tracker-scroll {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 208, 97, 0.35) transparent;
+}
+.home-hero-tracker-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+.home-hero-tracker-scroll::-webkit-scrollbar-thumb {
+  background: rgba(245, 208, 97, 0.35);
+  border-radius: 999px;
+}
+.home-hero-tracker-scroll .tracker-list {
+  gap: 6px;
+  padding-bottom: 2px;
+}
+.home-hero-tracker-scroll .tracker-item-row.is-quran-row,
+.home-hero-tracker-scroll .tracker-item-row.is-prayer-row {
+  height: clamp(50px, calc(54px * var(--ui-text-scale, 1)), 86px);
+  min-height: clamp(50px, calc(54px * var(--ui-text-scale, 1)), 86px);
+  padding: 0.38rem 0.5rem;
+  border-radius: 12px;
+  gap: 6px;
+  align-items: center;
+  box-sizing: border-box;
+  box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.home-hero-tracker-scroll .tracker-item-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+}
+.home-hero-tracker-scroll .tracker-item-title {
+  font-size: clamp(0.68rem, calc(0.76rem * var(--ui-text-scale, 1)), 0.96rem);
+  line-height: 1.22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-hero-tracker-scroll .tracker-item-sub {
+  font-size: clamp(0.57rem, calc(0.63rem * var(--ui-text-scale, 1)), 0.8rem);
+  line-height: 1.2;
+  min-height: 1.45em;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  gap: 4px;
+}
+.home-hero-tracker-scroll .tracker-item-sub .tracker-date-num,
+.home-hero-tracker-scroll .tracker-item-sub .tracker-khatam-lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-hero-tracker-scroll .tracker-check-btn {
+  width: clamp(24px, calc(26px * var(--ui-scale, 1)), 34px);
+  height: clamp(24px, calc(26px * var(--ui-scale, 1)), 34px);
+  min-width: clamp(24px, calc(26px * var(--ui-scale, 1)), 34px);
+}
+.home-hero-tracker-scroll .tracker-empty-box {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(245, 208, 97, 0.28);
+  color: rgba(250, 246, 236, 0.86);
+  padding: 0.65rem 0.45rem;
+  border-radius: 11px;
+  height: 100%;
+  box-sizing: border-box;
+}
+.home-hero-qa-expanded .tracker-empty-box {
+  height: auto;
+  padding: 0.45rem 0.4rem;
+}
+.home-hero-tracker-scroll .tracker-empty-icon {
+  color: #f5d061;
+  opacity: 0.88;
+}
+.home-hero-qa-expanded {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.home-hero-subgrp-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: clamp(0.56rem, calc(0.62rem * var(--ui-text-scale, 1)), 0.78rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fde68a;
+  padding: 2px 3px 0;
+  opacity: 0.92;
+}
+.home-hero-subgrp-lbl.is-khatam {
+  color: #bfdbfe;
+  margin-top: 3px;
+}
+.home-hero-subgrp-cnt {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+}
+.home-hero-dots {
+  position: absolute;
+  bottom: clamp(4px, calc(5px * var(--ui-scale, 1)), 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.home-hero-dot {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(250, 246, 236, 0.42);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+.home-hero-dot.active {
+  width: 14px;
+  background: #f5d061;
 }

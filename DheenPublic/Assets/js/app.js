@@ -5403,7 +5403,7 @@ function renderApp() {
             </div>
             ${renderInfoRowHtml('<svg width="24" height="14" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="2" width="24" height="12" rx="6"></rect></svg>', 'slate',
               aboutTx('ബുക്ക്മാർക്ക് പില്ല്', 'Bookmark Pill', 'rdPillT'),
-              aboutTx('ഒരു ബുക്കിൽ അതിര് വയ്ക്കുന്നത് പോലെ പ്രവർത്തിക്കും. നിർത്തിയ വരിയിൽ വെക്കാനോ മാറ്റാനോ 3 തവണ തൊട്ട് 3-ാമത്തെ ടാപ്പ് 0.75s അമർത്തിപ്പിടിക്കുക. മുകളിലെ ഓവൽ ബട്ടണിൽ തൊട്ടാൽ അവിടേക്ക് ചാടും; മുകളിലെ ബട്ടൺ 3s അമർത്തിപ്പിടിച്ചാൽ പില്ല് നീക്കി മുകളിലേക്ക് പോകും. പേജിലെ പില്ല് 3s അമർത്തിപ്പിടിച്ചാൽ പില്ല് മാത്രം നീക്കം ചെയ്യാം.', 'Works like placing a bookmark in a physical book. Tap 3 times and hold the 3rd tap (0.75s) to place or move it on any line. Tap the top oval button to jump back to it, or hold the top button 3s to remove it and go to the top. Hold the floating pill itself 3s to remove just the pill.', 'rdPillD'))}
+              aboutTx('ഒരു ബുക്കിൽ അതിര് വയ്ക്കുന്നത് പോലെ പ്രവർത്തിക്കും. നിർത്തിയ വരിയിൽ വെക്കാനോ മാറ്റാനോ 3s അമർത്തിപ്പിടിക്കുക (നീക്കം ചെയ്യുന്നതും അതേ 3s ഹോൾഡ്). മുകളിലെ ഓവൽ ബട്ടണിൽ തൊട്ടാൽ അവിടേക്ക് ചാടും; മുകളിലെ ബട്ടൺ 3s അമർത്തിപ്പിടിച്ചാൽ പില്ല് നീക്കി മുകളിലേക്ക് പോകും. പേജിലെ പില്ല് 3s അമർത്തിപ്പിടിച്ചാൽ പില്ല് മാത്രം നീക്കം ചെയ്യാം.', 'Works like placing a bookmark in a physical book. Hold any line for 3s to place or move it (same 3s hold rule as removing it). Tap the top oval button to jump back to it, or hold the top button 3s to remove it and go to the top. Hold the floating pill itself 3s to remove just the pill.', 'rdPillD'))}
             <div class="info-pair-box">
               <div class="info-pair-list">
                 <div class="info-pair-item">
@@ -5421,7 +5421,7 @@ function renderApp() {
                   </div>
                   <div class="info-as-opt-body">
                     <div class="info-as-opt-title">${aboutTx('പേജിലെ ഗ്ലാസ് പില്ല് (ഫയലിനുള്ളിലെ വരിയിൽ)', 'Floating Glass Pill (On the File Line)', 'bp2T')}</div>
-                    <div class="info-as-opt-desc">${aboutTx('ഒരു ബുക്കിൽ അതിര് വയ്ക്കുന്നത് പോലെ നിർത്തിയ വരിയിൽ കാണാം. വെക്കാനോ മാറ്റാനോ 3 തവണ തൊട്ട് 3-ാമത്തെ ടാപ്പ് 0.75s അമർത്തിപ്പിടിക്കുക. ഈ പില്ലിൽ തന്നെ 3s അമർത്തിപ്പിടിച്ചാൽ അത് നീക്കം ചെയ്യപ്പെടും.', 'Works like placing a bookmark in a real book — stays on the exact line you stopped reading. Tap 3 times and hold the 3rd tap (0.75s) to place or move it. Hold the pill itself 3s to remove it.', 'bp2D')}</div>
+                    <div class="info-as-opt-desc">${aboutTx('ഒരു ബുക്കിൽ അതിര് വയ്ക്കുന്നത് പോലെ നിർത്തിയ വരിയിൽ കാണാം. വെക്കാനോ മാറ്റാനോ ആ വരിയിൽ 3s അമർത്തിപ്പിടിക്കുക. ഈ പില്ലിൽ തന്നെ 3s അമർത്തിപ്പിടിച്ചാൽ അത് നീക്കം ചെയ്യപ്പെടും.', 'Works like placing a bookmark in a real book — stays on the exact line you stopped reading. Hold any line for 3s to place or move it. Hold the pill itself 3s to remove it.', 'bp2D')}</div>
                   </div>
                 </div>
               </div>
@@ -5492,7 +5492,7 @@ function renderApp() {
           <div class="info-card">
             ${renderInfoGestureHtml(aboutTx('2 വിരൽ പിഞ്ച്', '2-finger pinch', 'g1K'), aboutTx('എല്ലായിടത്തും (ഹോം, ഖുർആൻ, ഫയലുകൾ, PDF) എഴുത്തിന്റെ വലിപ്പം കൂട്ടാനും കുറയ്ക്കാനും (150% വരെ)', 'Increase or decrease text size everywhere — Home UI, Quran, books & PDFs (up to 150%)', 'g1V'))}
             ${renderInfoGestureHtml(aboutTx('3 തവണ ടാപ്പ്', 'Tap 3 times', 'g2K'), aboutTx('ഓട്ടോസ്ക്രോൾ ബാർ തുറക്കാം / തുടങ്ങാം / നിർത്താം', 'Open bar / start or pause auto-scroll', 'g2V'))}
-            ${renderInfoGestureHtml(aboutTx('3 ടാപ്പ് + 0.75s ഹോൾഡ്', '3 taps + hold 0.75s', 'g3K'), aboutTx('ബുക്ക്മാർക്ക് പില്ല് വെക്കാം / മാറ്റാം', 'Place or move bookmark pill', 'g3V'))}
+            ${renderInfoGestureHtml(aboutTx('വരിയിൽ 3s ഹോൾഡ്', 'Hold line 3s', 'g3K'), aboutTx('ബുക്ക്മാർക്ക് പില്ല് വെക്കാം / മാറ്റാം', 'Place or move bookmark pill', 'g3V'))}
             ${renderInfoGestureHtml(aboutTx('ഹൈലൈറ്റിൽ വാക്കിൽ 2s ഹോൾഡ്', 'Hold word 2s (Highlight)', 'g4K'), aboutTx('ഹൈലൈറ്റ് നേരെ ആ വാക്കിലേക്ക് ചാടിക്കും', 'Jump highlight to that word', 'g4V'))}
             ${renderInfoGestureHtml(aboutTx('പില്ല് / ഓവൽ ബട്ടൺ 3s ഹോൾഡ്', 'Hold pill / oval icon 3s', 'g5K'), aboutTx('ബുക്ക്മാർക്ക് പില്ല് നീക്കം ചെയ്യാം', 'Remove bookmark pill', 'g5V'))}
             ${renderInfoGestureHtml(aboutTx('സ്ക്രോൾ ഐക്കൺ 5s ഹോൾഡ്', 'Hold scroll icon 5s', 'g6K'), aboutTx('Scroll / Highlight മോഡ് മാറ്റാം', 'Switch Scroll / Highlight mode', 'g6V'))}
@@ -7036,8 +7036,19 @@ function initGlobalFavouriteLongPress() {
 }
 
 function renderHomeMainContent(isMl, sectionsList) {
-  setTimeout(() => { if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge(); }, 0);
+  setTimeout(() => {
+    if (typeof updateNotificationBellBadge === 'function') updateNotificationBellBadge();
+    if (typeof restoreHomeHeroPagerState === 'function') restoreHomeHeroPagerState();
+  }, 0);
   const favList = getFavourites();
+  const heroTracker = (typeof getHomeHeroTrackerState === 'function') ? getHomeHeroTrackerState() : { any: false };
+  const heroHasTracker = !!(heroTracker && heroTracker.any);
+  let heroTrackerHtml = '';
+  if (heroHasTracker && typeof renderHomeHeroTrackerInnerHtml === 'function') {
+    try { heroTrackerHtml = renderHomeHeroTrackerInnerHtml(isMl); } catch (e) { heroTrackerHtml = ''; }
+  }
+  const heroSwipeOn = heroHasTracker && !!heroTrackerHtml;
+  const heroCurPage = (heroSwipeOn && window._heroTrackerPageIdx === 1) ? 1 : 0;
   let heroHijri = '';
   let heroNowLabel = isMl ? 'ഇന്നത്തെ നിസ്കാര സമയം' : 'Today\'s Prayer & Occasions';
   let heroNextLabel = '';
@@ -7091,25 +7102,38 @@ function renderHomeMainContent(isMl, sectionsList) {
       </div>
     </div>
 
-    <!-- Signature Islamic Sanctuary Hero Card -->
-    <div id="home-islamic-hero" class="home-islamic-hero" onclick="openNotificationsModal()" role="button" aria-label="Prayer times and Hijri date">
+    <!-- Signature Islamic Sanctuary Hero Card (swipeable to daily tracker when enabled) -->
+    <div id="home-islamic-hero" class="home-islamic-hero${heroSwipeOn ? ' has-tracker-swipe' : ''}" role="region" aria-label="Prayer times and Hijri date">
       <div class="home-hero-pattern" aria-hidden="true"></div>
-      <div class="home-hero-content">
-        <div class="home-hero-top-row">
-          <span id="home-hero-hijri" class="home-hero-hijri-pill">${heroHijri || (isMl ? 'ഹിജ്റ കലണ്ടർ' : 'Hijri Calendar')}</span>
-          <span class="home-hero-chevron"><i data-lucide="chevron-right" style="width: 1rem; height: 1rem;"></i></span>
-        </div>
-        <div class="home-hero-main-row">
-          <div class="home-hero-left home-hero-rotator" id="home-hero-rotator">
-            <div id="home-hero-prayer" class="home-hero-prayer-title">${heroNowLabel}</div>
-            <div id="home-hero-until" class="home-hero-prayer-sub">${heroNextLabel}</div>
+      <div id="home-hero-track" class="home-hero-track" dir="ltr" ${heroSwipeOn ? 'onscroll="onHomeHeroTrackScroll(this)"' : ''}>
+        <div id="home-hero-slide-main" class="home-hero-slide home-hero-slide-main" onclick="handleHomeHeroMainClick(event)" role="button" aria-label="Prayer times and Hijri date">
+          <div class="home-hero-content">
+            <div class="home-hero-top-row">
+              <span id="home-hero-hijri" class="home-hero-hijri-pill">${heroHijri || (isMl ? 'ഹിജ്റ കലണ്ടർ' : 'Hijri Calendar')}</span>
+              <span class="home-hero-chevron"><i data-lucide="chevron-right" style="width: 1rem; height: 1rem;"></i></span>
+            </div>
+            <div class="home-hero-main-row">
+              <div class="home-hero-left home-hero-rotator" id="home-hero-rotator">
+                <div id="home-hero-prayer" class="home-hero-prayer-title">${heroNowLabel}</div>
+                <div id="home-hero-until" class="home-hero-prayer-sub">${heroNextLabel}</div>
+              </div>
+              <div class="home-hero-adhan-box" id="home-hero-adhan-box" style="${heroAdhanTime ? '' : 'display:none;'}">
+                <span id="home-hero-adhan-label" class="home-hero-adhan-label">${heroAdhanLabel}</span>
+                <span id="home-hero-adhan-time" class="home-hero-adhan-time">${heroAdhanTime}</span>
+              </div>
+            </div>
           </div>
-          <div class="home-hero-adhan-box" id="home-hero-adhan-box" style="${heroAdhanTime ? '' : 'display:none;'}">
-            <span id="home-hero-adhan-label" class="home-hero-adhan-label">${heroAdhanLabel}</span>
-            <span id="home-hero-adhan-time" class="home-hero-adhan-time">${heroAdhanTime}</span>
-          </div>
         </div>
+        ${heroSwipeOn ? `
+        <div id="home-hero-slide-tracker" class="home-hero-slide home-hero-slide-tracker">
+          <div class="home-hero-tracker-abs" id="home-hero-tracker-body">${heroTrackerHtml}</div>
+        </div>` : ''}
       </div>
+      ${heroSwipeOn ? `
+      <div class="home-hero-dots" id="home-hero-dots" aria-label="Hero pages">
+        <button type="button" class="home-hero-dot${heroCurPage === 0 ? ' active' : ''}" onclick="event.stopPropagation(); goHomeHeroPage(0)" aria-label="Prayer info"></button>
+        <button type="button" class="home-hero-dot${heroCurPage === 1 ? ' active' : ''}" onclick="event.stopPropagation(); goHomeHeroPage(1)" aria-label="Daily checklist"></button>
+      </div>` : ''}
     </div>
 
     <div class="sections-hub-grid">
@@ -8418,6 +8442,15 @@ async function openItemReader(itemId) {
     setTimeout(() => {
       if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
     }, 40);
+  } else if (window._returnToHomeHeroOnBack) {
+    window._returnToHomeHeroOnBack = false;
+    window._activeQuranTargetId = null;
+    window._activeQuranTargetRange = null;
+    window._heroTrackerPageIdx = 1;
+    setTimeout(() => {
+      if (typeof restoreHomeHeroPagerState === 'function') restoreHomeHeroPagerState();
+      if (typeof refreshHomeHeroTrackerIfPresent === 'function') refreshHomeHeroTrackerIfPresent();
+    }, 40);
   } else if (window._returnToNotificationsOnBack) {
     window._returnToNotificationsOnBack = false;
     window._activeQuranTargetId = null;
@@ -8505,6 +8538,15 @@ function closeReader(goBackHistory = true) {
     window._activeQuranTargetRange = null;
     setTimeout(() => {
       if (typeof refreshTrackerViewIfOpen === 'function') refreshTrackerViewIfOpen();
+    }, 40);
+  } else if (window._returnToHomeHeroOnBack) {
+    window._returnToHomeHeroOnBack = false;
+    window._activeQuranTargetId = null;
+    window._activeQuranTargetRange = null;
+    window._heroTrackerPageIdx = 1;
+    setTimeout(() => {
+      if (typeof restoreHomeHeroPagerState === 'function') restoreHomeHeroPagerState();
+      if (typeof refreshHomeHeroTrackerIfPresent === 'function') refreshHomeHeroTrackerIfPresent();
     }, 40);
   } else if (window._returnToNotificationsOnBack) {
     window._returnToNotificationsOnBack = false;
@@ -9212,9 +9254,14 @@ function setupHtmlDocumentFrame(iframe, container) {
         frameTapState.startY = touch.clientY;
         frameTapState.touchStartTime = now;
         frameTapState.highlightJumpTriggered = false;
+        frameTapState.bookmarkTriggered = false;
 
         if (frameTapState.holdTimer) clearTimeout(frameTapState.holdTimer);
         if (frameTapState.highlightJumpTimer) clearTimeout(frameTapState.highlightJumpTimer);
+
+        if (e.target && e.target.closest && e.target.closest('#active-reading-bookmark-pill')) {
+          return;
+        }
 
         // 2-Second Touch-and-Hold Highlight Jump: If in highlight mode AND speed slider pill is open
         const bar = document.getElementById('autoscroll-bar');
@@ -9229,17 +9276,17 @@ function setupHtmlDocumentFrame(iframe, container) {
               handleHighlightJumpGesture(clientX, clientY);
             }
           }, 2000);
-        }
-
-        // 3rd tap held for 750ms -> Place bookmark!
-        if (frameTapState.tapSequenceCount === 3) {
+        } else if (frameTapState.tapSequenceCount === 1) {
+          // 3-second hold -> Place or move bookmark pill (same 3s rule as removing it!)
           frameTapState.holdTimer = setTimeout(() => {
+            frameTapState.holdTimer = null;
+            frameTapState.bookmarkTriggered = true;
             frameTapState.tapSequenceCount = 0;
             try { const s = frameWin && frameWin.getSelection ? frameWin.getSelection() : null; if (s) s.removeAllRanges(); } catch (err) {}
             if (typeof onBookmarkGestureTriggered === 'function') {
               onBookmarkGestureTriggered(clientX, clientY);
             }
-          }, 750);
+          }, 3000);
         }
       }
     }, { passive: true });
@@ -9269,6 +9316,11 @@ function setupHtmlDocumentFrame(iframe, container) {
       if (frameTapState.highlightJumpTimer) {
         clearTimeout(frameTapState.highlightJumpTimer);
         frameTapState.highlightJumpTimer = null;
+      }
+      if (frameTapState.bookmarkTriggered) {
+        frameTapState.bookmarkTriggered = false;
+        frameTapState.tapSequenceCount = 0;
+        return;
       }
       if (frameTapState.highlightJumpTriggered) {
         frameTapState.highlightJumpTriggered = false;
@@ -16515,7 +16567,7 @@ function jumpToReadingBookmark() {
   const isMl = state.lang === 'ml';
 
   if (!bookmark) {
-    showAppToast(isMl ? 'വായനാ അടയാളം വെക്കാൻ 3 തവണ തൊട്ട് 2 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക' : 'To place reading bookmark: tap 3 times & hold 2s');
+    showAppToast(isMl ? 'വായനാ അടയാളം വെക്കാൻ 3 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക' : 'To place reading bookmark: hold for 3s');
     return;
   }
 
@@ -17506,8 +17558,8 @@ function initUnifiedReaderGestures() {
     _isUserTouchingReader = true;
     cancelReturnToHighlight();
 
-    // Ignore touches on UI controls, header, modals, sliders
-    if (e.target && e.target.closest && e.target.closest('button, .autoscroll-bar, input, .header, .reader-header, .quran-typo-modal, .modal-backdrop, .modal-sheet, .modal-overlay, #reader-font-modal')) {
+    // Ignore touches on UI controls, header, modals, sliders, or existing bookmark pill
+    if (e.target && e.target.closest && e.target.closest('button, .autoscroll-bar, input, .header, .reader-header, .quran-typo-modal, .modal-backdrop, .modal-sheet, .modal-overlay, #reader-font-modal, #active-reading-bookmark-pill')) {
       clearGestureTimers();
       tapHoldState.tapSequenceCount = 0;
       tapHoldState.bookmarkTriggered = false;
@@ -17782,32 +17834,33 @@ function initUnifiedReaderGestures() {
       tapHoldState.bookmarkTriggered = false;
       tapHoldState.highlightJumpTriggered = false;
 
-      // 1st tap held for 2000ms -> Move guided highlight to this paragraph (only when guided bar is active & not pinching)
+      // 1st tap held for 2000ms -> Move guided highlight when highlight bar is active;
+      // otherwise 3000ms hold -> Place or move bookmark pill (same 3s hold rule as removing it!)
       const _barEl = document.getElementById('autoscroll-bar');
       const _isBarOpen = _barEl && _barEl.style.display !== 'none' && window.getComputedStyle(_barEl).display !== 'none';
       const _isGuided = (state.autoscrollMode === 'guided');
-      if (tapHoldState.tapSequenceCount === 1 && _isGuided && _isBarOpen && !readerPinchState.isPinching && now >= (window._pinchCooldownUntil || 0)) {
-        tapHoldState.highlightJumpTimer = setTimeout(() => {
-          if (readerPinchState.isPinching || Date.now() < (window._pinchCooldownUntil || 0)) return;
-          tapHoldState.highlightJumpTriggered = true;
-          tapHoldState.isHolding = false;
-          tapHoldState.tapSequenceCount = 0;
-          clearGestureTimers();
-          if (typeof handleHighlightJumpGesture === 'function') {
-            handleHighlightJumpGesture(clientX, clientY);
-          }
-        }, 2000);
-      }
-
-      // 3rd tap held for 750ms -> Place bookmark!
-      if (tapHoldState.tapSequenceCount === 3) {
-        tapHoldState.holdTimer = setTimeout(() => {
-          tapHoldState.bookmarkTriggered = true;
-          tapHoldState.isHolding = false;
-          tapHoldState.tapSequenceCount = 0;
-          clearGestureTimers();
-          onBookmarkGestureTriggered(clientX, clientY);
-        }, 750);
+      if (tapHoldState.tapSequenceCount === 1 && !readerPinchState.isPinching && now >= (window._pinchCooldownUntil || 0)) {
+        if (_isGuided && _isBarOpen) {
+          tapHoldState.highlightJumpTimer = setTimeout(() => {
+            if (readerPinchState.isPinching || Date.now() < (window._pinchCooldownUntil || 0)) return;
+            tapHoldState.highlightJumpTriggered = true;
+            tapHoldState.isHolding = false;
+            tapHoldState.tapSequenceCount = 0;
+            clearGestureTimers();
+            if (typeof handleHighlightJumpGesture === 'function') {
+              handleHighlightJumpGesture(clientX, clientY);
+            }
+          }, 2000);
+        } else {
+          tapHoldState.holdTimer = setTimeout(() => {
+            if (readerPinchState.isPinching || Date.now() < (window._pinchCooldownUntil || 0)) return;
+            tapHoldState.bookmarkTriggered = true;
+            tapHoldState.isHolding = false;
+            tapHoldState.tapSequenceCount = 0;
+            clearGestureTimers();
+            onBookmarkGestureTriggered(clientX, clientY);
+          }, 3000);
+        }
       }
     }
   }, { passive: false });
@@ -18058,11 +18111,17 @@ function initUnifiedReaderGestures() {
       applyPdfZoomTransform(false);
     }
 
-    if (tapHoldState.highlightJumpTimer && e.touches && e.touches[0]) {
+    if ((tapHoldState.highlightJumpTimer || tapHoldState.holdTimer) && e.touches && e.touches[0]) {
       const moveDist = Math.hypot(e.touches[0].clientX - tapHoldState.startX, e.touches[0].clientY - tapHoldState.startY);
       if (moveDist > 28) {
-        clearTimeout(tapHoldState.highlightJumpTimer);
-        tapHoldState.highlightJumpTimer = null;
+        if (tapHoldState.highlightJumpTimer) {
+          clearTimeout(tapHoldState.highlightJumpTimer);
+          tapHoldState.highlightJumpTimer = null;
+        }
+        if (tapHoldState.holdTimer) {
+          clearTimeout(tapHoldState.holdTimer);
+          tapHoldState.holdTimer = null;
+        }
         tapHoldState.tapSequenceCount = 0;
         if (tapHoldState.doubleTapTimer) {
           clearTimeout(tapHoldState.doubleTapTimer);
@@ -22275,6 +22334,15 @@ function updateNotificationBellBadge() {
       const pEl = document.getElementById('home-hero-prayer');
       const uEl = document.getElementById('home-hero-until');
       if (!rot || !pEl || !uEl || !rot.offsetParent) return;
+      const onTrackerPage = (window._heroTrackerPageIdx === 1 && !!document.getElementById('home-hero-slide-tracker'));
+      if (onTrackerPage) {
+        window._heroSlideIdx = ((window._heroSlideIdx || 0) + 1) % list.length;
+        applyHeroSlide(window._heroSlideIdx);
+        if (typeof syncNativeSanctuaryNotification === 'function') {
+          syncNativeSanctuaryNotification(window._heroSlideIdx, false);
+        }
+        return;
+      }
       rot.classList.add('is-fading-out');
       setTimeout(() => {
         window._heroSlideIdx = ((window._heroSlideIdx || 0) + 1) % list.length;
@@ -22647,10 +22715,13 @@ function runPowerOnAndDateRolloverSync() {
       syncPrayerTrackerPending();
     }
 
-    // 3. Refresh Home Reminder badge count in place (no flicker!)
+    // 3. Refresh Home Reminder badge count & Hero swipe tracker in place (no flicker!)
     const badgeEl = document.getElementById('home-tracker-badge');
     if (badgeEl && typeof getTrackerHomeBadge === 'function') {
       badgeEl.textContent = getTrackerHomeBadge(state.lang === 'ml');
+    }
+    if (typeof refreshHomeHeroTrackerIfPresent === 'function') {
+      refreshHomeHeroTrackerIfPresent();
     }
 
     // 4. On date rollover (e.g. midnight or phone powered back on next day), re-arm 14-day Azan & Moon Sight alarms
@@ -27977,24 +28048,28 @@ function _escapeQaHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function renderTrackerQuranListHtml(qCfg, isMl) {
+function renderTrackerQuranListHtml(qCfg, isMl, opts) {
+  const alwaysExpanded = !!(opts && opts.alwaysExpanded);
+  const fromHome = !!(opts && opts.fromHome);
   const itT = (k, v) => (typeof window._itT === 'function' ? window._itT(k, v) : k);
   const hasAlarm = !!(qCfg && qCfg.enabled);
   const kh = (typeof window._getKhatamState === 'function') ? window._getKhatamState() : { enabled: false, names: {}, done: {}, label: '' };
   const khNamed = (typeof window._getKhatamNamedJuz === 'function') ? window._getKhatamNamedJuz(kh) : [];
   const khPending = khNamed.filter(x => !x.done);
   const hasKhatam = !!(kh && kh.enabled && khNamed.length > 0);
+  const checkSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tracker-empty-icon"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>';
 
   if (!hasAlarm && !hasKhatam) {
     return `<div class="tracker-empty-box"><i data-lucide="book-open" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ആരംഭിക്കാൻ മുകളിലെ ബട്ടൺ ഓൺ ചെയ്യുക', 'Turn on switch to enable', 'disabledHint')}</span></div>`;
   }
 
   const targets = hasAlarm ? getQuranTargets() : [];
+  const openArg = fromHome ? ', true' : '';
   const alarmInnerHtml = targets.length
     ? `<div class="tracker-list">${targets.map(t => {
         const lbl = getQuranTargetDisplayLabel(t);
         return `
-          <div class="tracker-item-row is-quran-row" onclick="openQuranTargetReader('${t.id}')">
+          <div class="tracker-item-row is-quran-row" onclick="openQuranTargetReader('${t.id}'${openArg})">
             <div class="tracker-item-meta">
               <div class="tracker-item-title">${lbl.title}</div>
               <div class="tracker-item-sub"><span class="tracker-mode-pill">${lbl.tag}</span></div>
@@ -28003,7 +28078,7 @@ function renderTrackerQuranListHtml(qCfg, isMl) {
           </div>
         `;
       }).join('')}</div>`
-    : `<div class="tracker-empty-box"><i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ബാക്കി ഭാഗങ്ങളില്ല', 'No pending portions', 'noQuranTargets')}</span></div>`;
+    : `<div class="tracker-empty-box">${alwaysExpanded ? checkSvg : '<i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i>'}<span>${tx('ബാക്കി ഭാഗങ്ങളില്ല', 'No pending portions', 'noQuranTargets')}</span></div>`;
 
   const khDoneNamed = khNamed.length - khPending.length;
   const khatamInnerHtml = khPending.length
@@ -28013,20 +28088,36 @@ function renderTrackerQuranListHtml(qCfg, isMl) {
             <div class="tracker-item-title">${_escapeQaHtml(item.name)}</div>
             <div class="tracker-item-sub"><span class="tracker-khatam-juz-pill">${itT('khJuzFmt', { j: item.j })}</span>${kh.label ? `<span class="tracker-khatam-lbl">${_escapeQaHtml(kh.label)}</span>` : ''}</div>
           </div>
-          <button type="button" class="tracker-check-btn" onclick="window._completeKhatamJuz(${item.j})" aria-label="Done" title="${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}">
+          <button type="button" class="tracker-check-btn" onclick="event.stopPropagation(); window._completeKhatamJuz(${item.j})" aria-label="Done" title="${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
           </button>
         </div>
       `).join('')}</div>`
-    : `<div class="tracker-empty-box"><i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${itT('khAllDone', { done: khDoneNamed, total: khNamed.length })}</span></div>`;
+    : `<div class="tracker-empty-box">${alwaysExpanded ? checkSvg : '<i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i>'}<span>${itT('khAllDone', { done: khDoneNamed, total: khNamed.length })}</span></div>`;
 
   if (hasAlarm && !hasKhatam) return alarmInnerHtml;
   if (!hasAlarm && hasKhatam) return khatamInnerHtml;
 
-  // BOTH Alarm & Family Khatam enabled: show TWO expandable sub-cards inside the Quran box
-  const exp = window._qaSubExpand || { alarm: false, khatam: false };
   const alLbl = itT('qaTabAlarm') !== 'qaTabAlarm' ? itT('qaTabAlarm') : tx('അലാറം', 'Alarm', 'alarmShort');
   const khLbl = itT('toolKhatam');
+
+  // On Home Hero Page 1: always show both Alarm & Family Khatam directly expanded (never collapsed).
+  // No top label above the first Alarm card so row #1 aligns pixel-for-pixel with the Prayer column!
+  if (alwaysExpanded) {
+    return `
+      <div class="home-hero-qa-expanded">
+        ${alarmInnerHtml}
+        <div class="home-hero-subgrp-lbl is-khatam">
+          <span>${khLbl}</span>
+          <span class="home-hero-subgrp-cnt">${khPending.length}</span>
+        </div>
+        ${khatamInnerHtml}
+      </div>
+    `;
+  }
+
+  // BOTH Alarm & Family Khatam enabled on Reminder page: show TWO expandable sub-cards inside the Quran box
+  const exp = window._qaSubExpand || { alarm: false, khatam: false };
   return `
     <div class="tracker-sub-stack">
       <div class="tracker-sub-card ${exp.alarm ? 'is-open' : ''}">
@@ -28059,13 +28150,147 @@ function renderTrackerQuranListHtml(qCfg, isMl) {
   `;
 }
 
-function renderTrackerPrayerListHtml(pCfg, now, isMl) {
+function getHomeHeroTrackerState() {
+  const qCfg = (typeof getQuranAlarmConfig === 'function') ? (getQuranAlarmConfig() || { enabled: false }) : { enabled: false };
+  const pCfg = (typeof getPrayerTrackerCfg === 'function') ? (getPrayerTrackerCfg() || { e: 0 }) : { e: 0 };
+  const kh = (typeof window._getKhatamState === 'function') ? window._getKhatamState() : { enabled: false, names: {}, done: {}, label: '' };
+  const khNamed = (typeof window._getKhatamNamedJuz === 'function') ? window._getKhatamNamedJuz(kh) : [];
+  const hasAlarm = !!(qCfg && qCfg.enabled);
+  const hasKhatam = !!(kh && kh.enabled && khNamed.length > 0);
+  const hasQuran = hasAlarm || hasKhatam;
+  const hasPrayer = !!(pCfg && pCfg.e);
+  return { qCfg, pCfg, kh, khNamed, hasAlarm, hasKhatam, hasQuran, hasPrayer, any: hasQuran || hasPrayer, both: hasQuran && hasPrayer };
+}
+
+function renderHomeHeroTrackerInnerHtml(isMl) {
+  const st = getHomeHeroTrackerState();
+  if (!st.any) return '';
+  const now = new Date();
+  const qCount = (st.hasAlarm ? getQuranTargets().length : 0) + (st.hasKhatam ? st.khNamed.filter(x => !x.done).length : 0);
+  const pCount = st.hasPrayer ? getPrayerPending().length : 0;
+  const bookSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>';
+  const moonSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
+  const qHeadHtml = st.hasQuran ? `
+    <div class="home-hero-tracker-head is-quran">
+      <span class="home-hero-tracker-head-l">${bookSvg}<span>${tx('ഖുർആൻ', 'Quran', 'quranRemLabel')}</span></span>
+      <span class="home-hero-tracker-cnt">${qCount}</span>
+    </div>` : '';
+  const pHeadHtml = st.hasPrayer ? `
+    <div class="home-hero-tracker-head is-prayer">
+      <span class="home-hero-tracker-head-l">${moonSvg}<span>${tx('നിസ്കാരം', 'Prayer', 'prayerTrackLabel')}</span></span>
+      <span class="home-hero-tracker-cnt is-prayer">${pCount}</span>
+    </div>` : '';
+  const qScrollHtml = st.hasQuran ? `
+    <div class="home-hero-tracker-scroll is-quran-col" data-hero-scroll="quran" onscroll="saveHomeHeroScrollTops()">
+      ${renderTrackerQuranListHtml(st.qCfg, isMl, { alwaysExpanded: true, fromHome: true })}
+    </div>` : '';
+  const pScrollHtml = st.hasPrayer ? `
+    <div class="home-hero-tracker-scroll is-prayer-col" data-hero-scroll="prayer" onscroll="saveHomeHeroScrollTops()">
+      ${renderTrackerPrayerListHtml(st.pCfg, now, isMl, { inlineIcons: true })}
+    </div>` : '';
+  return `<div class="home-hero-tracker-grid ${st.both ? 'is-both' : 'is-single'}">${qHeadHtml}${pHeadHtml}${qScrollHtml}${pScrollHtml}</div>`;
+}
+
+function saveHomeHeroScrollTops() {
+  window._heroTrackerScrollTops = window._heroTrackerScrollTops || {};
+  document.querySelectorAll('#home-hero-tracker-body [data-hero-scroll]').forEach(el => {
+    window._heroTrackerScrollTops[el.dataset.heroScroll] = el.scrollTop || 0;
+  });
+}
+
+function restoreHomeHeroPagerState() {
+  const track = document.getElementById('home-hero-track');
+  const slide2 = document.getElementById('home-hero-slide-tracker');
+  if (!track || !slide2) {
+    window._heroTrackerPageIdx = 0;
+    return;
+  }
+  const idx = window._heroTrackerPageIdx === 1 ? 1 : 0;
+  track.scrollLeft = idx ? track.clientWidth : 0;
+  const dots = document.querySelectorAll('#home-hero-dots .home-hero-dot');
+  if (dots.length === 2) {
+    dots[0].classList.toggle('active', idx === 0);
+    dots[1].classList.toggle('active', idx === 1);
+  }
+  const saved = window._heroTrackerScrollTops || {};
+  document.querySelectorAll('#home-hero-tracker-body [data-hero-scroll]').forEach(el => {
+    const k = el.dataset.heroScroll;
+    if (saved[k] !== undefined) el.scrollTop = saved[k];
+  });
+}
+
+window.handleHomeHeroMainClick = function (e) {
+  const track = document.getElementById('home-hero-track');
+  if (track && track.scrollLeft > 12) return;
+  if (typeof openNotificationsModal === 'function') openNotificationsModal();
+};
+
+window.goHomeHeroPage = function (idx) {
+  const track = document.getElementById('home-hero-track');
+  if (!track) return;
+  const target = idx ? 1 : 0;
+  window._heroTrackerPageIdx = target;
+  track.scrollTo({ left: target ? track.clientWidth : 0, behavior: 'smooth' });
+  const dots = document.querySelectorAll('#home-hero-dots .home-hero-dot');
+  if (dots.length === 2) {
+    dots[0].classList.toggle('active', target === 0);
+    dots[1].classList.toggle('active', target === 1);
+  }
+};
+
+window.onHomeHeroTrackScroll = function (track) {
+  if (!track || window._heroScrollRaf) return;
+  window._heroScrollRaf = requestAnimationFrame(() => {
+    window._heroScrollRaf = 0;
+    const w = track.clientWidth || 1;
+    const idx = track.scrollLeft > w * 0.45 ? 1 : 0;
+    window._heroTrackerPageIdx = idx;
+    const dots = document.querySelectorAll('#home-hero-dots .home-hero-dot');
+    if (dots.length === 2) {
+      dots[0].classList.toggle('active', idx === 0);
+      dots[1].classList.toggle('active', idx === 1);
+    }
+  });
+};
+
+function refreshHomeHeroTrackerIfPresent() {
+  const badgeEl = document.getElementById('home-tracker-badge');
+  if (badgeEl && typeof getTrackerHomeBadge === 'function') {
+    badgeEl.textContent = getTrackerHomeBadge(state.lang === 'ml');
+  }
+  const hero = document.getElementById('home-islamic-hero');
+  if (!hero) return;
+  const st = getHomeHeroTrackerState();
+  const body = document.getElementById('home-hero-tracker-body');
+  const hasDom = !!body;
+  if (hasDom !== st.any) {
+    const homeContainer = document.getElementById('home-content-container');
+    if (homeContainer && (!state.currentView || state.currentView === 'sections' || state.currentView === 'home') && !state.searchQuery) {
+      if (!st.any) window._heroTrackerPageIdx = 0;
+      homeContainer.innerHTML = renderHomeMainContent(state.lang === 'ml', getSectionsList(state.lang === 'ml'));
+      if (typeof initLucide === 'function') initLucide();
+    }
+    return;
+  }
+  if (!st.any || !body) return;
+  saveHomeHeroScrollTops();
+  body.innerHTML = renderHomeHeroTrackerInnerHtml(state.lang === 'ml');
+  const saved = window._heroTrackerScrollTops || {};
+  body.querySelectorAll('[data-hero-scroll]').forEach(el => {
+    const k = el.dataset.heroScroll;
+    if (saved[k] !== undefined) el.scrollTop = saved[k];
+  });
+}
+
+function renderTrackerPrayerListHtml(pCfg, now, isMl, opts) {
+  const inlineIcons = !!(opts && opts.inlineIcons);
+  const doneSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tracker-empty-icon"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>';
   if (!pCfg || !pCfg.e) {
     return `<div class="tracker-empty-box"><i data-lucide="moon" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ആരംഭിക്കാൻ മുകളിലെ ബട്ടൺ ഓൺ ചെയ്യുക', 'Turn on switch to enable', 'disabledHint')}</span></div>`;
   }
   const pending = getPrayerPending();
   if (!pending.length) {
-    return `<div class="tracker-empty-box"><i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i><span>${tx('ബാക്കി നിസ്കാരങ്ങളില്ല', 'No pending prayers', 'allPrayersDone')}</span></div>`;
+    return `<div class="tracker-empty-box">${inlineIcons ? doneSvg : '<i data-lucide="check-circle-2" class="tracker-empty-icon" style="width:1.15rem;height:1.15rem;"></i>'}<span>${tx('ബാക്കി നിസ്കാരങ്ങളില്ല', 'No pending prayers', 'allPrayersDone')}</span></div>`;
   }
   return `<div class="tracker-list">${pending.map(code => {
     const parts = code.split(':');
@@ -28081,7 +28306,7 @@ function renderTrackerPrayerListHtml(pCfg, now, isMl) {
           <div class="tracker-item-title">${pName}</div>
           <div class="tracker-item-sub"><span class="tracker-date-num">${pDate}</span>${qaza ? `<span class="tracker-qaza-pill">${tx('ഖളാഅ്', 'Qaza', 'pendingQazaTag')}</span>` : ''}</div>
         </div>
-        <button class="tracker-check-btn" onclick="completePrayerPending('${safeCode}')" aria-label="Done" title="${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}">
+        <button type="button" class="tracker-check-btn" onclick="event.stopPropagation(); completePrayerPending('${safeCode}')" aria-label="Done" title="${tx('പൂർത്തിയായി', 'Done', 'doneBtn')}">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
         </button>
       </div>
@@ -28146,6 +28371,7 @@ function renderTrackerView() {
 }
 
 function refreshTrackerViewIfOpen() {
+  if (typeof refreshHomeHeroTrackerIfPresent === 'function') refreshHomeHeroTrackerIfPresent();
   if (state.currentView !== 'tracker') return;
   const el = document.getElementById('tracker-page-root');
   const scrollY = window.scrollY || 0;
@@ -28169,11 +28395,11 @@ const _QURAN_SURAH_START_PAGES = [
   600,600,601,601,601,602,602,602,603,603,603,604,604,604
 ];
 
-async function openQuranTargetReader(targetId) {
+async function openQuranTargetReader(targetId, fromHome) {
   const targets = getQuranTargets();
   const target = targets.find(t => t.id === targetId);
   if (!target) return;
-  const _pausedForQt = (typeof state !== 'undefined' && state.currentView !== 'tracker') ? pauseNotificationsModalForReader() : false;
+  const _pausedForQt = (!fromHome && typeof state !== 'undefined' && state.currentView !== 'tracker') ? pauseNotificationsModalForReader() : false;
   if (!_pausedForQt && typeof closeNotificationsModal === 'function') closeNotificationsModal();
 
   const sp = Math.max(1, Math.min(604, Number(target.sp || target.startPage) || 1));
@@ -28191,11 +28417,17 @@ async function openQuranTargetReader(targetId) {
 
   window._activeQuranTargetId = target.id;
   window._activeQuranTargetRange = { id: target.id, startPage: sp, endPage: ep, startSurah, endSurah, surahs: surahsList };
-  if (state.currentView === 'tracker') {
+  if (fromHome) {
+    window._returnToTrackerOnBack = false;
+    window._returnToNotificationsOnBack = false;
+    window._returnToHomeHeroOnBack = true;
+  } else if (state.currentView === 'tracker') {
     window._returnToTrackerOnBack = true;
     window._returnToNotificationsOnBack = false;
+    window._returnToHomeHeroOnBack = false;
   } else {
     window._returnToNotificationsOnBack = true;
+    window._returnToHomeHeroOnBack = false;
   }
   if (typeof openSurahReader === 'function') {
     openSurahReader(startSurah);
