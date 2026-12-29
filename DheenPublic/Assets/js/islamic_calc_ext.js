@@ -756,7 +756,7 @@
           const r = _computeUdhiyah(st, m);
           return `<div class="zk-summary-head">${_mCap(m)}</div>
             <div class="zk-res-row"><span>${_t('udStatusLbl')}</span><strong>${_t(r.status === 'wajib' ? 'udWajib' : 'udSunnah')}</strong></div>
-            <div class="zk-res-row"><span>${_t('udLastDayLbl')}</span><strong>Dhul Hijjah ${r.lastDayDh}</strong></div>
+            <div class="zk-res-row"><span>${_t('udLastDayLbl')}</span><strong>${((typeof HIJRI_MONTHS_I18N !== 'undefined' && HIJRI_MONTHS_I18N[(typeof state !== 'undefined' && state && state.lang) || 'en'] && HIJRI_MONTHS_I18N[state.lang][12]) || 'Dhul Hijjah')} ${r.lastDayDh}</strong></div>
             <div class="zk-res-row"><span>${_t('udShare7Lbl')}</span><strong>${_t(r.share7Valid ? 'cxYes' : 'udShare7NoMa')}</strong></div>
             <div class="zk-res-row"><span>${_t('udAqiqahLbl')}</span><strong>${r.aqSheep} ${_t('udSheepUnit')}</strong></div>
             <div class="zk-res-row"><span>${_t('udAqDay1Lbl')}</span><strong>${_t(r.day1Note === 'nextDay' ? 'udDay1Next' : 'udDay1Same')}</strong></div>
@@ -1236,7 +1236,7 @@
         drawRes: (m) => {
           if (st.topic === 'fuHydro') {
             const r = _computeHydroUshr(st, m);
-            return `<div class="zk-summary-head">${_mCap(m)} • Hydroponic Ushr</div>
+            return `<div class="zk-summary-head">${_mCap(m)} • ${_t('fuHydroT')}</div>
               <div class="zk-res-row"><span>${_t(r.reason)}</span><span class="zk-res-big">${_fmt(r.dueKg, 2)} kg</span></div>`;
           }
           return `<div class="zk-summary-head">${_mCap(m)}</div><div class="zk-hint">${_t('fuSrcNote')}</div>`;

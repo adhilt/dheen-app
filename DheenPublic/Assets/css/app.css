@@ -11168,6 +11168,12 @@ body.dark #hajj-mode-modal,
   margin: 2px 0;
 }
 
+.zk-summary .zk-hint,
+.zk-result .zk-hint {
+  color: var(--zk-sum-muted, rgba(241, 245, 249, 0.90));
+  line-height: 1.42;
+}
+
 .zk-summary .zk-res-row,
 .zk-result .zk-res-row {
   color: var(--zk-sum-ink);
