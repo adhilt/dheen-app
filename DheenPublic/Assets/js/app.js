@@ -5141,17 +5141,23 @@ function renderApp() {
 
         <!-- Single-File Backup & Sync -->
         <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:0.75rem;">
-          <div class="settings-label-box">
-            <span class="settings-label">${typeof txExt === 'function' ? txExt('syncSettingsTitle') : 'Backup & Sync (Single File)'}</span>
-            <span class="settings-desc">${typeof txExt === 'function' ? txExt('syncSettingsDesc') : 'Auto-updates settings, manual reminders, qaza prayers & alarms in one file: DheenApp_Sync_Data_v1.txt'}</span>
-            <span id="settings-sync-status" class="settings-desc" style="display:block;margin-top:4px;font-weight:700;color:${typeof getDheenSyncStatusColor === 'function' ? getDheenSyncStatusColor() : '#059669'};">${typeof getDheenSyncStatusText === 'function' ? getDheenSyncStatusText() : ''}</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div class="settings-label-box">
+              <span class="settings-label">${_syncTx('syncEnableTitle', 'Auto Backup & Sync (Single File)')}</span>
+              <span class="settings-desc">${_syncTx('syncEnableDesc', 'When on, all changes auto-update with the latest date inside one file: DheenApp_Sync_Data_v1.txt.')}</span>
+            </div>
+            <label class="ios-switch" aria-label="Auto Backup">
+              <input type="checkbox" id="settings-sync-enabled" ${typeof isDheenSyncEnabled === 'function' && isDheenSyncEnabled() ? 'checked' : ''} onchange="toggleDheenSyncBackup()">
+              <span class="ios-slider"></span>
+            </label>
           </div>
+          <span id="settings-sync-status" class="settings-desc" style="display:block;font-weight:700;color:${typeof getDheenSyncStatusColor === 'function' ? getDheenSyncStatusColor() : '#059669'};">${typeof getDheenSyncStatusText === 'function' ? getDheenSyncStatusText() : ''}</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn-primary" style="flex:1;min-width:120px;height:2.4rem;padding:0 0.9rem;font-size:0.83rem;background:linear-gradient(135deg,#059669,#047857);" onclick="onDheenSyncManualNow()">
-              ${typeof txExt === 'function' ? txExt('syncBtnSyncNow') : 'Sync Old Data'}
+              ${_syncTx('syncBtnSyncNow', 'Sync Old Data')}
             </button>
             <button type="button" class="action-pill-btn" style="flex:1;min-width:110px;height:2.4rem;padding:0 0.9rem;font-size:0.83rem;border-radius:12px;background:rgba(16,185,129,0.12);color:var(--accent-emerald,#059669);border:1px solid rgba(16,185,129,0.35);font-weight:700;cursor:pointer;" onclick="onDheenSyncStartFreshManual()">
-              ${typeof txExt === 'function' ? txExt('syncBtnStartFresh') : 'New File'}
+              ${_syncTx('syncBtnStartFresh', 'New File')}
             </button>
           </div>
         </div>
@@ -5160,11 +5166,11 @@ function renderApp() {
             <!-- Home Screen Widget -->
         <div class="settings-row" style="margin-top: 0.75rem;">
           <div class="settings-label-box">
-            <span class="settings-label">${uiTx('ഹോം സ്‌ക്രീൻ വിഡ്‌ജറ്റ്', 'Home Screen Widget', 'homeWidgetTitle')}</span>
-            <span class="settings-desc">${uiTx('നിസ്കാര സമയവും ദിക്‌റുകളും ഹോം സ്‌ക്രീനിൽ വിഡ്‌ജറ്റായി ചേർക്കുക', 'Add curved frosted-glass Sanctuary widget to Home Screen', 'homeWidgetDesc')}</span>
+            <span class="settings-label">${txExt('homeWidgetTitle')}</span>
+            <span class="settings-desc">${txExt('homeWidgetDesc')}</span>
           </div>
           <button class="btn-primary" style="width: auto; height: 2.4rem; padding: 0 1rem; font-size: 0.85rem;" onclick="requestAddHomeWidget()">
-            ${uiTx('ചേർക്കുക', 'Add', 'homeWidgetAddBtn')}
+            ${txExt('homeWidgetAddBtn')}
           </button>
         </div>
 
@@ -27085,6 +27091,22 @@ window.navigateAppBack = window.navigateAppBack;
     return wrap;
   }
 
+  function getFrameScrollMetrics(ifr, fdoc) {
+    const se = fdoc.scrollingElement || fdoc.documentElement || fdoc.body;
+    const totalH = Math.max(
+      se ? (se.scrollHeight || 0) : 0,
+      fdoc.documentElement ? (fdoc.documentElement.scrollHeight || 0) : 0,
+      fdoc.body ? (fdoc.body.scrollHeight || 0) : 0
+    );
+    const winH = (ifr.contentWindow && ifr.contentWindow.innerHeight) ? ifr.contentWindow.innerHeight : 0;
+    const ifrH = ifr.clientHeight || (ifr.getBoundingClientRect ? ifr.getBoundingClientRect().height : 0) || 0;
+    const seClientH = se ? (se.clientHeight || 0) : 0;
+    const bodyClientH = fdoc.body ? (fdoc.body.clientHeight || 0) : 0;
+    const viewCandidates = [winH, ifrH, bodyClientH, seClientH].filter(v => v > 40);
+    const viewH = viewCandidates.length ? Math.min.apply(null, viewCandidates) : 0;
+    return { el: se, totalH, viewH, max: Math.max(0, totalH - viewH) };
+  }
+
   function getZipScrollTarget() {
     const readerView = document.getElementById('reader-view');
     if (!readerView || !readerView.classList.contains('active')) {
@@ -27095,13 +27117,13 @@ window.navigateAppBack = window.navigateAppBack;
       const ifr = rb.querySelector('iframe');
       if (ifr && ifr.contentDocument) {
         const fdoc = ifr.contentDocument;
-        const se = fdoc.scrollingElement || fdoc.documentElement || fdoc.body;
-        if (se && (se.scrollHeight - se.clientHeight) > 20) {
-          return { el: se, win: ifr.contentWindow, max: se.scrollHeight - se.clientHeight };
+        const m = getFrameScrollMetrics(ifr, fdoc);
+        if (m.el && m.max > 20) {
+          return { el: m.el, ifr, fdoc, win: ifr.contentWindow, max: m.max };
         }
       }
       if ((rb.scrollHeight - rb.clientHeight) > 20) {
-        return { el: rb, win: null, max: rb.scrollHeight - rb.clientHeight };
+        return { el: rb, ifr: null, fdoc: null, win: null, max: rb.scrollHeight - rb.clientHeight };
       }
     }
     return null;
@@ -27185,7 +27207,9 @@ window.navigateAppBack = window.navigateAppBack;
 
     const t = (!cachedTarget || loadedMore) ? getZipScrollTarget() : cachedTarget;
     if (t && t.el) {
-      const liveMax = Math.max(1, t.el.scrollHeight - t.el.clientHeight);
+      const liveMax = (t.ifr && t.fdoc)
+        ? Math.max(1, getFrameScrollMetrics(t.ifr, t.fdoc).max)
+        : Math.max(1, t.el.scrollHeight - t.el.clientHeight);
       t.max = liveMax;
       if (loadedMore) cachedTarget = t;
       const dest = (ratio >= 0.995) ? liveMax : Math.round(ratio * liveMax);
@@ -27198,7 +27222,9 @@ window.navigateAppBack = window.navigateAppBack;
       if (ratio >= 0.995) {
         requestAnimationFrame(() => {
           if (!t.el) return;
-          const finalMax = Math.max(1, t.el.scrollHeight - t.el.clientHeight);
+          const finalMax = (t.ifr && t.fdoc)
+            ? Math.max(1, getFrameScrollMetrics(t.ifr, t.fdoc).max)
+            : Math.max(1, t.el.scrollHeight - t.el.clientHeight);
           if (t.win) t.win.scrollTo({ top: finalMax, behavior: 'auto' });
           else t.el.scrollTop = finalMax;
         });
@@ -27309,7 +27335,7 @@ window.navigateAppBack = window.navigateAppBack;
       } else {
         valid = false;
       }
-    }, { passive: true });
+    }, { passive: true, capture: true });
 
     d.addEventListener('touchend', (e) => {
       if (!valid || !e.changedTouches || e.changedTouches.length !== 1) return;
@@ -27322,7 +27348,17 @@ window.navigateAppBack = window.navigateAppBack;
       if (dx < -46 && Math.abs(dx) > Math.abs(dy) * 1.55) {
         window.toggleFastZipScrollbar();
       }
-    }, { passive: true });
+    }, { passive: true, capture: true });
+
+    // Also keep thumb synced when the iframe document itself scrolls
+    try {
+      const w = d.defaultView;
+      if (w && w !== window) {
+        w.addEventListener('scroll', () => {
+          if (!isDragging) syncThumbToTarget();
+        }, { passive: true });
+      }
+    } catch (e) {}
   };
 
   window.attachZipSwipeToDoc(document);
@@ -31186,11 +31222,13 @@ function renderCustomReminderModal() {
 // ==========================================================================
 const _DHEEN_SYNC_HEADER = 'DHEEN_APP_SYNC_V1';
 const _DHEEN_SYNC_INIT_KEY = 'dheen_sync_initialized';
+const _DHEEN_SYNC_ENABLED_KEY = 'dheen_sync_enabled';
 const _DHEEN_SYNC_FRESH_KEY = 'dheen_sync_fresh_pending';
 const _DHEEN_SYNC_EXCLUDE = new Set([
   'dheen_sync_initialized',
   'dheen_sync_fresh_pending',
   'dheen_sync_last_ts',
+  'dheen_sync_last_iso',
   'dheen_cached_pt',
   'dheen_fx_v2',
   'dheen_fx_rates_cache_v1',
@@ -31209,6 +31247,14 @@ let _dheenSyncHookInstalled = false;
 window._dheenSyncApplying = false;
 window._dheenSyncAwaitingPerm = null;
 
+function isDheenSyncEnabled() {
+  try {
+    return localStorage.getItem(_DHEEN_SYNC_ENABLED_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
 function hasNativeSyncBridge() {
   return !!(window.NativeNotif
     && typeof window.NativeNotif.hasStoragePermission === 'function'
@@ -31218,7 +31264,12 @@ function hasNativeSyncBridge() {
 }
 
 function _syncTx(key, fallback, vars) {
-  let s = (typeof txExt === 'function' ? txExt(key) : '') || fallback || key;
+  const lang = (typeof state !== 'undefined' && state && state.lang) ? state.lang : 'ml';
+  const itTbl = (typeof window !== 'undefined' && window._ISLAMIC_TOOLS_I18N) ? window._ISLAMIC_TOOLS_I18N : null;
+  let s = (itTbl && itTbl[lang] && itTbl[lang][key])
+    || (typeof txExt === 'function' ? txExt(key) : '')
+    || (itTbl && itTbl.en && itTbl.en[key])
+    || fallback || key;
   if (s === key && fallback) s = fallback;
   if (vars && typeof s === 'string') {
     Object.keys(vars).forEach(k => {
@@ -31233,7 +31284,9 @@ function _syncEscHtml(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function buildDheenSyncPayload() {
+function buildDheenSyncPayload(tsOverride) {
+  const nowMs = (typeof tsOverride === 'number' && tsOverride > 0) ? tsOverride : Date.now();
+  const iso = new Date(nowMs).toISOString();
   const ls = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
@@ -31256,25 +31309,34 @@ function buildDheenSyncPayload() {
       ls[k] = val;
     }
   } catch (e) {}
-  return _DHEEN_SYNC_HEADER + '\n' + JSON.stringify({
-    v: 1,
-    ts: Date.now(),
-    app: 'org.sunnah.app',
-    ls
-  });
+  return {
+    ts: nowMs,
+    iso,
+    text: _DHEEN_SYNC_HEADER + '|' + iso + '|' + nowMs + '\n' + JSON.stringify({
+      v: 1,
+      ts: nowMs,
+      updatedAt: iso,
+      app: 'org.sunnah.app',
+      ls
+    })
+  };
 }
 
 function writeDheenSyncBackupNow() {
   if (!hasNativeSyncBridge()) return false;
   if (window._dheenSyncApplying) return false;
   if (localStorage.getItem(_DHEEN_SYNC_INIT_KEY) !== '1') return false;
+  if (!isDheenSyncEnabled()) return false;
   try {
     if (!window.NativeNotif.hasStoragePermission()) return false;
-    const payload = buildDheenSyncPayload();
-    const ok = !!window.NativeNotif.writeSyncBackup(payload);
+    const built = buildDheenSyncPayload();
+    const ok = !!window.NativeNotif.writeSyncBackup(built.text);
     if (ok) {
       window._dheenSyncApplying = true;
-      try { localStorage.setItem('dheen_sync_last_ts', String(Date.now())); } catch (e) {}
+      try {
+        localStorage.setItem('dheen_sync_last_ts', String(built.ts));
+        localStorage.setItem('dheen_sync_last_iso', built.iso);
+      } catch (e) {}
       window._dheenSyncApplying = false;
     }
     refreshDheenSyncStatusUI();
@@ -31289,7 +31351,7 @@ function scheduleDheenSyncBackupWrite() {
   if (!hasNativeSyncBridge()) return;
   if (window._dheenSyncApplying) return;
   if (localStorage.getItem(_DHEEN_SYNC_INIT_KEY) !== '1') return;
-  if (localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) === '1') return;
+  if (!isDheenSyncEnabled()) return;
   try {
     if (!window.NativeNotif.hasStoragePermission()) return;
   } catch (e) { return; }
@@ -31354,10 +31416,16 @@ function installDheenLocalStorageSyncHook() {
 function getDheenSyncStatusText() {
   if (!hasNativeSyncBridge()) return '';
   try {
+    if (!isDheenSyncEnabled()) {
+      return _syncTx('syncStatusOff', 'Off — no backup file will be created or updated');
+    }
     if (!window.NativeNotif.hasStoragePermission()) {
-      return localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) === '1'
-        ? _syncTx('syncStatusPending', 'Fresh file pending storage access')
-        : _syncTx('syncStatusNoPerm', 'Storage access not granted');
+      return _syncTx('syncStatusNoPerm', 'Storage access not granted');
+    }
+    const lastTs = parseInt(localStorage.getItem('dheen_sync_last_ts') || '0', 10);
+    if (lastTs > 0) {
+      const dtStr = new Date(lastTs).toLocaleString();
+      return _syncTx('syncUpdatedFmt', 'Active • Last updated: {d}', { d: dtStr });
     }
     return _syncTx('syncStatusActive', 'Active — auto-updating 1 file');
   } catch (e) {
@@ -31368,6 +31436,7 @@ function getDheenSyncStatusText() {
 function getDheenSyncStatusColor() {
   if (!hasNativeSyncBridge()) return '#64748b';
   try {
+    if (!isDheenSyncEnabled()) return '#64748b';
     return window.NativeNotif.hasStoragePermission() ? '#059669' : '#d97706';
   } catch (e) {
     return '#64748b';
@@ -31376,9 +31445,59 @@ function getDheenSyncStatusColor() {
 
 function refreshDheenSyncStatusUI() {
   const el = document.getElementById('settings-sync-status');
-  if (!el) return;
-  el.textContent = getDheenSyncStatusText();
-  el.style.color = getDheenSyncStatusColor();
+  if (el) {
+    el.textContent = getDheenSyncStatusText();
+    el.style.color = getDheenSyncStatusColor();
+  }
+  const cb = document.getElementById('settings-sync-enabled');
+  if (cb) cb.checked = isDheenSyncEnabled();
+}
+
+function toggleDheenSyncBackup() {
+  const cb = document.getElementById('settings-sync-enabled');
+  const next = cb ? !!cb.checked : !isDheenSyncEnabled();
+  if (!next) {
+    if (_dheenSyncWriteTimer) { clearTimeout(_dheenSyncWriteTimer); _dheenSyncWriteTimer = null; }
+    window._dheenSyncApplying = true;
+    try {
+      localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+      localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, '0');
+      localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+    } catch (e) {}
+    window._dheenSyncApplying = false;
+    refreshDheenSyncStatusUI();
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncNoDisabledToast', 'Backup is off — no file was created. You can enable it anytime in Settings.'));
+    }
+    return;
+  }
+
+  // Enabling backup
+  window._dheenSyncApplying = true;
+  try {
+    localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+    localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, '1');
+    localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+  } catch (e) {}
+  window._dheenSyncApplying = false;
+
+  if (!hasNativeSyncBridge()) {
+    refreshDheenSyncStatusUI();
+    return;
+  }
+  let hasPerm = false;
+  try { hasPerm = !!window.NativeNotif.hasStoragePermission(); } catch (e) { hasPerm = false; }
+  if (!hasPerm) {
+    window._dheenSyncAwaitingPerm = 'enable';
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncPermWaitToast', 'Grant storage access, then return to Dheen to finish syncing.'));
+    }
+    try { window.NativeNotif.requestStoragePermission(); } catch (e) {}
+    refreshDheenSyncStatusUI();
+    return;
+  }
+  writeDheenSyncBackupNow();
+  refreshDheenSyncStatusUI();
 }
 
 function closeDheenSyncModal() {
@@ -31409,7 +31528,7 @@ function showDheenSyncPromptModal() {
         </svg>
       </div>
       <div style="font-size:1.18rem;font-weight:800;margin-bottom:8px;">${_syncEscHtml(_syncTx('syncModalTitle', 'Sync Old Data?'))}</div>
-      <div style="font-size:0.86rem;line-height:1.55;color:${subClr};margin-bottom:18px;text-align:left;">${_syncEscHtml(_syncTx('syncModalBody', 'Your settings, manually added reminders, qaza prayers, Quran alarm, Khatam, and favourites are kept in a single file named DheenApp_Sync_Data_v1.txt. Tap Yes to allow storage access and automatically find and restore it. Tap No to start fresh.'))}</div>
+      <div style="font-size:0.86rem;line-height:1.55;color:${subClr};margin-bottom:18px;text-align:left;">${_syncEscHtml(_syncTx('syncModalBody', 'Your settings, manually added reminders, qaza prayers, Quran alarm, Khatam, and favourites are kept in a single file named DheenApp_Sync_Data_v1.txt. Tap Yes to allow storage access and automatically find and restore it. Tap No to keep backup off without creating a file.'))}</div>
       <div style="display:flex;flex-direction:column;gap:9px;">
         <button type="button" id="dheen-sync-yes-btn" onclick="onDheenSyncChoiceYes()" style="width:100%;padding:0.82rem 1rem;border-radius:14px;border:1px solid #D4AF37;background:linear-gradient(135deg,#059669,#047857);color:#ffffff;font-weight:800;font-size:0.95rem;cursor:pointer;">${_syncEscHtml(_syncTx('syncBtnYes', 'Yes, Sync Old Data'))}</button>
         <button type="button" id="dheen-sync-no-btn" onclick="onDheenSyncChoiceNo()" style="width:100%;padding:0.76rem 1rem;border-radius:14px;border:1px solid ${noBorder};background:${noBg};color:${txtClr};font-weight:700;font-size:0.9rem;cursor:pointer;">${_syncEscHtml(_syncTx('syncBtnNo', 'No, Start Fresh'))}</button>
@@ -31436,6 +31555,7 @@ function _completeDheenSyncOldData() {
     window._dheenSyncApplying = true;
     try {
       localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+      localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, '1');
       localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
     } catch (e) {}
     window._dheenSyncApplying = false;
@@ -31459,6 +31579,7 @@ function _completeDheenSyncOldData() {
     window._dheenSyncApplying = true;
     try {
       localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+      localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, '1');
       localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
     } catch (e) {}
     window._dheenSyncApplying = false;
@@ -31484,7 +31605,9 @@ function _completeDheenSyncOldData() {
       }
     });
     localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+    localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, '1');
     localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+    if (parsed.ts) localStorage.setItem('dheen_sync_last_ts', String(parsed.ts));
     try { sessionStorage.setItem('dheen_sync_just_restored', String(restoredCount)); } catch (e) {}
   } catch (e) {}
   window._dheenSyncApplying = false;
@@ -31512,32 +31635,20 @@ function onDheenSyncChoiceYes() {
 }
 
 function onDheenSyncChoiceNo() {
+  // User explicitly chose No -> do NOT ask permission, do NOT create a backup file, keep backup OFF!
   window._dheenSyncAwaitingPerm = null;
+  if (_dheenSyncWriteTimer) { clearTimeout(_dheenSyncWriteTimer); _dheenSyncWriteTimer = null; }
   closeDheenSyncModal();
-  if (!hasNativeSyncBridge()) return;
-  let hasPerm = false;
-  try { hasPerm = !!window.NativeNotif.hasStoragePermission(); } catch (e) { hasPerm = false; }
   window._dheenSyncApplying = true;
   try {
     localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
-    if (hasPerm) {
-      localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
-    } else {
-      localStorage.setItem(_DHEEN_SYNC_FRESH_KEY, '1');
-    }
+    localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, '0');
+    localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
   } catch (e) {}
   window._dheenSyncApplying = false;
 
-  if (hasPerm) {
-    try { window.NativeNotif.deleteSyncBackup(); } catch (e) {}
-    writeDheenSyncBackupNow();
-    if (typeof showToast === 'function') {
-      showToast(_syncTx('syncFreshToast', 'Old backup removed and a new single file created.'));
-    }
-  } else {
-    if (typeof showToast === 'function') {
-      showToast(_syncTx('syncFreshPendingToast', 'Started fresh. Enable storage access in Settings for auto-save.'));
-    }
+  if (typeof showToast === 'function') {
+    showToast(_syncTx('syncNoDisabledToast', 'Backup is off — no file was created. You can enable it anytime in Settings.'));
   }
   refreshDheenSyncStatusUI();
   _afterDheenSyncDecisionCheckSetup();
@@ -31550,7 +31661,31 @@ function onDheenSyncManualNow() {
 
 function onDheenSyncStartFreshManual() {
   if (!hasNativeSyncBridge()) return;
-  onDheenSyncChoiceNo();
+  let hasPerm = false;
+  try { hasPerm = !!window.NativeNotif.hasStoragePermission(); } catch (e) { hasPerm = false; }
+  window._dheenSyncApplying = true;
+  try {
+    localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
+    localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, '1');
+    localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
+  } catch (e) {}
+  window._dheenSyncApplying = false;
+
+  if (!hasPerm) {
+    window._dheenSyncAwaitingPerm = 'fresh';
+    if (typeof showToast === 'function') {
+      showToast(_syncTx('syncPermWaitToast', 'Grant storage access, then return to Dheen to finish syncing.'));
+    }
+    try { window.NativeNotif.requestStoragePermission(); } catch (e) {}
+    refreshDheenSyncStatusUI();
+    return;
+  }
+  try { window.NativeNotif.deleteSyncBackup(); } catch (e) {}
+  writeDheenSyncBackupNow();
+  if (typeof showToast === 'function') {
+    showToast(_syncTx('syncFreshToast', 'Old backup removed and a new single file created.'));
+  }
+  refreshDheenSyncStatusUI();
 }
 
 window._onDheenSyncResume = function () {
@@ -31573,14 +31708,22 @@ window._onDheenSyncResume = function () {
     return;
   }
 
-  if (hasPerm && localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) === '1') {
-    window._dheenSyncApplying = true;
-    try {
-      localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
-      localStorage.setItem(_DHEEN_SYNC_INIT_KEY, '1');
-    } catch (e) {}
-    window._dheenSyncApplying = false;
-    try { window.NativeNotif.deleteSyncBackup(); } catch (e) {}
+  if (window._dheenSyncAwaitingPerm === 'enable' || window._dheenSyncAwaitingPerm === 'fresh') {
+    const mode = window._dheenSyncAwaitingPerm;
+    window._dheenSyncAwaitingPerm = null;
+    if (!hasPerm) {
+      window._dheenSyncApplying = true;
+      try { localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, '0'); } catch (e) {}
+      window._dheenSyncApplying = false;
+      if (typeof showToast === 'function') {
+        showToast(_syncTx('syncPermDeniedToast', 'Storage access was not granted. You can sync anytime from Settings.'));
+      }
+      refreshDheenSyncStatusUI();
+      return;
+    }
+    if (mode === 'fresh') {
+      try { window.NativeNotif.deleteSyncBackup(); } catch (e) {}
+    }
     writeDheenSyncBackupNow();
     if (typeof showToast === 'function') {
       showToast(_syncTx('syncFreshToast', 'Old backup removed and a new single file created.'));
@@ -31617,21 +31760,25 @@ function initDheenSyncBackup() {
     return;
   }
 
+  // Upgrade existing users who previously pressed Yes and already have permission + init=1
+  if (localStorage.getItem(_DHEEN_SYNC_INIT_KEY) === '1' && localStorage.getItem(_DHEEN_SYNC_ENABLED_KEY) === null) {
+    try {
+      const legacyOn = window.NativeNotif.hasStoragePermission() && localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) !== '1';
+      window._dheenSyncApplying = true;
+      localStorage.setItem(_DHEEN_SYNC_ENABLED_KEY, legacyOn ? '1' : '0');
+      window._dheenSyncApplying = false;
+    } catch (e) {}
+  }
+
   if (localStorage.getItem(_DHEEN_SYNC_INIT_KEY) !== '1') {
     // STRICT: ask "Sync Old Data?" FIRST; never request storage permission before user taps Yes.
     setTimeout(() => { showDheenSyncPromptModal(); }, 180);
     return;
   }
 
-  // Already initialized: handle pending fresh file or keep single file up to date if permission granted.
+  // Already initialized: keep single file up to date ONLY when toggle is ON and permission is granted.
   try {
-    if (window.NativeNotif.hasStoragePermission()) {
-      if (localStorage.getItem(_DHEEN_SYNC_FRESH_KEY) === '1') {
-        window._dheenSyncApplying = true;
-        localStorage.removeItem(_DHEEN_SYNC_FRESH_KEY);
-        window._dheenSyncApplying = false;
-        window.NativeNotif.deleteSyncBackup();
-      }
+    if (isDheenSyncEnabled() && window.NativeNotif.hasStoragePermission()) {
       setTimeout(() => { writeDheenSyncBackupNow(); }, 900);
     }
   } catch (e) {}
