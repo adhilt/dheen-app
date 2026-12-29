@@ -365,10 +365,11 @@
     const trP = (p) => (c.prayer && c.prayer[p]) || p;
 
     // 2. Check Until / Suhoor / Iftar / Seek Laylatul Qadr / Remembrance BEFORE origLoc
+    const _isoT = (t) => (lang === 'ar' || lang === 'fa') ? `\u2066(${t})\u2069` : `(${t})`;
     let m;
     if ((m = str.match(/^Until Subh Adhan \(([^)]+)\)$/))) {
       const adhanStr = (typeof I18N_EXTRA !== 'undefined' && I18N_EXTRA[lang] && I18N_EXTRA[lang].adhanSubh) || trP('Subh');
-      return c.untilX(`${adhanStr} (${m[1]})`);
+      return c.untilX(`${adhanStr} ${_isoT(m[1])}`);
     }
     if ((m = str.match(/^Until (.+)$/))) {
       let inner = m[1];
@@ -383,9 +384,10 @@
       }
       inner = inner.replace(/\bFriday\b/g, trP("Jumu'ah"));
       Object.keys(c.prayer || {}).forEach(pk => { inner = inner.replace(new RegExp('\\b' + pk + '\\b', 'g'), c.prayer[pk]); });
+      if (lang === 'ar' || lang === 'fa') inner = inner.replace(/\(([^)]+)\)/g, (_, tp) => `\u2066(${tp})\u2069`);
       return c.untilX(inner);
     }
-    if ((m = str.match(/^Maghrib \(([^)]+)\)$/))) return `${trP('Maghrib')} (${m[1]})`;
+    if ((m = str.match(/^Maghrib \(([^)]+)\)$/))) return `${trP('Maghrib')} ${_isoT(m[1])}`;
     if ((m = str.match(/^Last 60 minutes before Subh \(([^)]+)\):/))) {
       const sMap = {
         ar: `آخر ٦٠ دقيقة قبل الصبح (${m[1]}): تناول السحور للبركة وأكثر من الاستغفار وثبّت نية الصوم.`,
